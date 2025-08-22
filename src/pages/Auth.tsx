@@ -31,25 +31,33 @@ const Auth = () => {
 
   useEffect(() => {
     if (user && profile) {
-      // Redirect based on role
-      switch (profile.role) {
-        case 'admin':
-          navigate('/admin');
-          break;
-        case 'agent':
-          navigate('/properties');
-          break;
-        case 'vendor':
-          navigate('/vendor');
-          break;
-        case 'logistics_provider':
-          navigate('/movers');
-          break;
-        default:
-          navigate('/');
+      // Redirect based on role after login
+      const currentPath = location.pathname;
+      
+      // If user is on auth page or root, redirect to appropriate dashboard
+      if (currentPath === '/auth' || currentPath === '/') {
+        switch (profile.role) {
+          case 'admin':
+            navigate('/admin', { replace: true });
+            break;
+          case 'agent':
+            navigate('/agent', { replace: true });
+            break;
+          case 'vendor':
+            navigate('/vendor', { replace: true });
+            break;
+          case 'logistics_provider':
+            navigate('/logistics', { replace: true });
+            break;
+          default:
+            // end_user stays on homepage which is their dashboard
+            if (currentPath === '/auth') {
+              navigate('/', { replace: true });
+            }
+        }
       }
     }
-  }, [user, profile, navigate]);
+  }, [user, profile, navigate, location.pathname]);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));

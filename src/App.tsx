@@ -6,6 +6,10 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { DashboardHeader } from "@/components/DashboardHeader";
+import BuyerDashboard from "./pages/BuyerDashboard";
+import AgentDashboard from "./pages/AgentDashboard";
+import VendorDashboard from "./pages/VendorDashboard";
+import LogisticsDashboard from "./pages/LogisticsDashboard";
 import Dashboard from "./pages/Dashboard";
 import Homepage from "./pages/Homepage";
 import Marketplace from "./pages/Marketplace";
@@ -22,7 +26,6 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import { HomeServices } from "./pages/HomeServices";
-import { VendorDashboard } from "./pages/VendorDashboard";
 import Auth from "./pages/Auth";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -48,8 +51,32 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <Routes>
-                        <Route path="/" element={<Homepage />} />
-                        <Route path="/dashboard" element={<Dashboard />} />
+                        <Route path="/" element={<BuyerDashboard />} />
+                        <Route path="/dashboard" element={<BuyerDashboard />} />
+                        
+                        {/* Role-specific dashboards */}
+                        <Route path="/agent" element={
+                          <ProtectedRoute allowedRoles={['agent', 'admin']}>
+                            <AgentDashboard />
+                          </ProtectedRoute>
+                        } />
+                        <Route path="/vendor" element={
+                          <ProtectedRoute allowedRoles={['vendor', 'admin']}>
+                            <VendorDashboard />
+                          </ProtectedRoute>
+                        } />
+                        <Route path="/logistics" element={
+                          <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
+                            <LogisticsDashboard />
+                          </ProtectedRoute>
+                        } />
+                        <Route path="/admin" element={
+                          <ProtectedRoute allowedRoles={['admin']}>
+                            <AdminDashboard />
+                          </ProtectedRoute>
+                        } />
+                        
+                        {/* Common pages */}
                         <Route path="/marketplace" element={<Marketplace />} />
                         <Route path="/marketplace/listings" element={<MarketplaceListings />} />
                         <Route path="/marketplace/favorites" element={<UserFavorites />} />
@@ -62,18 +89,51 @@ const App = () => (
                         <Route path="/about" element={<About />} />
                         <Route path="/contact" element={<Contact />} />
                         
-                        {/* Role-specific routes */}
+                        {/* Role-specific routes with verification */}
                         <Route path="/movers" element={
-                          <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
+                          <ProtectedRoute allowedRoles={['logistics_provider', 'admin', 'end_user']}>
                             <Movers />
                           </ProtectedRoute>
                         } />
+                        
+                        {/* Restricted vendor routes */}
                         <Route path="/vendor-dashboard" element={
-                          <ProtectedRoute allowedRoles={['vendor', 'admin']}>
+                          <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
                             <VendorDashboard />
                           </ProtectedRoute>
                         } />
-                        <Route path="/admin" element={
+                        <Route path="/products/*" element={
+                          <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
+                            <VendorDashboard />
+                          </ProtectedRoute>
+                        } />
+                        <Route path="/services/*" element={
+                          <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
+                            <VendorDashboard />
+                          </ProtectedRoute>
+                        } />
+                        
+                        {/* Restricted agent routes */}
+                        <Route path="/properties/*" element={
+                          <ProtectedRoute allowedRoles={['agent', 'admin']} requiresVerification={true}>
+                            <AgentDashboard />
+                          </ProtectedRoute>
+                        } />
+                        
+                        {/* Restricted logistics routes */}
+                        <Route path="/fleet/*" element={
+                          <ProtectedRoute allowedRoles={['logistics_provider', 'admin']} requiresVerification={true}>
+                            <LogisticsDashboard />
+                          </ProtectedRoute>
+                        } />
+                        <Route path="/bookings" element={
+                          <ProtectedRoute allowedRoles={['logistics_provider', 'admin', 'end_user']}>
+                            <LogisticsDashboard />
+                          </ProtectedRoute>
+                        } />
+                        
+                        {/* Admin only routes */}
+                        <Route path="/admin/*" element={
                           <ProtectedRoute allowedRoles={['admin']}>
                             <AdminDashboard />
                           </ProtectedRoute>
