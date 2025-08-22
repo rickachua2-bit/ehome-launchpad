@@ -9,6 +9,7 @@ import { useInsurance, InsurancePlan } from '@/hooks/useInsurance';
 import { useClaims } from '@/hooks/useClaims';
 import { InsurancePlanCard } from '@/components/InsurancePlanCard';
 import { InsurancePurchaseFlow } from '@/components/InsurancePurchaseFlow';
+import { NigerianInsuranceMarketplace } from '@/components/NigerianInsuranceMarketplace';
 
 const Insurance = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -176,10 +177,14 @@ const Insurance = () => {
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-6">
             <Tabs defaultValue="marketplace" className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="marketplace" className="flex items-center gap-2">
                   <Shield className="w-4 h-4" />
                   Marketplace
+                </TabsTrigger>
+                <TabsTrigger value="nigerian-market" className="flex items-center gap-2">
+                  <Shield className="w-4 h-4" />
+                  Nigerian Market
                 </TabsTrigger>
                 <TabsTrigger value="policies" className="flex items-center gap-2">
                   <FileText className="w-4 h-4" />
@@ -250,6 +255,10 @@ const Insurance = () => {
                     </p>
                   </div>
                 )}
+              </TabsContent>
+
+              <TabsContent value="nigerian-market">
+                <NigerianInsuranceMarketplace />
               </TabsContent>
 
               <TabsContent value="policies">

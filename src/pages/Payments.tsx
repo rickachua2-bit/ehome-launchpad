@@ -23,6 +23,8 @@ import { PayToOwnTracker } from '@/components/PayToOwnTracker';
 import { useRentPayments } from '@/hooks/useRentPayments';
 import { useWallet } from '@/hooks/useWallet';
 import { useToast } from '@/hooks/use-toast';
+import { NigerianPaymentGateway } from '@/components/NigerianPaymentGateway';
+import { LogisticsBookingWidget } from '@/components/LogisticsBookingWidget';
 
 const Payments = () => {
   const [showAddFunds, setShowAddFunds] = useState(false);
@@ -91,7 +93,7 @@ const Payments = () => {
 
           <div className="lg:col-span-2">
             <Tabs defaultValue="rent-payments" className="space-y-6">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="rent-payments">
                   <CreditCard className="h-4 w-4 mr-2" />
                   Rent
@@ -103,6 +105,10 @@ const Payments = () => {
                 <TabsTrigger value="mortgage">
                   <Calculator className="h-4 w-4 mr-2" />
                   Mortgage
+                </TabsTrigger>
+                <TabsTrigger value="nigerian-services">
+                  <Wallet className="h-4 w-4 mr-2" />
+                  Nigerian Services
                 </TabsTrigger>
                 <TabsTrigger value="history">
                   <Building className="h-4 w-4 mr-2" />
@@ -129,6 +135,19 @@ const Payments = () => {
 
               <TabsContent value="mortgage">
                 <MortgageCalculator />
+              </TabsContent>
+
+              <TabsContent value="nigerian-services" className="space-y-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div>
+                    <h3 className="text-xl font-semibold mb-4">Nigerian Payment Gateway</h3>
+                    <NigerianPaymentGateway />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold mb-4">Logistics Booking</h3>
+                    <LogisticsBookingWidget />
+                  </div>
+                </div>
               </TabsContent>
 
               <TabsContent value="history">

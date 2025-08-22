@@ -7,6 +7,7 @@ import { UtilityPaymentFlow } from '@/components/UtilityPaymentFlow';
 import { UtilityTransactionHistory } from '@/components/UtilityTransactionHistory';
 import { WalletCard } from '@/components/WalletCard';
 import { useUtilities } from '@/hooks/useUtilities';
+import { UtilityPaymentHub } from '@/components/UtilityPaymentHub';
 import { Zap, Droplets, Wifi, Trash2, Plus, History, Settings, Clock } from 'lucide-react';
 
 const Utilities = () => {
@@ -105,10 +106,14 @@ const Utilities = () => {
           {/* Right Column - Main Content */}
           <div className="lg:col-span-2 space-y-6">
             <Tabs defaultValue="categories" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="categories" className="flex items-center gap-2">
                   <Zap className="w-4 h-4" />
                   Pay Bills
+                </TabsTrigger>
+                <TabsTrigger value="nigerian-hub" className="flex items-center gap-2">
+                  <Zap className="w-4 h-4" />
+                  Nigerian Hub
                 </TabsTrigger>
                 <TabsTrigger value="history" className="flex items-center gap-2">
                   <History className="w-4 h-4" />
@@ -179,6 +184,10 @@ const Utilities = () => {
                     </CardContent>
                   </Card>
                 )}
+              </TabsContent>
+
+              <TabsContent value="nigerian-hub">
+                <UtilityPaymentHub />
               </TabsContent>
 
               <TabsContent value="history">
