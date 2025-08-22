@@ -127,6 +127,122 @@ export type Database = {
         }
         Relationships: []
       }
+      escrow_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          escrow_id: string
+          event_description: string | null
+          event_type: string
+          id: string
+          metadata: Json | null
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          escrow_id: string
+          event_description?: string | null
+          event_type: string
+          id?: string
+          metadata?: Json | null
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          escrow_id?: string
+          event_description?: string | null
+          event_type?: string
+          id?: string
+          metadata?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "escrow_events_escrow_id_fkey"
+            columns: ["escrow_id"]
+            isOneToOne: false
+            referencedRelation: "escrow_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      escrow_transactions: {
+        Row: {
+          admin_notes: string | null
+          amount: number
+          auto_release_date: string | null
+          created_at: string
+          currency: string | null
+          dispute_raised_at: string | null
+          dispute_reason: string | null
+          escrow_type: string
+          funded_at: string | null
+          id: string
+          order_id: string | null
+          payee_id: string
+          payer_id: string
+          payment_method: string | null
+          payment_reference: string | null
+          property_id: string | null
+          release_conditions: Json | null
+          released_at: string | null
+          service_booking_id: string | null
+          status: string
+          terms_conditions: string | null
+          transaction_reference: string
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          amount: number
+          auto_release_date?: string | null
+          created_at?: string
+          currency?: string | null
+          dispute_raised_at?: string | null
+          dispute_reason?: string | null
+          escrow_type: string
+          funded_at?: string | null
+          id?: string
+          order_id?: string | null
+          payee_id: string
+          payer_id: string
+          payment_method?: string | null
+          payment_reference?: string | null
+          property_id?: string | null
+          release_conditions?: Json | null
+          released_at?: string | null
+          service_booking_id?: string | null
+          status?: string
+          terms_conditions?: string | null
+          transaction_reference?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          amount?: number
+          auto_release_date?: string | null
+          created_at?: string
+          currency?: string | null
+          dispute_raised_at?: string | null
+          dispute_reason?: string | null
+          escrow_type?: string
+          funded_at?: string | null
+          id?: string
+          order_id?: string | null
+          payee_id?: string
+          payer_id?: string
+          payment_method?: string | null
+          payment_reference?: string | null
+          property_id?: string | null
+          release_conditions?: Json | null
+          released_at?: string | null
+          service_booking_id?: string | null
+          status?: string
+          terms_conditions?: string | null
+          transaction_reference?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       insurance_claims: {
         Row: {
           adjuster_notes: string | null
@@ -1090,6 +1206,39 @@ export type Database = {
           },
         ]
       }
+      property_views: {
+        Row: {
+          created_at: string
+          device_type: string | null
+          id: string
+          interaction_type: string
+          property_id: string
+          referrer_source: string | null
+          user_id: string | null
+          view_duration: number | null
+        }
+        Insert: {
+          created_at?: string
+          device_type?: string | null
+          id?: string
+          interaction_type: string
+          property_id: string
+          referrer_source?: string | null
+          user_id?: string | null
+          view_duration?: number | null
+        }
+        Update: {
+          created_at?: string
+          device_type?: string | null
+          id?: string
+          interaction_type?: string
+          property_id?: string
+          referrer_source?: string | null
+          user_id?: string | null
+          view_duration?: number | null
+        }
+        Relationships: []
+      }
       provider_earnings: {
         Row: {
           booking_id: string
@@ -1143,6 +1292,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      recommendation_results: {
+        Row: {
+          algorithm_version: string | null
+          confidence_score: number | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          property_id: string
+          ranking_position: number | null
+          recommendation_type: string
+          user_id: string
+        }
+        Insert: {
+          algorithm_version?: string | null
+          confidence_score?: number | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          property_id: string
+          ranking_position?: number | null
+          recommendation_type: string
+          user_id: string
+        }
+        Update: {
+          algorithm_version?: string | null
+          confidence_score?: number | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          property_id?: string
+          ranking_position?: number | null
+          recommendation_type?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       rent_payments: {
         Row: {
@@ -1626,6 +1811,102 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_preferences: {
+        Row: {
+          amenities: string[] | null
+          bathrooms: number | null
+          bedrooms: number | null
+          commute_preferences: Json | null
+          created_at: string
+          family_size: number | null
+          id: string
+          income_range: string | null
+          lifestyle_tags: string[] | null
+          max_price: number | null
+          min_price: number | null
+          preferred_locations: string[] | null
+          property_types: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amenities?: string[] | null
+          bathrooms?: number | null
+          bedrooms?: number | null
+          commute_preferences?: Json | null
+          created_at?: string
+          family_size?: number | null
+          id?: string
+          income_range?: string | null
+          lifestyle_tags?: string[] | null
+          max_price?: number | null
+          min_price?: number | null
+          preferred_locations?: string[] | null
+          property_types?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amenities?: string[] | null
+          bathrooms?: number | null
+          bedrooms?: number | null
+          commute_preferences?: Json | null
+          created_at?: string
+          family_size?: number | null
+          id?: string
+          income_range?: string | null
+          lifestyle_tags?: string[] | null
+          max_price?: number | null
+          min_price?: number | null
+          preferred_locations?: string[] | null
+          property_types?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_verifications: {
+        Row: {
+          created_at: string
+          document_urls: string[] | null
+          expires_at: string | null
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+          verification_data: Json | null
+          verification_type: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          document_urls?: string[] | null
+          expires_at?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          verification_data?: Json | null
+          verification_type: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          document_urls?: string[] | null
+          expires_at?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          verification_data?: Json | null
+          verification_type?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
       }
       utility_accounts: {
         Row: {
