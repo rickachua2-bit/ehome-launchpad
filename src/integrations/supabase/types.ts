@@ -1265,6 +1265,294 @@ export type Database = {
           },
         ]
       }
+      utility_accounts: {
+        Row: {
+          account_name: string | null
+          account_number: string
+          created_at: string
+          id: string
+          is_active: boolean | null
+          provider_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_name?: string | null
+          account_number: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          provider_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_name?: string | null
+          account_number?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          provider_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "utility_accounts_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "utility_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      utility_bills: {
+        Row: {
+          account_id: string
+          amount: number
+          bill_period_end: string | null
+          bill_period_start: string | null
+          bill_reference: string
+          created_at: string
+          due_date: string
+          id: string
+          provider_id: string
+          service_fee: number | null
+          status: string
+          total_amount: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          amount: number
+          bill_period_end?: string | null
+          bill_period_start?: string | null
+          bill_reference: string
+          created_at?: string
+          due_date: string
+          id?: string
+          provider_id: string
+          service_fee?: number | null
+          status?: string
+          total_amount: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          amount?: number
+          bill_period_end?: string | null
+          bill_period_start?: string | null
+          bill_reference?: string
+          created_at?: string
+          due_date?: string
+          id?: string
+          provider_id?: string
+          service_fee?: number | null
+          status?: string
+          total_amount?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "utility_bills_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "utility_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "utility_bills_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "utility_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      utility_payments: {
+        Row: {
+          account_id: string
+          amount: number
+          bill_id: string | null
+          created_at: string
+          id: string
+          payment_method: string
+          payment_reference: string
+          payment_status: string
+          provider_id: string
+          provider_response: Json | null
+          receipt_url: string | null
+          service_fee: number | null
+          total_amount: number
+          updated_at: string
+          user_id: string
+          wallet_transaction_id: string | null
+        }
+        Insert: {
+          account_id: string
+          amount: number
+          bill_id?: string | null
+          created_at?: string
+          id?: string
+          payment_method: string
+          payment_reference?: string
+          payment_status?: string
+          provider_id: string
+          provider_response?: Json | null
+          receipt_url?: string | null
+          service_fee?: number | null
+          total_amount: number
+          updated_at?: string
+          user_id: string
+          wallet_transaction_id?: string | null
+        }
+        Update: {
+          account_id?: string
+          amount?: number
+          bill_id?: string | null
+          created_at?: string
+          id?: string
+          payment_method?: string
+          payment_reference?: string
+          payment_status?: string
+          provider_id?: string
+          provider_response?: Json | null
+          receipt_url?: string | null
+          service_fee?: number | null
+          total_amount?: number
+          updated_at?: string
+          user_id?: string
+          wallet_transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "utility_payments_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "utility_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "utility_payments_bill_id_fkey"
+            columns: ["bill_id"]
+            isOneToOne: false
+            referencedRelation: "utility_bills"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "utility_payments_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "utility_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      utility_providers: {
+        Row: {
+          api_endpoint: string | null
+          api_key_required: boolean | null
+          category: string
+          created_at: string
+          id: string
+          is_active: boolean | null
+          logo_url: string | null
+          name: string
+          service_fee_percentage: number | null
+          updated_at: string
+        }
+        Insert: {
+          api_endpoint?: string | null
+          api_key_required?: boolean | null
+          category: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          name: string
+          service_fee_percentage?: number | null
+          updated_at?: string
+        }
+        Update: {
+          api_endpoint?: string | null
+          api_key_required?: boolean | null
+          category?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          name?: string
+          service_fee_percentage?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      utility_recurring_payments: {
+        Row: {
+          account_id: string
+          amount: number | null
+          auto_amount_detection: boolean | null
+          created_at: string
+          frequency: string
+          id: string
+          is_active: boolean | null
+          last_payment_date: string | null
+          next_payment_date: string | null
+          payment_method: string
+          provider_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          amount?: number | null
+          auto_amount_detection?: boolean | null
+          created_at?: string
+          frequency: string
+          id?: string
+          is_active?: boolean | null
+          last_payment_date?: string | null
+          next_payment_date?: string | null
+          payment_method: string
+          provider_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          amount?: number | null
+          auto_amount_detection?: boolean | null
+          created_at?: string
+          frequency?: string
+          id?: string
+          is_active?: boolean | null
+          last_payment_date?: string | null
+          next_payment_date?: string | null
+          payment_method?: string
+          provider_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "utility_recurring_payments_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "utility_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "utility_recurring_payments_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "utility_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vehicles: {
         Row: {
           base_price: number
