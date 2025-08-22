@@ -94,6 +94,16 @@ export const LogisticsBookingFlow = ({ selectedProvider, onClose }: LogisticsBoo
     { id: 'container_truck', name: 'Container Truck', icon: '🚛', capacity: '10000kg+' }
   ];
 
+  const fetchAvailableVehicles = async () => {
+    // Placeholder for fetching available vehicles from the database
+    // This will be connected to your Supabase tables when implemented
+    setAvailableVehicles([
+      { id: '1', vehicle_type: 'small_van', capacity_weight_kg: 500, base_price: 1000, price_per_km: 50, fuel_surcharge: 10 },
+      { id: '2', vehicle_type: 'medium_truck', capacity_weight_kg: 1500, base_price: 1500, price_per_km: 80, fuel_surcharge: 15 },
+      { id: '3', vehicle_type: 'large_truck', capacity_weight_kg: 3000, base_price: 2000, price_per_km: 120, fuel_surcharge: 20 }
+    ]);
+  };
+
   useEffect(() => {
     initializeMap();
     fetchAvailableVehicles();
