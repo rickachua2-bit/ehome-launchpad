@@ -17,6 +17,7 @@ import Movers from "./pages/Movers";
 import Services from "./pages/Services";
 import Utilities from "./pages/Utilities";
 import Insurance from "./pages/Insurance";
+import AdminDashboard from "./pages/AdminDashboard";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
@@ -51,6 +52,7 @@ const App = () => (
                   <Route path="/vendor-dashboard" element={<VendorDashboard />} />
                   <Route path="/utilities" element={<Utilities />} />
                   <Route path="/insurance" element={<Insurance />} />
+                  <Route path="/admin" element={<AdminDashboard />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
