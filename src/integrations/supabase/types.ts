@@ -56,6 +56,461 @@ export type Database = {
         }
         Relationships: []
       }
+      booking_tracking_events: {
+        Row: {
+          booking_id: string
+          created_at: string
+          event_description: string
+          event_type: string
+          id: string
+          location_lat: number | null
+          location_lng: number | null
+        }
+        Insert: {
+          booking_id: string
+          created_at?: string
+          event_description: string
+          event_type: string
+          id?: string
+          location_lat?: number | null
+          location_lng?: number | null
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          event_description?: string
+          event_type?: string
+          id?: string
+          location_lat?: number | null
+          location_lng?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_tracking_events_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cart_items: {
+        Row: {
+          created_at: string
+          id: string
+          product_id: string
+          quantity: number
+          selected_color: string | null
+          special_instructions: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          product_id: string
+          quantity?: number
+          selected_color?: string | null
+          special_instructions?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_id?: string
+          quantity?: number
+          selected_color?: string | null
+          special_instructions?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      logistics_bookings: {
+        Row: {
+          additional_fees: number | null
+          base_price: number
+          booking_reference: string
+          confirmed_at: string | null
+          created_at: string
+          customer_id: string
+          delivered_at: string | null
+          delivery_address: string
+          delivery_contact_name: string
+          delivery_contact_phone: string
+          delivery_latitude: number | null
+          delivery_longitude: number | null
+          distance_km: number
+          distance_price: number
+          driver_location_lat: number | null
+          driver_location_lng: number | null
+          driver_location_updated_at: string | null
+          driver_name: string | null
+          driver_phone: string | null
+          estimated_volume_cbm: number | null
+          estimated_weight_kg: number | null
+          fuel_surcharge: number | null
+          id: string
+          load_description: string | null
+          paid_at: string | null
+          payment_method: string | null
+          payment_reference: string | null
+          payment_status: string
+          pickup_address: string
+          pickup_contact_name: string
+          pickup_contact_phone: string
+          pickup_date: string
+          pickup_latitude: number | null
+          pickup_longitude: number | null
+          pickup_time: string
+          provider_id: string
+          special_instructions: string | null
+          started_at: string | null
+          status: string
+          total_amount: number
+          updated_at: string
+          vehicle_id: string
+        }
+        Insert: {
+          additional_fees?: number | null
+          base_price: number
+          booking_reference: string
+          confirmed_at?: string | null
+          created_at?: string
+          customer_id: string
+          delivered_at?: string | null
+          delivery_address: string
+          delivery_contact_name: string
+          delivery_contact_phone: string
+          delivery_latitude?: number | null
+          delivery_longitude?: number | null
+          distance_km: number
+          distance_price: number
+          driver_location_lat?: number | null
+          driver_location_lng?: number | null
+          driver_location_updated_at?: string | null
+          driver_name?: string | null
+          driver_phone?: string | null
+          estimated_volume_cbm?: number | null
+          estimated_weight_kg?: number | null
+          fuel_surcharge?: number | null
+          id?: string
+          load_description?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          pickup_address: string
+          pickup_contact_name: string
+          pickup_contact_phone: string
+          pickup_date: string
+          pickup_latitude?: number | null
+          pickup_longitude?: number | null
+          pickup_time: string
+          provider_id: string
+          special_instructions?: string | null
+          started_at?: string | null
+          status?: string
+          total_amount: number
+          updated_at?: string
+          vehicle_id: string
+        }
+        Update: {
+          additional_fees?: number | null
+          base_price?: number
+          booking_reference?: string
+          confirmed_at?: string | null
+          created_at?: string
+          customer_id?: string
+          delivered_at?: string | null
+          delivery_address?: string
+          delivery_contact_name?: string
+          delivery_contact_phone?: string
+          delivery_latitude?: number | null
+          delivery_longitude?: number | null
+          distance_km?: number
+          distance_price?: number
+          driver_location_lat?: number | null
+          driver_location_lng?: number | null
+          driver_location_updated_at?: string | null
+          driver_name?: string | null
+          driver_phone?: string | null
+          estimated_volume_cbm?: number | null
+          estimated_weight_kg?: number | null
+          fuel_surcharge?: number | null
+          id?: string
+          load_description?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          pickup_address?: string
+          pickup_contact_name?: string
+          pickup_contact_phone?: string
+          pickup_date?: string
+          pickup_latitude?: number | null
+          pickup_longitude?: number | null
+          pickup_time?: string
+          provider_id?: string
+          special_instructions?: string | null
+          started_at?: string | null
+          status?: string
+          total_amount?: number
+          updated_at?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "logistics_bookings_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "logistics_bookings_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      logistics_providers: {
+        Row: {
+          address: string
+          business_registration: string | null
+          company_name: string
+          contact_person: string
+          created_at: string
+          description: string | null
+          email: string
+          id: string
+          is_active: boolean | null
+          is_verified: boolean | null
+          logo_url: string | null
+          phone: string
+          rating: number | null
+          service_areas: string[] | null
+          subscription_expires_at: string | null
+          subscription_tier: string | null
+          total_completed_jobs: number | null
+          total_reviews: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address: string
+          business_registration?: string | null
+          company_name: string
+          contact_person: string
+          created_at?: string
+          description?: string | null
+          email: string
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          logo_url?: string | null
+          phone: string
+          rating?: number | null
+          service_areas?: string[] | null
+          subscription_expires_at?: string | null
+          subscription_tier?: string | null
+          total_completed_jobs?: number | null
+          total_reviews?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          business_registration?: string | null
+          company_name?: string
+          contact_person?: string
+          created_at?: string
+          description?: string | null
+          email?: string
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          logo_url?: string | null
+          phone?: string
+          rating?: number | null
+          service_areas?: string[] | null
+          subscription_expires_at?: string | null
+          subscription_tier?: string | null
+          total_completed_jobs?: number | null
+          total_reviews?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      logistics_reviews: {
+        Row: {
+          booking_id: string
+          created_at: string
+          customer_id: string
+          id: string
+          professionalism: number | null
+          provider_id: string
+          punctuality: number | null
+          rating: number
+          review_text: string | null
+          service_quality: number | null
+          value_for_money: number | null
+        }
+        Insert: {
+          booking_id: string
+          created_at?: string
+          customer_id: string
+          id?: string
+          professionalism?: number | null
+          provider_id: string
+          punctuality?: number | null
+          rating: number
+          review_text?: string | null
+          service_quality?: number | null
+          value_for_money?: number | null
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          customer_id?: string
+          id?: string
+          professionalism?: number | null
+          provider_id?: string
+          punctuality?: number | null
+          rating?: number
+          review_text?: string | null
+          service_quality?: number | null
+          value_for_money?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "logistics_reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "logistics_reviews_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          created_at: string
+          id: string
+          order_id: string
+          product_id: string
+          product_snapshot: Json | null
+          quantity: number
+          selected_color: string | null
+          total_price: number
+          unit_price: number
+          vendor_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          order_id: string
+          product_id: string
+          product_snapshot?: Json | null
+          quantity: number
+          selected_color?: string | null
+          total_price: number
+          unit_price: number
+          vendor_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_id?: string
+          product_id?: string
+          product_snapshot?: Json | null
+          quantity?: number
+          selected_color?: string | null
+          total_price?: number
+          unit_price?: number
+          vendor_id?: string
+        }
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          created_at: string
+          delivery_address: Json
+          delivery_date: string | null
+          delivery_fee: number | null
+          delivery_time_slot: string | null
+          discount_amount: number | null
+          final_amount: number
+          id: string
+          logistics_booking_id: string | null
+          order_number: string
+          order_status: string
+          payment_method: string | null
+          payment_reference: string | null
+          payment_status: string
+          special_instructions: string | null
+          tax_amount: number | null
+          total_amount: number
+          tracking_number: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          delivery_address: Json
+          delivery_date?: string | null
+          delivery_fee?: number | null
+          delivery_time_slot?: string | null
+          discount_amount?: number | null
+          final_amount: number
+          id?: string
+          logistics_booking_id?: string | null
+          order_number: string
+          order_status?: string
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          special_instructions?: string | null
+          tax_amount?: number | null
+          total_amount: number
+          tracking_number?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          delivery_address?: Json
+          delivery_date?: string | null
+          delivery_fee?: number | null
+          delivery_time_slot?: string | null
+          discount_amount?: number | null
+          final_amount?: number
+          id?: string
+          logistics_booking_id?: string | null
+          order_number?: string
+          order_status?: string
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          special_instructions?: string | null
+          tax_amount?: number | null
+          total_amount?: number
+          tracking_number?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       pay_to_own_tracking: {
         Row: {
           contract_end_date: string | null
@@ -174,6 +629,162 @@ export type Database = {
         }
         Relationships: []
       }
+      product_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean | null
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name?: string
+        }
+        Relationships: []
+      }
+      product_reviews: {
+        Row: {
+          created_at: string
+          delivery_rating: number | null
+          id: string
+          images: string[] | null
+          is_verified: boolean | null
+          order_item_id: string
+          product_id: string
+          quality_rating: number | null
+          rating: number
+          review_text: string | null
+          user_id: string
+          value_rating: number | null
+          vendor_id: string
+        }
+        Insert: {
+          created_at?: string
+          delivery_rating?: number | null
+          id?: string
+          images?: string[] | null
+          is_verified?: boolean | null
+          order_item_id: string
+          product_id: string
+          quality_rating?: number | null
+          rating: number
+          review_text?: string | null
+          user_id: string
+          value_rating?: number | null
+          vendor_id: string
+        }
+        Update: {
+          created_at?: string
+          delivery_rating?: number | null
+          id?: string
+          images?: string[] | null
+          is_verified?: boolean | null
+          order_item_id?: string
+          product_id?: string
+          quality_rating?: number | null
+          rating?: number
+          review_text?: string | null
+          user_id?: string
+          value_rating?: number | null
+          vendor_id?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          brand: string | null
+          category_id: string
+          color_options: string[] | null
+          created_at: string
+          description: string | null
+          dimensions_cm: string | null
+          discount_price: number | null
+          id: string
+          images: string[] | null
+          is_available: boolean | null
+          is_featured: boolean | null
+          material: string | null
+          min_order_quantity: number | null
+          name: string
+          price: number
+          rating: number | null
+          specifications: Json | null
+          stock_quantity: number | null
+          total_reviews: number | null
+          total_sold: number | null
+          updated_at: string
+          vendor_id: string
+          warranty_period: string | null
+          weight_kg: number | null
+        }
+        Insert: {
+          brand?: string | null
+          category_id: string
+          color_options?: string[] | null
+          created_at?: string
+          description?: string | null
+          dimensions_cm?: string | null
+          discount_price?: number | null
+          id?: string
+          images?: string[] | null
+          is_available?: boolean | null
+          is_featured?: boolean | null
+          material?: string | null
+          min_order_quantity?: number | null
+          name: string
+          price: number
+          rating?: number | null
+          specifications?: Json | null
+          stock_quantity?: number | null
+          total_reviews?: number | null
+          total_sold?: number | null
+          updated_at?: string
+          vendor_id: string
+          warranty_period?: string | null
+          weight_kg?: number | null
+        }
+        Update: {
+          brand?: string | null
+          category_id?: string
+          color_options?: string[] | null
+          created_at?: string
+          description?: string | null
+          dimensions_cm?: string | null
+          discount_price?: number | null
+          id?: string
+          images?: string[] | null
+          is_available?: boolean | null
+          is_featured?: boolean | null
+          material?: string | null
+          min_order_quantity?: number | null
+          name?: string
+          price?: number
+          rating?: number | null
+          specifications?: Json | null
+          stock_quantity?: number | null
+          total_reviews?: number | null
+          total_sold?: number | null
+          updated_at?: string
+          vendor_id?: string
+          warranty_period?: string | null
+          weight_kg?: number | null
+        }
+        Relationships: []
+      }
       properties: {
         Row: {
           agent_id: string | null
@@ -241,6 +852,60 @@ export type Database = {
             columns: ["agent_id"]
             isOneToOne: false
             referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      provider_earnings: {
+        Row: {
+          booking_id: string
+          commission_amount: number
+          commission_rate: number
+          created_at: string
+          gross_amount: number
+          id: string
+          net_amount: number
+          paid_at: string | null
+          provider_id: string
+          status: string
+        }
+        Insert: {
+          booking_id: string
+          commission_amount: number
+          commission_rate: number
+          created_at?: string
+          gross_amount: number
+          id?: string
+          net_amount: number
+          paid_at?: string | null
+          provider_id: string
+          status?: string
+        }
+        Update: {
+          booking_id?: string
+          commission_amount?: number
+          commission_rate?: number
+          created_at?: string
+          gross_amount?: number
+          id?: string
+          net_amount?: number
+          paid_at?: string | null
+          provider_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_earnings_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_earnings_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_providers"
             referencedColumns: ["id"]
           },
         ]
@@ -349,6 +1014,228 @@ export type Database = {
         }
         Relationships: []
       }
+      service_bookings: {
+        Row: {
+          booking_reference: string
+          booking_status: string
+          completed_at: string | null
+          created_at: string
+          customer_phone: string
+          deposit_amount: number | null
+          duration_hours: number
+          id: string
+          payment_method: string | null
+          payment_reference: string | null
+          payment_status: string
+          service_address: Json
+          service_date: string
+          service_id: string
+          service_time: string
+          special_requirements: string | null
+          started_at: string | null
+          total_amount: number
+          updated_at: string
+          user_id: string
+          vendor_id: string
+          vendor_notes: string | null
+        }
+        Insert: {
+          booking_reference: string
+          booking_status?: string
+          completed_at?: string | null
+          created_at?: string
+          customer_phone: string
+          deposit_amount?: number | null
+          duration_hours: number
+          id?: string
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          service_address: Json
+          service_date: string
+          service_id: string
+          service_time: string
+          special_requirements?: string | null
+          started_at?: string | null
+          total_amount: number
+          updated_at?: string
+          user_id: string
+          vendor_id: string
+          vendor_notes?: string | null
+        }
+        Update: {
+          booking_reference?: string
+          booking_status?: string
+          completed_at?: string | null
+          created_at?: string
+          customer_phone?: string
+          deposit_amount?: number | null
+          duration_hours?: number
+          id?: string
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          service_address?: Json
+          service_date?: string
+          service_id?: string
+          service_time?: string
+          special_requirements?: string | null
+          started_at?: string | null
+          total_amount?: number
+          updated_at?: string
+          user_id?: string
+          vendor_id?: string
+          vendor_notes?: string | null
+        }
+        Relationships: []
+      }
+      service_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          hourly_rate_range: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean | null
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          hourly_rate_range?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          hourly_rate_range?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name?: string
+        }
+        Relationships: []
+      }
+      service_reviews: {
+        Row: {
+          booking_id: string
+          created_at: string
+          id: string
+          images: string[] | null
+          is_verified: boolean | null
+          professionalism_rating: number | null
+          punctuality_rating: number | null
+          quality_rating: number | null
+          rating: number
+          review_text: string | null
+          service_id: string
+          user_id: string
+          value_rating: number | null
+          vendor_id: string
+        }
+        Insert: {
+          booking_id: string
+          created_at?: string
+          id?: string
+          images?: string[] | null
+          is_verified?: boolean | null
+          professionalism_rating?: number | null
+          punctuality_rating?: number | null
+          quality_rating?: number | null
+          rating: number
+          review_text?: string | null
+          service_id: string
+          user_id: string
+          value_rating?: number | null
+          vendor_id: string
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          id?: string
+          images?: string[] | null
+          is_verified?: boolean | null
+          professionalism_rating?: number | null
+          punctuality_rating?: number | null
+          quality_rating?: number | null
+          rating?: number
+          review_text?: string | null
+          service_id?: string
+          user_id?: string
+          value_rating?: number | null
+          vendor_id?: string
+        }
+        Relationships: []
+      }
+      services: {
+        Row: {
+          base_price: number
+          category_id: string
+          created_at: string
+          daily_rate: number | null
+          description: string | null
+          duration_hours: number | null
+          experience_years: number | null
+          hourly_rate: number | null
+          id: string
+          images: string[] | null
+          is_available: boolean | null
+          name: string
+          qualifications: string[] | null
+          rating: number | null
+          service_areas: string[] | null
+          total_bookings: number | null
+          total_reviews: number | null
+          updated_at: string
+          vendor_id: string
+        }
+        Insert: {
+          base_price: number
+          category_id: string
+          created_at?: string
+          daily_rate?: number | null
+          description?: string | null
+          duration_hours?: number | null
+          experience_years?: number | null
+          hourly_rate?: number | null
+          id?: string
+          images?: string[] | null
+          is_available?: boolean | null
+          name: string
+          qualifications?: string[] | null
+          rating?: number | null
+          service_areas?: string[] | null
+          total_bookings?: number | null
+          total_reviews?: number | null
+          updated_at?: string
+          vendor_id: string
+        }
+        Update: {
+          base_price?: number
+          category_id?: string
+          created_at?: string
+          daily_rate?: number | null
+          description?: string | null
+          duration_hours?: number | null
+          experience_years?: number | null
+          hourly_rate?: number | null
+          id?: string
+          images?: string[] | null
+          is_available?: boolean | null
+          name?: string
+          qualifications?: string[] | null
+          rating?: number | null
+          service_areas?: string[] | null
+          total_bookings?: number | null
+          total_reviews?: number | null
+          updated_at?: string
+          vendor_id?: string
+        }
+        Relationships: []
+      }
       user_favorites: {
         Row: {
           created_at: string
@@ -377,6 +1264,185 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      vehicles: {
+        Row: {
+          base_price: number
+          capacity_volume_cbm: number
+          capacity_weight_kg: number
+          created_at: string
+          features: string[] | null
+          fuel_surcharge: number | null
+          id: string
+          images: string[] | null
+          insurance_valid_until: string | null
+          is_available: boolean | null
+          license_plate: string
+          make_model: string
+          price_per_km: number
+          provider_id: string
+          updated_at: string
+          vehicle_type: string
+          year: number | null
+        }
+        Insert: {
+          base_price: number
+          capacity_volume_cbm: number
+          capacity_weight_kg: number
+          created_at?: string
+          features?: string[] | null
+          fuel_surcharge?: number | null
+          id?: string
+          images?: string[] | null
+          insurance_valid_until?: string | null
+          is_available?: boolean | null
+          license_plate: string
+          make_model: string
+          price_per_km: number
+          provider_id: string
+          updated_at?: string
+          vehicle_type: string
+          year?: number | null
+        }
+        Update: {
+          base_price?: number
+          capacity_volume_cbm?: number
+          capacity_weight_kg?: number
+          created_at?: string
+          features?: string[] | null
+          fuel_surcharge?: number | null
+          id?: string
+          images?: string[] | null
+          insurance_valid_until?: string | null
+          is_available?: boolean | null
+          license_plate?: string
+          make_model?: string
+          price_per_km?: number
+          provider_id?: string
+          updated_at?: string
+          vehicle_type?: string
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicles_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendor_earnings: {
+        Row: {
+          available_at: string | null
+          booking_id: string | null
+          commission_amount: number
+          commission_rate: number
+          created_at: string
+          gross_amount: number
+          id: string
+          net_amount: number
+          order_id: string | null
+          status: string
+          vendor_id: string
+          withdrawn_at: string | null
+        }
+        Insert: {
+          available_at?: string | null
+          booking_id?: string | null
+          commission_amount: number
+          commission_rate: number
+          created_at?: string
+          gross_amount: number
+          id?: string
+          net_amount: number
+          order_id?: string | null
+          status?: string
+          vendor_id: string
+          withdrawn_at?: string | null
+        }
+        Update: {
+          available_at?: string | null
+          booking_id?: string | null
+          commission_amount?: number
+          commission_rate?: number
+          created_at?: string
+          gross_amount?: number
+          id?: string
+          net_amount?: number
+          order_id?: string | null
+          status?: string
+          vendor_id?: string
+          withdrawn_at?: string | null
+        }
+        Relationships: []
+      }
+      vendors: {
+        Row: {
+          address: string
+          business_name: string
+          business_registration: string | null
+          business_type: string
+          commission_rate: number | null
+          contact_person: string
+          created_at: string
+          description: string | null
+          email: string
+          id: string
+          is_active: boolean | null
+          is_verified: boolean | null
+          logo_url: string | null
+          phone: string
+          rating: number | null
+          total_reviews: number | null
+          total_sales: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address: string
+          business_name: string
+          business_registration?: string | null
+          business_type: string
+          commission_rate?: number | null
+          contact_person: string
+          created_at?: string
+          description?: string | null
+          email: string
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          logo_url?: string | null
+          phone: string
+          rating?: number | null
+          total_reviews?: number | null
+          total_sales?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          business_name?: string
+          business_registration?: string | null
+          business_type?: string
+          commission_rate?: number | null
+          contact_person?: string
+          created_at?: string
+          description?: string | null
+          email?: string
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          logo_url?: string | null
+          phone?: string
+          rating?: number | null
+          total_reviews?: number | null
+          total_sales?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       wallet_transactions: {
         Row: {
@@ -501,7 +1567,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      calculate_logistics_pricing: {
+        Args: { distance_km: number; vehicle_id: string }
+        Returns: {
+          base_price: number
+          distance_price: number
+          fuel_surcharge: number
+          total_amount: number
+        }[]
+      }
+      generate_booking_reference: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_order_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_service_booking_reference: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
