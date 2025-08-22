@@ -4,22 +4,30 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useState } from 'react';
-import { Shield, Home, Key, Flame, Lock, Plus, FileText, AlertTriangle, Star } from 'lucide-react';
+import { Shield, Home, Key, Flame, Lock, Plus, FileText, AlertTriangle, Star, Settings } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 import { useInsurance, InsurancePlan } from '@/hooks/useInsurance';
 import { useClaims } from '@/hooks/useClaims';
 import { InsurancePlanCard } from '@/components/InsurancePlanCard';
 import { InsurancePurchaseFlow } from '@/components/InsurancePurchaseFlow';
 import { NigerianInsuranceMarketplace } from '@/components/NigerianInsuranceMarketplace';
+import { SecurityMarketplace } from '@/components/SecurityMarketplace';
+import { EnhancedClaimsPortal } from '@/components/EnhancedClaimsPortal';
+import { InsuranceAdminControls } from '@/components/InsuranceAdminControls';
 
 const Insurance = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedPlan, setSelectedPlan] = useState<InsurancePlan | null>(null);
   const [showPurchaseFlow, setShowPurchaseFlow] = useState(false);
   
+  const { user } = useAuth();
   const { providers, plans, userPolicies, loading, fetchPlans } = useInsurance();
   const { claims, getClaimStats } = useClaims();
 
   const claimStats = getClaimStats();
+
+  // Check if user is admin (you can implement your own admin check logic)
+  const isAdmin = user?.email?.includes('admin') || false;
 
   const categories = [
     {
@@ -177,7 +185,7 @@ const Insurance = () => {
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-6">
             <Tabs defaultValue="marketplace" className="w-full">
-              <TabsList className="grid w-full grid-cols-5">
+              <TabsList className="grid w-full grid-cols-6">
                 <TabsTrigger value="marketplace" className="flex items-center gap-2">
                   <Shield className="w-4 h-4" />
                   Marketplace
@@ -198,6 +206,12 @@ const Insurance = () => {
                   <Lock className="w-4 h-4" />
                   Security Store
                 </TabsTrigger>
+                {isAdmin && (
+                  <TabsTrigger value="admin" className="flex items-center gap-2">
+                    <Settings className="w-4 h-4" />
+                    Admin
+                  </TabsTrigger>
+                )}
               </TabsList>
 
               <TabsContent value="marketplace" className="space-y-6">
@@ -316,45 +330,18 @@ const Insurance = () => {
               </TabsContent>
 
               <TabsContent value="claims">
-                <Card className="card-elevated">
-                  <CardHeader>
-                    <CardTitle>Insurance Claims</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-center py-8">
-                      <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
-                      <h3 className="font-medium mb-2">Claims Portal</h3>
-                      <p className="text-muted-foreground mb-4">
-                        File and track your insurance claims
-                      </p>
-                      <Button>
-                        <Plus className="w-4 h-4 mr-2" />
-                        File New Claim
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                <EnhancedClaimsPortal />
               </TabsContent>
 
               <TabsContent value="security">
-                <Card className="card-elevated">
-                  <CardHeader>
-                    <CardTitle>Smart Security Marketplace</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-center py-8">
-                      <Lock className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
-                      <h3 className="font-medium mb-2">Security Products</h3>
-                      <p className="text-muted-foreground mb-4">
-                        Browse smart home security devices and equipment
-                      </p>
-                      <Button>
-                        Browse Security Products
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                <SecurityMarketplace />
               </TabsContent>
+
+              {isAdmin && (
+                <TabsContent value="admin">
+                  <InsuranceAdminControls />
+                </TabsContent>
+              )}
             </Tabs>
           </div>
         </div>
