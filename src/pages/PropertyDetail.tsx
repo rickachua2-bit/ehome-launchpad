@@ -26,6 +26,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+// Fix for Cube import cache issue - force rebuild
+
 const PropertyDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
