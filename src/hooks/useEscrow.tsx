@@ -87,7 +87,7 @@ export function useEscrow() {
 
       if (error) throw error;
 
-      setTransactions(data || []);
+      setTransactions((data as EscrowTransaction[]) || []);
 
       // Load events for each transaction
       if (data && data.length > 0) {
@@ -117,7 +117,7 @@ export function useEscrow() {
         if (!eventsByTransaction[event.escrow_id]) {
           eventsByTransaction[event.escrow_id] = [];
         }
-        eventsByTransaction[event.escrow_id].push(event);
+        eventsByTransaction[event.escrow_id].push(event as EscrowEvent);
       });
 
       setEvents(eventsByTransaction);

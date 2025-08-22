@@ -44,7 +44,7 @@ export function useVerifications() {
 
       if (error) throw error;
 
-      setVerifications(data || []);
+      setVerifications((data as UserVerification[]) || []);
     } catch (err) {
       console.error('Error loading verifications:', err);
       setError(err instanceof Error ? err.message : 'Failed to load verifications');

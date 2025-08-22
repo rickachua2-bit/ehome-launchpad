@@ -62,7 +62,7 @@ export function useRecommendations() {
         throw prefError;
       }
 
-      setUserPreferences(preferences);
+      setUserPreferences(preferences as UserPreferences);
 
       // Load cached recommendations
       await loadRecommendations(user.id);
@@ -207,7 +207,7 @@ export function useRecommendations() {
 
       if (error) throw error;
 
-      setUserPreferences(data);
+      setUserPreferences(data as UserPreferences);
 
       // Regenerate recommendations with new preferences
       await generateRecommendations(user.id);

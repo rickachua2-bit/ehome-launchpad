@@ -220,7 +220,6 @@ export function AIRecommendations({
             <div key={property.id} className="relative">
               <PropertyCard 
                 property={property}
-                onPropertyClick={() => handlePropertyClick(property.id)}
               />
               {property.confidence_score && property.confidence_score > 0.8 && (
                 <Badge 
