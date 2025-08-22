@@ -18,6 +18,8 @@ import Insurance from "./pages/Insurance";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import { HomeServices } from "./pages/HomeServices";
+import { VendorDashboard } from "./pages/VendorDashboard";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +41,8 @@ const App = () => (
               <Route path="/payments" element={<Payments />} />
               <Route path="/movers" element={<Movers />} />
               <Route path="/services" element={<Services />} />
+              <Route path="/home-services" element={<HomeServices />} />
+              <Route path="/vendor-dashboard" element={<VendorDashboard />} />
               <Route path="/utilities" element={<Utilities />} />
               <Route path="/insurance" element={<Insurance />} />
               <Route path="/about" element={<About />} />

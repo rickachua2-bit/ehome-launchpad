@@ -9,7 +9,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { ProductCard } from '@/components/ProductCard';
 import { ServiceCard } from '@/components/ServiceCard';
 import { CartSidebar } from '@/components/CartSidebar';
-import { useHomeServices } from '@/hooks/useHomeServices';
+import { CheckoutFlow } from '@/components/CheckoutFlow';
+import { ServiceBookingForm } from '@/components/ServiceBookingForm';
+import { useHomeServices, Service } from '@/hooks/useHomeServices';
 
 export const HomeServices = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -17,6 +19,8 @@ export const HomeServices = () => {
   const [selectedServiceCategory, setSelectedServiceCategory] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [activeTab, setActiveTab] = useState('products');
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
 
   const {
     products,
@@ -65,7 +69,7 @@ export const HomeServices = () => {
                 Discover quality furniture, appliances, and professional home services
               </p>
             </div>
-            <CartSidebar />
+            <CartSidebar onCheckout={() => setShowCheckout(true)} />
           </div>
 
           {/* Search and Filters */}
@@ -325,8 +329,7 @@ export const HomeServices = () => {
                     key={service.id}
                     service={service}
                     onBookService={(service) => {
-                      // Navigate to booking form
-                      console.log('Book service:', service);
+                      setSelectedService(service);
                     }}
                     onViewProfile={(service) => {
                       // Navigate to provider profile
@@ -350,6 +353,27 @@ export const HomeServices = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Checkout Flow Modal */}
+      {showCheckout && (
+        <CheckoutFlow
+          onClose={() => setShowCheckout(false)}
+          onSuccess={() => {
+            console.log('Order placed successfully');
+          }}
+        />
+      )}
+
+      {/* Service Booking Modal */}
+      {selectedService && (
+        <ServiceBookingForm
+          service={selectedService}
+          onClose={() => setSelectedService(null)}
+          onSuccess={() => {
+            console.log('Service booked successfully');
+          }}
+        />
+      )}
     </div>
   );
 };
