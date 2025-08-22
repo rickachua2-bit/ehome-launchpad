@@ -26,8 +26,9 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import { HomeServices } from "./pages/HomeServices";
-import Auth from "./pages/Auth";
-import ProtectedRoute from "./components/ProtectedRoute";
+                        import LogisticsMarketplace from "./pages/LogisticsMarketplace";
+import LogisticsTracker from "./pages/LogisticsTracker";
+import LogisticsProviderDashboard from "./pages/LogisticsProviderDashboard";
 
 const queryClient = new QueryClient();
 
@@ -86,6 +87,13 @@ const App = () => (
                         <Route path="/home-services" element={<HomeServices />} />
                         <Route path="/utilities" element={<Utilities />} />
                         <Route path="/insurance" element={<Insurance />} />
+                        <Route path="/logistics-marketplace" element={<LogisticsMarketplace />} />
+                        <Route path="/logistics-tracker" element={<LogisticsTracker />} />
+                        <Route path="/logistics-dashboard" element={
+                          <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
+                            <LogisticsProviderDashboard />
+                          </ProtectedRoute>
+                        } />
                         <Route path="/about" element={<About />} />
                         <Route path="/contact" element={<Contact />} />
                         
