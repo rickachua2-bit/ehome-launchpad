@@ -11,19 +11,34 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { useWallet } from '@/hooks/useWallet';
+import { useAuth } from '@/hooks/useAuth';
 import { Bell, Plus, Wallet, ChevronDown, LogOut, Settings, User } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 
 export const DashboardHeader = () => {
   const { wallet } = useWallet();
+  const { user, profile, signOut } = useAuth();
   const [notifications] = useState(3); // Mock notification count
 
-  // Mock user data - in real app, this would come from auth context
-  const user = {
-    name: "John Doe",
-    email: "john@example.com",
-    avatar: null,
-    initials: "JD"
+  const handleSignOut = async () => {
+    await signOut();
+  };
+
+  const getUserInitials = () => {
+    if (profile?.full_name) {
+      return profile.full_name
+        .split(' ')
+        .map(name => name[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+    }
+    return user?.email?.[0]?.toUpperCase() || 'U';
+  };
+
+  const getRoleDisplay = () => {
+    if (!profile?.role) return 'User';
+    return profile.role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
   return (
@@ -34,7 +49,7 @@ export const DashboardHeader = () => {
           <SidebarTrigger className="md:hidden" />
           <div className="hidden md:block">
             <h1 className="text-xl font-semibold">Dashboard</h1>
-            <p className="text-sm text-muted-foreground">Welcome back, {user.name}</p>
+            <p className="text-sm text-muted-foreground">Welcome back, {profile?.full_name || 'User'}</p>
           </div>
         </div>
 
@@ -73,14 +88,14 @@ export const DashboardHeader = () => {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="flex items-center gap-2 h-10">
                 <Avatar className="w-8 h-8">
-                  <AvatarImage src={user.avatar || undefined} />
+                  <AvatarImage src={profile?.avatar_url || undefined} />
                   <AvatarFallback className="bg-primary/10 text-primary font-medium">
-                    {user.initials}
+                    {getUserInitials()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="hidden md:block text-left">
-                  <p className="text-sm font-medium">{user.name}</p>
-                  <p className="text-xs text-muted-foreground">Renter</p>
+                  <p className="text-sm font-medium">{profile?.full_name || 'User'}</p>
+                  <p className="text-xs text-muted-foreground">{getRoleDisplay()}</p>
                 </div>
                 <ChevronDown className="w-4 h-4 ml-1" />
               </Button>
@@ -88,8 +103,8 @@ export const DashboardHeader = () => {
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel>
                 <div>
-                  <p className="font-medium">{user.name}</p>
-                  <p className="text-xs text-muted-foreground">{user.email}</p>
+                  <p className="font-medium">{profile?.full_name || 'User'}</p>
+                  <p className="text-xs text-muted-foreground">{user?.email}</p>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -106,7 +121,7 @@ export const DashboardHeader = () => {
                 Settings
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-red-600">
+              <DropdownMenuItem className="text-red-600" onClick={handleSignOut}>
                 <LogOut className="w-4 h-4 mr-2" />
                 Sign Out
               </DropdownMenuItem>
