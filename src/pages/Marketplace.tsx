@@ -1,8 +1,11 @@
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Home, Search, Filter, MapPin } from 'lucide-react';
 
 const Marketplace = () => {
+  const navigate = useNavigate();
+
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -55,12 +58,19 @@ const Marketplace = () => {
         </div>
 
         <div className="text-center">
-          <Button className="btn-primary mr-4">
-            Start Browsing Properties
-          </Button>
-          <Button variant="outline" className="btn-outline-primary">
-            Schedule a Tour
-          </Button>
+            <Button 
+              className="btn-primary mr-4"
+              onClick={() => navigate('/marketplace/listings')}
+            >
+              Start Browsing Properties
+            </Button>
+            <Button 
+              variant="outline" 
+              className="btn-outline-primary"
+              onClick={() => navigate('/marketplace/favorites')}
+            >
+              View Favorites
+            </Button>
         </div>
       </div>
     </div>

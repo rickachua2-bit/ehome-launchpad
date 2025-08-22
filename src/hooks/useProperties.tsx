@@ -1,0 +1,157 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+
+export interface Property {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  property_type: string;
+  availability: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  size_sqft?: number;
+  location: string;
+  latitude?: number;
+  longitude?: number;
+  images: string[];
+  amenities: string[];
+  is_verified: boolean;
+  agent_id?: string;
+  created_at: string;
+  updated_at: string;
+  agents?: {
+    id: string;
+    name: string;
+    email: string;
+    phone?: string;
+    profile_image?: string;
+    bio?: string;
+    is_verified: boolean;
+    rating: number;
+    total_reviews: number;
+  };
+}
+
+export interface PropertyFilters {
+  location?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  propertyType?: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  availability?: string;
+}
+
+export const useProperties = (filters?: PropertyFilters) => {
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchProperties();
+  }, [filters]);
+
+  const fetchProperties = async () => {
+    try {
+      setLoading(true);
+      let query = supabase
+        .from('properties')
+        .select(`
+          *,
+          agents (
+            id,
+            name,
+            email,
+            phone,
+            profile_image,
+            bio,
+            is_verified,
+            rating,
+            total_reviews
+          )
+        `);
+
+      // Apply filters
+      if (filters) {
+        if (filters.location) {
+          query = query.ilike('location', `%${filters.location}%`);
+        }
+        if (filters.minPrice) {
+          query = query.gte('price', filters.minPrice);
+        }
+        if (filters.maxPrice) {
+          query = query.lte('price', filters.maxPrice);
+        }
+        if (filters.propertyType) {
+          query = query.eq('property_type', filters.propertyType);
+        }
+        if (filters.bedrooms) {
+          query = query.eq('bedrooms', filters.bedrooms);
+        }
+        if (filters.bathrooms) {
+          query = query.eq('bathrooms', filters.bathrooms);
+        }
+        if (filters.availability) {
+          query = query.eq('availability', filters.availability);
+        }
+      }
+
+      const { data, error } = await query.order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setProperties(data || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { properties, loading, error, refetch: fetchProperties };
+};
+
+export const useProperty = (id: string) => {
+  const [property, setProperty] = useState<Property | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (id) {
+      fetchProperty();
+    }
+  }, [id]);
+
+  const fetchProperty = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('properties')
+        .select(`
+          *,
+          agents (
+            id,
+            name,
+            email,
+            phone,
+            profile_image,
+            bio,
+            is_verified,
+            rating,
+            total_reviews
+          )
+        `)
+        .eq('id', id)
+        .single();
+
+      if (error) throw error;
+      setProperty(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { property, loading, error, refetch: fetchProperty };
+};

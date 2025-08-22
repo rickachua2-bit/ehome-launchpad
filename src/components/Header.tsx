@@ -10,6 +10,8 @@ const Header = () => {
   const navigation = [
     { name: 'Home', href: '/' },
     { name: 'Marketplace', href: '/marketplace' },
+    { name: 'Browse Properties', href: '/marketplace/listings' },
+    { name: 'Favorites', href: '/marketplace/favorites' },
     { name: 'Payments', href: '/payments' },
     { name: 'Movers', href: '/movers' },
     { name: 'Services', href: '/services' },

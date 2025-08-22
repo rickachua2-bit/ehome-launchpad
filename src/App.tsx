@@ -7,6 +7,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Homepage from "./pages/Homepage";
 import Marketplace from "./pages/Marketplace";
+import MarketplaceListings from "./pages/MarketplaceListings";
+import PropertyDetail from "./pages/PropertyDetail";
+import UserFavorites from "./pages/UserFavorites";
 import Payments from "./pages/Payments";
 import Movers from "./pages/Movers";
 import Services from "./pages/Services";
@@ -30,6 +33,9 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Homepage />} />
               <Route path="/marketplace" element={<Marketplace />} />
+              <Route path="/marketplace/listings" element={<MarketplaceListings />} />
+              <Route path="/marketplace/favorites" element={<UserFavorites />} />
+              <Route path="/marketplace/:id" element={<PropertyDetail />} />
               <Route path="/payments" element={<Payments />} />
               <Route path="/movers" element={<Movers />} />
               <Route path="/services" element={<Services />} />
