@@ -127,6 +127,240 @@ export type Database = {
         }
         Relationships: []
       }
+      insurance_claims: {
+        Row: {
+          adjuster_notes: string | null
+          claim_amount: number | null
+          claim_number: string
+          created_at: string
+          documents_urls: string[] | null
+          evidence_urls: string[] | null
+          id: string
+          incident_date: string
+          incident_description: string
+          incident_type: string
+          policy_id: string
+          reviewed_at: string | null
+          settled_at: string | null
+          settlement_amount: number | null
+          status: string
+          submitted_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          adjuster_notes?: string | null
+          claim_amount?: number | null
+          claim_number?: string
+          created_at?: string
+          documents_urls?: string[] | null
+          evidence_urls?: string[] | null
+          id?: string
+          incident_date: string
+          incident_description: string
+          incident_type: string
+          policy_id: string
+          reviewed_at?: string | null
+          settled_at?: string | null
+          settlement_amount?: number | null
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          adjuster_notes?: string | null
+          claim_amount?: number | null
+          claim_number?: string
+          created_at?: string
+          documents_urls?: string[] | null
+          evidence_urls?: string[] | null
+          id?: string
+          incident_date?: string
+          incident_description?: string
+          incident_type?: string
+          policy_id?: string
+          reviewed_at?: string | null
+          settled_at?: string | null
+          settlement_amount?: number | null
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "insurance_claims_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "user_insurance_policies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      insurance_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          payment_method: string
+          payment_period_end: string | null
+          payment_period_start: string | null
+          payment_reference: string
+          payment_status: string
+          policy_id: string
+          updated_at: string
+          user_id: string
+          wallet_transaction_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          payment_method: string
+          payment_period_end?: string | null
+          payment_period_start?: string | null
+          payment_reference?: string
+          payment_status?: string
+          policy_id: string
+          updated_at?: string
+          user_id: string
+          wallet_transaction_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          payment_method?: string
+          payment_period_end?: string | null
+          payment_period_start?: string | null
+          payment_reference?: string
+          payment_status?: string
+          policy_id?: string
+          updated_at?: string
+          user_id?: string
+          wallet_transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "insurance_payments_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "user_insurance_policies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      insurance_plans: {
+        Row: {
+          base_premium: number
+          category: string
+          coverage_details: Json | null
+          created_at: string
+          deductible_amount: number | null
+          description: string | null
+          exclusions: string[] | null
+          id: string
+          is_active: boolean | null
+          max_coverage_amount: number | null
+          name: string
+          premium_type: string | null
+          provider_id: string
+          updated_at: string
+        }
+        Insert: {
+          base_premium: number
+          category: string
+          coverage_details?: Json | null
+          created_at?: string
+          deductible_amount?: number | null
+          description?: string | null
+          exclusions?: string[] | null
+          id?: string
+          is_active?: boolean | null
+          max_coverage_amount?: number | null
+          name: string
+          premium_type?: string | null
+          provider_id: string
+          updated_at?: string
+        }
+        Update: {
+          base_premium?: number
+          category?: string
+          coverage_details?: Json | null
+          created_at?: string
+          deductible_amount?: number | null
+          description?: string | null
+          exclusions?: string[] | null
+          id?: string
+          is_active?: boolean | null
+          max_coverage_amount?: number | null
+          name?: string
+          premium_type?: string | null
+          provider_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "insurance_plans_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      insurance_providers: {
+        Row: {
+          contact_email: string | null
+          contact_phone: string | null
+          created_at: string
+          description: string | null
+          established_year: number | null
+          id: string
+          is_active: boolean | null
+          is_verified: boolean | null
+          license_number: string | null
+          logo_url: string | null
+          name: string
+          rating: number | null
+          total_policies: number | null
+          updated_at: string
+        }
+        Insert: {
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          description?: string | null
+          established_year?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          license_number?: string | null
+          logo_url?: string | null
+          name: string
+          rating?: number | null
+          total_policies?: number | null
+          updated_at?: string
+        }
+        Update: {
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          description?: string | null
+          established_year?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          license_number?: string | null
+          logo_url?: string | null
+          name?: string
+          rating?: number | null
+          total_policies?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       logistics_bookings: {
         Row: {
           additional_fees: number | null
@@ -1014,6 +1248,50 @@ export type Database = {
         }
         Relationships: []
       }
+      security_vendors: {
+        Row: {
+          certifications: string[] | null
+          created_at: string
+          id: string
+          installation_service: boolean | null
+          service_areas: string[] | null
+          specialization: string[] | null
+          updated_at: string
+          vendor_id: string
+          warranty_period: string | null
+        }
+        Insert: {
+          certifications?: string[] | null
+          created_at?: string
+          id?: string
+          installation_service?: boolean | null
+          service_areas?: string[] | null
+          specialization?: string[] | null
+          updated_at?: string
+          vendor_id: string
+          warranty_period?: string | null
+        }
+        Update: {
+          certifications?: string[] | null
+          created_at?: string
+          id?: string
+          installation_service?: boolean | null
+          service_areas?: string[] | null
+          specialization?: string[] | null
+          updated_at?: string
+          vendor_id?: string
+          warranty_period?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "security_vendors_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_bookings: {
         Row: {
           booking_reference: string
@@ -1261,6 +1539,90 @@ export type Database = {
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_insurance_policies: {
+        Row: {
+          auto_renewal: boolean | null
+          coverage_amount: number
+          created_at: string
+          deductible_amount: number
+          id: string
+          payment_frequency: string | null
+          plan_id: string
+          policy_document_url: string | null
+          policy_end_date: string
+          policy_number: string
+          policy_start_date: string
+          premium_amount: number
+          property_address: string
+          property_size_sqft: number | null
+          property_type: string
+          property_value: number | null
+          provider_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          auto_renewal?: boolean | null
+          coverage_amount: number
+          created_at?: string
+          deductible_amount: number
+          id?: string
+          payment_frequency?: string | null
+          plan_id: string
+          policy_document_url?: string | null
+          policy_end_date: string
+          policy_number?: string
+          policy_start_date: string
+          premium_amount: number
+          property_address: string
+          property_size_sqft?: number | null
+          property_type: string
+          property_value?: number | null
+          provider_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auto_renewal?: boolean | null
+          coverage_amount?: number
+          created_at?: string
+          deductible_amount?: number
+          id?: string
+          payment_frequency?: string | null
+          plan_id?: string
+          policy_document_url?: string | null
+          policy_end_date?: string
+          policy_number?: string
+          policy_start_date?: string
+          premium_amount?: number
+          property_address?: string
+          property_size_sqft?: number | null
+          property_type?: string
+          property_value?: number | null
+          provider_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_insurance_policies_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_insurance_policies_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_providers"
             referencedColumns: ["id"]
           },
         ]
