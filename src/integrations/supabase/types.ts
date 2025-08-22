@@ -1042,6 +1042,128 @@ export type Database = {
           },
         ]
       }
+      nigerian_insurance_plans: {
+        Row: {
+          base_premium: number
+          category: string
+          coverage_details: Json | null
+          coverage_type: string
+          created_at: string
+          deductible_amount: number | null
+          description: string | null
+          exclusions: string[] | null
+          id: string
+          is_active: boolean | null
+          max_coverage_amount: number | null
+          maximum_age: number | null
+          minimum_age: number | null
+          name: string
+          premium_type: string | null
+          provider_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          base_premium: number
+          category: string
+          coverage_details?: Json | null
+          coverage_type: string
+          created_at?: string
+          deductible_amount?: number | null
+          description?: string | null
+          exclusions?: string[] | null
+          id?: string
+          is_active?: boolean | null
+          max_coverage_amount?: number | null
+          maximum_age?: number | null
+          minimum_age?: number | null
+          name: string
+          premium_type?: string | null
+          provider_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          base_premium?: number
+          category?: string
+          coverage_details?: Json | null
+          coverage_type?: string
+          created_at?: string
+          deductible_amount?: number | null
+          description?: string | null
+          exclusions?: string[] | null
+          id?: string
+          is_active?: boolean | null
+          max_coverage_amount?: number | null
+          maximum_age?: number | null
+          minimum_age?: number | null
+          name?: string
+          premium_type?: string | null
+          provider_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nigerian_insurance_plans_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "nigerian_insurance_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nigerian_insurance_providers: {
+        Row: {
+          contact_email: string | null
+          contact_phone: string | null
+          created_at: string
+          description: string | null
+          established_year: number | null
+          id: string
+          is_active: boolean | null
+          is_verified: boolean | null
+          license_number: string | null
+          logo_url: string | null
+          name: string
+          rating: number | null
+          total_policies: number | null
+          updated_at: string
+          website_url: string | null
+        }
+        Insert: {
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          description?: string | null
+          established_year?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          license_number?: string | null
+          logo_url?: string | null
+          name: string
+          rating?: number | null
+          total_policies?: number | null
+          updated_at?: string
+          website_url?: string | null
+        }
+        Update: {
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          description?: string | null
+          established_year?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          license_number?: string | null
+          logo_url?: string | null
+          name?: string
+          rating?: number | null
+          total_policies?: number | null
+          updated_at?: string
+          website_url?: string | null
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
@@ -1478,6 +1600,7 @@ export type Database = {
           id: string
           images: string[] | null
           is_verified: boolean | null
+          last_verified_at: string | null
           latitude: number | null
           location: string
           longitude: number | null
@@ -1486,6 +1609,8 @@ export type Database = {
           size_sqft: number | null
           title: string
           updated_at: string
+          verification_id: string | null
+          verification_score: number | null
         }
         Insert: {
           agent_id?: string | null
@@ -1498,6 +1623,7 @@ export type Database = {
           id?: string
           images?: string[] | null
           is_verified?: boolean | null
+          last_verified_at?: string | null
           latitude?: number | null
           location: string
           longitude?: number | null
@@ -1506,6 +1632,8 @@ export type Database = {
           size_sqft?: number | null
           title: string
           updated_at?: string
+          verification_id?: string | null
+          verification_score?: number | null
         }
         Update: {
           agent_id?: string | null
@@ -1518,6 +1646,7 @@ export type Database = {
           id?: string
           images?: string[] | null
           is_verified?: boolean | null
+          last_verified_at?: string | null
           latitude?: number | null
           location?: string
           longitude?: number | null
@@ -1526,6 +1655,8 @@ export type Database = {
           size_sqft?: number | null
           title?: string
           updated_at?: string
+          verification_id?: string | null
+          verification_score?: number | null
         }
         Relationships: [
           {
@@ -1533,6 +1664,59 @@ export type Database = {
             columns: ["agent_id"]
             isOneToOne: false
             referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_verifications: {
+        Row: {
+          certificate_of_occupancy: string | null
+          created_at: string
+          id: string
+          owner_name: string
+          property_address: string
+          property_id: string | null
+          status: string
+          survey_plan_number: string | null
+          updated_at: string
+          user_id: string | null
+          verification_results: Json | null
+          verification_type: string
+        }
+        Insert: {
+          certificate_of_occupancy?: string | null
+          created_at?: string
+          id: string
+          owner_name: string
+          property_address: string
+          property_id?: string | null
+          status?: string
+          survey_plan_number?: string | null
+          updated_at?: string
+          user_id?: string | null
+          verification_results?: Json | null
+          verification_type: string
+        }
+        Update: {
+          certificate_of_occupancy?: string | null
+          created_at?: string
+          id?: string
+          owner_name?: string
+          property_address?: string
+          property_id?: string | null
+          status?: string
+          survey_plan_number?: string | null
+          updated_at?: string
+          user_id?: string | null
+          verification_results?: Json | null
+          verification_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_verifications_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
             referencedColumns: ["id"]
           },
         ]
@@ -2526,6 +2710,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      utility_service_providers: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          is_active: boolean | null
+          logo_url: string | null
+          maximum_amount: number | null
+          minimum_amount: number | null
+          name: string
+          provider_type: string
+          service_id: string
+          supports_lookup: boolean | null
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          maximum_amount?: number | null
+          minimum_amount?: number | null
+          name: string
+          provider_type: string
+          service_id: string
+          supports_lookup?: boolean | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          maximum_amount?: number | null
+          minimum_amount?: number | null
+          name?: string
+          provider_type?: string
+          service_id?: string
+          supports_lookup?: boolean | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       vehicles: {
         Row: {

@@ -23,6 +23,7 @@ import { PayToOwnTracker } from '@/components/PayToOwnTracker';
 import { useRentPayments } from '@/hooks/useRentPayments';
 import { useWallet } from '@/hooks/useWallet';
 import { useToast } from '@/hooks/use-toast';
+import { RentPaymentGateway } from '@/components/RentPaymentGateway';
 import { NigerianPaymentGateway } from '@/components/NigerianPaymentGateway';
 import { LogisticsBookingWidget } from '@/components/LogisticsBookingWidget';
 
@@ -117,16 +118,7 @@ const Payments = () => {
               </TabsList>
 
               <TabsContent value="rent-payments">
-                <Card className="card-elevated">
-                  <CardHeader>
-                    <CardTitle>Rent Payments</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-center py-8 text-muted-foreground">
-                      Rent payment management coming soon
-                    </div>
-                  </CardContent>
-                </Card>
+                <RentPaymentGateway />
               </TabsContent>
 
               <TabsContent value="pay-to-own">
