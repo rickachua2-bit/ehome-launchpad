@@ -14,7 +14,193 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      agents: {
+        Row: {
+          bio: string | null
+          created_at: string
+          email: string
+          id: string
+          is_verified: boolean | null
+          name: string
+          phone: string | null
+          profile_image: string | null
+          rating: number | null
+          total_reviews: number | null
+          updated_at: string
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          is_verified?: boolean | null
+          name: string
+          phone?: string | null
+          profile_image?: string | null
+          rating?: number | null
+          total_reviews?: number | null
+          updated_at?: string
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          is_verified?: boolean | null
+          name?: string
+          phone?: string | null
+          profile_image?: string | null
+          rating?: number | null
+          total_reviews?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      properties: {
+        Row: {
+          agent_id: string | null
+          amenities: string[] | null
+          availability: string
+          bathrooms: number | null
+          bedrooms: number | null
+          created_at: string
+          description: string | null
+          id: string
+          images: string[] | null
+          is_verified: boolean | null
+          latitude: number | null
+          location: string
+          longitude: number | null
+          price: number
+          property_type: string
+          size_sqft: number | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          agent_id?: string | null
+          amenities?: string[] | null
+          availability: string
+          bathrooms?: number | null
+          bedrooms?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          images?: string[] | null
+          is_verified?: boolean | null
+          latitude?: number | null
+          location: string
+          longitude?: number | null
+          price: number
+          property_type: string
+          size_sqft?: number | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string | null
+          amenities?: string[] | null
+          availability?: string
+          bathrooms?: number | null
+          bedrooms?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          images?: string[] | null
+          is_verified?: boolean | null
+          latitude?: number | null
+          location?: string
+          longitude?: number | null
+          price?: number
+          property_type?: string
+          size_sqft?: number | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_properties_agent"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_searches: {
+        Row: {
+          availability: string | null
+          bathrooms: number | null
+          bedrooms: number | null
+          created_at: string
+          id: string
+          location: string | null
+          max_price: number | null
+          min_price: number | null
+          name: string
+          property_type: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          availability?: string | null
+          bathrooms?: number | null
+          bedrooms?: number | null
+          created_at?: string
+          id?: string
+          location?: string | null
+          max_price?: number | null
+          min_price?: number | null
+          name: string
+          property_type?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          availability?: string | null
+          bathrooms?: number | null
+          bedrooms?: number | null
+          created_at?: string
+          id?: string
+          location?: string | null
+          max_price?: number | null
+          min_price?: number | null
+          name?: string
+          property_type?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_favorites: {
+        Row: {
+          created_at: string
+          id: string
+          property_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          property_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          property_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_favorites_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
