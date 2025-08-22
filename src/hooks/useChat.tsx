@@ -17,9 +17,27 @@ interface Conversation {
   is_active: boolean;
   created_at: string;
   updated_at: string;
-  other_participant?: any;
-  last_message?: Message;
-  property?: any;
+  other_participant?: {
+    id: string;
+    email: string;
+    display_name?: string;
+    avatar_url?: string;
+    is_confirmed?: boolean;
+  };
+  last_message?: {
+    id: string;
+    content: string;
+    message_type: string;
+    created_at: string;
+    sender_id: string;
+  };
+  property?: {
+    id: string;
+    title: string;
+    images: string[];
+    price: number;
+    location: string;
+  };
 }
 
 interface Message {
@@ -28,7 +46,7 @@ interface Message {
   sender_id: string;
   message_type: 'text' | 'file' | 'property_share' | 'system' | 'call_invite';
   content?: string;
-  metadata: any;
+  metadata: Record<string, any>;
   reply_to_message_id?: string;
   is_edited: boolean;
   edited_at?: string;
@@ -37,7 +55,11 @@ interface Message {
   created_at: string;
   updated_at: string;
   attachments?: MessageAttachment[];
-  sender?: any;
+  sender?: {
+    id: string;
+    email: string;
+    display_name?: string;
+  };
   status?: MessageStatus[];
 }
 
@@ -72,7 +94,7 @@ interface SendMessageParams {
   conversation_id: string;
   content: string;
   message_type?: Message['message_type'];
-  metadata?: any;
+  metadata?: Record<string, any>;
   reply_to_message_id?: string;
 }
 
@@ -118,20 +140,22 @@ export function useChat() {
       if (error) throw error;
 
       // Get other participants' details
-      const conversationsWithParticipants = await Promise.all(
-        (data || []).map(async (conversation) => {
-          const otherId = conversation.participant_1_id === user.id 
-            ? conversation.participant_2_id 
-            : conversation.participant_1_id;
+      const conversationsWithParticipants = (data || []).map((conversation: any) => {
+        const otherId = conversation.participant_1_id === user.id 
+          ? conversation.participant_2_id 
+          : conversation.participant_1_id;
 
-          return {
-            ...conversation,
-            other_participant: { id: otherId, email: 'Unknown User', display_name: 'User' }
-          };
-        })
-      );
+        return {
+          ...conversation,
+          other_participant: { 
+            id: otherId, 
+            email: 'Unknown User', 
+            display_name: 'User' 
+          }
+        };
+      });
 
-      setConversations(conversationsWithParticipants as any);
+      setConversations(conversationsWithParticipants);
     } catch (err) {
       console.error('Error loading conversations:', err);
       setError(err instanceof Error ? err.message : 'Failed to load conversations');
@@ -158,7 +182,7 @@ export function useChat() {
 
       setMessages(prev => ({
         ...prev,
-        [conversationId]: (data as any) || []
+        [conversationId]: (data || []) as Message[]
       }));
 
       // Mark messages as read
@@ -295,8 +319,7 @@ export function useChat() {
         .from('message_status')
         .update({ status: 'read', timestamp: new Date().toISOString() })
         .eq('user_id', user.id)
-        .neq('status', 'read')
-        .eq('conversation_id', conversationId);
+        .neq('status', 'read');
 
       // Reset unread count for this user
       const conversation = conversations.find(c => c.id === conversationId);
@@ -423,11 +446,9 @@ export function useChat() {
 
   // Set up real-time subscriptions
   useEffect(() => {
-    const { data: { user } } = await supabase.auth.getUser();
-    
     const setupRealtime = async () => {
-      const userData = await user;
-      if (!userData) return;
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
 
       // Subscribe to new conversations
       const conversationsChannel = supabase
@@ -436,13 +457,13 @@ export function useChat() {
           event: '*',
           schema: 'public',
           table: 'conversations',
-          filter: `participant_1_id=eq.${userData.id}`
+          filter: `participant_1_id=eq.${user.id}`
         }, () => loadConversations())
         .on('postgres_changes', {
           event: '*',
           schema: 'public',
           table: 'conversations', 
-          filter: `participant_2_id=eq.${userData.id}`
+          filter: `participant_2_id=eq.${user.id}`
         }, () => loadConversations())
         .subscribe();
 
@@ -479,7 +500,7 @@ export function useChat() {
     };
 
     setupRealtime();
-  }, [loadConversations, messages]);
+  }, [loadConversations]);
 
   // Load conversations on mount
   useEffect(() => {
@@ -493,34 +514,30 @@ export function useChat() {
     }
   }, [activeConversation, loadMessages]);
 
-  const getUnreadCount = useCallback((conversationId: string) => {
+  const getUnreadCount = useCallback(async (conversationId: string) => {
     const conversation = conversations.find(c => c.id === conversationId);
     if (!conversation) return 0;
 
-    const { data: { user } } = supabase.auth.getUser();
-    return user.then(userData => {
-      if (!userData) return 0;
-      
-      const isParticipant1 = conversation.participant_1_id === userData.id;
-      return isParticipant1 
-        ? conversation.participant_1_unread_count 
-        : conversation.participant_2_unread_count;
-    });
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return 0;
+    
+    const isParticipant1 = conversation.participant_1_id === user.id;
+    return isParticipant1 
+      ? conversation.participant_1_unread_count 
+      : conversation.participant_2_unread_count;
   }, [conversations]);
 
-  const getTotalUnreadCount = useCallback(() => {
-    const { data: { user } } = supabase.auth.getUser();
-    return user.then(userData => {
-      if (!userData) return 0;
-      
-      return conversations.reduce((total, conversation) => {
-        const isParticipant1 = conversation.participant_1_id === userData.id;
-        const unread = isParticipant1 
-          ? conversation.participant_1_unread_count 
-          : conversation.participant_2_unread_count;
-        return total + unread;
-      }, 0);
-    });
+  const getTotalUnreadCount = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return 0;
+    
+    return conversations.reduce((total, conversation) => {
+      const isParticipant1 = conversation.participant_1_id === user.id;
+      const unread = isParticipant1 
+        ? conversation.participant_1_unread_count 
+        : conversation.participant_2_unread_count;
+      return total + unread;
+    }, 0);
   }, [conversations]);
 
   return {
