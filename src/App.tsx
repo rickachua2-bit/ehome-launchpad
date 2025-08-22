@@ -3,8 +3,10 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/AppSidebar";
+import { DashboardHeader } from "@/components/DashboardHeader";
+import Dashboard from "./pages/Dashboard";
 import Homepage from "./pages/Homepage";
 import Marketplace from "./pages/Marketplace";
 import MarketplaceListings from "./pages/MarketplaceListings";
@@ -29,30 +31,35 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <div className="min-h-screen flex flex-col">
-          <Header />
-          <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<Homepage />} />
-              <Route path="/marketplace" element={<Marketplace />} />
-              <Route path="/marketplace/listings" element={<MarketplaceListings />} />
-              <Route path="/marketplace/favorites" element={<UserFavorites />} />
-              <Route path="/marketplace/:id" element={<PropertyDetail />} />
-              <Route path="/payments" element={<Payments />} />
-              <Route path="/movers" element={<Movers />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/home-services" element={<HomeServices />} />
-              <Route path="/vendor-dashboard" element={<VendorDashboard />} />
-              <Route path="/utilities" element={<Utilities />} />
-              <Route path="/insurance" element={<Insurance />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Contact />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
+        <SidebarProvider>
+          <div className="min-h-screen flex w-full bg-background">
+            <AppSidebar />
+            <div className="flex-1 flex flex-col">
+              <DashboardHeader />
+              <main className="flex-1 p-6 overflow-auto">
+                <Routes>
+                  <Route path="/" element={<Homepage />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/marketplace" element={<Marketplace />} />
+                  <Route path="/marketplace/listings" element={<MarketplaceListings />} />
+                  <Route path="/marketplace/favorites" element={<UserFavorites />} />
+                  <Route path="/marketplace/:id" element={<PropertyDetail />} />
+                  <Route path="/payments" element={<Payments />} />
+                  <Route path="/movers" element={<Movers />} />
+                  <Route path="/services" element={<Services />} />
+                  <Route path="/home-services" element={<HomeServices />} />
+                  <Route path="/vendor-dashboard" element={<VendorDashboard />} />
+                  <Route path="/utilities" element={<Utilities />} />
+                  <Route path="/insurance" element={<Insurance />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/contact" element={<Contact />} />
+                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </main>
+            </div>
+          </div>
+        </SidebarProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

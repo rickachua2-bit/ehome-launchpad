@@ -1,0 +1,119 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuLabel, 
+  DropdownMenuSeparator, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
+import { useWallet } from '@/hooks/useWallet';
+import { Bell, Plus, Wallet, ChevronDown, LogOut, Settings, User } from 'lucide-react';
+import { SidebarTrigger } from '@/components/ui/sidebar';
+
+export const DashboardHeader = () => {
+  const { wallet } = useWallet();
+  const [notifications] = useState(3); // Mock notification count
+
+  // Mock user data - in real app, this would come from auth context
+  const user = {
+    name: "John Doe",
+    email: "john@example.com",
+    avatar: null,
+    initials: "JD"
+  };
+
+  return (
+    <header className="h-16 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+      <div className="flex items-center justify-between h-full px-4">
+        {/* Left side - Sidebar trigger and title */}
+        <div className="flex items-center gap-4">
+          <SidebarTrigger className="md:hidden" />
+          <div className="hidden md:block">
+            <h1 className="text-xl font-semibold">Dashboard</h1>
+            <p className="text-sm text-muted-foreground">Welcome back, {user.name}</p>
+          </div>
+        </div>
+
+        {/* Right side - Wallet, notifications, user menu */}
+        <div className="flex items-center gap-4">
+          {/* Wallet Balance */}
+          {wallet && (
+            <div className="hidden sm:flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-2">
+              <Wallet className="w-4 h-4 text-primary" />
+              <span className="font-medium">
+                {wallet.currency} {wallet.balance.toFixed(2)}
+              </span>
+              <Button size="sm" variant="ghost" className="h-6 px-2">
+                <Plus className="w-3 h-3" />
+              </Button>
+            </div>
+          )}
+
+          {/* Notifications */}
+          <div className="relative">
+            <Button variant="ghost" size="sm" className="relative">
+              <Bell className="w-5 h-5" />
+              {notifications > 0 && (
+                <Badge 
+                  variant="destructive" 
+                  className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs"
+                >
+                  {notifications}
+                </Badge>
+              )}
+            </Button>
+          </div>
+
+          {/* User Menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="flex items-center gap-2 h-10">
+                <Avatar className="w-8 h-8">
+                  <AvatarImage src={user.avatar || undefined} />
+                  <AvatarFallback className="bg-primary/10 text-primary font-medium">
+                    {user.initials}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="hidden md:block text-left">
+                  <p className="text-sm font-medium">{user.name}</p>
+                  <p className="text-xs text-muted-foreground">Renter</p>
+                </div>
+                <ChevronDown className="w-4 h-4 ml-1" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>
+                <div>
+                  <p className="font-medium">{user.name}</p>
+                  <p className="text-xs text-muted-foreground">{user.email}</p>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>
+                <User className="w-4 h-4 mr-2" />
+                Profile
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Wallet className="w-4 h-4 mr-2" />
+                Wallet
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Settings className="w-4 h-4 mr-2" />
+                Settings
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="text-red-600">
+                <LogOut className="w-4 h-4 mr-2" />
+                Sign Out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+    </header>
+  );
+};
