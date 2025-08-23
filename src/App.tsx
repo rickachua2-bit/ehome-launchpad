@@ -12,6 +12,7 @@ import Signup from "./pages/Signup";
 import AgentSignup from "./pages/AgentSignup";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BuyerDashboard from "./pages/BuyerDashboard";
+import Messages from "./pages/Messages";
 import AgentDashboard from "./pages/AgentDashboard";
 import AgentLeads from "./pages/AgentLeads";
 import VendorDashboard from "./pages/VendorDashboard";
@@ -144,6 +145,7 @@ const App = () => (
                             <AgentLeads />
                           </ProtectedRoute>
                         } />
+                        <Route path="messages" element={<Messages />} />
                         
                         {/* Restricted logistics routes */}
                         <Route path="/fleet/*" element={

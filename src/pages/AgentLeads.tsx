@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +24,8 @@ import {
 const AgentLeads = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const navigate = useNavigate();
+  const { toast } = useToast();
 
   // Mock data for leads
   const leads = [
@@ -95,8 +99,15 @@ const AgentLeads = () => {
   };
 
   const handleMessage = (phone: string, name: string, property: string) => {
-    const message = encodeURIComponent(`Hi ${name}, thank you for your interest in ${property}. I'd love to discuss this opportunity with you. When would be a good time to talk?`);
-    window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=${message}`, '_blank');
+    // Navigate to messages page
+    navigate('/dashboard/messages');
+    
+    // Show toast explaining the functionality
+    toast({
+      title: "Message Lead",
+      description: `To message ${name} about ${property}, they need to register on the platform. You can invite them via email or send a registration link.`,
+      duration: 5000,
+    });
   };
 
   const handleViewLead = (leadId: number) => {
