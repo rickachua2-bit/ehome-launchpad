@@ -115,16 +115,25 @@ export const useNigerianWallet = () => {
         .from('withdrawal_requests')
         .select('*')
         .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
+        .order('requested_at', { ascending: false });
 
       if (error) throw error;
       
       // Transform the data to match our interface
       const transformedData = data?.map(item => ({
-        ...item,
-        bank_details: (item as any).bank_details || item.bank_account_details,
+        id: item.id,
+        user_id: item.user_id,
+        amount: item.amount,
         currency: 'NGN',
-        created_at: (item as any).created_at || item.requested_at
+        bank_details: item.bank_account_details as {
+          bank_name: string;
+          account_number: string;
+          account_name: string;
+          bank_code?: string;
+        },
+        status: item.status,
+        admin_notes: item.admin_notes || undefined,
+        created_at: item.requested_at
       })) || [];
       
       setWithdrawalRequests(transformedData);
@@ -228,6 +237,7 @@ export const useNigerianWallet = () => {
     }
 
     try {
+      // Insert withdrawal request with correct field name
       const { error } = await supabase
         .from('withdrawal_requests')
         .insert({
@@ -255,14 +265,15 @@ export const useNigerianWallet = () => {
           payment_method: 'bank_transfer'
         });
 
+      // Refresh data
       await fetchWithdrawalRequests();
       await fetchTransactions();
-      toast.success('Withdrawal request submitted successfully');
+      await fetchWallet(); // Refresh wallet balance
+      
       return true;
     } catch (err: any) {
       setError(err.message);
-      toast.error('Failed to submit withdrawal request');
-      return false;
+      throw new Error(err.message || 'Failed to submit withdrawal request');
     }
   };
 
