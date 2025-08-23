@@ -7,6 +7,8 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import Auth from "./pages/Auth";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BuyerDashboard from "./pages/BuyerDashboard";
 import AgentDashboard from "./pages/AgentDashboard";
@@ -19,6 +21,8 @@ import MarketplaceListings from "./pages/MarketplaceListings";
 import PropertyDetail from "./pages/PropertyDetail";
 import UserFavorites from "./pages/UserFavorites";
 import Payments from "./pages/Payments";
+import Wallet from "./pages/Wallet";
+import Subscriptions from "./pages/Subscriptions";
 import Movers from "./pages/Movers";
 import Services from "./pages/Services";
 import Utilities from "./pages/Utilities";
@@ -28,7 +32,7 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import { HomeServices } from "./pages/HomeServices";
-                        import LogisticsMarketplace from "./pages/LogisticsMarketplace";
+import LogisticsMarketplace from "./pages/LogisticsMarketplace";
 import LogisticsTracker from "./pages/LogisticsTracker";
 import LogisticsProviderDashboard from "./pages/LogisticsProviderDashboard";
 
@@ -41,11 +45,14 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          {/* Public auth route */}
+          {/* Public routes */}
+          <Route path="/" element={<Homepage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
           <Route path="/auth" element={<Auth />} />
           
-          {/* Protected routes */}
-          <Route path="/*" element={
+          {/* Protected dashboard routes */}
+          <Route path="/dashboard/*" element={
             <ProtectedRoute>
               <SidebarProvider>
                 <div className="min-h-screen flex w-full bg-background">
@@ -55,7 +62,6 @@ const App = () => (
                     <main className="flex-1 p-6 overflow-auto">
                       <Routes>
                         <Route path="/" element={<SuperDashboard />} />
-                        <Route path="/dashboard" element={<SuperDashboard />} />
                         
                         {/* Role-specific dashboards */}
                         <Route path="/agent" element={
@@ -79,12 +85,14 @@ const App = () => (
                           </ProtectedRoute>
                         } />
                         
-                        {/* Common pages */}
+                        {/* Common protected pages */}
                         <Route path="/marketplace" element={<Marketplace />} />
                         <Route path="/marketplace/listings" element={<MarketplaceListings />} />
                         <Route path="/marketplace/favorites" element={<UserFavorites />} />
                         <Route path="/marketplace/:id" element={<PropertyDetail />} />
                         <Route path="/payments" element={<Payments />} />
+                        <Route path="/wallet" element={<Wallet />} />
+                        <Route path="/subscriptions" element={<Subscriptions />} />
                         <Route path="/services" element={<Services />} />
                         <Route path="/home-services" element={<HomeServices />} />
                         <Route path="/utilities" element={<Utilities />} />
@@ -96,8 +104,6 @@ const App = () => (
                             <LogisticsProviderDashboard />
                           </ProtectedRoute>
                         } />
-                        <Route path="/about" element={<About />} />
-                        <Route path="/contact" element={<Contact />} />
                         
                         {/* Role-specific routes with verification */}
                         <Route path="/movers" element={
@@ -113,11 +119,6 @@ const App = () => (
                           </ProtectedRoute>
                         } />
                         <Route path="/products/*" element={
-                          <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
-                            <VendorDashboard />
-                          </ProtectedRoute>
-                        } />
-                        <Route path="/services/*" element={
                           <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
                             <VendorDashboard />
                           </ProtectedRoute>
@@ -157,6 +158,12 @@ const App = () => (
               </SidebarProvider>
             </ProtectedRoute>
           } />
+          
+          {/* Public pages */}
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
