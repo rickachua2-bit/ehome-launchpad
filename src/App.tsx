@@ -18,6 +18,7 @@ import PropertyDetail from "./pages/PropertyDetail";
 import Messages from "./pages/Messages";
 import AgentDashboard from "./pages/AgentDashboard";
 import AgentLeads from "./pages/AgentLeads";
+import AgentAnalytics from "./pages/AgentAnalytics";
 import VendorDashboard from "./pages/VendorDashboard";
 import LogisticsDashboard from "./pages/LogisticsDashboard";
 import SuperDashboard from "./pages/SuperDashboard";
@@ -147,6 +148,11 @@ const App = () => (
                             <AgentLeads />
                           </ProtectedRoute>
                         } />
+                        <Route path="agent/analytics" element={
+                          <ProtectedRoute allowedRoles={['agent', 'admin']}>
+                            <AgentAnalytics />
+                          </ProtectedRoute>
+                        } />
                         <Route path="messages" element={<Messages />} />
                         <Route path="properties/new" element={
                           <ProtectedRoute allowedRoles={['agent', 'admin']}>
@@ -213,6 +219,11 @@ const App = () => (
           <Route path="/payments" element={
             <ProtectedRoute>
               <Navigate to="/dashboard/payments" replace />
+            </ProtectedRoute>
+          } />
+          <Route path="/agent/analytics" element={
+            <ProtectedRoute allowedRoles={['agent', 'admin']}>
+              <Navigate to="/dashboard/agent/analytics" replace />
             </ProtectedRoute>
           } />
           
