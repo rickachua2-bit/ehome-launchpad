@@ -107,21 +107,27 @@ export const AdminWalletManagement = () => {
         .from('withdrawal_requests')
         .select(`
           *,
-          profiles:user_id (full_name, email)
+          profiles!withdrawal_requests_user_id_fkey (full_name, email)
         `)
-        .order('created_at', { ascending: false });
+        .order('requested_at', { ascending: false });
 
       if (error) throw error;
       
       // Transform the data to match our interface
       const transformedData = data?.map(item => ({
         ...item,
-        bank_details: (item as any).bank_account_details || {},
+        bank_details: (item.bank_account_details as any) || {
+          bank_name: '',
+          account_number: '',
+          account_name: '',
+          bank_code: ''
+        },
         currency: 'NGN',
-        created_at: (item as any).requested_at || new Date().toISOString()
+        created_at: item.requested_at || new Date().toISOString(),
+        profiles: Array.isArray(item.profiles) ? item.profiles[0] : item.profiles
       })) || [];
       
-      setWithdrawalRequests(transformedData);
+      setWithdrawalRequests(transformedData as WithdrawalRequest[]);
     } catch (error: any) {
       console.error('Error fetching withdrawal requests:', error);
       toast.error('Failed to fetch withdrawal requests');

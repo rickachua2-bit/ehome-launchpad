@@ -232,6 +232,7 @@ export const useNigerianWallet = () => {
         .from('withdrawal_requests')
         .insert({
           user_id: user.id,
+          wallet_id: wallet.id,
           amount: amount,
           bank_account_details: bankDetails,
           status: 'pending'
