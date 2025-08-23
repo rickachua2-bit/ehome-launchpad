@@ -38,11 +38,11 @@ import AdminDashboard from "./pages/AdminDashboard";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import Notifications from "./pages/Notifications";
 import { HomeServices } from "./pages/HomeServices";
 import LogisticsMarketplace from "./pages/LogisticsMarketplace";
 import LogisticsTracker from "./pages/LogisticsTracker";
 import LogisticsProviderDashboard from "./pages/LogisticsProviderDashboard";
-import Inspections from "./pages/Inspections";
 
 const queryClient = new QueryClient();
 
@@ -108,12 +108,12 @@ const App = () => (
                         <Route path="/insurance" element={<Insurance />} />
                         <Route path="/logistics-marketplace" element={<LogisticsMarketplace />} />
                         <Route path="/logistics-tracker" element={<LogisticsTracker />} />
+                        <Route path="/notifications" element={<Notifications />} />
                         <Route path="/logistics-dashboard" element={
                           <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
                             <LogisticsProviderDashboard />
                           </ProtectedRoute>
                         } />
-                        <Route path="/inspections" element={<Inspections />} />
                         
                         {/* Role-specific routes with verification */}
                         <Route path="/movers" element={
@@ -226,6 +226,11 @@ const App = () => (
           <Route path="/agent/analytics" element={
             <ProtectedRoute allowedRoles={['agent', 'admin']}>
               <Navigate to="/dashboard/agent/analytics" replace />
+            </ProtectedRoute>
+          } />
+          <Route path="/notifications" element={
+            <ProtectedRoute>
+              <Navigate to="/dashboard/notifications" replace />
             </ProtectedRoute>
           } />
           
