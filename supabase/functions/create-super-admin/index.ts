@@ -41,26 +41,63 @@ serve(async (req) => {
       );
     }
 
-    // Create the auth user using admin client
-    const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
-      email: email,
-      password: password,
-      email_confirm: true, // Skip email verification for super admin
-      user_metadata: {
-        full_name: full_name || "Super Administrator",
-        role: "super_admin"
-      }
-    });
+    // Check if user already exists first
+    const { data: existingUser } = await supabaseAdmin.auth.admin.listUsers();
+    const userExists = existingUser?.users?.find(u => u.email === email);
 
-    if (authError) {
-      console.error("Auth user creation failed:", authError);
-      return new Response(
-        JSON.stringify({ error: `Failed to create auth user: ${authError.message}` }),
+    let authUser;
+    
+    if (userExists) {
+      console.log("User already exists, updating password and metadata");
+      // Update existing user
+      const { data: updatedUser, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
+        userExists.id,
         {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 400,
+          password: password,
+          email_confirm: true,
+          user_metadata: {
+            full_name: full_name || "Super Administrator",
+            role: "super_admin"
+          }
         }
       );
+
+      if (updateError) {
+        console.error("User update failed:", updateError);
+        return new Response(
+          JSON.stringify({ error: `Failed to update existing user: ${updateError.message}` }),
+          {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            status: 400,
+          }
+        );
+      }
+      
+      authUser = { user: updatedUser.user };
+    } else {
+      // Create new user
+      const { data: newUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
+        email: email,
+        password: password,
+        email_confirm: true,
+        user_metadata: {
+          full_name: full_name || "Super Administrator",
+          role: "super_admin"
+        }
+      });
+
+      if (authError) {
+        console.error("Auth user creation failed:", authError);
+        return new Response(
+          JSON.stringify({ error: `Failed to create auth user: ${authError.message}` }),
+          {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            status: 400,
+          }
+        );
+      }
+      
+      authUser = newUser;
     }
 
     if (!authUser.user) {
@@ -75,10 +112,10 @@ serve(async (req) => {
 
     console.log("Auth user created:", authUser.user.id);
 
-    // Create profile entry
+    // Create or update profile entry
     const { error: profileError } = await supabaseAdmin
       .from("profiles")
-      .insert({
+      .upsert({
         user_id: authUser.user.id,
         full_name: full_name || "Super Administrator",
         phone: "+234-800-000-0001",
@@ -86,14 +123,14 @@ serve(async (req) => {
         primary_role: "super_admin",
         is_verified: true,
         is_active: true
+      }, {
+        onConflict: 'user_id'
       });
 
     if (profileError) {
-      console.error("Profile creation failed:", profileError);
-      // Clean up auth user if profile creation fails
-      await supabaseAdmin.auth.admin.deleteUser(authUser.user.id);
+      console.error("Profile creation/update failed:", profileError);
       return new Response(
-        JSON.stringify({ error: `Failed to create profile: ${profileError.message}` }),
+        JSON.stringify({ error: `Failed to create/update profile: ${profileError.message}` }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
           status: 400,
@@ -103,45 +140,47 @@ serve(async (req) => {
 
     console.log("Profile created successfully");
 
-    // Create user role entry
+    // Create or update user role entry
     const { error: roleError } = await supabaseAdmin
       .from("user_roles")
-      .insert({
+      .upsert({
         user_id: authUser.user.id,
         role: "super_admin",
         is_active: true
+      }, {
+        onConflict: 'user_id,role'
       });
 
     if (roleError) {
-      console.error("User role creation failed:", roleError);
-      // Note: We don't clean up here since profile creation succeeded
-      // The user can still function with just the profile role
+      console.error("User role creation/update failed:", roleError);
       console.log("Warning: User role creation failed but profile exists");
     } else {
-      console.log("User role created successfully");
+      console.log("User role created/updated successfully");
     }
 
-    // Create super admin settings
+    // Create or update super admin settings
     const { error: settingsError } = await supabaseAdmin
       .from("super_admin_settings")
-      .insert({
+      .upsert({
         user_id: authUser.user.id,
         session_timeout_minutes: 30,
         require_2fa: false,
         password_reset_required: false
+      }, {
+        onConflict: 'user_id'
       });
 
     if (settingsError) {
-      console.error("Super admin settings creation failed:", settingsError);
+      console.error("Super admin settings creation/update failed:", settingsError);
       // Non-critical, continue without failing
     } else {
-      console.log("Super admin settings created successfully");
+      console.log("Super admin settings created/updated successfully");
     }
 
     return new Response(
       JSON.stringify({
         success: true,
-        message: "Super Admin user created successfully",
+        message: userExists ? "Super Admin user updated successfully" : "Super Admin user created successfully",
         user: {
           id: authUser.user.id,
           email: authUser.user.email,
