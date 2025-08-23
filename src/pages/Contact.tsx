@@ -176,7 +176,11 @@ const Contact = () => {
             
             {/* Quick Contact Actions */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="h-12 px-8">
+              <Button 
+                size="lg" 
+                className="h-12 px-8"
+                onClick={() => window.open('https://wa.me/2349012345678?text=Hello%2C%20I%20need%20help%20with%20eHomes%20services', '_blank')}
+              >
                 <MessageSquare className="mr-2 w-5 h-5" />
                 Start Live Chat
               </Button>
