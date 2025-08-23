@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Skeleton } from '@/components/ui/skeleton';
+import { RoleBasedDashboard } from '@/components/RoleBasedDashboard';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -69,10 +70,13 @@ const ProtectedRoute = ({ children, allowedRoles = [], requiresVerification = fa
   if (allowedRoles.length > 0 && userRole && !allowedRoles.includes(userRole)) {
     // Redirect based on user's role
     switch (userRole) {
-      case 'super_admin':
-      case 'sub_admin':
-      case 'admin':
-        return <Navigate to="/dashboard/admin" replace />;
+        case 'super_admin':
+        case 'sub_admin':
+        case 'finance_admin':
+        case 'property_admin':
+        case 'support_admin':
+        case 'content_admin':
+          return <RoleBasedDashboard />;
       case 'agent':
         return <Navigate to="/dashboard/agent" replace />;
       case 'developer':

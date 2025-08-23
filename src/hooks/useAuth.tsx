@@ -3,7 +3,7 @@ import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-type UserRole = 'super_admin' | 'sub_admin' | 'admin' | 'agent' | 'developer' | 'vendor' | 'logistics_provider' | 'end_user';
+type UserRole = 'super_admin' | 'sub_admin' | 'admin' | 'finance_admin' | 'property_admin' | 'support_admin' | 'content_admin' | 'agent' | 'developer' | 'vendor' | 'logistics_provider' | 'end_user';
 
 interface Profile {
   id: string;
@@ -92,23 +92,50 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
               setProfile(profileData);
               setUserRole(profileData.primary_role);
               
-              // Show role-specific welcome message
+              // Show role-specific welcome message based on role
               if (event === 'SIGNED_IN') {
-                if (profileData.primary_role === 'super_admin') {
-                  toast({
-                    title: "Login Successful",
-                    description: "Welcome to eHomes Super Admin.",
-                  });
-                } else if (profileData.primary_role === 'sub_admin') {
-                  toast({
-                    title: "Login Successful", 
-                    description: "You are logged in as Sub-Admin with limited permissions.",
-                  });
-                } else {
-                  toast({
-                    title: "Login Successful",
-                    description: "Welcome back!",
-                  });
+                switch (profileData.primary_role) {
+                  case 'super_admin':
+                    toast({
+                      title: "Login Successful",
+                      description: "Welcome to eHomes Super Admin.",
+                    });
+                    break;
+                  case 'sub_admin':
+                    toast({
+                      title: "Login Successful", 
+                      description: "You are logged in as Sub-Admin with limited permissions.",
+                    });
+                    break;
+                  case 'finance_admin':
+                    toast({
+                      title: "Login Successful",
+                      description: "Login successful. You have Finance-level permissions.",
+                    });
+                    break;
+                  case 'property_admin':
+                    toast({
+                      title: "Login Successful",
+                      description: "Login successful. You have Property Management permissions.",
+                    });
+                    break;
+                  case 'support_admin':
+                    toast({
+                      title: "Login Successful",
+                      description: "Login successful. You have Support-level permissions.",
+                    });
+                    break;
+                  case 'content_admin':
+                    toast({
+                      title: "Login Successful",
+                      description: "Login successful. You have Content Management permissions.",
+                    });
+                    break;
+                  default:
+                    toast({
+                      title: "Login Successful",
+                      description: "Welcome back!",
+                    });
                 }
               }
               
