@@ -210,23 +210,37 @@ export const NigerianWalletDashboard = () => {
               </Button>
               <Button 
                 variant="outline" 
-                className="flex-1 h-12 border-2 transition-all duration-300 hover:border-primary/50 hover:bg-primary/5 disabled:opacity-50 disabled:cursor-not-allowed group"
-                onClick={() => setShowWithdrawDialog(true)}
+                className="flex-1 h-12 relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-background to-primary/5 hover:from-primary/5 hover:to-primary/10 hover:border-primary/40 disabled:opacity-50 disabled:cursor-not-allowed group shadow-sm hover:shadow-md transition-all duration-300 active:scale-[0.98]"
+                onClick={() => {
+                  if (wallet && wallet.balance >= 1000) {
+                    setShowWithdrawDialog(true);
+                  }
+                }}
                 disabled={!wallet || wallet.balance < 1000 || loading}
               >
-                <div className="flex items-center justify-center w-full">
+                <div className="flex items-center justify-center w-full relative z-10">
                   {loading ? (
                     <RefreshCw className="w-4 h-4 mr-2 animate-spin text-muted-foreground" />
                   ) : (
-                    <Minus className="w-4 h-4 mr-2 text-muted-foreground group-hover:text-primary transition-colors" />
+                    <Minus className="w-4 h-4 mr-2 text-muted-foreground group-hover:text-primary transition-colors duration-300 group-disabled:text-muted-foreground/50" />
                   )}
-                  <span className="font-medium">Withdraw</span>
+                  <span className="font-semibold text-foreground group-hover:text-primary transition-colors duration-300 group-disabled:text-muted-foreground/70">
+                    Withdraw
+                  </span>
                   {wallet && wallet.balance < 1000 && (
-                    <span className="ml-2 text-xs opacity-70 bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">
+                    <span className="ml-2 text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full border border-amber-200 animate-pulse">
                       Min ₦1,000
                     </span>
                   )}
+                  {wallet && wallet.balance >= 1000 && (
+                    <span className="ml-2 text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full border border-green-200">
+                      Available
+                    </span>
+                  )}
                 </div>
+                
+                {/* Hover effect overlay */}
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/5 to-primary/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-out"></div>
               </Button>
             </div>
 
