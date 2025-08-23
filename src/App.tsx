@@ -70,6 +70,7 @@ import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminProviders from "./pages/admin/AdminProviders";
 import AdminLogistics from "./pages/admin/AdminLogistics";
+import AdminRoles from "./pages/admin/AdminRoles";
 
 const queryClient = new QueryClient();
 
@@ -286,6 +287,22 @@ const App = () => (
             </ProtectedRoute>
           } />
           
+          <Route path="/admin/roles" element={
+            <ProtectedRoute allowedRoles={['super_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminRoles />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+
           <Route path="/logout" element={<Logout />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
