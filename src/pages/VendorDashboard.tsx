@@ -124,13 +124,13 @@ export const VendorDashboard = () => {
   // Set active tab based on URL path
   useEffect(() => {
     const path = location.pathname;
-    if (path.includes('/vendor/products')) {
+    if (path === '/vendor/products' || path.includes('/dashboard/vendor/products')) {
       setActiveTab('products');
-    } else if (path.includes('/vendor/services')) {
+    } else if (path === '/vendor/services' || path.includes('/dashboard/vendor/services')) {
       setActiveTab('services');
-    } else if (path.includes('/vendor/orders')) {
+    } else if (path === '/vendor/orders' || path.includes('/dashboard/vendor/orders')) {
       setActiveTab('orders');
-    } else if (path.includes('/vendor/bookings')) {
+    } else if (path === '/vendor/bookings' || path.includes('/dashboard/vendor/bookings')) {
       setActiveTab('bookings');
     } else {
       setActiveTab('overview');

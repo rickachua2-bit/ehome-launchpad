@@ -138,7 +138,22 @@ const App = () => (
                             <VendorDashboard />
                           </ProtectedRoute>
                         } />
-                        <Route path="/vendor/*" element={
+                        <Route path="/vendor/products" element={
+                          <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
+                            <VendorDashboard />
+                          </ProtectedRoute>
+                        } />
+                        <Route path="/vendor/services" element={
+                          <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
+                            <VendorDashboard />
+                          </ProtectedRoute>
+                        } />
+                        <Route path="/vendor/orders" element={
+                          <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
+                            <VendorDashboard />
+                          </ProtectedRoute>
+                        } />
+                        <Route path="/vendor/bookings" element={
                           <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
                             <VendorDashboard />
                           </ProtectedRoute>
@@ -206,6 +221,83 @@ const App = () => (
                         
                         <Route path="*" element={<NotFound />} />
                       </Routes>
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          {/* Redirects for agent and messaging routes */}
+          <Route path="/vendor/products" element={
+            <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <VendorDashboard />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          <Route path="/vendor/services" element={
+            <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <VendorDashboard />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          <Route path="/vendor/orders" element={
+            <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <VendorDashboard />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          <Route path="/vendor/bookings" element={
+            <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <VendorDashboard />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          <Route path="/vendor/earnings" element={
+            <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <VendorDashboard />
                     </main>
                   </div>
                 </div>
