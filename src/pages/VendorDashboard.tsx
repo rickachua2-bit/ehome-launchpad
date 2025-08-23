@@ -115,6 +115,8 @@ export const VendorDashboard = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [showAddService, setShowAddService] = useState(false);
+  const [showProfileSettings, setShowProfileSettings] = useState(false);
+  const [profileData, setProfileData] = useState(mockVendor);
   const { toast } = useToast();
 
   const formatCurrency = (amount: number) => {
@@ -137,6 +139,22 @@ export const VendorDashboard = () => {
       completed: 'bg-green-100 text-green-800'
     };
     return colors[status as keyof typeof colors] || 'bg-gray-100 text-gray-800';
+  };
+
+  const handleProfileUpdate = () => {
+    // Here you would typically make an API call to update the profile
+    toast({ 
+      title: "Profile Updated", 
+      description: "Your vendor profile has been updated successfully" 
+    });
+    setShowProfileSettings(false);
+  };
+
+  const handleProfileChange = (field: string, value: string) => {
+    setProfileData(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
 
   return (
@@ -171,10 +189,110 @@ export const VendorDashboard = () => {
                 </div>
               </div>
             </div>
-            <Button>
-              <Settings className="w-4 h-4 mr-2" />
-              Profile Settings
-            </Button>
+            <Dialog open={showProfileSettings} onOpenChange={setShowProfileSettings}>
+              <DialogTrigger asChild>
+                <Button>
+                  <Settings className="w-4 h-4 mr-2" />
+                  Profile Settings
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Profile Settings</DialogTitle>
+                  <DialogDescription>
+                    Update your vendor business profile information
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="business-name">Business Name</Label>
+                      <Input 
+                        id="business-name" 
+                        value={profileData.business_name}
+                        onChange={(e) => handleProfileChange('business_name', e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="business-type">Business Type</Label>
+                      <Select value={profileData.business_type} onValueChange={(value) => handleProfileChange('business_type', value)}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="products">Products Only</SelectItem>
+                          <SelectItem value="services">Services Only</SelectItem>
+                          <SelectItem value="both">Products & Services</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="contact-person">Contact Person</Label>
+                      <Input 
+                        id="contact-person" 
+                        value={profileData.contact_person}
+                        onChange={(e) => handleProfileChange('contact_person', e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="email">Email</Label>
+                      <Input 
+                        id="email" 
+                        type="email"
+                        value={profileData.email}
+                        onChange={(e) => handleProfileChange('email', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="phone">Phone</Label>
+                      <Input 
+                        id="phone" 
+                        value={profileData.phone}
+                        onChange={(e) => handleProfileChange('phone', e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="address">Address</Label>
+                      <Input 
+                        id="address" 
+                        value={profileData.address}
+                        onChange={(e) => handleProfileChange('address', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="description">Business Description</Label>
+                    <Textarea 
+                      id="description" 
+                      value={profileData.description}
+                      onChange={(e) => handleProfileChange('description', e.target.value)}
+                      placeholder="Describe your business and services"
+                      className="min-h-[100px]"
+                    />
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch 
+                      id="is-active"
+                      checked={profileData.is_active}
+                      onCheckedChange={(checked) => handleProfileChange('is_active', checked.toString())}
+                    />
+                    <Label htmlFor="is-active">Business is currently active</Label>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => setShowProfileSettings(false)}>
+                    Cancel
+                  </Button>
+                  <Button onClick={handleProfileUpdate}>
+                    Update Profile
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       </div>
