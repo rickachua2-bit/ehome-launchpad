@@ -75,20 +75,47 @@ serve(async (req) => {
           continue;
         }
 
-        // Update agent wallet balance
-        const { error: walletUpdateError } = await supabaseAdmin
-          .from("wallets")
-          .update({ 
-            balance: agentWallet.balance + agentAmount,
-            updated_at: now.toISOString()
-          })
-          .eq("user_id", booking.agent_id);
+  // Update agent wallet balance
+  const { error: walletUpdateError } = await supabaseAdmin
+    .from("wallets")
+    .update({ 
+      balance: agentWallet.balance + agentAmount,
+      updated_at: now.toISOString()
+    })
+    .eq("user_id", booking.agent_id);
 
-        if (walletUpdateError) {
-          console.error(`Error updating agent wallet for booking ${booking.id}:`, walletUpdateError);
-          failed++;
-          continue;
-        }
+  if (walletUpdateError) {
+    console.error(`Error updating agent wallet for booking ${booking.id}:`, walletUpdateError);
+    failed++;
+    continue;
+  }
+
+  // Add commission to platform/admin wallet
+  const { data: platformWallet } = await supabaseAdmin
+    .from("wallets")
+    .select("*")
+    .eq("user_id", "00000000-0000-0000-0000-000000000000") // Platform wallet ID
+    .single();
+
+  if (platformWallet) {
+    await supabaseAdmin
+      .from("wallets")
+      .update({ 
+        balance: platformWallet.balance + platformCommission,
+        updated_at: now.toISOString()
+      })
+      .eq("user_id", "00000000-0000-0000-0000-000000000000");
+      
+    // Create platform commission transaction
+    await supabaseAdmin.from("wallet_transactions").insert({
+      user_id: "00000000-0000-0000-0000-000000000000",
+      transaction_type: 'credit',
+      amount: platformCommission,
+      description: `Platform commission - ${booking.booking_reference}`,
+      reference: booking.booking_reference,
+      status: 'completed'
+    });
+  }
 
         // Create wallet transaction for agent
         const { error: transactionError } = await supabaseAdmin

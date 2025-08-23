@@ -77,14 +77,14 @@ export const AvailabilityBasedBookingWidget = ({
     try {
       const dateStr = format(selectedDate, 'yyyy-MM-dd');
       
-      await createInspectionBooking(
+      await createInspectionBooking({
         propertyId,
         agentId,
-        dateStr,
-        selectedSlot.slot_start,
+        scheduledDate: dateStr,
+        scheduledTime: selectedSlot.slot_start,
         paymentMethod,
         notes
-      );
+      });
 
       toast({
         title: "Success",

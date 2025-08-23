@@ -189,34 +189,15 @@ export const InspectionCalendarView = ({ agentView = false }: InspectionCalendar
                       </div>
 
                       <div className="space-y-1">
-                        {booking.property && (
-                          <p className="flex items-center gap-2 text-sm">
-                            <MapPin className="h-4 w-4 text-muted-foreground" />
-                            <span className="font-medium">{booking.property.title}</span>
-                          </p>
-                        )}
+                        <p className="text-sm">
+                          <MapPin className="h-4 w-4 text-muted-foreground inline mr-1" />
+                          <span className="font-medium">Property Booking</span>
+                        </p>
 
-                        {agentView ? (
-                          booking.user_profile && (
-                            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <User className="h-4 w-4" />
-                              Client: {booking.user_profile.full_name}
-                              {booking.user_profile.phone && (
-                                <span className="flex items-center gap-1 ml-2">
-                                  <Phone className="h-3 w-3" />
-                                  {booking.user_profile.phone}
-                                </span>
-                              )}
-                            </p>
-                          )
-                        ) : (
-                          booking.agent && (
-                            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <User className="h-4 w-4" />
-                              Agent: {booking.agent.name}
-                            </p>
-                          )
-                        )}
+                        <p className="text-sm text-muted-foreground">
+                          <User className="h-4 w-4 inline mr-1" />
+                          {agentView ? 'Client Booking' : 'Agent Booking'}
+                        </p>
 
                         <p className="text-sm text-muted-foreground">
                           Ref: {booking.booking_reference}
@@ -230,9 +211,9 @@ export const InspectionCalendarView = ({ agentView = false }: InspectionCalendar
 
                         <p className="text-sm font-medium">
                           Fee: ₦{booking.fee_amount?.toLocaleString()}
-                          {booking.escrow_status && (
+                          {booking.booking_status && booking.booking_status === 'completed' && (
                             <span className="ml-2 text-xs text-muted-foreground">
-                              (Escrow: {booking.escrow_status})
+                              (Released)
                             </span>
                           )}
                         </p>

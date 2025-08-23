@@ -329,7 +329,7 @@ async function releaseEscrowToAgent(supabaseAdmin: any, booking: any, releaseTyp
   const platformCommission = booking.fee_amount * booking.platform_commission_rate;
   const agentAmount = booking.fee_amount - platformCommission;
 
-  // Add to agent wallet
+  // Add to agent wallet (fix missing agentWallet reference)
   const { data: agentWallet } = await supabaseAdmin
     .from("wallets")
     .select("*")
@@ -337,6 +337,7 @@ async function releaseEscrowToAgent(supabaseAdmin: any, booking: any, releaseTyp
     .single();
 
   if (agentWallet) {
+    // Add commission calculation to agent wallet update
     await supabaseAdmin
       .from("wallets")
       .update({ 
@@ -344,6 +345,33 @@ async function releaseEscrowToAgent(supabaseAdmin: any, booking: any, releaseTyp
         updated_at: new Date().toISOString()
       })
       .eq("user_id", booking.agent_id);
+
+    // Add commission to platform/admin wallet
+    const { data: platformWallet } = await supabaseAdmin
+      .from("wallets")
+      .select("*")
+      .eq("user_id", "00000000-0000-0000-0000-000000000000") // Platform wallet ID
+      .single();
+
+    if (platformWallet) {
+      await supabaseAdmin
+        .from("wallets")
+        .update({ 
+          balance: platformWallet.balance + platformCommission,
+          updated_at: new Date().toISOString()
+        })
+        .eq("user_id", "00000000-0000-0000-0000-000000000000");
+        
+      // Create platform commission transaction
+      await supabaseAdmin.from("wallet_transactions").insert({
+        user_id: "00000000-0000-0000-0000-000000000000",
+        transaction_type: 'credit',
+        amount: platformCommission,
+        description: `Platform commission - ${booking.booking_reference}`,
+        reference: booking.booking_reference,
+        status: 'completed'
+      });
+    }
   }
 
   // Create wallet transaction
@@ -440,13 +468,33 @@ async function payAgentCancellationFee(supabaseAdmin: any, booking: any, amount:
     .single();
 
   if (agentWallet) {
+    const platformCommission = booking.fee_amount * booking.platform_commission_rate;
+    const netAgentAmount = amount - platformCommission;
+    
     await supabaseAdmin
       .from("wallets")
       .update({ 
-        balance: agentWallet.balance + amount,
+        balance: agentWallet.balance + netAgentAmount,
         updated_at: new Date().toISOString()
       })
       .eq("user_id", booking.agent_id);
+      
+    // Add commission to platform wallet
+    const { data: platformWallet } = await supabaseAdmin
+      .from("wallets")
+      .select("*")
+      .eq("user_id", "00000000-0000-0000-0000-000000000000")
+      .single();
+
+    if (platformWallet) {
+      await supabaseAdmin
+        .from("wallets")
+        .update({ 
+          balance: platformWallet.balance + platformCommission,
+          updated_at: new Date().toISOString()
+        })
+        .eq("user_id", "00000000-0000-0000-0000-000000000000");
+    }
   }
 
   // Create wallet transaction
