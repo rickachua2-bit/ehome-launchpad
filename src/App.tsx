@@ -48,6 +48,7 @@ import LogisticsProviderDashboard from "./pages/LogisticsProviderDashboard";
 import AgentProfile from "./pages/AgentProfile";
 import Profile from "./pages/Profile";
 import Inspections from "./pages/Inspections";
+import Logout from "./pages/Logout";
 
 import MyFinancing from "./pages/MyFinancing";
 
@@ -274,6 +275,7 @@ const App = () => (
           <Route path="/logistics" element={<Logistics />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/logout" element={<Logout />} />
           
           <Route path="*" element={<NotFound />} />
         </Routes>
