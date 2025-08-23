@@ -360,7 +360,7 @@ export const CommissionReportsView = () => {
                   <SelectValue placeholder="All types" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="">All Types</SelectItem>
                   <SelectItem value="completion">Completion</SelectItem>
                   <SelectItem value="auto_release">Auto Release</SelectItem>
                   <SelectItem value="dispute_resolution">Dispute Resolution</SelectItem>

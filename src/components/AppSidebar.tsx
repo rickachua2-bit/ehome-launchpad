@@ -1,43 +1,6 @@
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
-  BarChart3,
-  Users,
-  UserCheck,
-  Building2,
-  CreditCard,
-  Calendar,
-  AlertTriangle,
-  Package,
-  Award,
-  FileText,
-  Settings,
-  Shield,
-  ChevronDown,
-  ChevronRight,
-  Home,
-  UserPlus,
-  CheckCircle2,
-  Flag,
-  Wallet,
-  Receipt,
-  RefreshCw,
-  TrendingUp,
-  Zap,
-  ShieldCheck,
-  Truck,
-  Gift,
-  Target,
-  Activity,
-  MapPin,
-  Cog,
-  FileSearch,
-  Bell,
-  Menu,
-  X
-} from "lucide-react";
-
-import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -50,330 +13,397 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
+import { useNotifications } from "@/hooks/useNotifications";
+import {
+  Home,
+  Building2,
+  CreditCard,
+  Truck,
+  Wrench,
+  Zap,
+  Shield,
+  Wallet,
+  Calendar,
+  MessageSquare,
+  User,
+  Settings,
+  Bell,
+  Package,
+  Users,
+  BarChart3,
+  FileText,
+  Clock,
+  LogOut,
+  Plus
+} from "lucide-react";
 
-const sidebarMenuItems = [
+// Role-based navigation items
+const getNavigationItems = (role: string | undefined) => {
+  const commonItems = [
+    {
+      title: "Dashboard",
+      url: "/dashboard",
+      icon: Home,
+      badge: null
+    }
+  ];
+
+  switch (role) {
+    case 'end_user':
+      return [
+        ...commonItems,
+        {
+          title: "Property Marketplace",
+          url: "/marketplace",
+          icon: Building2,
+          badge: null
+        },
+        {
+          title: "Rent & Payments",
+          url: "/payments",
+          icon: CreditCard,
+          badge: null
+        },
+        {
+          title: "Logistics & Movers",
+          url: "/movers",
+          icon: Truck,
+          badge: null
+        },
+        {
+          title: "Utilities & Bills",
+          url: "/utilities",
+          icon: Zap,
+          badge: null
+        },
+        {
+          title: "Insurance & Security",
+          url: "/insurance",
+          icon: Shield,
+          badge: null
+        },
+        {
+          title: "Wallet",
+          url: "/wallet",
+          icon: Wallet,
+          badge: null
+        }
+      ];
+
+    case 'agent':
+      return [
+        ...commonItems,
+        {
+          title: "My Properties",
+          url: "/dashboard/agent/listings",
+          icon: Building2,
+          badge: null
+        },
+        {
+          title: "➕ Add Property",
+          url: "/dashboard/properties/new",
+          icon: Plus,
+          badge: null
+        },
+        {
+          title: "Leads & Inquiries",
+          url: "/dashboard/agent/leads",
+          icon: Users,
+          badge: "5"
+        },
+        {
+          title: "Subscriptions",
+          url: "/subscriptions",
+          icon: Calendar,
+          badge: null
+        },
+        {
+          title: "Payments & Earnings",
+          url: "/payments",
+          icon: CreditCard,
+          badge: null
+        },
+        {
+          title: "Analytics",
+          url: "/agent/analytics",
+          icon: BarChart3,
+          badge: null
+        },
+        {
+          title: "Inspections", 
+          url: "/dashboard/inspections",
+          icon: Calendar,
+          badge: null
+        }
+      ];
+
+    case 'vendor':
+      return [
+        ...commonItems,
+        {
+          title: "Products & Services",
+          url: "/vendor/products",
+          icon: Package,
+          badge: null
+        },
+        {
+          title: "Orders",
+          url: "/vendor/orders",
+          icon: FileText,
+          badge: "3"
+        },
+        {
+          title: "Earnings",
+          url: "/vendor/earnings",
+          icon: CreditCard,
+          badge: null
+        },
+        {
+          title: "Subscriptions",
+          url: "/subscriptions",
+          icon: Calendar,
+          badge: null
+        }
+      ];
+
+    case 'logistics_provider':
+      return [
+        ...commonItems,
+        {
+          title: "Fleet Management",
+          url: "/logistics/fleet",
+          icon: Truck,
+          badge: null
+        },
+        {
+          title: "Active Bookings",
+          url: "/logistics/bookings",
+          icon: Clock,
+          badge: "7"
+        },
+        {
+          title: "Payments",
+          url: "/payments",
+          icon: CreditCard,
+          badge: null
+        },
+        {
+          title: "Subscriptions",
+          url: "/subscriptions",
+          icon: Calendar,
+          badge: null
+        }
+      ];
+
+    case 'admin':
+      return [
+        ...commonItems,
+        {
+          title: "User Management",
+          url: "/admin/users",
+          icon: Users,
+          badge: null
+        },
+        {
+          title: "Properties",
+          url: "/admin/properties",
+          icon: Building2,
+          badge: null
+        },
+        {
+          title: "Vendors & Agents",
+          url: "/admin/vendors",
+          icon: Package,
+          badge: null
+        },
+        {
+          title: "Payments & Disputes",
+          url: "/admin/payments",
+          icon: CreditCard,
+          badge: "12"
+        },
+        {
+          title: "Analytics",
+          url: "/admin/analytics",
+          icon: BarChart3,
+          badge: null
+        },
+        {
+          title: "Settings",
+          url: "/admin/settings",
+          icon: Settings,
+          badge: null
+        }
+      ];
+
+    default:
+      return [
+        ...commonItems,
+        {
+          title: "Property Marketplace",
+          url: "/marketplace",
+          icon: Building2,
+          badge: null
+        },
+        {
+          title: "Payments",
+          url: "/payments",
+          icon: CreditCard,
+          badge: null
+        },
+        {
+          title: "Services",
+          url: "/services",
+          icon: Wrench,
+          badge: null
+        }
+      ];
+  }
+};
+
+const getBottomItems = (unreadCount: number) => [
   {
-    title: "Dashboard",
-    icon: BarChart3,
-    url: "/dashboard/admin",
+    title: "Messages",
+    url: "/dashboard/messages",
+    icon: MessageSquare,
+    badge: unreadCount > 0 ? unreadCount.toString() : null
+  },
+  {
+    title: "Profile",
+    url: "/profile",
+    icon: User,
     badge: null
   },
   {
-    title: "User & Role Management",
-    icon: Users,
-    expandable: true,
-    items: [
-      { title: "Users (Renters/Buyers)", icon: Users, url: "/dashboard/admin/users", badge: null },
-      { title: "Agents & Developers", icon: UserCheck, url: "/dashboard/admin/agents", badge: null },
-      { title: "Service Providers", icon: Package, url: "/dashboard/admin/vendors", badge: null },
-      { title: "Logistics Partners", icon: Truck, url: "/dashboard/admin/logistics", badge: null },
-      { title: "Admin Roles", icon: Shield, url: "/dashboard/admin/admin-roles", badge: null }
-    ]
+    title: "Notifications",
+    url: "/notifications",
+    icon: Bell,
+    badge: null
   },
   {
-    title: "Property Management",
-    icon: Building2,
-    expandable: true,
-    items: [
-      { title: "All Properties", icon: Building2, url: "/dashboard/admin/properties", badge: null },
-      { title: "Rent Properties", icon: Home, url: "/dashboard/admin/properties/rent", badge: null },
-      { title: "Sale Properties", icon: Building2, url: "/dashboard/admin/properties/sale", badge: null },
-      { title: "Rent-to-Own", icon: UserPlus, url: "/dashboard/admin/properties/rent-to-own", badge: null },
-      { title: "Pay-to-Own", icon: CreditCard, url: "/dashboard/admin/properties/pay-to-own", badge: null },
-      { title: "Service Apartments", icon: Package, url: "/dashboard/admin/properties/service-apartments", badge: null },
-      { title: "Pending Approvals", icon: CheckCircle2, url: "/dashboard/admin/property-approvals", badge: 5 },
-      { title: "Status Management", icon: Activity, url: "/dashboard/admin/property-status", badge: null },
-      { title: "Flagged Properties", icon: Flag, url: "/dashboard/admin/property-reports", badge: 3 }
-    ]
-  },
-  {
-    title: "Payments & Finance",
-    icon: CreditCard,
-    expandable: true,
-    items: [
-      { title: "Escrow Management", icon: Shield, url: "/dashboard/admin/escrow", badge: null },
-      { title: "Wallets & Transactions", icon: Wallet, url: "/dashboard/admin/wallets", badge: null },
-      { title: "Commissions & Fees", icon: Receipt, url: "/dashboard/admin/commission", badge: null },
-      { title: "Refund Requests", icon: RefreshCw, url: "/dashboard/admin/refunds", badge: 2 },
-      { title: "Finance Reports", icon: TrendingUp, url: "/dashboard/admin/reports", badge: null }
-    ]
-  },
-  {
-    title: "Subscriptions & Plans",
-    icon: Calendar,
-    expandable: true,
-    items: [
-      { title: "Agent/Developer Subscriptions", icon: UserCheck, url: "/dashboard/admin/subscriptions", badge: null },
-      { title: "Pricing Plans", icon: Receipt, url: "/dashboard/admin/pricing-plans", badge: null },
-      { title: "Active Subscriptions", icon: CheckCircle2, url: "/dashboard/admin/subscription-active", badge: null },
-      { title: "Expired Subscriptions", icon: Activity, url: "/dashboard/admin/subscription-expired", badge: null }
-    ]
-  },
-  {
-    title: "Disputes & Support",
-    icon: AlertTriangle,
-    expandable: true,
-    items: [
-      { title: "User Complaints", icon: AlertTriangle, url: "/dashboard/admin/complaints", badge: 8 },
-      { title: "Dispute Resolution Center", icon: AlertTriangle, url: "/dashboard/admin/disputes", badge: 12 },
-      { title: "Escalated Cases", icon: Flag, url: "/dashboard/admin/escalated", badge: 3 },
-      { title: "Support Admin Monitor", icon: UserCheck, url: "/dashboard/admin/support", badge: null }
-    ]
-  },
-  {
-    title: "Services & Integrations",
-    icon: Package,
-    expandable: true,
-    items: [
-      { title: "Utilities (Bill Payments)", icon: Zap, url: "/dashboard/admin/utilities", badge: null },
-      { title: "Insurance & Security", icon: ShieldCheck, url: "/dashboard/admin/insurance", badge: null },
-      { title: "Home Services & Furnishing", icon: Package, url: "/dashboard/admin/services", badge: null },
-      { title: "Logistics Providers", icon: Truck, url: "/dashboard/admin/logistics-providers", badge: null },
-      { title: "API Integrations", icon: Settings, url: "/dashboard/admin/integrations", badge: null }
-    ]
-  },
-  {
-    title: "Loyalty, Rewards & Affiliates",
-    icon: Award,
-    expandable: true,
-    items: [
-      { title: "Loyalty Points System", icon: Award, url: "/dashboard/admin/loyalty", badge: null },
-      { title: "Cashback Rules", icon: Gift, url: "/dashboard/admin/cashback", badge: null },
-      { title: "Referral Program", icon: Users, url: "/dashboard/admin/referrals", badge: null },
-      { title: "Affiliate Program", icon: Target, url: "/dashboard/admin/affiliates", badge: null }
-    ]
-  },
-  {
-    title: "Reports & Analytics",
-    icon: FileText,
-    expandable: true,
-    items: [
-      { title: "Revenue Reports", icon: TrendingUp, url: "/dashboard/admin/analytics/revenue", badge: null },
-      { title: "User Growth Trends", icon: Users, url: "/dashboard/admin/analytics/users", badge: null },
-      { title: "Agent/Developer Performance", icon: UserCheck, url: "/dashboard/admin/analytics/agents", badge: null },
-      { title: "Disputes & Defaults Analytics", icon: AlertTriangle, url: "/dashboard/admin/analytics/disputes", badge: null },
-      { title: "Demand vs Supply Heatmaps", icon: MapPin, url: "/dashboard/admin/analytics/heatmap", badge: null }
-    ]
-  },
-  {
-    title: "Settings",
-    icon: Settings,
-    expandable: true,
-    items: [
-      { title: "Branding (Logo & Colors)", icon: Cog, url: "/dashboard/admin/settings/branding", badge: null },
-      { title: "Security (2FA & Passwords)", icon: Shield, url: "/dashboard/admin/settings/security", badge: null },
-      { title: "Commission & Penalty Rules", icon: Receipt, url: "/dashboard/admin/settings/commission", badge: null },
-      { title: "Notifications (Email/SMS/Push)", icon: Bell, url: "/dashboard/admin/settings/notifications", badge: null }
-    ]
-  },
-  {
-    title: "Audit & Logs",
-    icon: FileSearch,
-    expandable: true,
-    items: [
-      { title: "Admin Audit Trail", icon: FileSearch, url: "/dashboard/admin/audit", badge: null },
-      { title: "Activity Logs", icon: Activity, url: "/dashboard/admin/logs", badge: null },
-      { title: "Exportable Compliance Logs", icon: FileText, url: "/dashboard/admin/compliance", badge: null }
-    ]
+    title: "Logout",
+    url: "/logout",
+    icon: LogOut,
+    badge: null
   }
 ];
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { open } = useSidebar();
   const location = useLocation();
   const currentPath = location.pathname;
-  const [expandedSections, setExpandedSections] = useState<string[]>(["User & Role Management"]);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { profile } = useAuth();
+  const { unreadCount } = useNotifications();
 
-  const isCollapsed = state === "collapsed";
-  const isActive = (path: string) => currentPath === path || currentPath.startsWith(path + '/');
-  
-  const isExpanded = (title: string) => expandedSections.includes(title);
-  
-  const toggleExpanded = (title: string) => {
-    setExpandedSections(prev => 
-      prev.includes(title) 
-        ? prev.filter(t => t !== title)
-        : [...prev, title]
-    );
+  const navigationItems = getNavigationItems(profile?.primary_role);
+  const bottomItems = getBottomItems(unreadCount);
+
+  const isActive = (path: string) => {
+    if (path === "/dashboard" && currentPath === "/") return true;
+    return currentPath === path || currentPath.startsWith(path + "/");
   };
 
-  const hasActiveChild = (items: any[]) => {
-    return items?.some(item => isActive(item.url));
-  };
-
-  const getTotalBadgeCount = () => {
-    let total = 0;
-    sidebarMenuItems.forEach(item => {
-      if (item.badge) total += item.badge;
-      if (item.items) {
-        item.items.forEach(subItem => {
-          if (subItem.badge) total += subItem.badge;
-        });
-      }
-    });
-    return total;
-  };
+  const getNavCls = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center w-full ${
+      isActive 
+        ? "bg-primary/10 text-primary font-medium border-r-2 border-primary" 
+        : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+    }`;
 
   return (
-    <>
-      {/* Mobile overlay */}
-      {mobileOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden" 
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-      
-      {/* Mobile menu trigger */}
-      <Button
-        variant="ghost"
-        size="sm"
-        className="fixed top-4 left-4 z-50 lg:hidden"
-        onClick={() => setMobileOpen(!mobileOpen)}
-      >
-        {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-      </Button>
-
-      <Sidebar
-        className={`
-          ${isCollapsed ? "w-16" : "w-80"} 
-          ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
-          fixed lg:relative z-50 transition-all duration-300 ease-in-out
-          bg-gradient-to-b from-emerald-900 via-emerald-800 to-emerald-700
-          border-r border-emerald-600/30 shadow-2xl
-        `}
-        collapsible="icon"
-      >
-        {/* Enhanced Header */}
-        <div className="p-4 border-b border-emerald-600/30 bg-gradient-to-r from-emerald-800/50 to-emerald-700/50 backdrop-blur">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-white/20 to-white/10 backdrop-blur border border-white/20 shadow-lg">
-              <Home className="h-7 w-7 text-white" />
-            </div>
-            {!isCollapsed && (
+    <Sidebar
+      className="border-r bg-background"
+      collapsible="icon"
+    >
+      <SidebarContent className="flex flex-col h-full">
+        {/* Logo Section */}
+        <div className="p-4 border-b">
+          {open ? (
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                <Home className="w-5 h-5 text-primary-foreground" />
+              </div>
               <div>
-                <h1 className="text-xl font-bold text-white tracking-tight">eHomes</h1>
-                <p className="text-sm text-emerald-100 font-medium">Super Admin Portal</p>
+                <h2 className="font-bold text-lg text-primary">eHomes</h2>
+                <p className="text-xs text-muted-foreground">Real Estate Super App</p>
               </div>
-            )}
-          </div>
-          {!isCollapsed && getTotalBadgeCount() > 0 && (
-            <div className="mt-4 p-3 bg-white/10 rounded-lg border border-white/10 backdrop-blur">
-              <div className="flex items-center gap-2">
-                <Bell className="h-4 w-4 text-emerald-100" />
-                <span className="text-sm text-emerald-100 font-medium">
-                  {getTotalBadgeCount()} items need attention
-                </span>
-              </div>
+            </div>
+          ) : (
+            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center mx-auto">
+              <Home className="w-5 h-5 text-primary-foreground" />
             </div>
           )}
         </div>
 
-        <SidebarContent className="bg-transparent">
-          <SidebarGroup>
-            <SidebarGroupContent>
-              <SidebarMenu className="space-y-1">
-                {sidebarMenuItems.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    {item.expandable ? (
-                      <div>
-                        <SidebarMenuButton
-                          onClick={() => toggleExpanded(item.title)}
-                          className={`
-                            group w-full justify-between hover:bg-white/15 text-white transition-all duration-200
-                            ${hasActiveChild(item.items || []) ? 'bg-white/20 text-white shadow-lg' : ''}
-                            rounded-lg border border-white/10 hover:border-white/20 mb-1
-                          `}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className={`p-1.5 rounded-lg ${hasActiveChild(item.items || []) ? 'bg-white/20' : 'bg-white/10'}`}>
-                              <item.icon className="h-4 w-4" />
-                            </div>
-                            {!isCollapsed && <span className="text-sm font-medium">{item.title}</span>}
-                          </div>
-                          {!isCollapsed && (
-                            <div className="flex items-center gap-2">
-                              {item.badge && (
-                                <Badge variant="secondary" className="bg-red-500/90 hover:bg-red-500 text-white text-xs px-2 py-0.5 shadow-sm">
-                                  {item.badge}
-                                </Badge>
-                              )}
-                              <div className={`p-1 rounded transition-transform duration-200 ${isExpanded(item.title) ? 'rotate-180' : ''}`}>
-                                <ChevronDown className="h-3 w-3" />
-                              </div>
-                            </div>
+        {/* Main Navigation */}
+        <SidebarGroup className="flex-1">
+          <SidebarGroupLabel className={!open ? "sr-only" : ""}>
+            Main Menu
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {navigationItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild className="h-12">
+                    <NavLink 
+                      to={item.url} 
+                      className={getNavCls({ isActive: isActive(item.url) })}
+                    >
+                      <item.icon className="h-5 w-5 min-w-[20px]" />
+                      {open && (
+                        <>
+                          <span className="ml-3 flex-1">{item.title}</span>
+                          {item.badge && (
+                            <Badge variant="secondary" className="ml-2 h-5 text-xs">
+                              {item.badge}
+                            </Badge>
                           )}
-                        </SidebarMenuButton>
-                        
-                        {isExpanded(item.title) && !isCollapsed && (
-                          <div className="ml-6 mt-2 space-y-1 border-l border-white/10 pl-4">
-                            {item.items?.map((subItem) => (
-                              <SidebarMenuButton key={subItem.title} asChild>
-                                <NavLink
-                                  to={subItem.url}
-                                  className={({ isActive }) =>
-                                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 hover:bg-white/15 hover:translate-x-1 ${
-                                      isActive ? 'bg-white/25 text-white font-medium shadow-lg border border-white/20' : 'text-emerald-100 hover:text-white'
-                                    }`
-                                  }
-                                  onClick={() => setMobileOpen(false)}
-                                >
-                                  <div className={`p-1 rounded ${isActive ? 'bg-white/20' : 'bg-white/10'}`}>
-                                    <subItem.icon className="h-3.5 w-3.5" />
-                                  </div>
-                                  <span className="text-xs font-medium">{subItem.title}</span>
-                                  {subItem.badge && (
-                                    <Badge variant="secondary" className="bg-red-500/90 hover:bg-red-500 text-white text-xs px-1.5 py-0.5 ml-auto shadow-sm">
-                                      {subItem.badge}
-                                    </Badge>
-                                  )}
-                                </NavLink>
-                              </SidebarMenuButton>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <SidebarMenuButton asChild>
-                        <NavLink
-                          to={item.url}
-                          className={({ isActive }) =>
-                            `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 hover:bg-white/15 mb-1 border border-white/10 hover:border-white/20 ${
-                              isActive ? 'bg-white/25 text-white font-medium shadow-lg border-white/30' : 'text-emerald-100 hover:text-white'
-                            }`
-                          }
-                          onClick={() => setMobileOpen(false)}
-                        >
-                          <div className={`p-1.5 rounded-lg ${isActive ? 'bg-white/20' : 'bg-white/10'}`}>
-                            <item.icon className="h-4 w-4" />
-                          </div>
-                          {!isCollapsed && (
-                            <>
-                              <span className="font-medium">{item.title}</span>
-                              {item.badge && (
-                                <Badge variant="secondary" className="bg-red-500/90 hover:bg-red-500 text-white text-xs px-2 py-0.5 ml-auto shadow-sm">
-                                  {item.badge}
-                                </Badge>
-                              )}
-                            </>
-                          )}
-                        </NavLink>
-                      </SidebarMenuButton>
-                    )}
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
+                        </>
+                      )}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
 
-        {/* Enhanced Collapse Toggle */}
-        <div className="p-4 border-t border-emerald-600/30 bg-gradient-to-r from-emerald-800/50 to-emerald-700/50">
-          <SidebarTrigger className="w-full justify-center bg-white/15 hover:bg-white/25 text-white border border-white/20 hover:border-white/30 rounded-lg py-2.5 transition-all duration-200 shadow-lg hover:shadow-xl" />
+        {/* Bottom Navigation */}
+        <SidebarGroup className="border-t">
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {bottomItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild className="h-12">
+                    <NavLink 
+                      to={item.url} 
+                      className={getNavCls({ isActive: isActive(item.url) })}
+                    >
+                      <item.icon className="h-5 w-5 min-w-[20px]" />
+                      {open && (
+                        <>
+                          <span className="ml-3 flex-1">{item.title}</span>
+                          {item.badge && (
+                            <Badge variant="destructive" className="ml-2 h-5 text-xs">
+                              {item.badge}
+                            </Badge>
+                          )}
+                        </>
+                      )}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Collapse trigger at bottom */}
+        <div className="p-2 border-t">
+          <SidebarTrigger className="w-full justify-center" />
         </div>
-      </Sidebar>
-    </>
+      </SidebarContent>
+    </Sidebar>
   );
 }
