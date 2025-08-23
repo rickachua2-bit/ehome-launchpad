@@ -95,7 +95,7 @@ const getNavigationItems = (role: string | undefined) => {
         ...commonItems,
         {
           title: "Property Listings",
-          url: "/agent/listings",
+          url: "/dashboard/agent/listings",
           icon: Building2,
           badge: null
         },

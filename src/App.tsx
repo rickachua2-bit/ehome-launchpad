@@ -133,6 +133,11 @@ const App = () => (
                             <AgentDashboard />
                           </ProtectedRoute>
                         } />
+                        <Route path="/agent/listings" element={
+                          <ProtectedRoute allowedRoles={['agent', 'admin']}>
+                            <MarketplaceListings />
+                          </ProtectedRoute>
+                        } />
                         
                         {/* Restricted logistics routes */}
                         <Route path="/fleet/*" element={
@@ -159,13 +164,6 @@ const App = () => (
                   </div>
                 </div>
               </SidebarProvider>
-            </ProtectedRoute>
-          } />
-          
-          {/* Agent listings route */}
-          <Route path="/agent/listings" element={
-            <ProtectedRoute allowedRoles={['agent', 'admin']}>
-              <MarketplaceListings />
             </ProtectedRoute>
           } />
           
