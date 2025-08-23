@@ -1,0 +1,382 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Progress } from '@/components/ui/progress';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { 
+  Truck, 
+  Package, 
+  MapPin, 
+  Clock, 
+  Phone,
+  MessageSquare,
+  Eye,
+  Calendar,
+  Filter,
+  Search,
+  ArrowRight,
+  CheckCircle,
+  AlertCircle,
+  XCircle,
+  Star,
+  MoreHorizontal,
+  Download,
+  RefreshCw
+} from 'lucide-react';
+
+const LogisticsBookings = () => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [dateFilter, setDateFilter] = useState('all');
+
+  const bookingStats = [
+    { label: 'Total Bookings', value: '156', icon: Package, change: '+12%', color: 'text-primary' },
+    { label: 'Active Moves', value: '23', icon: Truck, change: '+8%', color: 'text-warning' },
+    { label: 'Completed', value: '127', icon: CheckCircle, change: '+15%', color: 'text-success' },
+    { label: 'Avg Rating', value: '4.8', icon: Star, change: '+0.2', color: 'text-accent' }
+  ];
+
+  const bookings = [
+    {
+      id: 'LOG-2024-001',
+      service: 'Residential Moving',
+      provider: {
+        name: 'SwiftMove Nigeria',
+        rating: 4.9,
+        phone: '+234 801 234 5678',
+        avatar: '/api/placeholder/40/40'
+      },
+      route: {
+        from: 'Victoria Island, Lagos',
+        to: 'Lekki Phase 1, Lagos'
+      },
+      date: '2024-01-15',
+      time: '09:00 AM',
+      status: 'in_transit',
+      progress: 75,
+      price: '₦45,000',
+      items: ['3-Bedroom Apartment', 'Furniture', 'Electronics'],
+      estimatedArrival: '2:30 PM Today'
+    },
+    {
+      id: 'LOG-2024-002',
+      service: 'Office Relocation',
+      provider: {
+        name: 'Elite Logistics',
+        rating: 4.7,
+        phone: '+234 802 345 6789',
+        avatar: '/api/placeholder/40/40'
+      },
+      route: {
+        from: 'Ikeja GRA, Lagos',
+        to: 'Abuja CBD, FCT'
+      },
+      date: '2024-01-18',
+      time: '07:00 AM',
+      status: 'scheduled',
+      progress: 0,
+      price: '₦120,000',
+      items: ['Office Equipment', 'Documents', 'IT Infrastructure'],
+      estimatedArrival: 'Jan 19, 5:00 PM'
+    },
+    {
+      id: 'LOG-2024-003',
+      service: 'Same Day Delivery',
+      provider: {
+        name: 'Lagos Express',
+        rating: 4.8,
+        phone: '+234 803 456 7890',
+        avatar: '/api/placeholder/40/40'
+      },
+      route: {
+        from: 'Surulere, Lagos',
+        to: 'Ajah, Lagos'
+      },
+      date: '2024-01-12',
+      time: '11:00 AM',
+      status: 'completed',
+      progress: 100,
+      price: '₦8,500',
+      items: ['Documents Package'],
+      estimatedArrival: 'Delivered'
+    },
+    {
+      id: 'LOG-2024-004',
+      service: 'Commercial Moving',
+      provider: {
+        name: 'Pro Movers Ltd',
+        rating: 4.6,
+        phone: '+234 804 567 8901',
+        avatar: '/api/placeholder/40/40'
+      },
+      route: {
+        from: 'Ikoyi, Lagos',
+        to: 'Port Harcourt, Rivers'
+      },
+      date: '2024-01-10',
+      time: '06:00 AM',
+      status: 'cancelled',
+      progress: 0,
+      price: '₦85,000',
+      items: ['Warehouse Goods', 'Machinery'],
+      estimatedArrival: 'Cancelled'
+    }
+  ];
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed': return 'bg-success text-success-foreground';
+      case 'in_transit': return 'bg-warning text-warning-foreground';
+      case 'scheduled': return 'bg-info text-info-foreground';
+      case 'cancelled': return 'bg-destructive text-destructive-foreground';
+      default: return 'bg-muted text-muted-foreground';
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'completed': return CheckCircle;
+      case 'in_transit': return Truck;
+      case 'scheduled': return Clock;
+      case 'cancelled': return XCircle;
+      default: return AlertCircle;
+    }
+  };
+
+  const filteredBookings = bookings.filter(booking => {
+    const matchesSearch = booking.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         booking.service.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         booking.provider.name.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    const matchesStatus = statusFilter === 'all' || booking.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">My Logistics Bookings</h1>
+          <p className="text-muted-foreground">Track and manage your moving and delivery bookings</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm">
+            <Download className="w-4 h-4 mr-2" />
+            Export
+          </Button>
+          <Button size="sm">
+            <Package className="w-4 h-4 mr-2" />
+            New Booking
+          </Button>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {bookingStats.map((stat, index) => (
+          <Card key={index} className="hover:shadow-md transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                  <p className={`text-xs ${stat.color}`}>
+                    {stat.change} from last month
+                  </p>
+                </div>
+                <stat.icon className={`w-8 h-8 ${stat.color}`} />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Filters and Search */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+              <Input
+                placeholder="Search bookings by ID, service, or provider..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[150px]">
+                  <Filter className="w-4 h-4 mr-2" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="scheduled">Scheduled</SelectItem>
+                  <SelectItem value="in_transit">In Transit</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={dateFilter} onValueChange={setDateFilter}>
+                <SelectTrigger className="w-[150px]">
+                  <Calendar className="w-4 h-4 mr-2" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Dates</SelectItem>
+                  <SelectItem value="today">Today</SelectItem>
+                  <SelectItem value="week">This Week</SelectItem>
+                  <SelectItem value="month">This Month</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardHeader>
+      </Card>
+
+      {/* Bookings List */}
+      <div className="space-y-4">
+        {filteredBookings.map((booking) => {
+          const StatusIcon = getStatusIcon(booking.status);
+          
+          return (
+            <Card key={booking.id} className="hover:shadow-lg transition-all duration-300">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Badge variant="outline" className="font-mono">
+                      {booking.id}
+                    </Badge>
+                    <Badge className={getStatusColor(booking.status)}>
+                      <StatusIcon className="w-3 h-3 mr-1" />
+                      {booking.status.replace('_', ' ').toUpperCase()}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg font-bold text-primary">{booking.price}</span>
+                    <Button variant="ghost" size="sm">
+                      <MoreHorizontal className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              
+              <CardContent className="space-y-4">
+                {/* Service and Provider Info */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-lg text-foreground">{booking.service}</h3>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Calendar className="w-4 h-4" />
+                      {booking.date} at {booking.time}
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <Avatar className="w-10 h-10">
+                      <AvatarImage src={booking.provider.avatar} />
+                      <AvatarFallback>{booking.provider.name.slice(0, 2)}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-medium text-foreground">{booking.provider.name}</p>
+                      <div className="flex items-center gap-1 text-sm">
+                        <Star className="w-4 h-4 text-warning fill-current" />
+                        <span className="text-muted-foreground">{booking.provider.rating}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Route Information */}
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-primary rounded-full"></div>
+                      <span className="text-sm font-medium">{booking.route.from}</span>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-muted-foreground" />
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-accent rounded-full"></div>
+                      <span className="text-sm font-medium">{booking.route.to}</span>
+                    </div>
+                  </div>
+                  
+                  {booking.status === 'in_transit' && (
+                    <div className="mt-3">
+                      <div className="flex justify-between text-sm mb-1">
+                        <span className="text-muted-foreground">Progress</span>
+                        <span className="text-foreground">{booking.progress}%</span>
+                      </div>
+                      <Progress value={booking.progress} className="h-2" />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Est. arrival: {booking.estimatedArrival}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Items and Actions */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground mb-1">Items:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {booking.items.map((item, idx) => (
+                        <Badge key={idx} variant="secondary" className="text-xs">
+                          {item}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm">
+                      <Eye className="w-4 h-4 mr-2" />
+                      View Details
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      <MessageSquare className="w-4 h-4 mr-2" />
+                      Contact
+                    </Button>
+                    {booking.status === 'in_transit' && (
+                      <Button variant="outline" size="sm">
+                        <MapPin className="w-4 h-4 mr-2" />
+                        Track Live
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      {filteredBookings.length === 0 && (
+        <Card>
+          <CardContent className="py-12 text-center">
+            <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-foreground mb-2">No bookings found</h3>
+            <p className="text-muted-foreground mb-4">
+              {searchQuery || statusFilter !== 'all' 
+                ? "Try adjusting your search or filter criteria"
+                : "You haven't made any logistics bookings yet"}
+            </p>
+            <Button>
+              <Package className="w-4 h-4 mr-2" />
+              Create New Booking
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+};
+
+export default LogisticsBookings;
