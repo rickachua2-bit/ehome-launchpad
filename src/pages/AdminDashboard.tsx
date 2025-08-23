@@ -36,6 +36,8 @@ import { AdminCommissionSettings } from "@/components/AdminCommissionSettings";
 import { CommissionReportsView } from "@/components/CommissionReportsView";
 import { AdminPropertyReportsDashboard } from "@/components/AdminPropertyReportsDashboard";
 import { AdminTrustManagement } from "@/components/AdminTrustManagement";
+import { AdminContractsManagement } from "@/components/AdminContractsManagement";
+import { AdminRevenueManagement } from "@/components/AdminRevenueManagement";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -77,6 +79,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="users" className="text-xs">
               <Users className="h-3 w-3" />
               <span className="hidden sm:inline ml-1">Users</span>
+            </TabsTrigger>
+            <TabsTrigger value="contracts" className="text-xs">
+              <FileText className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Contracts</span>
             </TabsTrigger>
             <TabsTrigger value="properties" className="text-xs">
               <Building2 className="h-3 w-3" />
@@ -135,6 +141,10 @@ export default function AdminDashboard() {
 
           <TabsContent value="users" className="space-y-6">
             <AdminUserManagement />
+          </TabsContent>
+
+          <TabsContent value="contracts" className="space-y-6">
+            <AdminContractsManagement />
           </TabsContent>
 
           <TabsContent value="properties" className="space-y-6">
