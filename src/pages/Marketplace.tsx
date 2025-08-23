@@ -35,6 +35,7 @@ const Marketplace = () => {
   const [searchLocation, setSearchLocation] = useState('');
   const [priceRange, setPriceRange] = useState('');
   const [propertyType, setPropertyType] = useState('');
+  const [transactionType, setTransactionType] = useState('');
   const [isVerifiedOnly, setIsVerifiedOnly] = useState(false);
 
   const featuredProperties = [
@@ -158,7 +159,7 @@ const Marketplace = () => {
 
             {/* Search Bar */}
             <div className="max-w-5xl mx-auto bg-white rounded-2xl p-8 shadow-large border border-primary/10 animate-scale-in">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 items-end">
                 <div>
                   <label className="block text-sm font-semibold text-foreground mb-3">Location</label>
                   <div className="relative">
@@ -172,6 +173,35 @@ const Marketplace = () => {
                     />
                   </div>
                 </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-foreground mb-3">Transaction Type</label>
+                  <Select value={transactionType} onValueChange={setTransactionType}>
+                    <SelectTrigger className="h-12 border-2 border-primary/30 hover:border-primary/60 focus:border-primary bg-white text-foreground shadow-medium hover:shadow-large focus:shadow-primary transition-all duration-300 font-medium">
+                      <SelectValue placeholder="Rent, Sale or Co-own" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white border border-primary/20 shadow-xl z-50">
+                      <SelectItem value="rent" className="hover:bg-primary/10 focus:bg-primary/10">
+                        <div className="flex items-center gap-2">
+                          <Home className="w-4 h-4 text-primary" />
+                          <span>For Rent</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="sale" className="hover:bg-primary/10 focus:bg-primary/10">
+                        <div className="flex items-center gap-2">
+                          <Building2 className="w-4 h-4 text-accent" />
+                          <span>For Sale</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="co-own" className="hover:bg-primary/10 focus:bg-primary/10">
+                        <div className="flex items-center gap-2">
+                          <Users className="w-4 h-4 text-success" />
+                          <span>Co-ownership</span>
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
                 
                 <div>
                   <label className="block text-sm font-semibold text-foreground mb-3">Price Range (₦)</label>
@@ -179,12 +209,32 @@ const Marketplace = () => {
                     <SelectTrigger className="h-12 border-2 border-primary/30 hover:border-primary/60 focus:border-primary bg-white text-foreground shadow-medium hover:shadow-large focus:shadow-primary transition-all duration-300 font-medium">
                       <SelectValue placeholder="Any Price" />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="0-10m">₦0 - ₦10M</SelectItem>
-                      <SelectItem value="10m-25m">₦10M - ₦25M</SelectItem>
-                      <SelectItem value="25m-50m">₦25M - ₦50M</SelectItem>
-                      <SelectItem value="50m-100m">₦50M - ₦100M</SelectItem>
-                      <SelectItem value="100m+">₦100M+</SelectItem>
+                    <SelectContent className="bg-white border border-primary/20 shadow-xl z-50">
+                      {transactionType === 'rent' ? (
+                        <>
+                          <SelectItem value="0-500k">₦0 - ₦500K/year</SelectItem>
+                          <SelectItem value="500k-1m">₦500K - ₦1M/year</SelectItem>
+                          <SelectItem value="1m-3m">₦1M - ₦3M/year</SelectItem>
+                          <SelectItem value="3m-5m">₦3M - ₦5M/year</SelectItem>
+                          <SelectItem value="5m+">₦5M+/year</SelectItem>
+                        </>
+                      ) : transactionType === 'co-own' ? (
+                        <>
+                          <SelectItem value="0-2m">₦0 - ₦2M (entry)</SelectItem>
+                          <SelectItem value="2m-5m">₦2M - ₦5M (entry)</SelectItem>
+                          <SelectItem value="5m-10m">₦5M - ₦10M (entry)</SelectItem>
+                          <SelectItem value="10m-20m">₦10M - ₦20M (entry)</SelectItem>
+                          <SelectItem value="20m+">₦20M+ (entry)</SelectItem>
+                        </>
+                      ) : (
+                        <>
+                          <SelectItem value="0-10m">₦0 - ₦10M</SelectItem>
+                          <SelectItem value="10m-25m">₦10M - ₦25M</SelectItem>
+                          <SelectItem value="25m-50m">₦25M - ₦50M</SelectItem>
+                          <SelectItem value="50m-100m">₦50M - ₦100M</SelectItem>
+                          <SelectItem value="100m+">₦100M+</SelectItem>
+                        </>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -195,12 +245,13 @@ const Marketplace = () => {
                     <SelectTrigger className="h-12 border-2 border-primary/30 hover:border-primary/60 focus:border-primary bg-white text-foreground shadow-medium hover:shadow-large focus:shadow-primary transition-all duration-300 font-medium">
                       <SelectValue placeholder="Any Type" />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="apartment">Apartment</SelectItem>
-                      <SelectItem value="house">House</SelectItem>
-                      <SelectItem value="villa">Villa</SelectItem>
-                      <SelectItem value="duplex">Duplex</SelectItem>
-                      <SelectItem value="land">Land</SelectItem>
+                    <SelectContent className="bg-white border border-primary/20 shadow-xl z-50">
+                      <SelectItem value="apartment" className="hover:bg-primary/10">Apartment</SelectItem>
+                      <SelectItem value="house" className="hover:bg-primary/10">House</SelectItem>
+                      <SelectItem value="villa" className="hover:bg-primary/10">Villa</SelectItem>
+                      <SelectItem value="duplex" className="hover:bg-primary/10">Duplex</SelectItem>
+                      <SelectItem value="land" className="hover:bg-primary/10">Land</SelectItem>
+                      <SelectItem value="commercial" className="hover:bg-primary/10">Commercial</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
