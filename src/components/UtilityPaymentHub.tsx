@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,7 +27,11 @@ const utilityServices: UtilityService[] = [
   { id: '9mobile', name: '9mobile', type: 'telecom', icon: Phone },
 ];
 
-export const UtilityPaymentHub = () => {
+interface UtilityPaymentHubProps {
+  selectedCategory?: string | null;
+}
+
+export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps = {}) => {
   const [selectedService, setSelectedService] = useState('');
   const [amount, setAmount] = useState('');
   const [phone, setPhone] = useState('');
@@ -36,6 +40,20 @@ export const UtilityPaymentHub = () => {
   
   const { toast } = useToast();
   const { wallet } = useWallet();
+
+  // Auto-select service based on category
+  React.useEffect(() => {
+    if (selectedCategory) {
+      const categoryServices = utilityServices.filter(service => 
+        (selectedCategory === 'airtime' && service.type === 'telecom') ||
+        (selectedCategory === 'electricity' && service.type === 'electricity') ||
+        (selectedCategory === 'internet' && service.type === 'telecom')
+      );
+      if (categoryServices.length > 0) {
+        setSelectedService(categoryServices[0].id);
+      }
+    }
+  }, [selectedCategory]);
 
   const handlePayment = async () => {
     if (!selectedService || !amount || !phone) {
@@ -119,7 +137,10 @@ export const UtilityPaymentHub = () => {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Zap className="w-5 h-5" />
-          Nigerian Utility Payments
+          {selectedCategory ? 
+            `Pay ${selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1)} Bills` :
+            'Nigerian Utility Payments'
+          }
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -145,7 +166,15 @@ export const UtilityPaymentHub = () => {
               <SelectValue placeholder="Choose a service provider" />
             </SelectTrigger>
             <SelectContent>
-              {utilityServices.map((service) => {
+              {utilityServices
+                .filter(service => {
+                  if (!selectedCategory) return true;
+                  if (selectedCategory === 'airtime') return service.type === 'telecom';
+                  if (selectedCategory === 'electricity') return service.type === 'electricity';
+                  if (selectedCategory === 'internet') return service.type === 'telecom';
+                  return true;
+                })
+                .map((service) => {
                 const Icon = service.icon;
                 return (
                   <SelectItem key={service.id} value={service.id}>
@@ -161,13 +190,13 @@ export const UtilityPaymentHub = () => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="phone">Phone Number</Label>
+          <Label htmlFor="phone">{selectedCategory === 'airtime' ? 'Phone Number (for Airtime)' : 'Phone Number / Meter Number'}</Label>
           <Input
             id="phone"
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="08012345678"
+            placeholder={selectedCategory === 'airtime' ? '08012345678' : 'Account/Meter Number'}
           />
         </div>
 
@@ -178,9 +207,24 @@ export const UtilityPaymentHub = () => {
             type="number"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            placeholder="Enter amount"
+            placeholder={selectedCategory === 'airtime' ? 'Enter airtime amount (min ₦100)' : 'Enter amount'}
             min="100"
           />
+          {selectedCategory === 'airtime' && (
+            <div className="flex gap-2 mt-2">
+              {[100, 200, 500, 1000, 2000].map(preset => (
+                <Button
+                  key={preset}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setAmount(preset.toString())}
+                  className="text-xs"
+                >
+                  ₦{preset}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
         {wallet && (

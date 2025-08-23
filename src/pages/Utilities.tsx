@@ -160,6 +160,11 @@ const Utilities = () => {
 
   const handleCategoryClick = (categoryId: string) => {
     setSelectedCategory(categoryId);
+    // Auto-switch to pay tab when category is selected
+    const payTab = document.querySelector('[value="pay"]') as HTMLButtonElement;
+    if (payTab) {
+      payTab.click();
+    }
   };
 
   const formatCurrency = (amount: number) => {
@@ -387,7 +392,7 @@ const Utilities = () => {
                 </TabsList>
 
                 <TabsContent value="pay" className="space-y-6">
-                  <UtilityPaymentHub />
+                  <UtilityPaymentHub selectedCategory={selectedCategory} />
                 </TabsContent>
 
                 <TabsContent value="history" className="space-y-6">
@@ -548,6 +553,11 @@ const Utilities = () => {
       {/* Payment Flow Dialog */}
       <Dialog open={selectedCategory !== null} onOpenChange={() => setSelectedCategory(null)}>
         <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              Pay {selectedCategory ? selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1) : 'Utility'} Bill
+            </DialogTitle>
+          </DialogHeader>
           {selectedCategory && (
             <UtilityPaymentFlow 
               category={selectedCategory} 
