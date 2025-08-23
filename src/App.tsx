@@ -9,6 +9,7 @@ import { DashboardHeader } from "@/components/DashboardHeader";
 import Auth from "./pages/Auth";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import AgentSignup from "./pages/AgentSignup";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BuyerDashboard from "./pages/BuyerDashboard";
 import AgentDashboard from "./pages/AgentDashboard";
@@ -50,6 +51,7 @@ const App = () => (
           <Route path="/" element={<Homepage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/agent-signup" element={<AgentSignup />} />
           <Route path="/auth" element={<Auth />} />
           
           {/* Protected dashboard routes */}
