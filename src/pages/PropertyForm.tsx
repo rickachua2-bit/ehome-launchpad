@@ -55,6 +55,14 @@ interface PropertyFormData {
     interest_rate_12_months: number;
     default_policy?: string;
   };
+  // Service Apartment specific fields
+  service_apartment_details?: {
+    daily_rate: number;
+    weekly_rate?: number;
+    monthly_rate?: number;
+    caution_fee: number;
+    min_stay_duration?: number;
+  };
 }
 
 const PropertyForm = () => {
@@ -100,7 +108,8 @@ const PropertyForm = () => {
     { value: 'for_rent', label: '🏠 For Rent', emoji: '🏠' },
     { value: 'for_sale', label: '🏢 For Sale', emoji: '🏢' },
     { value: 'rent_to_own', label: '🔄 Rent-to-Own', emoji: '🔄' },
-    { value: 'pay_to_own', label: '💳 Pay-to-Own', emoji: '💳' }
+    { value: 'pay_to_own', label: '💳 Pay-to-Own', emoji: '💳' },
+    { value: 'service_apartment', label: '🏨 Service Apartment', emoji: '🏨' }
   ];
 
   const paymentFrequencyOptions = [
@@ -262,13 +271,28 @@ const PropertyForm = () => {
       return;
     }
 
+    if (formData.listing_type === 'service_apartment' && (!formData.service_apartment_details || 
+        !formData.service_apartment_details.daily_rate || 
+        !formData.service_apartment_details.caution_fee)) {
+      toast({
+        title: "Validation Error",
+        description: "Please fill out service apartment details before publishing.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     try {
       setLoading(true);
 
       const propertyData = {
         ...formData,
         availability: formData.listing_type, // Map listing_type to availability for DB
-        agent_id: user.id
+        agent_id: user.id,
+        // Store service apartment details in service_apartment_details JSONB column
+        service_apartment_details: formData.listing_type === 'service_apartment' 
+          ? formData.service_apartment_details 
+          : null
       };
 
       let result;
@@ -918,6 +942,141 @@ const PropertyForm = () => {
                     rows={3}
                   />
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {formData.listing_type === 'service_apartment' && (
+          <Card>
+            <CardHeader>
+              <CardTitle>🏨 Service Apartment Details</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Alert>
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>
+                  Please fill out all Service Apartment pricing details before publishing.
+                </AlertDescription>
+              </Alert>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="sa_daily_rate">Daily Rate (₦) *</Label>
+                  <Input
+                    id="sa_daily_rate"
+                    type="number"
+                    value={formData.service_apartment_details?.daily_rate || 0}
+                    onChange={(e) => 
+                      handleInputChange('service_apartment_details', {
+                        ...formData.service_apartment_details,
+                        daily_rate: Number(e.target.value),
+                        caution_fee: formData.service_apartment_details?.caution_fee || 0
+                      })
+                    }
+                    placeholder="0"
+                    min="0"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="sa_weekly_rate">Weekly Rate (₦) - Optional</Label>
+                  <Input
+                    id="sa_weekly_rate"
+                    type="number"
+                    value={formData.service_apartment_details?.weekly_rate || 0}
+                    onChange={(e) => 
+                      handleInputChange('service_apartment_details', {
+                        ...formData.service_apartment_details,
+                        daily_rate: formData.service_apartment_details?.daily_rate || 0,
+                        weekly_rate: Number(e.target.value),
+                        caution_fee: formData.service_apartment_details?.caution_fee || 0
+                      })
+                    }
+                    placeholder="0"
+                    min="0"
+                  />
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Better rates for 7+ day stays
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="sa_monthly_rate">Monthly Rate (₦) - Optional</Label>
+                  <Input
+                    id="sa_monthly_rate"
+                    type="number"
+                    value={formData.service_apartment_details?.monthly_rate || 0}
+                    onChange={(e) => 
+                      handleInputChange('service_apartment_details', {
+                        ...formData.service_apartment_details,
+                        daily_rate: formData.service_apartment_details?.daily_rate || 0,
+                        monthly_rate: Number(e.target.value),
+                        caution_fee: formData.service_apartment_details?.caution_fee || 0
+                      })
+                    }
+                    placeholder="0"
+                    min="0"
+                  />
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Best rates for 30+ day stays
+                  </p>
+                </div>
+                <div>
+                  <Label htmlFor="sa_caution_fee">Caution Fee (₦) *</Label>
+                  <Input
+                    id="sa_caution_fee"
+                    type="number"
+                    value={formData.service_apartment_details?.caution_fee || 0}
+                    onChange={(e) => 
+                      handleInputChange('service_apartment_details', {
+                        ...formData.service_apartment_details,
+                        daily_rate: formData.service_apartment_details?.daily_rate || 0,
+                        caution_fee: Number(e.target.value)
+                      })
+                    }
+                    placeholder="0"
+                    min="0"
+                    required
+                  />
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Refundable security deposit
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="sa_min_stay">Minimum Stay Duration (Days) - Optional</Label>
+                <Input
+                  id="sa_min_stay"
+                  type="number"
+                  value={formData.service_apartment_details?.min_stay_duration || 1}
+                  onChange={(e) => 
+                    handleInputChange('service_apartment_details', {
+                      ...formData.service_apartment_details,
+                      daily_rate: formData.service_apartment_details?.daily_rate || 0,
+                      caution_fee: formData.service_apartment_details?.caution_fee || 0,
+                      min_stay_duration: Number(e.target.value)
+                    })
+                  }
+                  placeholder="1"
+                  min="1"
+                />
+                <p className="text-sm text-muted-foreground mt-1">
+                  Minimum number of days required for booking (default: 1)
+                </p>
+              </div>
+
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <h4 className="font-medium text-blue-900 mb-2">💡 Pricing Tips</h4>
+                <ul className="text-sm text-blue-700 space-y-1">
+                  <li>• Set competitive daily rates for short stays (1-6 days)</li>
+                  <li>• Offer weekly discounts to attract longer bookings</li>
+                  <li>• Monthly rates should be significantly lower per day</li>
+                  <li>• Caution fee covers potential damages or cleaning</li>
+                </ul>
               </div>
             </CardContent>
           </Card>

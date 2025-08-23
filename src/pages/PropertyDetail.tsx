@@ -96,6 +96,12 @@ const PropertyDetail = () => {
           text: '💳 Pay-to-Own',
           emoji: '💳'
         };
+      case 'service_apartment':
+        return {
+          color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+          text: '🏨 Service Apartment',
+          emoji: '🏨'
+        };
       default:
         return {
           color: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300',

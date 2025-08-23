@@ -139,6 +139,87 @@ export const PropertyListingTypeDetails = ({ property, onAction }: PropertyListi
     </Card>
   );
 
+  const renderServiceApartment = () => (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          🏨 Service Apartment Details
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="text-center p-4 bg-blue-50 rounded-lg">
+            <DollarSign className="h-6 w-6 mx-auto mb-2 text-blue-600" />
+            <div className="font-semibold">
+              {formatPrice(property.service_apartment_details?.daily_rate || 0)}
+            </div>
+            <div className="text-sm text-muted-foreground">Daily Rate</div>
+          </div>
+          
+          {property.service_apartment_details?.weekly_rate && (
+            <div className="text-center p-4 bg-blue-50 rounded-lg">
+              <Calendar className="h-6 w-6 mx-auto mb-2 text-blue-600" />
+              <div className="font-semibold">
+                {formatPrice(property.service_apartment_details.weekly_rate)}
+              </div>
+              <div className="text-sm text-muted-foreground">Weekly Rate</div>
+            </div>
+          )}
+          
+          {property.service_apartment_details?.monthly_rate && (
+            <div className="text-center p-4 bg-blue-50 rounded-lg">
+              <Home className="h-6 w-6 mx-auto mb-2 text-blue-600" />
+              <div className="font-semibold">
+                {formatPrice(property.service_apartment_details.monthly_rate)}
+              </div>
+              <div className="text-sm text-muted-foreground">Monthly Rate</div>
+            </div>
+          )}
+        </div>
+
+        <div className="bg-yellow-50 p-4 rounded-lg">
+          <div className="flex items-center gap-2 mb-2">
+            <Wallet className="h-5 w-5 text-yellow-600" />
+            <span className="font-medium text-yellow-800">Caution Fee (Refundable)</span>
+          </div>
+          <div className="text-2xl font-bold text-yellow-700">
+            {formatPrice(property.service_apartment_details?.caution_fee || 0)}
+          </div>
+          <div className="text-sm text-yellow-600 mt-1">
+            Held in escrow and refunded after checkout (if no damages)
+          </div>
+        </div>
+
+        {property.service_apartment_details?.min_stay_duration && (
+          <div className="bg-gray-50 p-3 rounded-lg">
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4 text-gray-600" />
+              <span className="text-sm text-gray-700">
+                Minimum stay: {property.service_apartment_details.min_stay_duration} 
+                {property.service_apartment_details.min_stay_duration === 1 ? ' night' : ' nights'}
+              </span>
+            </div>
+          </div>
+        )}
+
+        <Alert>
+          <Info className="h-4 w-4" />
+          <AlertDescription>
+            Book your stay with flexible daily, weekly, or monthly rates. All payments are secured through escrow protection.
+          </AlertDescription>
+        </Alert>
+
+        <Button 
+          className="w-full bg-blue-600 hover:bg-blue-700"
+          onClick={() => onAction?.('book_service_apartment')}
+        >
+          <Calendar className="h-4 w-4 mr-2" />
+          Book Your Stay
+        </Button>
+      </CardContent>
+    </Card>
+  );
+
   const renderRentToOwn = () => (
     <Card>
       <CardHeader>
@@ -312,7 +393,7 @@ export const PropertyListingTypeDetails = ({ property, onAction }: PropertyListi
         </CardContent>
       </Card>
     );
-  };
+  }
 
   switch (listingType) {
     case 'for_rent':
@@ -323,6 +404,8 @@ export const PropertyListingTypeDetails = ({ property, onAction }: PropertyListi
       return renderRentToOwn();
     case 'pay_to_own':
       return renderPayToOwn();
+    case 'service_apartment':
+      return renderServiceApartment();
     default:
       return null;
   }

@@ -2881,6 +2881,7 @@ export type Database = {
           price: number
           property_status: string
           property_type: string
+          service_apartment_details: Json | null
           size_sqft: number | null
           status_updated_at: string | null
           status_updated_by: string | null
@@ -2909,6 +2910,7 @@ export type Database = {
           price: number
           property_status?: string
           property_type: string
+          service_apartment_details?: Json | null
           size_sqft?: number | null
           status_updated_at?: string | null
           status_updated_by?: string | null
@@ -2937,6 +2939,7 @@ export type Database = {
           price?: number
           property_status?: string
           property_type?: string
+          service_apartment_details?: Json | null
           size_sqft?: number | null
           status_updated_at?: string | null
           status_updated_by?: string | null
@@ -3470,6 +3473,171 @@ export type Database = {
             columns: ["vendor_id"]
             isOneToOne: false
             referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_apartment_bookings: {
+        Row: {
+          admin_notes: string | null
+          agent_id: string
+          booking_reference: string
+          booking_status: string
+          caution_fee: number
+          caution_fee_escrow_id: string | null
+          caution_fee_status: string
+          caution_refund_amount: number | null
+          check_in_date: string
+          check_out_date: string
+          created_at: string
+          daily_rate: number | null
+          damage_description: string | null
+          damage_evidence_urls: string[] | null
+          damage_reported: boolean | null
+          duration_days: number
+          duration_type: string
+          escrow_transaction_id: string | null
+          id: string
+          inspection_fee: number
+          monthly_rate: number | null
+          payment_method: string | null
+          payment_reference: string | null
+          payment_status: string
+          property_id: string
+          rent_amount: number
+          total_amount: number
+          updated_at: string
+          user_id: string
+          weekly_rate: number | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          agent_id: string
+          booking_reference?: string
+          booking_status?: string
+          caution_fee?: number
+          caution_fee_escrow_id?: string | null
+          caution_fee_status?: string
+          caution_refund_amount?: number | null
+          check_in_date: string
+          check_out_date: string
+          created_at?: string
+          daily_rate?: number | null
+          damage_description?: string | null
+          damage_evidence_urls?: string[] | null
+          damage_reported?: boolean | null
+          duration_days: number
+          duration_type: string
+          escrow_transaction_id?: string | null
+          id?: string
+          inspection_fee?: number
+          monthly_rate?: number | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          property_id: string
+          rent_amount: number
+          total_amount: number
+          updated_at?: string
+          user_id: string
+          weekly_rate?: number | null
+        }
+        Update: {
+          admin_notes?: string | null
+          agent_id?: string
+          booking_reference?: string
+          booking_status?: string
+          caution_fee?: number
+          caution_fee_escrow_id?: string | null
+          caution_fee_status?: string
+          caution_refund_amount?: number | null
+          check_in_date?: string
+          check_out_date?: string
+          created_at?: string
+          daily_rate?: number | null
+          damage_description?: string | null
+          damage_evidence_urls?: string[] | null
+          damage_reported?: boolean | null
+          duration_days?: number
+          duration_type?: string
+          escrow_transaction_id?: string | null
+          id?: string
+          inspection_fee?: number
+          monthly_rate?: number | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          property_id?: string
+          rent_amount?: number
+          total_amount?: number
+          updated_at?: string
+          user_id?: string
+          weekly_rate?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_apartment_bookings_caution_fee_escrow_id_fkey"
+            columns: ["caution_fee_escrow_id"]
+            isOneToOne: false
+            referencedRelation: "escrow_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_apartment_bookings_escrow_transaction_id_fkey"
+            columns: ["escrow_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "escrow_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_apartment_bookings_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_apartment_notifications: {
+        Row: {
+          booking_id: string
+          created_at: string
+          id: string
+          is_read: boolean | null
+          message: string
+          metadata: Json | null
+          notification_type: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          booking_id: string
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message: string
+          metadata?: Json | null
+          notification_type: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          metadata?: Json | null
+          notification_type?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_apartment_notifications_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "service_apartment_bookings"
             referencedColumns: ["id"]
           },
         ]
@@ -4971,6 +5139,21 @@ export type Database = {
           base_price: number
           distance_price: number
           fuel_surcharge: number
+          total_amount: number
+        }[]
+      }
+      calculate_service_apartment_totals: {
+        Args: {
+          caution_fee_param: number
+          daily_rate_param: number
+          duration_days_param: number
+          inspection_fee_param: number
+          monthly_rate_param: number
+          weekly_rate_param: number
+        }
+        Returns: {
+          duration_type: string
+          rent_amount: number
           total_amount: number
         }[]
       }

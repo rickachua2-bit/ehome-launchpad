@@ -44,6 +44,13 @@ export interface Property {
     interest_rate_12_months: number;
     default_policy?: string;
   };
+  service_apartment_details?: {
+    daily_rate: number;
+    weekly_rate?: number;
+    monthly_rate?: number;
+    caution_fee: number;
+    min_stay_duration?: number;
+  };
   agents?: {
     id: string;
     name: string;
