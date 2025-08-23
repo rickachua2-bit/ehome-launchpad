@@ -58,6 +58,7 @@ import LogisticsBookings from "./pages/LogisticsBookings";
 import MyFinancing from "./pages/MyFinancing";
 import SuperAdminLogin from "./pages/SuperAdminLogin";
 import { SuperAdminSecurityGuard } from "@/components/SuperAdminSecurityGuard";
+import { CreateSuperAdminButton } from "@/components/CreateSuperAdminButton";
 
 const queryClient = new QueryClient();
 
@@ -76,6 +77,11 @@ const App = () => (
           <Route path="/agent-signup" element={<AgentSignup />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/super-admin-login" element={<SuperAdminLogin />} />
+          <Route path="/create-super-admin" element={
+            <div className="min-h-screen bg-background flex items-center justify-center p-4">
+              <CreateSuperAdminButton />
+            </div>
+          } />
           
           {/* Protected dashboard routes */}
           <Route path="/dashboard/*" element={

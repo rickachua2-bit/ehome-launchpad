@@ -109,6 +109,13 @@ export default function SuperAdminLogin() {
 
               <div className="mt-6 text-center text-sm text-muted-foreground">
                 Having trouble? Ensure the Super Admin user exists in Supabase Users with role set to super_admin.
+                <br />
+                <a 
+                  href="/create-super-admin" 
+                  className="text-primary hover:underline mt-2 inline-block"
+                >
+                  Create Super Admin User →
+                </a>
               </div>
             </CardContent>
           </Card>
