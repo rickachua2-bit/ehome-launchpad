@@ -630,10 +630,12 @@ const Logistics = () => {
                 Find Movers
               </Button>
             </Link>
-            <Button size="lg" variant="outline" className="min-w-[200px] border-white text-white hover:bg-white hover:text-primary">
-              <Phone className="mr-2 w-5 h-5" />
-              Get Support
-            </Button>
+            <Link to="/contact">
+              <Button size="lg" variant="outline" className="min-w-[200px] border-white text-white hover:bg-white hover:text-primary">
+                <Phone className="mr-2 w-5 h-5" />
+                Get Support
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
