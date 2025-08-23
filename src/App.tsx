@@ -47,6 +47,7 @@ import LogisticsTracker from "./pages/LogisticsTracker";
 import LogisticsProviderDashboard from "./pages/LogisticsProviderDashboard";
 import AgentProfile from "./pages/AgentProfile";
 import Profile from "./pages/Profile";
+import Inspections from "./pages/Inspections";
 
 import MyFinancing from "./pages/MyFinancing";
 
@@ -181,6 +182,7 @@ const App = () => (
                         } />
                         <Route path="properties/:id" element={<PropertyDetail />} />
                         <Route path="appointments" element={<Appointments />} />
+                        <Route path="inspections/*" element={<Inspections />} />
                         
                         {/* Restricted logistics routes */}
                         <Route path="/fleet/*" element={
@@ -254,6 +256,11 @@ const App = () => (
           <Route path="/profile" element={
             <ProtectedRoute>
               <Navigate to="/dashboard/profile" replace />
+            </ProtectedRoute>
+          } />
+          <Route path="/inspections" element={
+            <ProtectedRoute>
+              <Navigate to="/dashboard/inspections" replace />
             </ProtectedRoute>
           } />
           
