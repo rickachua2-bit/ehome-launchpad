@@ -24,7 +24,8 @@ import {
   Calendar,
   MapPin,
   Award,
-  TrendingUp
+  TrendingUp,
+  Building2
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -228,14 +229,331 @@ const Services = () => {
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-2">Location</label>
                   <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 pointer-events-none" />
-                    <Input
-                      type="text"
-                      placeholder="Lagos, Abuja, Port Harcourt..."
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                      className="pl-10 h-12 border-0 bg-muted text-foreground"
-                    />
+                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 z-10 pointer-events-none" />
+                    <Select value={location} onValueChange={setLocation}>
+                      <SelectTrigger className="pl-10 h-12 border-0 bg-muted text-foreground">
+                        <SelectValue placeholder="Select location..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background border border-border shadow-lg z-50 max-h-80 overflow-y-auto">
+                        <SelectItem value="" className="text-foreground">All Locations</SelectItem>
+                        
+                        {/* States Section */}
+                        <div className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          Nigerian States
+                        </div>
+                        <SelectItem value="abia" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Abia State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="adamawa" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Adamawa State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="akwa-ibom" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Akwa Ibom State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="anambra" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Anambra State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="bauchi" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Bauchi State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="bayelsa" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Bayelsa State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="benue" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Benue State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="borno" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Borno State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="cross-river" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Cross River State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="delta" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Delta State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="ebonyi" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Ebonyi State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="edo" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Edo State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="ekiti" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Ekiti State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="enugu" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Enugu State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="fct" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-accent" />
+                            Federal Capital Territory (FCT)
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="gombe" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Gombe State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="imo" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Imo State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="jigawa" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Jigawa State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="kaduna" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Kaduna State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="kano" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Kano State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="katsina" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Katsina State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="kebbi" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Kebbi State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="kogi" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Kogi State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="kwara" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Kwara State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="lagos" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-accent" />
+                            Lagos State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="nasarawa" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Nasarawa State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="niger" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Niger State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="ogun" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Ogun State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="ondo" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Ondo State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="osun" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Osun State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="oyo" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Oyo State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="plateau" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Plateau State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="rivers" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Rivers State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="sokoto" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Sokoto State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="taraba" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Taraba State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="yobe" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Yobe State
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="zamfara" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3 text-primary" />
+                            Zamfara State
+                          </div>
+                        </SelectItem>
+
+                        {/* Major Cities Section */}
+                        <div className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-2 border-t">
+                          Major Cities
+                        </div>
+                        <SelectItem value="lagos-city" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-accent" />
+                            Lagos
+                            <span className="text-xs text-muted-foreground ml-auto">Lagos State</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="abuja" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-accent" />
+                            Abuja
+                            <span className="text-xs text-muted-foreground ml-auto">FCT</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="kano-city" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-muted-foreground" />
+                            Kano
+                            <span className="text-xs text-muted-foreground ml-auto">Kano State</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="ibadan" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-muted-foreground" />
+                            Ibadan
+                            <span className="text-xs text-muted-foreground ml-auto">Oyo State</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="port-harcourt" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-muted-foreground" />
+                            Port Harcourt
+                            <span className="text-xs text-muted-foreground ml-auto">Rivers State</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="benin-city" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-muted-foreground" />
+                            Benin City
+                            <span className="text-xs text-muted-foreground ml-auto">Edo State</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="maiduguri" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-muted-foreground" />
+                            Maiduguri
+                            <span className="text-xs text-muted-foreground ml-auto">Borno State</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="zaria" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-muted-foreground" />
+                            Zaria
+                            <span className="text-xs text-muted-foreground ml-auto">Kaduna State</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="jos" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-muted-foreground" />
+                            Jos
+                            <span className="text-xs text-muted-foreground ml-auto">Plateau State</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="ilorin" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-muted-foreground" />
+                            Ilorin
+                            <span className="text-xs text-muted-foreground ml-auto">Kwara State</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="owerri" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-muted-foreground" />
+                            Owerri
+                            <span className="text-xs text-muted-foreground ml-auto">Imo State</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="enugu-city" className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-3 h-3 text-muted-foreground" />
+                            Enugu
+                            <span className="text-xs text-muted-foreground ml-auto">Enugu State</span>
+                          </div>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
                 
