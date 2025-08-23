@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useLogisticsBookings } from '@/hooks/useLogisticsBookings';
 import { 
   Truck, 
   Package, 
@@ -29,103 +31,32 @@ import {
 } from 'lucide-react';
 
 const LogisticsBookings = () => {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [dateFilter, setDateFilter] = useState('all');
+  const { 
+    bookings, 
+    loading, 
+    filters, 
+    setFilters, 
+    updateBookingStatus,
+    cancelBooking,
+    refetchBookings,
+    stats 
+  } = useLogisticsBookings();
 
   const bookingStats = [
-    { label: 'Total Bookings', value: '156', icon: Package, change: '+12%', color: 'text-primary' },
-    { label: 'Active Moves', value: '23', icon: Truck, change: '+8%', color: 'text-warning' },
-    { label: 'Completed', value: '127', icon: CheckCircle, change: '+15%', color: 'text-success' },
-    { label: 'Avg Rating', value: '4.8', icon: Star, change: '+0.2', color: 'text-accent' }
+    { label: 'Total Bookings', value: stats.total.toString(), icon: Package, change: '+12%', color: 'text-primary' },
+    { label: 'Active Moves', value: stats.active.toString(), icon: Truck, change: '+8%', color: 'text-warning' },
+    { label: 'Completed', value: stats.completed.toString(), icon: CheckCircle, change: '+15%', color: 'text-success' },
+    { label: 'Avg Rating', value: stats.avgRating, icon: Star, change: '+0.2', color: 'text-accent' }
   ];
 
-  const bookings = [
-    {
-      id: 'LOG-2024-001',
-      service: 'Residential Moving',
-      provider: {
-        name: 'SwiftMove Nigeria',
-        rating: 4.9,
-        phone: '+234 801 234 5678',
-        avatar: '/api/placeholder/40/40'
-      },
-      route: {
-        from: 'Victoria Island, Lagos',
-        to: 'Lekki Phase 1, Lagos'
-      },
-      date: '2024-01-15',
-      time: '09:00 AM',
-      status: 'in_transit',
-      progress: 75,
-      price: '₦45,000',
-      items: ['3-Bedroom Apartment', 'Furniture', 'Electronics'],
-      estimatedArrival: '2:30 PM Today'
-    },
-    {
-      id: 'LOG-2024-002',
-      service: 'Office Relocation',
-      provider: {
-        name: 'Elite Logistics',
-        rating: 4.7,
-        phone: '+234 802 345 6789',
-        avatar: '/api/placeholder/40/40'
-      },
-      route: {
-        from: 'Ikeja GRA, Lagos',
-        to: 'Abuja CBD, FCT'
-      },
-      date: '2024-01-18',
-      time: '07:00 AM',
-      status: 'scheduled',
-      progress: 0,
-      price: '₦120,000',
-      items: ['Office Equipment', 'Documents', 'IT Infrastructure'],
-      estimatedArrival: 'Jan 19, 5:00 PM'
-    },
-    {
-      id: 'LOG-2024-003',
-      service: 'Same Day Delivery',
-      provider: {
-        name: 'Lagos Express',
-        rating: 4.8,
-        phone: '+234 803 456 7890',
-        avatar: '/api/placeholder/40/40'
-      },
-      route: {
-        from: 'Surulere, Lagos',
-        to: 'Ajah, Lagos'
-      },
-      date: '2024-01-12',
-      time: '11:00 AM',
-      status: 'completed',
-      progress: 100,
-      price: '₦8,500',
-      items: ['Documents Package'],
-      estimatedArrival: 'Delivered'
-    },
-    {
-      id: 'LOG-2024-004',
-      service: 'Commercial Moving',
-      provider: {
-        name: 'Pro Movers Ltd',
-        rating: 4.6,
-        phone: '+234 804 567 8901',
-        avatar: '/api/placeholder/40/40'
-      },
-      route: {
-        from: 'Ikoyi, Lagos',
-        to: 'Port Harcourt, Rivers'
-      },
-      date: '2024-01-10',
-      time: '06:00 AM',
-      status: 'cancelled',
-      progress: 0,
-      price: '₦85,000',
-      items: ['Warehouse Goods', 'Machinery'],
-      estimatedArrival: 'Cancelled'
-    }
-  ];
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('en-NG', {
+      style: 'currency',
+      currency: 'NGN',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(price).replace('NGN', '₦');
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -147,15 +78,49 @@ const LogisticsBookings = () => {
     }
   };
 
-  const filteredBookings = bookings.filter(booking => {
-    const matchesSearch = booking.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         booking.service.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         booking.provider.name.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    const matchesStatus = statusFilter === 'all' || booking.status === statusFilter;
-    
-    return matchesSearch && matchesStatus;
-  });
+  // Loading state component
+  const BookingSkeleton = () => (
+    <Card className="animate-pulse">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <div className="flex gap-3">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-6 w-24" />
+          </div>
+          <Skeleton className="h-6 w-20" />
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex justify-between">
+          <div className="space-y-2">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+          <div className="flex items-center gap-3">
+            <Skeleton className="w-10 h-10 rounded-full" />
+            <div className="space-y-1">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-3 w-16" />
+            </div>
+          </div>
+        </div>
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <div className="flex justify-between">
+          <div className="space-y-1">
+            <Skeleton className="h-4 w-16" />
+            <div className="flex gap-1">
+              <Skeleton className="h-5 w-20" />
+              <Skeleton className="h-5 w-16" />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-8 w-24" />
+            <Skeleton className="h-8 w-20" />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
 
   return (
     <div className="space-y-6">
@@ -165,16 +130,20 @@ const LogisticsBookings = () => {
           <h1 className="text-3xl font-bold text-foreground">My Logistics Bookings</h1>
           <p className="text-muted-foreground">Track and manage your moving and delivery bookings</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm">
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
-          <Button size="sm">
-            <Package className="w-4 h-4 mr-2" />
-            New Booking
-          </Button>
-        </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={refetchBookings} disabled={loading}>
+              <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+            <Button variant="outline" size="sm">
+              <Download className="w-4 h-4 mr-2" />
+              Export
+            </Button>
+            <Button size="sm">
+              <Package className="w-4 h-4 mr-2" />
+              New Booking
+            </Button>
+          </div>
       </div>
 
       {/* Stats Cards */}
@@ -205,13 +174,13 @@ const LogisticsBookings = () => {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 placeholder="Search bookings by ID, service, or provider..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                value={filters.search}
+                onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
                 className="pl-10"
               />
             </div>
             <div className="flex gap-2">
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <Select value={filters.status} onValueChange={(value) => setFilters(prev => ({ ...prev, status: value }))}>
                 <SelectTrigger className="w-[150px]">
                   <Filter className="w-4 h-4 mr-2" />
                   <SelectValue />
@@ -224,7 +193,7 @@ const LogisticsBookings = () => {
                   <SelectItem value="cancelled">Cancelled</SelectItem>
                 </SelectContent>
               </Select>
-              <Select value={dateFilter} onValueChange={setDateFilter}>
+              <Select value={filters.dateRange} onValueChange={(value) => setFilters(prev => ({ ...prev, dateRange: value }))}>
                 <SelectTrigger className="w-[150px]">
                   <Calendar className="w-4 h-4 mr-2" />
                   <SelectValue />
@@ -243,7 +212,13 @@ const LogisticsBookings = () => {
 
       {/* Bookings List */}
       <div className="space-y-4">
-        {filteredBookings.map((booking) => {
+        {loading ? (
+          // Show loading skeletons
+          Array.from({ length: 3 }).map((_, index) => (
+            <BookingSkeleton key={index} />
+          ))
+        ) : (
+          bookings.map((booking) => {
           const StatusIcon = getStatusIcon(booking.status);
           
           return (
@@ -260,7 +235,7 @@ const LogisticsBookings = () => {
                     </Badge>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-lg font-bold text-primary">{booking.price}</span>
+                    <span className="text-lg font-bold text-primary">{formatPrice(booking.price)}</span>
                     <Button variant="ghost" size="sm">
                       <MoreHorizontal className="w-4 h-4" />
                     </Button>
@@ -272,10 +247,10 @@ const LogisticsBookings = () => {
                 {/* Service and Provider Info */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="flex-1">
-                    <h3 className="font-semibold text-lg text-foreground">{booking.service}</h3>
+                    <h3 className="font-semibold text-lg text-foreground">{booking.service_type}</h3>
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Calendar className="w-4 h-4" />
-                      {booking.date} at {booking.time}
+                      {booking.scheduled_date} at {booking.scheduled_time}
                     </div>
                   </div>
                   
@@ -316,7 +291,7 @@ const LogisticsBookings = () => {
                       </div>
                       <Progress value={booking.progress} className="h-2" />
                       <p className="text-xs text-muted-foreground mt-1">
-                        Est. arrival: {booking.estimatedArrival}
+                        Est. arrival: {booking.estimated_arrival}
                       </p>
                     </div>
                   )}
@@ -355,16 +330,17 @@ const LogisticsBookings = () => {
               </CardContent>
             </Card>
           );
-        })}
+        })
+        )}
       </div>
 
-      {filteredBookings.length === 0 && (
+      {!loading && bookings.length === 0 && (
         <Card>
           <CardContent className="py-12 text-center">
             <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-foreground mb-2">No bookings found</h3>
             <p className="text-muted-foreground mb-4">
-              {searchQuery || statusFilter !== 'all' 
+              {filters.search || filters.status !== 'all' 
                 ? "Try adjusting your search or filter criteria"
                 : "You haven't made any logistics bookings yet"}
             </p>
