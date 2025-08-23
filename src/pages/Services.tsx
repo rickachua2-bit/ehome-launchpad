@@ -235,7 +235,7 @@ const Services = () => {
                         <SelectValue placeholder="Select location..." />
                       </SelectTrigger>
                       <SelectContent className="bg-background border border-border shadow-lg z-50 max-h-80 overflow-y-auto">
-                        <SelectItem value="" className="text-foreground">All Locations</SelectItem>
+                        <SelectItem value="all" className="text-foreground">All Locations</SelectItem>
                         
                         {/* States Section */}
                         <div className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
