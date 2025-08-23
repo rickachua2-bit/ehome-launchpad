@@ -70,6 +70,7 @@ import AdminPropertiesService from "./pages/admin/AdminPropertiesService";
 import AdminPropertiesPending from "./pages/admin/AdminPropertiesPending";
 import AdminPropertiesStatus from "./pages/admin/AdminPropertiesStatus";
 import AdminPropertiesFlagged from "./pages/admin/AdminPropertiesFlagged";
+import AdminEscrow from "./pages/admin/AdminEscrow";
 import AdminPayments from "./pages/admin/AdminPayments";
 import AdminDisputes from "./pages/admin/AdminDisputes";
 import AdminSubscriptions from "./pages/admin/AdminSubscriptions";
@@ -355,6 +356,22 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <AdminDisputes />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/escrow" element={
+            <ProtectedRoute allowedRoles={['super_admin', 'finance_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminEscrow />
                     </main>
                   </div>
                 </div>
