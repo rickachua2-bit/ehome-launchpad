@@ -160,7 +160,6 @@ const NearMeSearch = () => {
                       <div key={property.id} className="relative">
                         <PropertyCard 
                           property={property}
-                          onClick={() => handlePropertySelect(property)}
                         />
                         
                         {/* Distance Badge */}

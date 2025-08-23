@@ -3561,44 +3561,44 @@ export type Database = {
       }
       saved_searches: {
         Row: {
-          availability: string | null
-          bathrooms: number | null
-          bedrooms: number | null
           created_at: string
           id: string
-          location: string | null
-          max_price: number | null
-          min_price: number | null
-          name: string
-          property_type: string | null
+          is_active: boolean
+          last_notified_at: string | null
+          notification_enabled: boolean
+          search_filters: Json
+          search_lat: number | null
+          search_lng: number | null
+          search_name: string
+          search_radius: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
-          availability?: string | null
-          bathrooms?: number | null
-          bedrooms?: number | null
           created_at?: string
           id?: string
-          location?: string | null
-          max_price?: number | null
-          min_price?: number | null
-          name: string
-          property_type?: string | null
+          is_active?: boolean
+          last_notified_at?: string | null
+          notification_enabled?: boolean
+          search_filters?: Json
+          search_lat?: number | null
+          search_lng?: number | null
+          search_name: string
+          search_radius?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
-          availability?: string | null
-          bathrooms?: number | null
-          bedrooms?: number | null
           created_at?: string
           id?: string
-          location?: string | null
-          max_price?: number | null
-          min_price?: number | null
-          name?: string
-          property_type?: string | null
+          is_active?: boolean
+          last_notified_at?: string | null
+          notification_enabled?: boolean
+          search_filters?: Json
+          search_lat?: number | null
+          search_lng?: number | null
+          search_name?: string
+          search_radius?: number | null
           updated_at?: string
           user_id?: string
         }
