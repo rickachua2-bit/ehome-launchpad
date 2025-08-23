@@ -46,6 +46,7 @@ import LogisticsMarketplace from "./pages/LogisticsMarketplace";
 import LogisticsTracker from "./pages/LogisticsTracker";
 import LogisticsProviderDashboard from "./pages/LogisticsProviderDashboard";
 import AgentProfile from "./pages/AgentProfile";
+import Profile from "./pages/Profile";
 
 import MyFinancing from "./pages/MyFinancing";
 
@@ -114,6 +115,7 @@ const App = () => (
                         <Route path="/logistics-marketplace" element={<LogisticsMarketplace />} />
                         <Route path="/logistics-tracker" element={<LogisticsTracker />} />
                         <Route path="/notifications" element={<Notifications />} />
+                        <Route path="/profile" element={<Profile />} />
                         <Route path="/my-financing" element={<MyFinancing />} />
                         <Route path="/logistics-dashboard" element={
                           <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
