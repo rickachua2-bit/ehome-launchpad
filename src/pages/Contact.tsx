@@ -184,7 +184,12 @@ const Contact = () => {
                 <MessageSquare className="mr-2 w-5 h-5" />
                 Start Live Chat
               </Button>
-              <Button size="lg" variant="outline" className="h-12 px-8">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="h-12 px-8"
+                onClick={() => window.open('tel:+2349012345678', '_self')}
+              >
                 <Phone className="mr-2 w-5 h-5" />
                 Call Now
               </Button>
