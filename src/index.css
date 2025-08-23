@@ -89,21 +89,43 @@
 @layer components {
   /* eHomes Button Variants */
   .btn-primary {
-    @apply bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg hover:shadow-primary transition-all duration-300;
+    @apply bg-primary text-white hover:bg-primary-dark shadow-soft hover:shadow-medium rounded-xl px-6 py-3 font-medium transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] min-h-[44px];
   }
   
   .btn-hero {
-    @apply bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-4 text-lg font-semibold rounded-lg shadow-primary hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300;
+    @apply bg-primary text-white hover:bg-primary-dark px-8 py-4 text-lg font-semibold rounded-xl shadow-primary hover:shadow-large hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 min-h-[44px];
   }
   
   .btn-accent {
-    @apply bg-accent text-accent-foreground hover:bg-accent/90 shadow-md hover:shadow-lg transition-all duration-300;
+    @apply bg-accent text-accent-foreground hover:bg-accent/90 shadow-soft hover:shadow-medium rounded-xl px-6 py-3 font-medium transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] min-h-[44px];
+  }
+  
+  .btn-secondary {
+    @apply bg-white text-primary border border-primary hover:bg-muted shadow-soft hover:shadow-medium rounded-xl px-6 py-3 font-medium transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] min-h-[44px];
   }
   
   .btn-outline-primary {
-    @apply border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300;
+    @apply border-2 border-primary text-primary bg-transparent hover:bg-primary hover:text-white rounded-xl px-6 py-3 font-medium transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] min-h-[44px];
   }
   
+  .btn-ghost {
+    @apply text-foreground hover:bg-accent hover:text-accent-foreground rounded-xl px-6 py-3 font-medium underline-offset-4 hover:underline transition-all duration-300 active:scale-[0.98] min-h-[44px];
+  }
+  
+  .btn-cta {
+    @apply bg-gradient-to-r from-primary to-accent text-white font-semibold text-lg px-8 py-4 rounded-xl shadow-large hover:shadow-xl hover:-translate-y-1 active:scale-[0.98] transition-all duration-300 min-h-[44px];
+  }
+  
+  /* High Contrast Button Variants for Accessibility */
+  .btn-high-contrast {
+    @apply bg-foreground text-background border-2 border-foreground hover:bg-background hover:text-foreground rounded-xl px-6 py-3 font-medium transition-all duration-300 min-h-[44px];
+  }
+  
+  /* Disabled State Utilities */
+  .btn-disabled {
+    @apply opacity-60 cursor-not-allowed pointer-events-none;
+  }
+
   /* eHomes Card Styles */
   .card-elevated {
     @apply bg-card rounded-lg border shadow-medium hover:shadow-large transition-all duration-300 hover:-translate-y-1;
