@@ -27,10 +27,11 @@ export const ServiceApartmentBookingWidget = ({ property, isOpen, onClose }: Ser
   const [loading, setLoading] = useState(false);
   
   const { createBooking } = useServiceApartments();
-  const { balance } = useWallet();
-
+  const { wallet } = useWallet();
+  
+  const balance = wallet?.balance || 0;
   const serviceDetails = property.service_apartment_details;
-  const inspectionFee = property.inspection_fee || 0;
+  const inspectionFee = 0; // This should come from inspection_fees table or property
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-NG', {

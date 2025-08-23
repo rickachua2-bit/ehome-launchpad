@@ -86,7 +86,13 @@ export const useServiceApartments = () => {
 
       if (error) throw error;
 
-      setBookings(data || []);
+      // Transform the data to ensure proper typing
+      const transformedData = (data || []).map(booking => ({
+        ...booking,
+        duration_type: booking.duration_type as 'daily' | 'weekly' | 'monthly'
+      })) as ServiceApartmentBooking[];
+
+      setBookings(transformedData);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'An error occurred';
       setError(errorMessage);

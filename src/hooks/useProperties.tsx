@@ -21,6 +21,7 @@ export interface Property {
   created_at: string;
   updated_at: string;
   listing_type?: string;
+  inspection_fee?: number;
   // Dynamic listing type details
   rent_details?: {
     rent_amount: number;
@@ -132,7 +133,16 @@ export const useProperties = (filters?: PropertyFilters) => {
       const { data, error } = await query.order('created_at', { ascending: false });
 
       if (error) throw error;
-      setProperties(data || []);
+      
+      // Transform the data to ensure proper typing
+      const transformedData = (data || []).map(property => ({
+        ...property,
+        service_apartment_details: typeof property.service_apartment_details === 'string' 
+          ? JSON.parse(property.service_apartment_details as string)
+          : property.service_apartment_details
+      })) as Property[];
+      
+      setProperties(transformedData);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -177,7 +187,19 @@ export const useProperty = (id: string) => {
         .maybeSingle();
 
       if (error) throw error;
-      setProperty(data);
+      
+      // Transform the data to ensure proper typing
+      if (data) {
+        const transformedProperty = {
+          ...data,
+          service_apartment_details: typeof data.service_apartment_details === 'string' 
+            ? JSON.parse(data.service_apartment_details as string)
+            : data.service_apartment_details
+        } as Property;
+        setProperty(transformedProperty);
+      } else {
+        setProperty(null);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
