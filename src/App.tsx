@@ -59,6 +59,14 @@ import MyFinancing from "./pages/MyFinancing";
 import SuperAdminLogin from "./pages/SuperAdminLogin";
 import { SuperAdminSecurityGuard } from "@/components/SuperAdminSecurityGuard";
 import { CreateSuperAdminButton } from "@/components/CreateSuperAdminButton";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminAgents from "./pages/admin/AdminAgents";
+import AdminProperties from "./pages/admin/AdminProperties";
+import AdminPayments from "./pages/admin/AdminPayments";
+import AdminDisputes from "./pages/admin/AdminDisputes";
+import AdminSubscriptions from "./pages/admin/AdminSubscriptions";
+import AdminServices from "./pages/admin/AdminServices";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
 
 const queryClient = new QueryClient();
 
@@ -131,11 +139,174 @@ const App = () => (
                              <LogisticsBookings />
                            </ProtectedRoute>
                          } />
-                         <Route path="/admin" element={
-                           <ProtectedRoute allowedRoles={['super_admin', 'sub_admin', 'admin']}>
-                             <AdminDashboard />
-                           </ProtectedRoute>
-                         } />
+                          <Route path="/admin" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'sub_admin', 'admin']}>
+                              <AdminDashboard />
+                            </ProtectedRoute>
+                          } />
+                          
+                          {/* Super Admin specific routes */}
+                          <Route path="/admin/users" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminUsers />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/agents" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminAgents />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/providers" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminServices />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/logistics" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminServices />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/roles" element={
+                            <ProtectedRoute allowedRoles={['super_admin']}>
+                              <AdminUsers />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/properties" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminProperties />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/properties/*" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminProperties />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/payments" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminPayments />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/escrow" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminPayments />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/wallets" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminPayments />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/commissions" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminPayments />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/refunds" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminPayments />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/reports/*" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminAnalytics />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/subscriptions" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminSubscriptions />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/subscriptions/*" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminSubscriptions />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/pricing" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminSubscriptions />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/disputes" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminDisputes />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/disputes/*" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminDisputes />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/support/*" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminDisputes />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/services" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminServices />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/services/*" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminServices />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/integrations" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminServices />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/loyalty" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminServices />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/loyalty/*" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminServices />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/referrals" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminServices />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/affiliates" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminServices />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/analytics" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminAnalytics />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/analytics/*" element={
+                            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
+                              <AdminAnalytics />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/settings" element={
+                            <ProtectedRoute allowedRoles={['super_admin']}>
+                              <AdminServices />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/settings/*" element={
+                            <ProtectedRoute allowedRoles={['super_admin']}>
+                              <AdminServices />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/audit" element={
+                            <ProtectedRoute allowedRoles={['super_admin']}>
+                              <AdminAnalytics />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/admin/audit/*" element={
+                            <ProtectedRoute allowedRoles={['super_admin']}>
+                              <AdminAnalytics />
+                            </ProtectedRoute>
+                          } />
+                        
                         
                         {/* Common protected pages */}
                         <Route path="/marketplace" element={<Marketplace />} />

@@ -34,7 +34,8 @@ import {
   UserCheck, 
   UserX, 
   Shield,
-  AlertTriangle
+  AlertTriangle,
+  Loader2
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -44,134 +45,197 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 interface User {
   id: string;
-  name: string;
-  email: string;
-  role: string;
-  status: "active" | "suspended" | "pending";
-  joinDate: string;
-  lastActive: string;
-  verified: boolean;
+  user_id: string;
+  full_name: string;
+  phone?: string;
+  primary_role: string;
+  is_active: boolean;
+  created_at: string;
+  last_login_at?: string;
+  is_verified: boolean;
 }
 
-const mockUsers: User[] = [
-  {
-    id: "1",
-    name: "John Doe",
-    email: "john@example.com",
-    role: "Agent",
-    status: "active",
-    joinDate: "2024-01-15",
-    lastActive: "2024-03-20",
-    verified: true
-  },
-  {
-    id: "2",
-    name: "Jane Smith",
-    email: "jane@example.com",
-    role: "Vendor",
-    status: "active",
-    joinDate: "2024-02-10",
-    lastActive: "2024-03-19",
-    verified: true
-  },
-  {
-    id: "3",
-    name: "Mike Johnson",
-    email: "mike@example.com",
-    role: "End User",
-    status: "active",
-    joinDate: "2024-03-01",
-    lastActive: "2024-03-21",
-    verified: false
-  },
-  {
-    id: "4",
-    name: "Sarah Wilson",
-    email: "sarah@example.com",
-    role: "Logistics Provider",
-    status: "pending",
-    joinDate: "2024-03-18",
-    lastActive: "2024-03-20",
-    verified: false
-  }
-];
+interface UserStats {
+  totalUsers: number;
+  pendingVerification: number;
+  suspended: number;
+  activeToday: number;
+}
 
 export function AdminUserManagement() {
-  const [users, setUsers] = useState<User[]>(mockUsers);
-  const [filteredUsers, setFilteredUsers] = useState<User[]>(mockUsers);
+  const [users, setUsers] = useState<User[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+  const [stats, setStats] = useState<UserStats>({
+    totalUsers: 0,
+    pendingVerification: 0,
+    suspended: 0,
+    activeToday: 0
+  });
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
+  // Fetch users from Supabase
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      
+      const usersData = data || [];
+      setUsers(usersData);
+      
+      // Calculate stats
+      const totalUsers = usersData.length;
+      const pendingVerification = usersData.filter(u => !u.is_verified).length;
+      const suspended = usersData.filter(u => !u.is_active).length;
+      const activeToday = usersData.filter(u => {
+        if (!u.last_login_at) return false;
+        const lastLogin = new Date(u.last_login_at);
+        const today = new Date();
+        return lastLogin.toDateString() === today.toDateString();
+      }).length;
+      
+      setStats({
+        totalUsers,
+        pendingVerification,
+        suspended,
+        activeToday
+      });
+      
+    } catch (error) {
+      console.error('Error fetching users:', error);
+      toast({
+        title: "Error",
+        description: "Failed to fetch users. Please try again later.",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Filter users when search term or filters change
   useEffect(() => {
     let filtered = users;
 
     if (searchTerm) {
       filtered = filtered.filter(user => 
-        user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchTerm.toLowerCase())
+        user.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.phone?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
     if (roleFilter !== "all") {
-      filtered = filtered.filter(user => user.role === roleFilter);
+      filtered = filtered.filter(user => user.primary_role === roleFilter);
     }
 
     if (statusFilter !== "all") {
-      filtered = filtered.filter(user => user.status === statusFilter);
+      filtered = filtered.filter(user => {
+        if (statusFilter === "active") return user.is_active;
+        if (statusFilter === "suspended") return !user.is_active;
+        if (statusFilter === "pending") return !user.is_verified;
+        return true;
+      });
     }
 
     setFilteredUsers(filtered);
   }, [searchTerm, roleFilter, statusFilter, users]);
 
-  const handleUserAction = (userId: string, action: string) => {
-    setUsers(prevUsers => 
-      prevUsers.map(user => {
-        if (user.id === userId) {
-          switch (action) {
-            case "activate":
-              return { ...user, status: "active" as const };
-            case "suspend":
-              return { ...user, status: "suspended" as const };
-            case "verify":
-              return { ...user, verified: true };
-            default:
-              return user;
-          }
-        }
-        return user;
-      })
-    );
+  const handleUserAction = async (userId: string, action: string) => {
+    try {
+      let updateData: any = {};
+      
+      switch (action) {
+        case "activate":
+          updateData = { is_active: true };
+          break;
+        case "suspend":
+          updateData = { is_active: false };
+          break;
+        case "verify":
+          updateData = { is_verified: true };
+          break;
+        default:
+          return;
+      }
+
+      const { error } = await supabase
+        .from('profiles')
+        .update(updateData)
+        .eq('user_id', userId);
+
+      if (error) throw error;
+
+      // Update local state
+      setUsers(prevUsers => 
+        prevUsers.map(user => 
+          user.user_id === userId ? { ...user, ...updateData } : user
+        )
+      );
+      
+      toast({
+        title: "Success",
+        description: `User ${action}d successfully.`,
+      });
+      
+    } catch (error) {
+      console.error('Error updating user:', error);
+      toast({
+        title: "Error",
+        description: `Failed to ${action} user. Please try again.`,
+        variant: "destructive"
+      });
+    }
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "active":
-        return <Badge className="bg-success/10 text-success border-success/20">Active</Badge>;
-      case "suspended":
-        return <Badge variant="destructive">Suspended</Badge>;
-      case "pending":
-        return <Badge variant="secondary">Pending</Badge>;
-      default:
-        return <Badge variant="outline">{status}</Badge>;
+  const getStatusBadge = (user: User) => {
+    if (!user.is_active) {
+      return <Badge variant="destructive">Suspended</Badge>;
     }
+    if (!user.is_verified) {
+      return <Badge variant="secondary">Pending</Badge>;
+    }
+    return <Badge className="bg-success/10 text-success border-success/20">Active</Badge>;
   };
 
   const getRoleBadge = (role: string) => {
     const colors = {
-      "Agent": "bg-primary/10 text-primary border-primary/20",
-      "Vendor": "bg-accent/10 text-accent border-accent/20",
-      "End User": "bg-muted text-muted-foreground border-muted-foreground/20",
-      "Logistics Provider": "bg-success/10 text-success border-success/20",
-      "Admin": "bg-destructive/10 text-destructive border-destructive/20"
+      "agent": "bg-primary/10 text-primary border-primary/20",
+      "vendor": "bg-accent/10 text-accent border-accent/20",
+      "end_user": "bg-muted text-muted-foreground border-muted-foreground/20",
+      "logistics_provider": "bg-success/10 text-success border-success/20",
+      "super_admin": "bg-destructive/10 text-destructive border-destructive/20",
+      "admin": "bg-destructive/10 text-destructive border-destructive/20"
+    };
+    
+    const displayNames = {
+      "agent": "Agent",
+      "vendor": "Vendor", 
+      "end_user": "End User",
+      "logistics_provider": "Logistics Provider",
+      "super_admin": "Super Admin",
+      "admin": "Admin"
     };
     
     return (
       <Badge variant="outline" className={colors[role as keyof typeof colors] || ""}>
-        {role}
+        {displayNames[role as keyof typeof displayNames] || role}
       </Badge>
     );
   };
@@ -185,7 +249,7 @@ export function AdminUserManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Total Users</p>
-                <p className="text-2xl font-bold">12,847</p>
+                <p className="text-2xl font-bold">{loading ? "..." : stats.totalUsers.toLocaleString()}</p>
               </div>
               <Users className="h-8 w-8 text-primary" />
             </div>
@@ -196,7 +260,7 @@ export function AdminUserManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Pending Verification</p>
-                <p className="text-2xl font-bold">156</p>
+                <p className="text-2xl font-bold">{loading ? "..." : stats.pendingVerification}</p>
               </div>
               <AlertTriangle className="h-8 w-8 text-accent" />
             </div>
@@ -207,7 +271,7 @@ export function AdminUserManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Suspended</p>
-                <p className="text-2xl font-bold">23</p>
+                <p className="text-2xl font-bold">{loading ? "..." : stats.suspended}</p>
               </div>
               <UserX className="h-8 w-8 text-destructive" />
             </div>
@@ -218,7 +282,7 @@ export function AdminUserManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Active Today</p>
-                <p className="text-2xl font-bold">3,247</p>
+                <p className="text-2xl font-bold">{loading ? "..." : stats.activeToday}</p>
               </div>
               <UserCheck className="h-8 w-8 text-success" />
             </div>
@@ -255,11 +319,12 @@ export function AdminUserManagement() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Roles</SelectItem>
-                <SelectItem value="Agent">Agents</SelectItem>
-                <SelectItem value="Vendor">Vendors</SelectItem>
-                <SelectItem value="End User">End Users</SelectItem>
-                <SelectItem value="Logistics Provider">Logistics</SelectItem>
-                <SelectItem value="Admin">Admins</SelectItem>
+                <SelectItem value="agent">Agents</SelectItem>
+                <SelectItem value="vendor">Vendors</SelectItem>
+                <SelectItem value="end_user">End Users</SelectItem>
+                <SelectItem value="logistics_provider">Logistics</SelectItem>
+                <SelectItem value="admin">Admins</SelectItem>
+                <SelectItem value="super_admin">Super Admins</SelectItem>
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -277,76 +342,97 @@ export function AdminUserManagement() {
 
           {/* Users Table */}
           <div className="border rounded-lg">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>User</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Joined</TableHead>
-                  <TableHead>Last Active</TableHead>
-                  <TableHead>Verified</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredUsers.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell>
-                      <div>
-                        <div className="font-medium">{user.name}</div>
-                        <div className="text-sm text-muted-foreground">{user.email}</div>
-                      </div>
-                    </TableCell>
-                    <TableCell>{getRoleBadge(user.role)}</TableCell>
-                    <TableCell>{getStatusBadge(user.status)}</TableCell>
-                    <TableCell className="text-sm">{new Date(user.joinDate).toLocaleDateString()}</TableCell>
-                    <TableCell className="text-sm">{new Date(user.lastActive).toLocaleDateString()}</TableCell>
-                    <TableCell>
-                      {user.verified ? (
-                        <Badge className="bg-success/10 text-success border-success/20">
-                          <Shield className="h-3 w-3 mr-1" />
-                          Verified
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline">Unverified</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem onClick={() => handleUserAction(user.id, "verify")}>
-                            <Shield className="h-4 w-4 mr-2" />
-                            Verify Account
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          {user.status === "active" ? (
-                            <DropdownMenuItem 
-                              onClick={() => handleUserAction(user.id, "suspend")}
-                              className="text-destructive"
-                            >
-                              <UserX className="h-4 w-4 mr-2" />
-                              Suspend User
-                            </DropdownMenuItem>
-                          ) : (
-                            <DropdownMenuItem onClick={() => handleUserAction(user.id, "activate")}>
-                              <UserCheck className="h-4 w-4 mr-2" />
-                              Activate User
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
+            {loading ? (
+              <div className="flex items-center justify-center p-8">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                <span className="ml-2 text-muted-foreground">Loading users...</span>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>User</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Joined</TableHead>
+                    <TableHead>Last Login</TableHead>
+                    <TableHead>Verified</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {filteredUsers.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                        No users found
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredUsers.map((user) => (
+                      <TableRow key={user.id}>
+                        <TableCell>
+                          <div>
+                            <div className="font-medium">{user.full_name || 'No name'}</div>
+                            <div className="text-sm text-muted-foreground">{user.phone || 'No phone'}</div>
+                          </div>
+                        </TableCell>
+                        <TableCell>{getRoleBadge(user.primary_role)}</TableCell>
+                        <TableCell>{getStatusBadge(user)}</TableCell>
+                        <TableCell className="text-sm">
+                          {user.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A'}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {user.last_login_at ? new Date(user.last_login_at).toLocaleDateString() : 'Never'}
+                        </TableCell>
+                        <TableCell>
+                          {user.is_verified ? (
+                            <Badge className="bg-success/10 text-success border-success/20">
+                              <Shield className="h-3 w-3 mr-1" />
+                              Verified
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline">Unverified</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                              {!user.is_verified && (
+                                <DropdownMenuItem onClick={() => handleUserAction(user.user_id, "verify")}>
+                                  <Shield className="h-4 w-4 mr-2" />
+                                  Verify Account
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuSeparator />
+                              {user.is_active ? (
+                                <DropdownMenuItem 
+                                  onClick={() => handleUserAction(user.user_id, "suspend")}
+                                  className="text-destructive"
+                                >
+                                  <UserX className="h-4 w-4 mr-2" />
+                                  Suspend User
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem onClick={() => handleUserAction(user.user_id, "activate")}>
+                                  <UserCheck className="h-4 w-4 mr-2" />
+                                  Activate User
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            )}
           </div>
         </CardContent>
       </Card>
