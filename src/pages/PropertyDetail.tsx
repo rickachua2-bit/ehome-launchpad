@@ -30,6 +30,8 @@ import { useState } from 'react';
 import { PropertyStatusBadge } from '@/components/PropertyStatusBadge';
 import { ReportPropertyModal } from '@/components/ReportPropertyModal';
 import { PropertyListingTypeDetails } from '@/components/PropertyListingTypeDetails';
+import { PropertyMap } from '@/components/PropertyMap';
+import { SharePropertyButton } from '@/components/SharePropertyButton';
 
 // Fix for Cube import cache issue - force rebuild
 
@@ -210,9 +212,12 @@ const PropertyDetail = () => {
                         }`}
                       />
                     </Button>
-                    <Button variant="secondary" size="icon">
-                      <Share2 className="h-4 w-4" />
-                    </Button>
+                    <SharePropertyButton
+                      propertyId={property.id}
+                      propertyTitle={property.title}
+                      propertyPrice={property.price}
+                      propertyLocation={property.location}
+                    />
                   </div>
                 </div>
                 {property.images.length > 1 && (
@@ -453,21 +458,15 @@ const PropertyDetail = () => {
               </CardContent>
             </Card>
 
-            {/* Map Placeholder */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Location</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="bg-muted rounded-lg p-8 text-center">
-                  <MapPin className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                  <h4 className="font-semibold mb-2">Interactive Map</h4>
-                  <p className="text-muted-foreground text-sm">
-                    View property location and nearby amenities
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            {/* Property Map */}
+            {property.latitude && property.longitude && (
+              <PropertyMap
+                latitude={property.latitude}
+                longitude={property.longitude}
+                title={property.title}
+                address={property.location}
+              />
+            )}
           </div>
         </div>
       </div>

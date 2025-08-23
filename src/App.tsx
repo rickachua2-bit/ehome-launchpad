@@ -45,6 +45,7 @@ import { HomeServices } from "./pages/HomeServices";
 import LogisticsMarketplace from "./pages/LogisticsMarketplace";
 import LogisticsTracker from "./pages/LogisticsTracker";
 import LogisticsProviderDashboard from "./pages/LogisticsProviderDashboard";
+import AgentProfile from "./pages/AgentProfile";
 
 import MyFinancing from "./pages/MyFinancing";
 
@@ -251,6 +252,8 @@ const App = () => (
           
           {/* Public pages */}
           <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/property/:id" element={<PropertyDetail />} />
+          <Route path="/agent/:agentId" element={<AgentProfile />} />
           <Route path="/services" element={<Services />} />
           <Route path="/utilities" element={<Utilities />} />
           <Route path="/insurance" element={<Insurance />} />

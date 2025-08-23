@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, X, Plus, AlertTriangle } from 'lucide-react';
+import { GoogleMapsAddressAutocomplete } from '@/components/GoogleMapsAddressAutocomplete';
 
 interface PropertyFormData {
   title: string;
@@ -428,16 +429,18 @@ const PropertyForm = () => {
             <CardTitle>Location & Listing Type</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div>
-              <Label htmlFor="location">Area/City *</Label>
-              <Input
-                id="location"
-                value={formData.location}
-                onChange={(e) => handleInputChange('location', e.target.value)}
-                placeholder="e.g., Victoria Island, Lagos"
-                required
-              />
-            </div>
+            <GoogleMapsAddressAutocomplete
+              value={formData.location}
+              onChange={(value) => handleInputChange('location', value)}
+              onLocationSelect={(lat, lng, address) => {
+                handleInputChange('latitude', lat);
+                handleInputChange('longitude', lng);
+                handleInputChange('location', address);
+              }}
+              placeholder="e.g., Victoria Island, Lagos"
+              label="Property Address"
+              required
+            />
 
             <div>
               <Label htmlFor="listing_type">Property Listing Type *</Label>
