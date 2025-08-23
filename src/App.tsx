@@ -51,6 +51,7 @@ import Inspections from "./pages/Inspections";
 import Logout from "./pages/Logout";
 import VehicleForm from "./pages/VehicleForm";
 import RouteManager from "./pages/RouteManager";
+import EarningsManager from "./pages/EarningsManager";
 
 import MyFinancing from "./pages/MyFinancing";
 
@@ -106,6 +107,11 @@ const App = () => (
                          <Route path="logistics/routes" element={
                            <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
                              <RouteManager />
+                           </ProtectedRoute>
+                         } />
+                         <Route path="logistics/earnings" element={
+                           <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
+                             <EarningsManager />
                            </ProtectedRoute>
                          } />
                         <Route path="/admin" element={
