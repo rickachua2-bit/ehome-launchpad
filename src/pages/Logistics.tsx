@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
@@ -36,12 +37,65 @@ import Footer from '@/components/Footer';
 const Logistics = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedService, setSelectedService] = useState('all');
+  const [selectedLocation, setSelectedLocation] = useState('all');
+  const [logisticsType, setLogisticsType] = useState('all');
+  const [destinationType, setDestinationType] = useState('all');
 
   const stats = [
     { label: 'Active Movers', value: '2,847', icon: Truck, change: '+12%' },
     { label: 'Completed Moves', value: '45,623', icon: Package, change: '+8%' },
     { label: 'Cities Covered', value: '156', icon: MapPin, change: '+5%' },
     { label: 'Avg Rating', value: '4.8/5', icon: Star, change: '+0.2' }
+  ];
+
+  // Logistics service options
+  const logisticsServices = [
+    { id: 'all', name: 'All Services' },
+    { id: 'residential', name: 'Residential Moving' },
+    { id: 'commercial', name: 'Commercial Moving' },
+    { id: 'delivery', name: 'Package Delivery' },
+    { id: 'express', name: 'Express Shipping' },
+    { id: 'storage', name: 'Storage Solutions' },
+    { id: 'packing', name: 'Packing Services' },
+    { id: 'specialized', name: 'Specialized Transport' }
+  ];
+
+  // Location options (Nigerian states and major cities)
+  const locations = [
+    { id: 'all', name: 'All Locations' },
+    { id: 'lagos', name: 'Lagos State' },
+    { id: 'abuja', name: 'Abuja (FCT)' },
+    { id: 'kano', name: 'Kano State' },
+    { id: 'rivers', name: 'Rivers State' },
+    { id: 'ogun', name: 'Ogun State' },
+    { id: 'kaduna', name: 'Kaduna State' },
+    { id: 'oyo', name: 'Oyo State' },
+    { id: 'delta', name: 'Delta State' },
+    { id: 'edo', name: 'Edo State' },
+    { id: 'anambra', name: 'Anambra State' }
+  ];
+
+  // Logistics type options
+  const logisticsTypes = [
+    { id: 'all', name: 'All Types' },
+    { id: 'local', name: 'Local Moving' },
+    { id: 'interstate', name: 'Interstate' },
+    { id: 'same-day', name: 'Same Day' },
+    { id: 'next-day', name: 'Next Day' },
+    { id: 'scheduled', name: 'Scheduled' },
+    { id: 'urgent', name: 'Urgent' }
+  ];
+
+  // Destination type options
+  const destinationTypes = [
+    { id: 'all', name: 'All Destinations' },
+    { id: 'residential', name: 'Residential' },
+    { id: 'commercial', name: 'Commercial/Office' },
+    { id: 'warehouse', name: 'Warehouse' },
+    { id: 'retail', name: 'Retail Store' },
+    { id: 'industrial', name: 'Industrial' },
+    { id: 'airport', name: 'Airport/Port' }
   ];
 
   const serviceCategories = [
@@ -164,21 +218,120 @@ const Logistics = () => {
               From home relocations to business moves, we've got you covered.
             </p>
             
-            {/* Search Bar */}
-            <div className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
-                <Input
-                  placeholder="Search by service, location, or provider..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 h-12"
-                />
+            {/* Enhanced Search Bar */}
+            <div className="max-w-6xl mx-auto bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow-2xl">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Service Type</label>
+                  <div className="relative">
+                    <Package className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 z-10 pointer-events-none" />
+                    <Select value={selectedService} onValueChange={setSelectedService}>
+                      <SelectTrigger className="pl-10 h-12 border-0 bg-muted text-foreground">
+                        <SelectValue placeholder="Select service..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background border border-border shadow-lg z-50">
+                        {logisticsServices.map((service) => (
+                          <SelectItem key={service.id} value={service.id} className="text-foreground">
+                            <div className="flex items-center gap-2">
+                              <Truck className="w-4 h-4 text-primary" />
+                              <span>{service.name}</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Location</label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 z-10 pointer-events-none" />
+                    <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                      <SelectTrigger className="pl-10 h-12 border-0 bg-muted text-foreground">
+                        <SelectValue placeholder="Select location..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background border border-border shadow-lg z-50">
+                        {locations.map((location) => (
+                          <SelectItem key={location.id} value={location.id} className="text-foreground">
+                            <div className="flex items-center gap-2">
+                              <MapPin className="w-4 h-4 text-accent" />
+                              <span>{location.name}</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Logistics Type</label>
+                  <div className="relative">
+                    <Route className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 z-10 pointer-events-none" />
+                    <Select value={logisticsType} onValueChange={setLogisticsType}>
+                      <SelectTrigger className="pl-10 h-12 border-0 bg-muted text-foreground">
+                        <SelectValue placeholder="Select type..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background border border-border shadow-lg z-50">
+                        {logisticsTypes.map((type) => (
+                          <SelectItem key={type.id} value={type.id} className="text-foreground">
+                            <div className="flex items-center gap-2">
+                              <Clock className="w-4 h-4 text-warning" />
+                              <span>{type.name}</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Destination Type</label>
+                  <div className="relative">
+                    <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 z-10 pointer-events-none" />
+                    <Select value={destinationType} onValueChange={setDestinationType}>
+                      <SelectTrigger className="pl-10 h-12 border-0 bg-muted text-foreground">
+                        <SelectValue placeholder="Select destination..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background border border-border shadow-lg z-50">
+                        {destinationTypes.map((destination) => (
+                          <SelectItem key={destination.id} value={destination.id} className="text-foreground">
+                            <div className="flex items-center gap-2">
+                              <Globe className="w-4 h-4 text-info" />
+                              <span>{destination.name}</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <Button 
+                  size="lg" 
+                  className="h-12 px-8 bg-primary hover:bg-primary-dark text-white font-semibold"
+                  onClick={() => {
+                    // Handle search logic
+                    console.log('Search criteria:', {
+                      service: selectedService,
+                      location: selectedLocation,
+                      type: logisticsType,
+                      destination: destinationType
+                    });
+                    
+                    // Scroll to providers section
+                    const providersSection = document.querySelector('#featured-providers');
+                    if (providersSection) {
+                      providersSection.scrollIntoView({ behavior: 'smooth' });
+                    }
+                  }}
+                >
+                  Find Movers
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
               </div>
-              <Button size="lg" className="h-12 px-8">
-                Find Movers
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
             </div>
           </div>
         </div>
@@ -250,7 +403,7 @@ const Logistics = () => {
       </section>
 
       {/* Featured Providers */}
-      <section className="py-16 bg-card/50">
+      <section id="featured-providers" className="py-16 bg-card/50">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="text-3xl lg:text-4xl font-bold mb-4">Featured Providers</h2>
