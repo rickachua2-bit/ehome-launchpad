@@ -61,19 +61,46 @@ const Logistics = () => {
     { id: 'specialized', name: 'Specialized Transport' }
   ];
 
-  // Location options (Nigerian states and major cities)
+  // Location options (All 36 Nigerian states plus FCT)
   const locations = [
     { id: 'all', name: 'All Locations' },
-    { id: 'lagos', name: 'Lagos State' },
-    { id: 'abuja', name: 'Abuja (FCT)' },
-    { id: 'kano', name: 'Kano State' },
-    { id: 'rivers', name: 'Rivers State' },
-    { id: 'ogun', name: 'Ogun State' },
-    { id: 'kaduna', name: 'Kaduna State' },
-    { id: 'oyo', name: 'Oyo State' },
+    { id: 'abia', name: 'Abia State' },
+    { id: 'adamawa', name: 'Adamawa State' },
+    { id: 'akwa-ibom', name: 'Akwa Ibom State' },
+    { id: 'anambra', name: 'Anambra State' },
+    { id: 'bauchi', name: 'Bauchi State' },
+    { id: 'bayelsa', name: 'Bayelsa State' },
+    { id: 'benue', name: 'Benue State' },
+    { id: 'borno', name: 'Borno State' },
+    { id: 'cross-river', name: 'Cross River State' },
     { id: 'delta', name: 'Delta State' },
+    { id: 'ebonyi', name: 'Ebonyi State' },
     { id: 'edo', name: 'Edo State' },
-    { id: 'anambra', name: 'Anambra State' }
+    { id: 'ekiti', name: 'Ekiti State' },
+    { id: 'enugu', name: 'Enugu State' },
+    { id: 'fct', name: 'Federal Capital Territory (FCT)' },
+    { id: 'gombe', name: 'Gombe State' },
+    { id: 'imo', name: 'Imo State' },
+    { id: 'jigawa', name: 'Jigawa State' },
+    { id: 'kaduna', name: 'Kaduna State' },
+    { id: 'kano', name: 'Kano State' },
+    { id: 'katsina', name: 'Katsina State' },
+    { id: 'kebbi', name: 'Kebbi State' },
+    { id: 'kogi', name: 'Kogi State' },
+    { id: 'kwara', name: 'Kwara State' },
+    { id: 'lagos', name: 'Lagos State' },
+    { id: 'nasarawa', name: 'Nasarawa State' },
+    { id: 'niger', name: 'Niger State' },
+    { id: 'ogun', name: 'Ogun State' },
+    { id: 'ondo', name: 'Ondo State' },
+    { id: 'osun', name: 'Osun State' },
+    { id: 'oyo', name: 'Oyo State' },
+    { id: 'plateau', name: 'Plateau State' },
+    { id: 'rivers', name: 'Rivers State' },
+    { id: 'sokoto', name: 'Sokoto State' },
+    { id: 'taraba', name: 'Taraba State' },
+    { id: 'yobe', name: 'Yobe State' },
+    { id: 'zamfara', name: 'Zamfara State' }
   ];
 
   // Logistics type options
