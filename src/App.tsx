@@ -201,7 +201,7 @@ const App = () => (
                         <Route path="inspections/*" element={<Inspections />} />
                         
                          {/* Restricted logistics routes */}
-                        <Route path="/fleet/*" element={
+                        <Route path="fleet/*" element={
                           <ProtectedRoute allowedRoles={['logistics_provider', 'admin']} requiresVerification={true}>
                             <LogisticsDashboard />
                           </ProtectedRoute>
