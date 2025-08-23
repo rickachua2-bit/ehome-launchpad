@@ -101,7 +101,7 @@ const getNavigationItems = (role: string | undefined) => {
         },
         {
           title: "Leads & Inquiries",
-          url: "/agent/leads",
+          url: "/dashboard/agent/leads",
           icon: Users,
           badge: "5"
         },

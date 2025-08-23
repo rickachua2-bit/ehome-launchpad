@@ -13,6 +13,7 @@ import AgentSignup from "./pages/AgentSignup";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BuyerDashboard from "./pages/BuyerDashboard";
 import AgentDashboard from "./pages/AgentDashboard";
+import AgentLeads from "./pages/AgentLeads";
 import VendorDashboard from "./pages/VendorDashboard";
 import LogisticsDashboard from "./pages/LogisticsDashboard";
 import SuperDashboard from "./pages/SuperDashboard";
@@ -138,6 +139,11 @@ const App = () => (
                             <MarketplaceListings />
                           </ProtectedRoute>
                         } />
+                        <Route path="agent/leads" element={
+                          <ProtectedRoute allowedRoles={['agent', 'admin']}>
+                            <AgentLeads />
+                          </ProtectedRoute>
+                        } />
                         
                         {/* Restricted logistics routes */}
                         <Route path="/fleet/*" element={
@@ -171,6 +177,11 @@ const App = () => (
           <Route path="/agent/listings" element={
             <ProtectedRoute allowedRoles={['agent', 'admin']}>
               <Navigate to="/dashboard/agent/listings" replace />
+            </ProtectedRoute>
+          } />
+          <Route path="/agent/leads" element={
+            <ProtectedRoute allowedRoles={['agent', 'admin']}>
+              <Navigate to="/dashboard/agent/leads" replace />
             </ProtectedRoute>
           } />
           
