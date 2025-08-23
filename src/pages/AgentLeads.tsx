@@ -84,6 +84,26 @@ const AgentLeads = () => {
     }
   };
 
+  const handleCall = (phone: string) => {
+    window.open(`tel:${phone}`, '_self');
+  };
+
+  const handleEmail = (email: string, name: string, property: string) => {
+    const subject = encodeURIComponent(`Inquiry about ${property}`);
+    const body = encodeURIComponent(`Dear ${name},\n\nThank you for your interest in ${property}. I would like to discuss this opportunity with you.\n\nBest regards,\nYour Real Estate Agent`);
+    window.open(`mailto:${email}?subject=${subject}&body=${body}`, '_self');
+  };
+
+  const handleMessage = (phone: string, name: string, property: string) => {
+    const message = encodeURIComponent(`Hi ${name}, thank you for your interest in ${property}. I'd love to discuss this opportunity with you. When would be a good time to talk?`);
+    window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=${message}`, '_blank');
+  };
+
+  const handleViewLead = (leadId: number) => {
+    // For now, we'll show an alert. In a real app, this would navigate to a lead detail page
+    alert(`Viewing details for lead #${leadId}`);
+  };
+
   const filteredLeads = leads.filter(lead => {
     const matchesSearch = lead.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          lead.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -232,19 +252,38 @@ const AgentLeads = () => {
                     </div>
 
                     <div className="flex flex-row lg:flex-col gap-2">
-                      <Button size="sm" className="flex-1 lg:flex-none">
+                      <Button 
+                        size="sm" 
+                        className="flex-1 lg:flex-none"
+                        onClick={() => handleCall(lead.phone)}
+                      >
                         <Phone className="h-4 w-4 mr-2" />
                         Call
                       </Button>
-                      <Button size="sm" variant="outline" className="flex-1 lg:flex-none">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="flex-1 lg:flex-none"
+                        onClick={() => handleEmail(lead.email, lead.name, lead.property)}
+                      >
                         <Mail className="h-4 w-4 mr-2" />
                         Email
                       </Button>
-                      <Button size="sm" variant="outline" className="flex-1 lg:flex-none">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="flex-1 lg:flex-none"
+                        onClick={() => handleMessage(lead.phone, lead.name, lead.property)}
+                      >
                         <MessageSquare className="h-4 w-4 mr-2" />
                         Message
                       </Button>
-                      <Button size="sm" variant="ghost" className="flex-1 lg:flex-none">
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="flex-1 lg:flex-none"
+                        onClick={() => handleViewLead(lead.id)}
+                      >
                         <Eye className="h-4 w-4 mr-2" />
                         View
                       </Button>
