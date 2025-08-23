@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { DashboardHeader } from "@/components/DashboardHeader";
+import { AuthProvider } from "@/hooks/useAuth";
 import Auth from "./pages/Auth";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -60,10 +61,11 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<Homepage />} />
@@ -120,11 +122,11 @@ const App = () => (
                              <LogisticsBookings />
                            </ProtectedRoute>
                          } />
-                        <Route path="/admin" element={
-                          <ProtectedRoute allowedRoles={['admin']}>
-                            <AdminDashboard />
-                          </ProtectedRoute>
-                        } />
+                         <Route path="/admin" element={
+                           <ProtectedRoute allowedRoles={['super_admin', 'sub_admin', 'admin']}>
+                             <AdminDashboard />
+                           </ProtectedRoute>
+                         } />
                         
                         {/* Common protected pages */}
                         <Route path="/marketplace" element={<Marketplace />} />
@@ -457,8 +459,9 @@ const App = () => (
           
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 

@@ -1,7 +1,6 @@
-import { useEffect } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -9,38 +8,30 @@ interface ProtectedRouteProps {
   requiresVerification?: boolean;
 }
 
-const ProtectedRoute = ({ 
-  children, 
-  allowedRoles = [], 
-  requiresVerification = false 
-}: ProtectedRouteProps) => {
-  const { user, profile, loading } = useAuth();
-  const location = useLocation();
-
-  useEffect(() => {
-    console.log('ProtectedRoute - User:', user, 'Profile:', profile, 'Loading:', loading);
-  }, [user, profile, loading]);
+const ProtectedRoute = ({ children, allowedRoles = [], requiresVerification = false }: ProtectedRouteProps) => {
+  const { user, userRole, profile, loading } = useAuth();
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
-          <p className="text-muted-foreground">Loading...</p>
+        <div className="space-y-4 w-full max-w-md">
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-8 w-3/4" />
         </div>
       </div>
     );
   }
 
   if (!user) {
-    return <Navigate to="/auth" state={{ from: location }} replace />;
+    return <Navigate to="/auth" replace />;
   }
 
   if (!profile) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
+          <Skeleton className="h-8 w-8 rounded-full mx-auto mb-4" />
           <p className="text-muted-foreground">Setting up your profile...</p>
         </div>
       </div>
@@ -74,18 +65,25 @@ const ProtectedRoute = ({
     );
   }
 
-  if (allowedRoles.length > 0 && !allowedRoles.includes(profile.role)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="text-center max-w-md">
-          <h2 className="text-2xl font-bold text-destructive mb-4">Access Denied</h2>
-          <p className="text-muted-foreground">
-            You don't have permission to access this page. 
-            This page is restricted to {allowedRoles.join(', ')} users.
-          </p>
-        </div>
-      </div>
-    );
+  // Check role authorization
+  if (allowedRoles.length > 0 && userRole && !allowedRoles.includes(userRole)) {
+    // Redirect based on user's role
+    switch (userRole) {
+      case 'super_admin':
+      case 'sub_admin':
+      case 'admin':
+        return <Navigate to="/dashboard/admin" replace />;
+      case 'agent':
+        return <Navigate to="/dashboard/agent" replace />;
+      case 'developer':
+        return <Navigate to="/dashboard/developer" replace />;
+      case 'vendor':
+        return <Navigate to="/dashboard/vendor" replace />;
+      case 'logistics_provider':
+        return <Navigate to="/dashboard/logistics" replace />;
+      default:
+        return <Navigate to="/dashboard" replace />;
+    }
   }
 
   return <>{children}</>;

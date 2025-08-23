@@ -2953,7 +2953,9 @@ export type Database = {
           id: string
           is_active: boolean | null
           is_verified: boolean | null
+          last_login_at: string | null
           phone: string | null
+          primary_role: Database["public"]["Enums"]["app_role"] | null
           role: string
           updated_at: string
           user_id: string
@@ -2966,7 +2968,9 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
+          last_login_at?: string | null
           phone?: string | null
+          primary_role?: Database["public"]["Enums"]["app_role"] | null
           role: string
           updated_at?: string
           user_id: string
@@ -2979,7 +2983,9 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
+          last_login_at?: string | null
           phone?: string | null
+          primary_role?: Database["public"]["Enums"]["app_role"] | null
           role?: string
           updated_at?: string
           user_id?: string
@@ -4697,6 +4703,33 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          id: string
+          is_active: boolean | null
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          is_active?: boolean | null
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          is_active?: boolean | null
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_subscriptions: {
         Row: {
           amount_paid: number
@@ -5625,6 +5658,10 @@ export type Database = {
           slot_start: string
         }[]
       }
+      get_current_user_role: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["Enums"]["app_role"]
+      }
       get_due_payments_for_auto_debit: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5638,6 +5675,17 @@ export type Database = {
           paystack_authorization_code: string
           user_id: string
         }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_super_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       notify_admin_alert: {
         Args: { payload: Json }
@@ -5698,6 +5746,15 @@ export type Database = {
       }
     }
     Enums: {
+      app_role:
+        | "super_admin"
+        | "sub_admin"
+        | "admin"
+        | "agent"
+        | "developer"
+        | "vendor"
+        | "logistics_provider"
+        | "end_user"
       loyalty_source:
         | "service_apartment_booking"
         | "rent_payment"
@@ -5843,6 +5900,16 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: [
+        "super_admin",
+        "sub_admin",
+        "admin",
+        "agent",
+        "developer",
+        "vendor",
+        "logistics_provider",
+        "end_user",
+      ],
       loyalty_source: [
         "service_apartment_booking",
         "rent_payment",
