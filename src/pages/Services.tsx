@@ -187,32 +187,32 @@ const Services = () => {
         <div className="absolute inset-0 bg-[url('/api/placeholder/1920/800')] bg-cover bg-center opacity-10" />
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
           <div className="text-center text-white">
-            <Badge className="mb-6 bg-accent/20 text-accent-foreground border-accent/30">
+            <Badge className="mb-6 bg-white/20 text-white border-white/30 font-medium">
               Home Services
             </Badge>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 animate-fade-in">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 animate-fade-in text-white">
               Transform Your House
-              <span className="block text-accent">Into a Home</span>
+              <span className="block text-white">Into a Home</span>
             </h1>
-            <p className="text-xl sm:text-2xl mb-12 max-w-3xl mx-auto opacity-90">
+            <p className="text-xl sm:text-2xl mb-12 max-w-3xl mx-auto text-white/90 font-medium">
               Professional home services from furniture to handyman work - all verified, insured, and guaranteed
             </p>
 
             {/* Search Bar */}
-            <div className="max-w-4xl mx-auto bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow-2xl animate-scale-in">
+            <div className="max-w-4xl mx-auto bg-white backdrop-blur-sm rounded-2xl p-6 shadow-2xl animate-scale-in">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-2">Service Type</label>
                   <div className="relative">
                     <Wrench className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 z-10 pointer-events-none" />
                     <Select value={searchQuery} onValueChange={setSearchQuery}>
-                      <SelectTrigger className="pl-10 h-12 border-0 bg-muted">
+                      <SelectTrigger className="pl-10 h-12 border-0 bg-muted text-foreground">
                         <SelectValue placeholder="Select a service..." />
                       </SelectTrigger>
                       <SelectContent className="bg-background border border-border shadow-lg z-50">
-                        <SelectItem value="all">All Services</SelectItem>
+                        <SelectItem value="all" className="text-foreground">All Services</SelectItem>
                         {serviceCategories.map((category) => (
-                          <SelectItem key={category.id} value={category.id}>
+                          <SelectItem key={category.id} value={category.id} className="text-foreground">
                             <div className="flex items-center gap-2">
                               <category.icon className={`w-4 h-4 ${category.color}`} />
                               <span>{category.name}</span>
@@ -228,18 +228,18 @@ const Services = () => {
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-2">Location</label>
                   <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
+                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 pointer-events-none" />
                     <Input
                       type="text"
                       placeholder="Lagos, Abuja, Port Harcourt..."
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      className="pl-10 h-12 border-0 bg-muted"
+                      className="pl-10 h-12 border-0 bg-muted text-foreground"
                     />
                   </div>
                 </div>
                 
-                <Button className="btn-hero h-12 bg-primary hover:bg-primary-dark">
+                <Button className="btn-hero h-12 bg-primary hover:bg-primary-dark text-white font-semibold">
                   <Search className="w-5 h-5 mr-2" />
                   Find Services
                 </Button>
