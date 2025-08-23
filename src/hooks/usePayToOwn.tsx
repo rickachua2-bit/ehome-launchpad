@@ -2,18 +2,22 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-export interface PayToOwnTracking {
+export interface PayToOwnContract {
   id: string;
   property_id: string;
-  tenant_id: string;
-  total_property_value: number;
-  total_paid_toward_equity: number;
-  equity_percentage: number;
-  monthly_rent_portion: number;
-  monthly_equity_portion: number;
-  contract_start_date: string;
-  contract_end_date?: string;
-  status: 'active' | 'completed' | 'cancelled';
+  user_id: string;
+  developer_id: string;
+  property_value: number;
+  downpayment_required: number;
+  installment_amount: number;
+  total_installments: number;
+  installments_paid: number;
+  total_paid: number;
+  remaining_balance: number;
+  interest_rate: number;
+  interest_free_period_months: number;
+  next_payment_due: string;
+  status: 'active' | 'completed' | 'defaulted';
   created_at: string;
   updated_at: string;
   properties?: {
@@ -25,16 +29,16 @@ export interface PayToOwnTracking {
 }
 
 export const usePayToOwn = () => {
-  const [trackings, setTrackings] = useState<PayToOwnTracking[]>([]);
+  const [contracts, setContracts] = useState<PayToOwnContract[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    fetchPayToOwnTrackings();
+    fetchPayToOwnContracts();
   }, []);
 
-  const fetchPayToOwnTrackings = async () => {
+  const fetchPayToOwnContracts = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
@@ -43,7 +47,7 @@ export const usePayToOwn = () => {
       }
 
       const { data, error } = await supabase
-        .from('pay_to_own_tracking')
+        .from('pay_to_own_contracts')
         .select(`
           *,
           properties (
@@ -53,11 +57,11 @@ export const usePayToOwn = () => {
             images
           )
         `)
-        .eq('tenant_id', user.id)
+        .eq('user_id', user.id)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setTrackings(data as PayToOwnTracking[] || []);
+      setContracts(data as PayToOwnContract[] || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -67,9 +71,12 @@ export const usePayToOwn = () => {
 
   const createPayToOwnContract = async (
     propertyId: string,
-    totalPropertyValue: number,
-    monthlyRentPortion: number,
-    monthlyEquityPortion: number
+    propertyValue: number,
+    downpaymentRequired: number,
+    installmentAmount: number,
+    totalInstallments: number,
+    interestRate: number,
+    developerId: string
   ) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -82,17 +89,24 @@ export const usePayToOwn = () => {
         return false;
       }
 
+      const nextPaymentDate = new Date();
+      nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 1);
+
       const { error } = await supabase
-        .from('pay_to_own_tracking')
+        .from('pay_to_own_contracts')
         .insert({
           property_id: propertyId,
-          tenant_id: user.id,
-          total_property_value: totalPropertyValue,
-          total_paid_toward_equity: 0,
-          equity_percentage: 0,
-          monthly_rent_portion: monthlyRentPortion,
-          monthly_equity_portion: monthlyEquityPortion,
-          contract_start_date: new Date().toISOString().split('T')[0],
+          user_id: user.id,
+          developer_id: developerId,
+          property_value: propertyValue,
+          downpayment_required: downpaymentRequired,
+          installment_amount: installmentAmount,
+          total_installments: totalInstallments,
+          installments_paid: 0,
+          total_paid: 0,
+          remaining_balance: propertyValue,
+          interest_rate: interestRate,
+          next_payment_due: nextPaymentDate.toISOString().split('T')[0],
           status: 'active',
         });
 
@@ -103,7 +117,7 @@ export const usePayToOwn = () => {
         description: "Your pay-to-own contract has been created successfully",
       });
 
-      await fetchPayToOwnTrackings();
+      await fetchPayToOwnContracts();
       return true;
     } catch (err) {
       toast({
@@ -115,7 +129,7 @@ export const usePayToOwn = () => {
     }
   };
 
-  const makeEquityPayment = async (trackingId: string, amount: number) => {
+  const makeInstallmentPayment = async (contractId: string, amount: number) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
@@ -127,8 +141,8 @@ export const usePayToOwn = () => {
         return false;
       }
 
-      const tracking = trackings.find(t => t.id === trackingId);
-      if (!tracking) {
+      const contract = contracts.find(c => c.id === contractId);
+      if (!contract) {
         toast({
           title: "Error",
           description: "Contract not found",
@@ -137,50 +151,74 @@ export const usePayToOwn = () => {
         return false;
       }
 
-      const newTotalPaid = tracking.total_paid_toward_equity + amount;
-      const newEquityPercentage = (newTotalPaid / tracking.total_property_value) * 100;
+      const newTotalPaid = contract.total_paid + amount;
+      const newInstallmentsPaid = contract.installments_paid + 1;
+      const newRemainingBalance = contract.property_value - newTotalPaid;
+      
+      // Update next payment due date
+      const nextPaymentDate = new Date(contract.next_payment_due);
+      nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 1);
 
       const { error } = await supabase
-        .from('pay_to_own_tracking')
+        .from('pay_to_own_contracts')
         .update({
-          total_paid_toward_equity: newTotalPaid,
-          equity_percentage: newEquityPercentage,
+          total_paid: newTotalPaid,
+          installments_paid: newInstallmentsPaid,
+          remaining_balance: newRemainingBalance,
+          next_payment_due: nextPaymentDate.toISOString().split('T')[0],
+          status: newInstallmentsPaid >= contract.total_installments ? 'completed' : 'active',
         })
-        .eq('id', trackingId)
-        .eq('tenant_id', user.id);
+        .eq('id', contractId)
+        .eq('user_id', user.id);
 
       if (error) throw error;
 
+      // Record the payment
+      await supabase
+        .from('contract_payments')
+        .insert({
+          contract_id: contractId,
+          contract_type: 'pay_to_own',
+          amount: amount,
+          equity_portion: amount,
+          rental_portion: 0,
+          payment_date: new Date().toISOString().split('T')[0],
+          due_date: contract.next_payment_due,
+          payment_method: 'wallet',
+          payment_status: 'completed',
+        });
+
+      const completionPercentage = ((newInstallmentsPaid / contract.total_installments) * 100).toFixed(2);
+
       toast({
         title: "Payment Applied",
-        description: `₦${amount.toLocaleString()} applied to equity. You now own ${newEquityPercentage.toFixed(2)}% of the property.`,
+        description: `₦${amount.toLocaleString()} installment paid. ${completionPercentage}% of payments completed.`,
       });
 
-      await fetchPayToOwnTrackings();
+      await fetchPayToOwnContracts();
       return true;
     } catch (err) {
       toast({
         title: "Error",
-        description: err instanceof Error ? err.message : 'Failed to apply payment',
+        description: err instanceof Error ? err.message : 'Failed to process payment',
         variant: "destructive",
       });
       return false;
     }
   };
 
-  const getProjectedCompletion = (tracking: PayToOwnTracking) => {
-    if (tracking.monthly_equity_portion <= 0) return null;
+  const getProjectedCompletion = (contract: PayToOwnContract) => {
+    if (contract.installment_amount <= 0) return null;
 
-    const remainingAmount = tracking.total_property_value - tracking.total_paid_toward_equity;
-    const monthsRemaining = Math.ceil(remainingAmount / tracking.monthly_equity_portion);
+    const remainingInstallments = contract.total_installments - contract.installments_paid;
     
     const completionDate = new Date();
-    completionDate.setMonth(completionDate.getMonth() + monthsRemaining);
+    completionDate.setMonth(completionDate.getMonth() + remainingInstallments);
     
     return {
-      monthsRemaining,
+      installmentsRemaining: remainingInstallments,
       completionDate: completionDate.toISOString().split('T')[0],
-      remainingAmount,
+      remainingAmount: contract.remaining_balance,
     };
   };
 
@@ -188,28 +226,30 @@ export const usePayToOwn = () => {
     return new Intl.NumberFormat('en-NG', {
       style: 'currency',
       currency: 'NGN',
-      minimumFractionDigits: 2,
+      minimumFractionDigits: 0,
     }).format(amount);
   };
 
-  const getEquityProgress = (tracking: PayToOwnTracking) => {
+  const getPaymentProgress = (contract: PayToOwnContract) => {
+    const completionPercentage = (contract.installments_paid / contract.total_installments) * 100;
     return {
-      percentage: tracking.equity_percentage,
-      amountPaid: tracking.total_paid_toward_equity,
-      totalValue: tracking.total_property_value,
-      remainingAmount: tracking.total_property_value - tracking.total_paid_toward_equity,
+      percentage: completionPercentage,
+      installmentsPaid: contract.installments_paid,
+      totalInstallments: contract.total_installments,
+      amountPaid: contract.total_paid,
+      remainingBalance: contract.remaining_balance,
     };
   };
 
   return {
-    trackings,
+    contracts,
     loading,
     error,
     createPayToOwnContract,
-    makeEquityPayment,
+    makeInstallmentPayment,
     getProjectedCompletion,
-    getEquityProgress,
+    getPaymentProgress,
     formatCurrency,
-    refetch: fetchPayToOwnTrackings,
+    refetch: fetchPayToOwnContracts,
   };
 };

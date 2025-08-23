@@ -3,15 +3,14 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Home, TrendingUp, Calendar, Target, PiggyBank } from 'lucide-react';
-import { usePayToOwn } from '@/hooks/usePayToOwn';
-import { PayToOwnTracking } from '@/hooks/usePayToOwn';
+import { usePayToOwn, PayToOwnContract } from '@/hooks/usePayToOwn';
 
 interface PayToOwnTrackerProps {
-  onMakePayment: (trackingId: string) => void;
+  onMakePayment: (contractId: string) => void;
 }
 
 export const PayToOwnTracker = ({ onMakePayment }: PayToOwnTrackerProps) => {
-  const { trackings, loading, formatCurrency, getProjectedCompletion, getEquityProgress } = usePayToOwn();
+  const { contracts, loading, formatCurrency, getProjectedCompletion, getPaymentProgress } = usePayToOwn();
 
   if (loading) {
     return (
@@ -27,7 +26,7 @@ export const PayToOwnTracker = ({ onMakePayment }: PayToOwnTrackerProps) => {
     );
   }
 
-  if (trackings.length === 0) {
+  if (contracts.length === 0) {
     return (
       <Card className="card-elevated">
         <CardHeader>
@@ -50,12 +49,12 @@ export const PayToOwnTracker = ({ onMakePayment }: PayToOwnTrackerProps) => {
 
   return (
     <div className="space-y-6">
-      {trackings.map((tracking) => {
-        const progress = getEquityProgress(tracking);
-        const projection = getProjectedCompletion(tracking);
+      {contracts.map((contract) => {
+        const progress = getPaymentProgress(contract);
+        const projection = getProjectedCompletion(contract);
 
         return (
-          <Card key={tracking.id} className="card-elevated">
+          <Card key={contract.id} className="card-elevated">
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
@@ -64,29 +63,29 @@ export const PayToOwnTracker = ({ onMakePayment }: PayToOwnTrackerProps) => {
                   </div>
                   <div>
                     <CardTitle className="text-lg">
-                      {tracking.properties?.title || 'Property'}
+                      {contract.properties?.title || 'Property'}
                     </CardTitle>
                     <p className="text-muted-foreground">
-                      {tracking.properties?.location}
+                      {contract.properties?.location}
                     </p>
                   </div>
                 </div>
                 <Badge 
-                  variant={tracking.status === 'active' ? 'default' : 'secondary'}
+                  variant={contract.status === 'active' ? 'default' : 'secondary'}
                   className="capitalize"
                 >
-                  {tracking.status}
+                  {contract.status}
                 </Badge>
               </div>
             </CardHeader>
 
             <CardContent className="space-y-6">
-              {/* Equity Progress */}
+              {/* Payment Progress */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium">Ownership Progress</span>
+                  <span className="font-medium">Payment Progress</span>
                   <span className="text-2xl font-bold text-primary">
-                    {progress.percentage.toFixed(1)}%
+                    {progress.installmentsPaid} / {progress.totalInstallments}
                   </span>
                 </div>
                 
@@ -94,7 +93,7 @@ export const PayToOwnTracker = ({ onMakePayment }: PayToOwnTrackerProps) => {
                 
                 <div className="flex justify-between text-sm text-muted-foreground">
                   <span>Paid: {formatCurrency(progress.amountPaid)}</span>
-                  <span>Remaining: {formatCurrency(progress.remainingAmount)}</span>
+                  <span>Remaining: {formatCurrency(progress.remainingBalance)}</span>
                 </div>
               </div>
 
@@ -103,28 +102,28 @@ export const PayToOwnTracker = ({ onMakePayment }: PayToOwnTrackerProps) => {
                 <div className="text-center p-3 bg-muted/50 rounded-lg">
                   <div className="text-xs text-muted-foreground mb-1">Property Value</div>
                   <div className="font-semibold">
-                    {formatCurrency(tracking.total_property_value)}
+                    {formatCurrency(contract.property_value)}
                   </div>
                 </div>
                 
                 <div className="text-center p-3 bg-muted/50 rounded-lg">
-                  <div className="text-xs text-muted-foreground mb-1">Monthly Rent</div>
+                  <div className="text-xs text-muted-foreground mb-1">Downpayment</div>
                   <div className="font-semibold">
-                    {formatCurrency(tracking.monthly_rent_portion)}
+                    {formatCurrency(contract.downpayment_required)}
                   </div>
                 </div>
                 
                 <div className="text-center p-3 bg-primary/10 rounded-lg">
-                  <div className="text-xs text-muted-foreground mb-1">Monthly Equity</div>
+                  <div className="text-xs text-muted-foreground mb-1">Installment Amount</div>
                   <div className="font-semibold text-primary">
-                    {formatCurrency(tracking.monthly_equity_portion)}
+                    {formatCurrency(contract.installment_amount)}
                   </div>
                 </div>
 
                 <div className="text-center p-3 bg-muted/50 rounded-lg">
-                  <div className="text-xs text-muted-foreground mb-1">Total Monthly</div>
+                  <div className="text-xs text-muted-foreground mb-1">Interest Rate</div>
                   <div className="font-semibold">
-                    {formatCurrency(tracking.monthly_rent_portion + tracking.monthly_equity_portion)}
+                    {contract.interest_rate}% p.a.
                   </div>
                 </div>
               </div>
@@ -138,8 +137,8 @@ export const PayToOwnTracker = ({ onMakePayment }: PayToOwnTrackerProps) => {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                     <div>
-                      <div className="text-muted-foreground">Months Remaining</div>
-                      <div className="font-semibold">{projection.monthsRemaining} months</div>
+                      <div className="text-muted-foreground">Payments Remaining</div>
+                      <div className="font-semibold">{projection.installmentsRemaining} payments</div>
                     </div>
                     <div>
                       <div className="text-muted-foreground">Completion Date</div>
@@ -160,12 +159,12 @@ export const PayToOwnTracker = ({ onMakePayment }: PayToOwnTrackerProps) => {
               {/* Actions */}
               <div className="flex gap-2">
                 <Button 
-                  onClick={() => onMakePayment(tracking.id)}
+                  onClick={() => onMakePayment(contract.id)}
                   className="flex-1"
-                  disabled={tracking.status !== 'active'}
+                  disabled={contract.status !== 'active'}
                 >
                   <TrendingUp className="h-4 w-4 mr-2" />
-                  Make Equity Payment
+                  Make Installment Payment
                 </Button>
                 <Button variant="outline" size="sm">
                   <Calendar className="h-4 w-4 mr-2" />
