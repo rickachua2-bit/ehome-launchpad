@@ -42,6 +42,7 @@ import { HomeServices } from "./pages/HomeServices";
 import LogisticsMarketplace from "./pages/LogisticsMarketplace";
 import LogisticsTracker from "./pages/LogisticsTracker";
 import LogisticsProviderDashboard from "./pages/LogisticsProviderDashboard";
+import Inspections from "./pages/Inspections";
 
 const queryClient = new QueryClient();
 
@@ -112,6 +113,7 @@ const App = () => (
                             <LogisticsProviderDashboard />
                           </ProtectedRoute>
                         } />
+                        <Route path="/inspections" element={<Inspections />} />
                         
                         {/* Role-specific routes with verification */}
                         <Route path="/movers" element={

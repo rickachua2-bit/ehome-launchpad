@@ -375,6 +375,147 @@ export type Database = {
         }
         Relationships: []
       }
+      inspection_bookings: {
+        Row: {
+          agent_amount: number | null
+          agent_id: string
+          booking_reference: string
+          booking_status: string
+          cancelled_at: string | null
+          completed_at: string | null
+          created_at: string
+          fee_amount: number
+          id: string
+          inspection_fee_id: string
+          notes: string | null
+          payment_method: string | null
+          payment_reference: string | null
+          payment_status: string
+          platform_commission_amount: number | null
+          platform_commission_rate: number | null
+          property_id: string
+          scheduled_date: string
+          scheduled_time: string
+          updated_at: string
+          user_id: string
+          wallet_transaction_id: string | null
+        }
+        Insert: {
+          agent_amount?: number | null
+          agent_id: string
+          booking_reference?: string
+          booking_status?: string
+          cancelled_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          fee_amount: number
+          id?: string
+          inspection_fee_id: string
+          notes?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          platform_commission_amount?: number | null
+          platform_commission_rate?: number | null
+          property_id: string
+          scheduled_date: string
+          scheduled_time: string
+          updated_at?: string
+          user_id: string
+          wallet_transaction_id?: string | null
+        }
+        Update: {
+          agent_amount?: number | null
+          agent_id?: string
+          booking_reference?: string
+          booking_status?: string
+          cancelled_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          fee_amount?: number
+          id?: string
+          inspection_fee_id?: string
+          notes?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
+          platform_commission_amount?: number | null
+          platform_commission_rate?: number | null
+          property_id?: string
+          scheduled_date?: string
+          scheduled_time?: string
+          updated_at?: string
+          user_id?: string
+          wallet_transaction_id?: string | null
+        }
+        Relationships: []
+      }
+      inspection_fees: {
+        Row: {
+          agent_id: string
+          created_at: string
+          currency: string
+          fee_amount: number
+          id: string
+          is_active: boolean
+          property_id: string
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          created_at?: string
+          currency?: string
+          fee_amount?: number
+          id?: string
+          is_active?: boolean
+          property_id: string
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          created_at?: string
+          currency?: string
+          fee_amount?: number
+          id?: string
+          is_active?: boolean
+          property_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inspection_settings: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          setting_key: string
+          setting_value: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          setting_key: string
+          setting_value: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          setting_key?: string
+          setting_value?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       insurance_claims: {
         Row: {
           adjuster_notes: string | null

@@ -122,6 +122,12 @@ const getNavigationItems = (role: string | undefined) => {
           url: "/agent/analytics",
           icon: BarChart3,
           badge: null
+        },
+        {
+          title: "Inspections", 
+          url: "/dashboard/inspections",
+          icon: Calendar,
+          badge: null
         }
       ];
 
