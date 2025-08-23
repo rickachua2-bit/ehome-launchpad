@@ -92,12 +92,12 @@ const App = () => (
                             <VendorDashboard />
                           </ProtectedRoute>
                         } />
-                         <Route path="/logistics" element={
+                         <Route path="logistics" element={
                            <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
                              <LogisticsDashboard />
                            </ProtectedRoute>
                          } />
-                         <Route path="/logistics/vehicles/new" element={
+                         <Route path="logistics/vehicles/new" element={
                            <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
                              <VehicleForm />
                            </ProtectedRoute>
