@@ -1,0 +1,120 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+
+const PAGE_TITLE = "Super Admin Login | eHomes";
+const META_DESC = "Secure super admin login to access the eHomes platform control dashboard.";
+
+export default function SuperAdminLogin() {
+  const navigate = useNavigate();
+  const { signIn, signOut, userRole, user } = useAuth();
+  const { toast } = useToast();
+  const [email, setEmail] = useState("superadmin@ehomes.com");
+  const [password, setPassword] = useState("SuperAdmin@12345");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    document.title = PAGE_TITLE;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", META_DESC);
+  }, []);
+
+  useEffect(() => {
+    if (user && userRole) {
+      if (userRole === "super_admin") {
+        navigate("/dashboard/admin", { replace: true });
+      } else {
+        toast({
+          title: "Access Denied",
+          description: "Invalid Super Admin credentials. Please try again.",
+          variant: "destructive",
+        });
+        // Immediately end non-super sessions from this login page
+        signOut();
+      }
+    }
+  }, [user, userRole, navigate, toast, signOut]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    const { error } = await signIn(email.trim(), password);
+    setLoading(false);
+
+    if (error) {
+      toast({
+        title: "Login Failed",
+        description: "Invalid Super Admin credentials. Please try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Success path is handled by the auth state effect
+  };
+
+  return (
+    <main className="min-h-screen bg-background">
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="max-w-md mx-auto">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold text-primary">Super Admin Login</h1>
+            <p className="text-muted-foreground mt-2">
+              Sign in to access the eHomes Super Admin Dashboard
+            </p>
+          </div>
+
+          <Card className="shadow-sm">
+            <CardContent className="p-6">
+              <form onSubmit={handleSubmit} className="space-y-4" aria-label="Super Admin Login Form">
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email or Username</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="superadmin@ehomes.com"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password"
+                    required
+                  />
+                </div>
+
+                <Button type="submit" className="w-full" disabled={loading}>
+                  {loading ? "Signing in..." : "Sign In"}
+                </Button>
+
+                <p className="text-xs text-muted-foreground mt-2">
+                  Tip: Default credentials are prefilled for convenience.
+                </p>
+              </form>
+
+              <div className="mt-6 text-center text-sm text-muted-foreground">
+                Having trouble? Ensure the Super Admin user exists in Supabase Users with role set to super_admin.
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+      <link rel="canonical" href={window.location.origin + "/super-admin-login"} />
+    </main>
+  );
+}

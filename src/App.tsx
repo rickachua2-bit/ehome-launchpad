@@ -56,6 +56,8 @@ import EarningsManager from "./pages/EarningsManager";
 import LogisticsBookings from "./pages/LogisticsBookings";
 
 import MyFinancing from "./pages/MyFinancing";
+import SuperAdminLogin from "./pages/SuperAdminLogin";
+import { SuperAdminSecurityGuard } from "@/components/SuperAdminSecurityGuard";
 
 const queryClient = new QueryClient();
 
@@ -73,6 +75,7 @@ const App = () => (
           <Route path="/signup" element={<Signup />} />
           <Route path="/agent-signup" element={<AgentSignup />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/super-admin-login" element={<SuperAdminLogin />} />
           
           {/* Protected dashboard routes */}
           <Route path="/dashboard/*" element={
@@ -82,6 +85,7 @@ const App = () => (
                   <AppSidebar />
                   <div className="flex-1 flex flex-col">
                     <DashboardHeader />
+                    <SuperAdminSecurityGuard />
                     <main className="flex-1 p-6 overflow-auto">
                       <Routes>
                         <Route path="/" element={<SuperDashboard />} />
