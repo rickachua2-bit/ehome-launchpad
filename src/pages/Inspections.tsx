@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { InspectionDashboard } from '@/components/InspectionDashboard';
 import { InspectionFeeManager } from '@/components/InspectionFeeManager';
+import { AgentAvailabilityManager } from '@/components/AgentAvailabilityManager';
+import { InspectionCalendarView } from '@/components/InspectionCalendarView';
 import { useAuth } from '@/hooks/useAuth';
 import { useInspections } from '@/hooks/useInspections';
 import { toast } from '@/hooks/use-toast';
@@ -35,13 +37,23 @@ export default function Inspections() {
     return (
       <div className="container mx-auto py-6">
         <Tabs defaultValue="bookings" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="bookings">Inspection Bookings</TabsTrigger>
-            <TabsTrigger value="fees">Manage Fees</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="bookings">Bookings</TabsTrigger>
+            <TabsTrigger value="calendar">Calendar</TabsTrigger>
+            <TabsTrigger value="availability">Availability</TabsTrigger>
+            <TabsTrigger value="fees">Fees</TabsTrigger>
           </TabsList>
 
           <TabsContent value="bookings">
             <InspectionDashboard />
+          </TabsContent>
+
+          <TabsContent value="calendar">
+            <InspectionCalendarView agentView={true} />
+          </TabsContent>
+
+          <TabsContent value="availability">
+            <AgentAvailabilityManager />
           </TabsContent>
 
           <TabsContent value="fees">
@@ -54,7 +66,20 @@ export default function Inspections() {
 
   return (
     <div className="container mx-auto py-6">
-      <InspectionDashboard />
+      <Tabs defaultValue="bookings" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="bookings">My Bookings</TabsTrigger>
+          <TabsTrigger value="calendar">Calendar View</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="bookings">
+          <InspectionDashboard />
+        </TabsContent>
+
+        <TabsContent value="calendar">
+          <InspectionCalendarView agentView={false} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

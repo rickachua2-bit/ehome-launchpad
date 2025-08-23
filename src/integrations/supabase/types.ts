@@ -14,6 +14,108 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_availability: {
+        Row: {
+          agent_id: string
+          created_at: string
+          day_of_week: number
+          end_time: string
+          id: string
+          is_active: boolean | null
+          start_time: string
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          created_at?: string
+          day_of_week: number
+          end_time: string
+          id?: string
+          is_active?: boolean | null
+          start_time: string
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          created_at?: string
+          day_of_week?: number
+          end_time?: string
+          id?: string
+          is_active?: boolean | null
+          start_time?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      agent_blocked_slots: {
+        Row: {
+          agent_id: string
+          blocked_date: string
+          created_at: string
+          end_time: string | null
+          id: string
+          is_full_day: boolean | null
+          reason: string | null
+          start_time: string | null
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          blocked_date: string
+          created_at?: string
+          end_time?: string | null
+          id?: string
+          is_full_day?: boolean | null
+          reason?: string | null
+          start_time?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          blocked_date?: string
+          created_at?: string
+          end_time?: string | null
+          id?: string
+          is_full_day?: boolean | null
+          reason?: string | null
+          start_time?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      agent_custom_slots: {
+        Row: {
+          agent_id: string
+          available_date: string
+          created_at: string
+          end_time: string
+          id: string
+          is_active: boolean | null
+          start_time: string
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          available_date: string
+          created_at?: string
+          end_time: string
+          id?: string
+          is_active?: boolean | null
+          start_time: string
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          available_date?: string
+          created_at?: string
+          end_time?: string
+          id?: string
+          is_active?: boolean | null
+          start_time?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       agents: {
         Row: {
           bio: string | null
@@ -427,6 +529,7 @@ export type Database = {
           auto_release_at: string | null
           booking_reference: string
           booking_status: string
+          cancellation_reason: string | null
           cancelled_at: string | null
           completed_at: string | null
           completion_confirmed_by_agent: boolean | null
@@ -449,8 +552,12 @@ export type Database = {
           refund_amount: number | null
           refund_processed_at: string | null
           refund_reason: string | null
+          reschedule_count: number | null
+          rescheduled_from: string | null
           scheduled_date: string
           scheduled_time: string
+          slot_end_time: string | null
+          slot_start_time: string | null
           updated_at: string
           user_id: string
           wallet_transaction_id: string | null
@@ -461,6 +568,7 @@ export type Database = {
           auto_release_at?: string | null
           booking_reference?: string
           booking_status?: string
+          cancellation_reason?: string | null
           cancelled_at?: string | null
           completed_at?: string | null
           completion_confirmed_by_agent?: boolean | null
@@ -483,8 +591,12 @@ export type Database = {
           refund_amount?: number | null
           refund_processed_at?: string | null
           refund_reason?: string | null
+          reschedule_count?: number | null
+          rescheduled_from?: string | null
           scheduled_date: string
           scheduled_time: string
+          slot_end_time?: string | null
+          slot_start_time?: string | null
           updated_at?: string
           user_id: string
           wallet_transaction_id?: string | null
@@ -495,6 +607,7 @@ export type Database = {
           auto_release_at?: string | null
           booking_reference?: string
           booking_status?: string
+          cancellation_reason?: string | null
           cancelled_at?: string | null
           completed_at?: string | null
           completion_confirmed_by_agent?: boolean | null
@@ -517,8 +630,12 @@ export type Database = {
           refund_amount?: number | null
           refund_processed_at?: string | null
           refund_reason?: string | null
+          reschedule_count?: number | null
+          rescheduled_from?: string | null
           scheduled_date?: string
           scheduled_time?: string
+          slot_end_time?: string | null
+          slot_start_time?: string | null
           updated_at?: string
           user_id?: string
           wallet_transaction_id?: string | null
@@ -3649,6 +3766,18 @@ export type Database = {
       generate_service_booking_reference: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_agent_available_slots: {
+        Args: {
+          slot_duration_minutes?: number
+          target_agent_id: string
+          target_date: string
+        }
+        Returns: {
+          is_available: boolean
+          slot_end: string
+          slot_start: string
+        }[]
       }
     }
     Enums: {
