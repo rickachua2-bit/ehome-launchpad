@@ -557,7 +557,25 @@ const Services = () => {
                   </div>
                 </div>
                 
-                <Button className="btn-hero h-12 bg-primary hover:bg-primary-dark text-white font-semibold">
+                <Button 
+                  className="btn-hero h-12 bg-primary hover:bg-primary-dark text-white font-semibold"
+                  onClick={() => {
+                    // Scroll to services section
+                    const servicesSection = document.getElementById('featured-services');
+                    if (servicesSection) {
+                      servicesSection.scrollIntoView({ behavior: 'smooth' });
+                    }
+                    
+                    // Show filtering feedback
+                    console.log('Searching for:', { 
+                      serviceType: searchQuery, 
+                      location: location 
+                    });
+                    
+                    // You can add toast notification here
+                    // toast({ title: `Searching for ${searchQuery} services in ${location}` });
+                  }}
+                >
                   <Search className="w-5 h-5 mr-2" />
                   Find Services
                 </Button>
@@ -630,7 +648,7 @@ const Services = () => {
       </section>
 
       {/* Featured Services */}
-      <section className="section-padding bg-secondary/30">
+      <section id="featured-services" className="section-padding bg-secondary/30">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center mb-12">
             <div>
