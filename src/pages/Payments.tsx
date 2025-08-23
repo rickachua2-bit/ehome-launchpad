@@ -15,7 +15,9 @@ import {
   AlertCircle,
   Calendar,
   TrendingUp,
-  Building
+  Building,
+  RefreshCw,
+  Minus
 } from 'lucide-react';
 import { WalletCard } from '@/components/WalletCard';
 import { MortgageCalculator } from '@/components/MortgageCalculator';
@@ -32,6 +34,9 @@ const Payments = () => {
   const [showWithdraw, setShowWithdraw] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
   const [fundAmount, setFundAmount] = useState<string>('');
+  const [withdrawAmount, setWithdrawAmount] = useState<string>('');
+  const [withdrawMethod, setWithdrawMethod] = useState<string>('');
+  const [isWithdrawing, setIsWithdrawing] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<string>('');
 
   const { payments, getUpcomingPayments, getOverduePayments, formatCurrency } = useRentPayments();
@@ -48,6 +53,47 @@ const Payments = () => {
       setShowAddFunds(false);
       setFundAmount('');
       setPaymentMethod('');
+    }
+  };
+
+  const handleWithdraw = async () => {
+    const amount = parseFloat(withdrawAmount);
+    if (amount <= 0) {
+      toast({
+        title: "Invalid Amount",
+        description: "Please enter a valid amount greater than 0.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!withdrawMethod) {
+      toast({
+        title: "Withdrawal Method Required",
+        description: "Please select a withdrawal method.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      setIsWithdrawing(true);
+      await requestWithdrawal(amount, withdrawMethod);
+      toast({
+        title: "Withdrawal Request Submitted",
+        description: `Your withdrawal request for ₦${amount.toFixed(2)} has been submitted for processing.`
+      });
+      setShowWithdraw(false);
+      setWithdrawAmount('');
+      setWithdrawMethod('');
+    } catch (error) {
+      toast({
+        title: "Withdrawal Failed",
+        description: "There was an error processing your withdrawal request. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsWithdrawing(false);
     }
   };
 
@@ -190,6 +236,57 @@ const Payments = () => {
               </div>
               <Button onClick={handleAddFunds} className="w-full">
                 Add Funds
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Withdraw Funds Dialog */}
+        <Dialog open={showWithdraw} onOpenChange={setShowWithdraw}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Withdraw Funds</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="withdraw-amount">Amount (₦)</Label>
+                <Input
+                  id="withdraw-amount"
+                  type="number"
+                  value={withdrawAmount}
+                  onChange={(e) => setWithdrawAmount(e.target.value)}
+                  placeholder="Enter amount to withdraw"
+                />
+              </div>
+              <div>
+                <Label>Withdrawal Method</Label>
+                <Select value={withdrawMethod} onValueChange={setWithdrawMethod}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select withdrawal method" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="bank_account">Bank Account</SelectItem>
+                    <SelectItem value="mobile_money">Mobile Money</SelectItem>
+                    <SelectItem value="paypal">PayPal</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button 
+                onClick={handleWithdraw} 
+                className="w-full" 
+                disabled={isWithdrawing}
+              >
+                {isWithdrawing ? (
+                  <div className="flex items-center gap-2">
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    Processing...
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <Minus className="w-4 h-4" />
+                    Withdraw Funds
+                  </div>
+                )}
               </Button>
             </div>
           </DialogContent>
