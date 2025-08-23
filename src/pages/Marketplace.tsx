@@ -1,78 +1,525 @@
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Home, Search, Filter, MapPin } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { 
+  Search, 
+  MapPin, 
+  Home, 
+  Building2, 
+  Car, 
+  Shield, 
+  Star,
+  Filter,
+  Heart,
+  Bath,
+  Bed,
+  Maximize,
+  CheckCircle,
+  ArrowRight,
+  TrendingUp,
+  Users,
+  Award
+} from 'lucide-react';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import property1 from '@/assets/property-1.jpg';
+import property2 from '@/assets/property-2.jpg';
+import property3 from '@/assets/property-3.jpg';
 
 const Marketplace = () => {
-  const navigate = useNavigate();
+  const [searchLocation, setSearchLocation] = useState('');
+  const [priceRange, setPriceRange] = useState('');
+  const [propertyType, setPropertyType] = useState('');
+  const [isVerifiedOnly, setIsVerifiedOnly] = useState(false);
+
+  const featuredProperties = [
+    {
+      id: 1,
+      image: property1,
+      price: '₦75,000,000',
+      title: 'Luxury 4-Bedroom Duplex',
+      location: 'Lekki Phase 1, Lagos',
+      type: 'House',
+      beds: 4,
+      baths: 3,
+      sqft: '350 sqm',
+      isVerified: true,
+      rating: 4.8,
+      agent: 'PropertyPro Homes',
+      features: ['Swimming Pool', 'Generator', 'Security']
+    },
+    {
+      id: 2,
+      image: property2,
+      price: '₦28,000,000',
+      title: 'Modern 2-Bedroom Apartment',
+      location: 'Victoria Island, Lagos',
+      type: 'Apartment',
+      beds: 2,
+      baths: 2,
+      sqft: '120 sqm',
+      isVerified: true,
+      rating: 4.6,
+      agent: 'Elite Properties',
+      features: ['Gym', 'Elevator', 'Parking']
+    },
+    {
+      id: 3,
+      image: property3,
+      price: '₦120,000,000',
+      title: 'Oceanview 5-Bedroom Villa',
+      location: 'Banana Island, Lagos',
+      type: 'Villa',
+      beds: 5,
+      baths: 4,
+      sqft: '500 sqm',
+      isVerified: true,
+      rating: 4.9,
+      agent: 'Luxury Living Co.',
+      features: ['Ocean View', 'Private Beach', 'Helipad']
+    },
+    {
+      id: 4,
+      image: property1,
+      price: '₦45,000,000',
+      title: 'Contemporary 3-Bedroom Flat',
+      location: 'Ikoyi, Lagos',
+      type: 'Apartment',
+      beds: 3,
+      baths: 2,
+      sqft: '180 sqm',
+      isVerified: true,
+      rating: 4.5,
+      agent: 'Prime Estates',
+      features: ['Balcony', 'Study Room', 'BQ']
+    },
+    {
+      id: 5,
+      image: property2,
+      price: '₦35,000,000',
+      title: 'Family House with BQ',
+      location: 'Gbagada, Lagos',
+      type: 'House',
+      beds: 4,
+      baths: 3,
+      sqft: '280 sqm',
+      isVerified: false,
+      rating: 4.2,
+      agent: 'Home Solutions',
+      features: ['BQ', 'Compound', 'Gated Estate']
+    },
+    {
+      id: 6,
+      image: property3,
+      price: '₦22,000,000',
+      title: 'Affordable 2-Bedroom Duplex',
+      location: 'Surulere, Lagos',
+      type: 'House',
+      beds: 2,
+      baths: 2,
+      sqft: '150 sqm',
+      isVerified: true,
+      rating: 4.3,
+      agent: 'Value Homes',
+      features: ['Terrace', 'Parking', 'Security']
+    }
+  ];
+
+  const aiRecommendations = featuredProperties.slice(0, 3);
+
+  const quickStats = [
+    { label: 'Properties Listed', value: '50,000+', icon: Home },
+    { label: 'Happy Customers', value: '25,000+', icon: Users },
+    { label: 'Verified Agents', value: '1,500+', icon: Award },
+    { label: 'Cities Covered', value: '36', icon: MapPin }
+  ];
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-12">
-          <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-            <Home className="w-10 h-10 text-primary" />
+      <Header />
+
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-primary-dark">
+        <div className="absolute inset-0 bg-[url('/api/placeholder/1920/800')] bg-cover bg-center opacity-10" />
+        <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+          <div className="text-center text-white">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 animate-fade-in">
+              Discover Verified Properties
+              <span className="block text-accent">Across Nigeria & Africa</span>
+            </h1>
+            <p className="text-xl sm:text-2xl mb-12 max-w-3xl mx-auto opacity-90 animate-slide-up">
+              Africa's most trusted real estate platform with AI-powered recommendations and verified listings
+            </p>
+
+            {/* Search Bar */}
+            <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow-2xl animate-scale-in">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Location</label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
+                    <Input
+                      type="text"
+                      placeholder="Lagos, Abuja, Port Harcourt..."
+                      value={searchLocation}
+                      onChange={(e) => setSearchLocation(e.target.value)}
+                      className="pl-10 h-12 border-0 bg-muted"
+                    />
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Price Range (₦)</label>
+                  <Select value={priceRange} onValueChange={setPriceRange}>
+                    <SelectTrigger className="h-12 border-0 bg-muted">
+                      <SelectValue placeholder="Any Price" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="0-10m">₦0 - ₦10M</SelectItem>
+                      <SelectItem value="10m-25m">₦10M - ₦25M</SelectItem>
+                      <SelectItem value="25m-50m">₦25M - ₦50M</SelectItem>
+                      <SelectItem value="50m-100m">₦50M - ₦100M</SelectItem>
+                      <SelectItem value="100m+">₦100M+</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Property Type</label>
+                  <Select value={propertyType} onValueChange={setPropertyType}>
+                    <SelectTrigger className="h-12 border-0 bg-muted">
+                      <SelectValue placeholder="Any Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="apartment">Apartment</SelectItem>
+                      <SelectItem value="house">House</SelectItem>
+                      <SelectItem value="villa">Villa</SelectItem>
+                      <SelectItem value="duplex">Duplex</SelectItem>
+                      <SelectItem value="land">Land</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <Button className="btn-hero h-12 bg-primary hover:bg-primary-dark">
+                  <Search className="w-5 h-5 mr-2" />
+                  Search Properties
+                </Button>
+              </div>
+
+              {/* Quick Actions */}
+              <div className="flex flex-wrap gap-3 mt-6 justify-center">
+                <Button 
+                  variant="outline" 
+                  className={`${isVerifiedOnly ? 'bg-success text-success-foreground' : ''}`}
+                  onClick={() => setIsVerifiedOnly(!isVerifiedOnly)}
+                >
+                  <Shield className="w-4 h-4 mr-2" />
+                  Verified Only
+                </Button>
+                <Button variant="outline">
+                  <Filter className="w-4 h-4 mr-2" />
+                  More Filters
+                </Button>
+              </div>
+            </div>
           </div>
-          <h1 className="text-4xl lg:text-5xl font-bold mb-4">Property Marketplace</h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Browse thousands of verified properties with advanced filters, 3D tours, and VR experiences
+        </div>
+      </section>
+
+      {/* Quick Stats */}
+      <section className="py-12 bg-secondary/30">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {quickStats.map((stat, index) => {
+              const Icon = stat.icon;
+              return (
+                <div key={index} className="text-center">
+                  <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <Icon className="w-8 h-8 text-primary" />
+                  </div>
+                  <div className="text-3xl font-bold text-foreground mb-1">{stat.value}</div>
+                  <div className="text-sm text-muted-foreground">{stat.label}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* AI Recommendations */}
+      <section className="section-padding">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <Badge className="mb-4 bg-accent/10 text-accent-foreground border-accent/20">
+              AI-Powered
+            </Badge>
+            <h2 className="text-3xl lg:text-4xl font-bold mb-4">
+              Homes You Might Like
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Our AI analyzes your preferences to recommend the perfect properties for you
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+            {aiRecommendations.map((property) => (
+              <Card key={property.id} className="card-property group">
+                <div className="relative h-64 overflow-hidden">
+                  <img 
+                    src={property.image} 
+                    alt={property.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                  
+                  {/* Badges */}
+                  <div className="absolute top-4 left-4 flex gap-2">
+                    {property.isVerified && (
+                      <Badge className="bg-success text-success-foreground">
+                        <CheckCircle className="w-3 h-3 mr-1" />
+                        Verified
+                      </Badge>
+                    )}
+                    <Badge className="bg-primary text-primary-foreground">
+                      AI Match
+                    </Badge>
+                  </div>
+
+                  {/* Favorite Button */}
+                  <Button 
+                    size="sm" 
+                    variant="ghost" 
+                    className="absolute top-4 right-4 bg-white/20 backdrop-blur-sm hover:bg-white/30"
+                  >
+                    <Heart className="w-4 h-4" />
+                  </Button>
+
+                  {/* Price */}
+                  <div className="absolute bottom-4 left-4">
+                    <div className="text-2xl font-bold text-white">{property.price}</div>
+                    <div className="text-sm text-white/80">{property.type}</div>
+                  </div>
+                </div>
+
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="flex items-center">
+                      {[...Array(5)].map((_, i) => (
+                        <Star 
+                          key={i} 
+                          className={`w-4 h-4 ${i < Math.floor(property.rating) ? 'text-accent fill-current' : 'text-muted-foreground'}`} 
+                        />
+                      ))}
+                      <span className="text-sm text-muted-foreground ml-1">({property.rating})</span>
+                    </div>
+                  </div>
+
+                  <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
+                    {property.title}
+                  </h3>
+                  
+                  <p className="text-muted-foreground mb-4 flex items-center">
+                    <MapPin className="w-4 h-4 mr-1" />
+                    {property.location}
+                  </p>
+
+                  {/* Property Features */}
+                  <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
+                    <div className="flex items-center">
+                      <Bed className="w-4 h-4 mr-1" />
+                      {property.beds} beds
+                    </div>
+                    <div className="flex items-center">
+                      <Bath className="w-4 h-4 mr-1" />
+                      {property.baths} baths
+                    </div>
+                    <div className="flex items-center">
+                      <Maximize className="w-4 h-4 mr-1" />
+                      {property.sqft}
+                    </div>
+                  </div>
+
+                  {/* Features Tags */}
+                  <div className="flex flex-wrap gap-1 mb-4">
+                    {property.features.slice(0, 2).map((feature, idx) => (
+                      <Badge key={idx} variant="secondary" className="text-xs">
+                        {feature}
+                      </Badge>
+                    ))}
+                    {property.features.length > 2 && (
+                      <Badge variant="secondary" className="text-xs">
+                        +{property.features.length - 2} more
+                      </Badge>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="text-sm text-muted-foreground">
+                      by {property.agent}
+                    </div>
+                    <Button size="sm" className="btn-primary">
+                      View Details
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* All Properties Grid */}
+      <section className="section-padding bg-secondary/30">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center mb-12">
+            <div>
+              <h2 className="text-3xl lg:text-4xl font-bold mb-4">
+                All Properties
+              </h2>
+              <p className="text-xl text-muted-foreground">
+                Browse all verified listings across Nigeria
+              </p>
+            </div>
+            <Button variant="outline" className="hidden md:flex">
+              <Filter className="w-4 h-4 mr-2" />
+              Advanced Filters
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {featuredProperties.map((property) => (
+              <Link key={property.id} to={`/marketplace/${property.id}`}>
+                <Card className="card-property group">
+                  <div className="relative h-64 overflow-hidden">
+                    <img 
+                      src={property.image} 
+                      alt={property.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    
+                    {/* Badges */}
+                    <div className="absolute top-4 left-4 flex gap-2">
+                      {property.isVerified && (
+                        <Badge className="bg-success text-success-foreground">
+                          <CheckCircle className="w-3 h-3 mr-1" />
+                          Verified
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Favorite Button */}
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="absolute top-4 right-4 bg-white/20 backdrop-blur-sm hover:bg-white/30"
+                    >
+                      <Heart className="w-4 h-4" />
+                    </Button>
+
+                    {/* Price */}
+                    <div className="absolute bottom-4 left-4">
+                      <div className="text-2xl font-bold text-white">{property.price}</div>
+                      <div className="text-sm text-white/80">{property.type}</div>
+                    </div>
+                  </div>
+
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="flex items-center">
+                        {[...Array(5)].map((_, i) => (
+                          <Star 
+                            key={i} 
+                            className={`w-4 h-4 ${i < Math.floor(property.rating) ? 'text-accent fill-current' : 'text-muted-foreground'}`} 
+                          />
+                        ))}
+                        <span className="text-sm text-muted-foreground ml-1">({property.rating})</span>
+                      </div>
+                    </div>
+
+                    <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
+                      {property.title}
+                    </h3>
+                    
+                    <p className="text-muted-foreground mb-4 flex items-center">
+                      <MapPin className="w-4 h-4 mr-1" />
+                      {property.location}
+                    </p>
+
+                    {/* Property Features */}
+                    <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
+                      <div className="flex items-center">
+                        <Bed className="w-4 h-4 mr-1" />
+                        {property.beds} beds
+                      </div>
+                      <div className="flex items-center">
+                        <Bath className="w-4 h-4 mr-1" />
+                        {property.baths} baths
+                      </div>
+                      <div className="flex items-center">
+                        <Maximize className="w-4 h-4 mr-1" />
+                        {property.sqft}
+                      </div>
+                    </div>
+
+                    {/* Features Tags */}
+                    <div className="flex flex-wrap gap-1 mb-4">
+                      {property.features.slice(0, 2).map((feature, idx) => (
+                        <Badge key={idx} variant="secondary" className="text-xs">
+                          {feature}
+                        </Badge>
+                      ))}
+                      {property.features.length > 2 && (
+                        <Badge variant="secondary" className="text-xs">
+                          +{property.features.length - 2} more
+                        </Badge>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="text-sm text-muted-foreground">
+                        by {property.agent}
+                      </div>
+                      <Button size="sm" className="btn-primary">
+                        View Details
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="section-padding bg-gradient-to-br from-primary via-primary/90 to-primary-dark text-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl lg:text-4xl font-bold mb-4">
+            Start Your Journey to Your Next Home Today
+          </h2>
+          <p className="text-xl mb-8 max-w-2xl mx-auto opacity-90">
+            Join thousands of satisfied customers who found their perfect home with eHomes
           </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-          <Card className="card-elevated">
-            <CardHeader className="text-center">
-              <Search className="w-12 h-12 text-primary mx-auto mb-4" />
-              <CardTitle>Advanced Search</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground text-center">
-                Powerful search with filters for price, location, size, amenities, and more
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="card-elevated">
-            <CardHeader className="text-center">
-              <Filter className="w-12 h-12 text-accent mx-auto mb-4" />
-              <CardTitle>Smart Filters</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground text-center">
-                AI-powered recommendations based on your preferences and search history
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="card-elevated">
-            <CardHeader className="text-center">
-              <MapPin className="w-12 h-12 text-blue-600 mx-auto mb-4" />
-              <CardTitle>Interactive Maps</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground text-center">
-                Explore neighborhoods with detailed maps, schools, and local amenities
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="text-center">
-            <Button 
-              className="btn-primary mr-4"
-              onClick={() => navigate('/marketplace/listings')}
-            >
-              Start Browsing Properties
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link to="/signup">
+              <Button className="btn-hero bg-accent text-accent-foreground hover:bg-accent/90">
+                Sign Up to Access Full Listings
+                <ArrowRight className="w-5 h-5 ml-2" />
+              </Button>
+            </Link>
+            <Button variant="outline" className="border-white text-white hover:bg-white hover:text-primary h-12 px-8">
+              List Your Property
             </Button>
-            <Button 
-              variant="outline" 
-              className="btn-outline-primary"
-              onClick={() => navigate('/marketplace/favorites')}
-            >
-              View Favorites
-            </Button>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <Footer />
     </div>
   );
 };
