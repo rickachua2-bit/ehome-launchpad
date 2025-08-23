@@ -234,7 +234,7 @@ const App = () => (
             </ProtectedRoute>
           } />
           
-          {/* Logistics routes */}
+          {/* Logistics routes - specific routes first */}
           <Route path="/logistics/fleet" element={
             <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
               <SidebarProvider>
@@ -250,7 +250,7 @@ const App = () => (
               </SidebarProvider>
             </ProtectedRoute>
           } />
-          <Route path="/logistics/*" element={
+          <Route path="/logistics" element={
             <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
               <SidebarProvider>
                 <div className="min-h-screen flex w-full bg-background">
