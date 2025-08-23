@@ -47,6 +47,42 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_badge_notifications: {
+        Row: {
+          agent_id: string
+          created_at: string
+          id: string
+          is_read: boolean | null
+          message: string
+          new_badge: string | null
+          notification_type: string
+          previous_badge: string | null
+          title: string
+        }
+        Insert: {
+          agent_id: string
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message: string
+          new_badge?: string | null
+          notification_type: string
+          previous_badge?: string | null
+          title: string
+        }
+        Update: {
+          agent_id?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          new_badge?: string | null
+          notification_type?: string
+          previous_badge?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       agent_blocked_slots: {
         Row: {
           agent_id: string
@@ -112,6 +148,57 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           start_time?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      agent_performance_metrics: {
+        Row: {
+          agent_id: string
+          average_rating: number | null
+          cancelled_inspections: number | null
+          completed_inspections: number | null
+          created_at: string
+          id: string
+          last_updated_properties: number | null
+          no_show_count: number | null
+          penalty_points: number | null
+          response_rate: number | null
+          subscription_tier: string | null
+          total_inspections: number | null
+          total_reviews: number | null
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          average_rating?: number | null
+          cancelled_inspections?: number | null
+          completed_inspections?: number | null
+          created_at?: string
+          id?: string
+          last_updated_properties?: number | null
+          no_show_count?: number | null
+          penalty_points?: number | null
+          response_rate?: number | null
+          subscription_tier?: string | null
+          total_inspections?: number | null
+          total_reviews?: number | null
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          average_rating?: number | null
+          cancelled_inspections?: number | null
+          completed_inspections?: number | null
+          created_at?: string
+          id?: string
+          last_updated_properties?: number | null
+          no_show_count?: number | null
+          penalty_points?: number | null
+          response_rate?: number | null
+          subscription_tier?: string | null
+          total_inspections?: number | null
+          total_reviews?: number | null
           updated_at?: string
         }
         Relationships: []
@@ -812,6 +899,48 @@ export type Database = {
           id?: string
           is_active?: boolean
           property_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inspection_reviews: {
+        Row: {
+          agent_id: string
+          created_at: string
+          id: string
+          inspection_booking_id: string
+          professionalism_rating: number | null
+          punctuality_rating: number | null
+          rating: number
+          response_time_rating: number | null
+          review_text: string | null
+          reviewer_id: string
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          created_at?: string
+          id?: string
+          inspection_booking_id: string
+          professionalism_rating?: number | null
+          punctuality_rating?: number | null
+          rating: number
+          response_time_rating?: number | null
+          review_text?: string | null
+          reviewer_id: string
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          created_at?: string
+          id?: string
+          inspection_booking_id?: string
+          professionalism_rating?: number | null
+          punctuality_rating?: number | null
+          rating?: number
+          response_time_rating?: number | null
+          review_text?: string | null
+          reviewer_id?: string
           updated_at?: string
         }
         Relationships: []
@@ -3972,7 +4101,15 @@ export type Database = {
           slot_start: string
         }[]
       }
+      recalculate_agent_trust_with_reviews: {
+        Args: { target_agent_id: string }
+        Returns: number
+      }
       update_agent_trust_badge: {
+        Args: { target_agent_id: string }
+        Returns: string
+      }
+      update_agent_trust_badge_with_reviews: {
         Args: { target_agent_id: string }
         Returns: string
       }
