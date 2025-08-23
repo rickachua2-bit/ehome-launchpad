@@ -15,29 +15,31 @@ import {
   Legend
 } from "recharts";
 
+// Nigerian market data in Naira (₦)
 const transactionData = [
-  { month: "Jan", revenue: 45000, users: 120, properties: 85 },
-  { month: "Feb", revenue: 52000, users: 145, properties: 92 },
-  { month: "Mar", revenue: 48000, users: 134, properties: 78 },
-  { month: "Apr", revenue: 61000, users: 167, properties: 105 },
-  { month: "May", revenue: 55000, users: 152, properties: 98 },
-  { month: "Jun", revenue: 67000, users: 189, properties: 123 }
+  { month: "Aug", revenue: 1850000000, users: 18420, properties: 4850, commissions: 185000000 },
+  { month: "Sep", revenue: 2120000000, users: 19845, properties: 5290, commissions: 212000000 },
+  { month: "Oct", revenue: 1980000000, users: 21340, properties: 5780, commissions: 198000000 },
+  { month: "Nov", revenue: 2410000000, users: 22670, properties: 6105, commissions: 241000000 },
+  { month: "Dec", revenue: 2250000000, users: 23520, properties: 6480, commissions: 225000000 },
+  { month: "Jan", revenue: 2847560000, users: 24753, properties: 6841, commissions: 284756000 }
 ];
 
 const moduleData = [
-  { name: "Property Rentals", value: 35, color: "hsl(var(--primary))" },
-  { name: "Marketplace", value: 25, color: "hsl(var(--accent))" },
-  { name: "Services", value: 20, color: "hsl(var(--success))" },
-  { name: "Insurance", value: 12, color: "hsl(var(--destructive))" },
-  { name: "Utilities", value: 8, color: "hsl(var(--muted-foreground))" }
+  { name: "Property Rentals", value: 42, amount: 1195973200, color: "hsl(var(--primary))" },
+  { name: "Home Services", value: 23, amount: 654936800, color: "hsl(var(--accent))" },
+  { name: "Logistics & Movers", value: 18, amount: 512556800, color: "hsl(var(--success))" },
+  { name: "Insurance & Security", value: 10, amount: 284756000, color: "hsl(145 63% 35%)" },
+  { name: "Utilities & Bills", value: 7, amount: 199329200, color: "hsl(var(--muted-foreground))" }
 ];
 
 const topPerformers = [
-  { name: "Lagos Agents", earnings: 125000, category: "Agents" },
-  { name: "Abuja Properties", earnings: 98000, category: "Properties" },
-  { name: "Home Services Co.", earnings: 87000, category: "Services" },
-  { name: "SecureHome Insurance", earnings: 76000, category: "Insurance" },
-  { name: "Swift Movers", earnings: 65000, category: "Logistics" }
+  { name: "Victoria Island Agents", earnings: 45750000, category: "Agents", location: "Lagos" },
+  { name: "Lekki Properties Ltd", earnings: 38250000, category: "Properties", location: "Lagos" },
+  { name: "Abuja Home Services", earnings: 32100000, category: "Services", location: "Abuja" },
+  { name: "Kwik Delivery Lagos", earnings: 28900000, category: "Logistics", location: "Lagos" },
+  { name: "Port Harcourt Realty", earnings: 25650000, category: "Properties", location: "Port Harcourt" },
+  { name: "SecureNaija Insurance", earnings: 22800000, category: "Insurance", location: "Lagos" }
 ];
 
 export function AdminAnalyticsCharts() {
@@ -62,10 +64,10 @@ export function AdminAnalyticsCharts() {
                 stroke="hsl(var(--muted-foreground))"
                 fontSize={12}
               />
-              <YAxis 
+               <YAxis 
                 stroke="hsl(var(--muted-foreground))"
                 fontSize={12}
-                tickFormatter={(value) => `₦${value/1000}k`}
+                tickFormatter={(value) => `₦${(value/1000000000).toFixed(1)}B`}
               />
               <Tooltip 
                 contentStyle={{
@@ -73,7 +75,7 @@ export function AdminAnalyticsCharts() {
                   border: "1px solid hsl(var(--border))",
                   borderRadius: "8px"
                 }}
-                formatter={(value: number) => [`₦${value.toLocaleString()}`, "Revenue"]}
+                formatter={(value: number) => [`₦${(value/100).toLocaleString()}`, "Revenue"]}
               />
               <Area 
                 type="monotone" 
@@ -111,8 +113,11 @@ export function AdminAnalyticsCharts() {
                   <Cell key={`cell-${index}`} fill={entry.color} />
                 ))}
               </Pie>
-              <Tooltip 
-                formatter={(value: number) => [`${value}%`, "Share"]}
+               <Tooltip 
+                formatter={(value: number, name: string, props: any) => [
+                  `${value}% (₦${(props.payload.amount/100).toLocaleString()})`,
+                  name
+                ]}
                 contentStyle={{
                   backgroundColor: "hsl(var(--card))",
                   border: "1px solid hsl(var(--border))",
@@ -137,21 +142,21 @@ export function AdminAnalyticsCharts() {
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={topPerformers} layout="horizontal">
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-              <XAxis 
+               <XAxis 
                 type="number"
                 stroke="hsl(var(--muted-foreground))"
                 fontSize={12}
-                tickFormatter={(value) => `₦${value/1000}k`}
+                tickFormatter={(value) => `₦${(value/1000000).toFixed(0)}M`}
               />
               <YAxis 
                 type="category"
                 dataKey="name" 
                 stroke="hsl(var(--muted-foreground))"
-                fontSize={12}
-                width={100}
+                fontSize={10}
+                width={120}
               />
               <Tooltip 
-                formatter={(value: number) => [`₦${value.toLocaleString()}`, "Earnings"]}
+                formatter={(value: number) => [`₦${(value/100).toLocaleString()}`, "Earnings"]}
                 contentStyle={{
                   backgroundColor: "hsl(var(--card))",
                   border: "1px solid hsl(var(--border))",

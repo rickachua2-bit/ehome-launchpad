@@ -13,7 +13,11 @@ import {
   Settings,
   Shield,
   DollarSign,
-  FileText
+  FileText,
+  Package,
+  Truck,
+  Zap,
+  ShieldCheck
 } from "lucide-react";
 import { AdminMetricsCards } from "@/components/AdminMetricsCards";
 import { AdminAnalyticsCharts } from "@/components/AdminAnalyticsCharts";
@@ -22,6 +26,10 @@ import { AdminPropertyManagement } from "@/components/AdminPropertyManagement";
 import { AdminPaymentManagement } from "@/components/AdminPaymentManagement";
 import { AdminSubscriptionManagement } from "@/components/AdminSubscriptionManagement";
 import { AdminDisputeCenter } from "@/components/AdminDisputeCenter";
+import { AdminVendorManagement } from "@/components/AdminVendorManagement";
+import { AdminLogisticsManagement } from "@/components/AdminLogisticsManagement";
+import { AdminUtilitiesManagement } from "@/components/AdminUtilitiesManagement";
+import { AdminInsuranceManagement } from "@/components/AdminInsuranceManagement";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -55,34 +63,46 @@ export default function AdminDashboard() {
       {/* Main Content */}
       <div className="p-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid grid-cols-7 lg:w-fit">
-            <TabsTrigger value="overview" className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4" />
-              Overview
+          <TabsList className="grid grid-cols-5 lg:grid-cols-10 gap-1">
+            <TabsTrigger value="overview" className="text-xs">
+              <TrendingUp className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Overview</span>
             </TabsTrigger>
-            <TabsTrigger value="users" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Users
+            <TabsTrigger value="users" className="text-xs">
+              <Users className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Users</span>
             </TabsTrigger>
-            <TabsTrigger value="properties" className="flex items-center gap-2">
-              <Building2 className="h-4 w-4" />
-              Properties
+            <TabsTrigger value="properties" className="text-xs">
+              <Building2 className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Properties</span>
             </TabsTrigger>
-            <TabsTrigger value="payments" className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4" />
-              Payments
+            <TabsTrigger value="payments" className="text-xs">
+              <CreditCard className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Payments</span>
             </TabsTrigger>
-            <TabsTrigger value="subscriptions" className="flex items-center gap-2">
-              <Calendar className="h-4 w-4" />
-              Subscriptions
+            <TabsTrigger value="subscriptions" className="text-xs">
+              <Calendar className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Subscriptions</span>
             </TabsTrigger>
-            <TabsTrigger value="disputes" className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4" />
-              Disputes
+            <TabsTrigger value="vendors" className="text-xs">
+              <Package className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Vendors</span>
             </TabsTrigger>
-            <TabsTrigger value="reports" className="flex items-center gap-2">
-              <FileText className="h-4 w-4" />
-              Reports
+            <TabsTrigger value="logistics" className="text-xs">
+              <Truck className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Logistics</span>
+            </TabsTrigger>
+            <TabsTrigger value="utilities" className="text-xs">
+              <Zap className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Utilities</span>
+            </TabsTrigger>
+            <TabsTrigger value="insurance" className="text-xs">
+              <ShieldCheck className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Insurance</span>
+            </TabsTrigger>
+            <TabsTrigger value="disputes" className="text-xs">
+              <AlertTriangle className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Disputes</span>
             </TabsTrigger>
           </TabsList>
 
@@ -107,38 +127,24 @@ export default function AdminDashboard() {
             <AdminSubscriptionManagement />
           </TabsContent>
 
-          <TabsContent value="disputes" className="space-y-6">
-            <AdminDisputeCenter />
+          <TabsContent value="vendors" className="space-y-6">
+            <AdminVendorManagement />
           </TabsContent>
 
-          <TabsContent value="reports" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <FileText className="h-5 w-5" />
-                  System Reports
-                </CardTitle>
-                <CardDescription>
-                  Generate and export comprehensive reports
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <Button variant="outline" className="h-24 flex-col gap-2">
-                    <DollarSign className="h-6 w-6" />
-                    Financial Report
-                  </Button>
-                  <Button variant="outline" className="h-24 flex-col gap-2">
-                    <Users className="h-6 w-6" />
-                    User Analytics
-                  </Button>
-                  <Button variant="outline" className="h-24 flex-col gap-2">
-                    <Building2 className="h-6 w-6" />
-                    Property Report
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+          <TabsContent value="logistics" className="space-y-6">
+            <AdminLogisticsManagement />
+          </TabsContent>
+
+          <TabsContent value="utilities" className="space-y-6">
+            <AdminUtilitiesManagement />
+          </TabsContent>
+
+          <TabsContent value="insurance" className="space-y-6">
+            <AdminInsuranceManagement />
+          </TabsContent>
+
+          <TabsContent value="disputes" className="space-y-6">
+            <AdminDisputeCenter />
           </TabsContent>
         </Tabs>
       </div>

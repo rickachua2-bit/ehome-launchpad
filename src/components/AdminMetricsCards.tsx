@@ -36,14 +36,14 @@ export function AdminMetricsCards() {
   useEffect(() => {
     const loadMetrics = async () => {
       try {
-        // Simulated data - in production these would be real queries
+        // Nigerian market focused metrics - in production these would be real queries
         const mockMetrics = {
-          totalUsers: 12847,
-          totalProperties: 3429,
-          totalPayments: 45632.50,
-          subscriptionRevenue: 28950.00,
-          pendingDisputes: 23,
-          monthlyGrowth: 12.5
+          totalUsers: 24753,
+          totalProperties: 6841,
+          totalPayments: 2847560000, // ₦2.8B in kobo
+          subscriptionRevenue: 189450000, // ₦189M in kobo  
+          pendingDisputes: 47,
+          monthlyGrowth: 18.7
         };
         
         setMetrics(mockMetrics);
@@ -61,54 +61,54 @@ export function AdminMetricsCards() {
     {
       title: "Total Users",
       value: metrics.totalUsers.toLocaleString(),
-      description: "Active platform users",
+      description: "Buyers: 18.2k • Agents: 3.1k • Vendors: 2.8k • Logistics: 0.7k",
       icon: Users,
-      change: "+8.2%",
+      change: "+18.7%",
       trend: "up" as const,
       color: "text-primary"
     },
     {
       title: "Active Properties",
       value: metrics.totalProperties.toLocaleString(),
-      description: "Listed properties",
+      description: "Lagos: 3.2k • Abuja: 2.1k • PH: 1.5k",
       icon: Building2,
-      change: "+12.1%",
+      change: "+24.3%",
       trend: "up" as const,
       color: "text-accent"
     },
     {
-      title: "Total Revenue",
-      value: `₦${metrics.totalPayments.toLocaleString()}`,
-      description: "Monthly transactions",
+      title: "Monthly Revenue",
+      value: `₦${(metrics.totalPayments / 100).toLocaleString()}`,
+      description: "Rent: 68% • Services: 18% • Insurance: 14%",
       icon: DollarSign,
-      change: "+15.3%",
+      change: "+31.2%",
       trend: "up" as const,
       color: "text-success"
     },
     {
-      title: "Subscriptions",
-      value: `₦${metrics.subscriptionRevenue.toLocaleString()}`,
-      description: "Monthly recurring revenue",
+      title: "Subscription Revenue",
+      value: `₦${(metrics.subscriptionRevenue / 100).toLocaleString()}`,
+      description: "Agent Pro: 45% • Vendor Plus: 35% • Logistics: 20%",
       icon: Calendar,
-      change: "+9.7%",
+      change: "+22.8%",
       trend: "up" as const,
       color: "text-primary"
     },
     {
-      title: "Payment Volume",
-      value: "2,847",
-      description: "This month",
+      title: "Commission Earned",
+      value: `₦${(142750000 / 100).toLocaleString()}`,
+      description: "Platform fees this month",
       icon: CreditCard,
-      change: "+6.2%",
+      change: "+28.4%",
       trend: "up" as const,
       color: "text-accent"
     },
     {
-      title: "Pending Disputes",
+      title: "Active Disputes",
       value: metrics.pendingDisputes.toString(),
-      description: "Require attention",
+      description: "Payments: 18 • Logistics: 15 • Properties: 14",
       icon: AlertTriangle,
-      change: "-3.1%",
+      change: "-12.6%",
       trend: "down" as const,
       color: "text-destructive"
     }
