@@ -252,7 +252,7 @@ const getNavigationItems = (role: string | undefined) => {
 const getBottomItems = (unreadCount: number) => [
   {
     title: "Messages",
-    url: "/messages",
+    url: "/dashboard/messages",
     icon: MessageSquare,
     badge: unreadCount > 0 ? unreadCount.toString() : null
   },

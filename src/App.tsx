@@ -175,7 +175,7 @@ const App = () => (
             </ProtectedRoute>
           } />
           
-          {/* Redirects for agent routes */}
+          {/* Redirects for agent and messaging routes */}
           <Route path="/agent/listings" element={
             <ProtectedRoute allowedRoles={['agent', 'admin']}>
               <Navigate to="/dashboard/agent/listings" replace />
@@ -184,6 +184,11 @@ const App = () => (
           <Route path="/agent/leads" element={
             <ProtectedRoute allowedRoles={['agent', 'admin']}>
               <Navigate to="/dashboard/agent/leads" replace />
+            </ProtectedRoute>
+          } />
+          <Route path="/messages" element={
+            <ProtectedRoute>
+              <Navigate to="/dashboard/messages" replace />
             </ProtectedRoute>
           } />
           
