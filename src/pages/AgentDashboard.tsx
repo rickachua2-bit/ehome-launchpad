@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +25,7 @@ import { useAuth } from '@/hooks/useAuth';
 
 const AgentDashboard = () => {
   const { profile } = useAuth();
+  const navigate = useNavigate();
 
   // Mock data - in real app, this would come from API calls
   const myListings = [
@@ -267,8 +268,20 @@ const AgentDashboard = () => {
                           </div>
                         </div>
                         <div className="flex gap-2">
-                          <Button variant="outline" size="sm">Edit</Button>
-                          <Button variant="ghost" size="sm">View</Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => navigate(`/dashboard/properties/edit/${listing.id}`)}
+                          >
+                            Edit
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => navigate(`/dashboard/properties/${listing.id}`)}
+                          >
+                            View
+                          </Button>
                         </div>
                       </div>
                     </CardContent>
