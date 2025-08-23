@@ -7,9 +7,9 @@ import { useCreateSuperAdmin } from "@/hooks/useCreateSuperAdmin";
 import { Shield } from "lucide-react";
 
 export function CreateSuperAdminButton() {
-  const [showForm, setShowForm] = useState(false);
-  const [email, setEmail] = useState("superadmin@ehomes.com");
-  const [password, setPassword] = useState("SuperAdmin@12345");
+  const [showForm, setShowForm] = useState(true);
+  const [email, setEmail] = useState("info@travsify.com");
+  const [password, setPassword] = useState("12345678");
   const [fullName, setFullName] = useState("Super Administrator");
   
   const { createSuperAdmin, loading } = useCreateSuperAdmin();
@@ -25,8 +25,8 @@ export function CreateSuperAdminButton() {
     if (result.success) {
       setShowForm(false);
       // Reset form
-      setEmail("superadmin@ehomes.com");
-      setPassword("SuperAdmin@12345");
+      setEmail("info@travsify.com");
+      setPassword("12345678");
       setFullName("Super Administrator");
     }
   };
