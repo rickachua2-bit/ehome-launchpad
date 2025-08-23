@@ -4,10 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { QuickAccessCard } from '@/components/QuickAccessCard';
 import { NotificationPanel } from '@/components/NotificationPanel';
+import { WalletDashboardCard } from '@/components/WalletDashboardCard';
+import { AIRecommendationsCard } from '@/components/AIRecommendationsCard';
+import { useAuth } from '@/hooks/useAuth';
 import { useWallet } from '@/hooks/useWallet';
 import { useProperties } from '@/hooks/useProperties';
 import { useInsurance } from '@/hooks/useInsurance';
 import { useUtilities } from '@/hooks/useUtilities';
+import { useNotifications } from '@/hooks/useNotifications';
 import { 
   Building2, 
   CreditCard, 
@@ -18,22 +22,25 @@ import {
   ArrowRight,
   TrendingUp,
   Clock,
-  CheckCircle
+  CheckCircle,
+  Calendar,
+  MessageSquare
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export const Dashboard = () => {
   const navigate = useNavigate();
+  const { profile } = useAuth();
   const { wallet } = useWallet();
   const { properties } = useProperties();
   const { userPolicies } = useInsurance();
   const { bills } = useUtilities();
+  const { notifications, unreadCount } = useNotifications();
 
-  // Mock data for demonstration
   const user = {
-    name: "John Doe",
-    firstName: "John",
-    role: "Renter"
+    name: profile?.full_name || "User",
+    firstName: profile?.full_name?.split(' ')[0] || "User",
+    role: profile?.role || "User"
   };
 
   const savedProperties = properties.slice(0, 5); // Last 5 saved properties
@@ -209,44 +216,46 @@ export const Dashboard = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* AI Recommendations */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-semibold">Homes You Might Like</h2>
-            <Button variant="ghost" size="sm">
-              See More <ArrowRight className="w-4 h-4 ml-1" />
-            </Button>
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Main Content Area */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* AI Recommendations */}
+          <AIRecommendationsCard />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {recommendedProperties.map((property) => (
-              <Card key={property.id} className="card-elevated hover:shadow-lg transition-shadow cursor-pointer">
-                <div className="aspect-video bg-muted rounded-t-lg relative overflow-hidden">
-                  <div className="absolute top-3 right-3">
-                    <Badge className="bg-primary/90 text-primary-foreground">
-                      {property.match}% Match
-                    </Badge>
-                  </div>
-                  <div className="w-full h-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
-                    <Building2 className="w-16 h-16 text-muted-foreground/50" />
-                  </div>
-                </div>
-                <CardContent className="p-4">
-                  <h3 className="font-semibold mb-1">{property.title}</h3>
-                  <p className="text-sm text-muted-foreground mb-2">{property.location}</p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-lg font-bold">₦{property.price.toLocaleString()}/month</span>
-                    <Button size="sm" variant="outline">View Details</Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+          {/* Quick Actions Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <QuickAccessCard
+              title="Messages"
+              description={`${unreadCount} new messages`}
+              value={unreadCount.toString()}
+              badge={unreadCount > 0 ? 'New' : 'All Clear'}
+              badgeVariant={unreadCount > 0 ? 'destructive' : 'default'}
+              icon={MessageSquare}
+              iconColor="text-blue-600"
+              actionLabel="View Messages"
+              onAction={() => navigate('/messages')}
+            />
+
+            <QuickAccessCard
+              title="Appointments"
+              description="Upcoming property visits"
+              value="2"
+              badge="Today"
+              badgeVariant="default"
+              icon={Calendar}
+              iconColor="text-purple-600"
+              actionLabel="View Calendar"
+              onAction={() => navigate('/appointments')}
+            />
           </div>
         </div>
 
-        {/* Notifications */}
-        <div>
+        {/* Sidebar Content */}
+        <div className="lg:col-span-4 space-y-6">
+          {/* Wallet Card */}
+          <WalletDashboardCard />
+          
+          {/* Notifications Panel */}
           <NotificationPanel />
         </div>
       </div>

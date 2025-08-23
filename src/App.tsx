@@ -12,7 +12,7 @@ import BuyerDashboard from "./pages/BuyerDashboard";
 import AgentDashboard from "./pages/AgentDashboard";
 import VendorDashboard from "./pages/VendorDashboard";
 import LogisticsDashboard from "./pages/LogisticsDashboard";
-import Dashboard from "./pages/Dashboard";
+import SuperDashboard from "./pages/SuperDashboard";
 import Homepage from "./pages/Homepage";
 import Marketplace from "./pages/Marketplace";
 import MarketplaceListings from "./pages/MarketplaceListings";
@@ -54,8 +54,8 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <Routes>
-                        <Route path="/" element={<BuyerDashboard />} />
-                        <Route path="/dashboard" element={<BuyerDashboard />} />
+                        <Route path="/" element={<SuperDashboard />} />
+                        <Route path="/dashboard" element={<SuperDashboard />} />
                         
                         {/* Role-specific dashboards */}
                         <Route path="/agent" element={

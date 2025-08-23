@@ -13,6 +13,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/hooks/useAuth";
+import { useNotifications } from "@/hooks/useNotifications";
 import {
   Home,
   Building2,
@@ -26,72 +28,233 @@ import {
   MessageSquare,
   User,
   Settings,
-  Bell
+  Bell,
+  Package,
+  Users,
+  BarChart3,
+  FileText,
+  Clock,
+  LogOut
 } from "lucide-react";
 
-const navigationItems = [
-  {
-    title: "Dashboard",
-    url: "/dashboard",
-    icon: Home,
-    badge: null
-  },
-  {
-    title: "Property Marketplace",
-    url: "/marketplace",
-    icon: Building2,
-    badge: null
-  },
-  {
-    title: "Rent & Payments",
-    url: "/payments",
-    icon: CreditCard,
-    badge: null
-  },
-  {
-    title: "Logistics & Movers",
-    url: "/movers",
-    icon: Truck,
-    badge: null
-  },
-  {
-    title: "Home Services",
-    url: "/home-services",
-    icon: Wrench,
-    badge: null
-  },
-  {
-    title: "Utilities & Bills",
-    url: "/utilities",
-    icon: Zap,
-    badge: "3" // Example: 3 pending bills
-  },
-  {
-    title: "Insurance & Security",
-    url: "/insurance",
-    icon: Shield,
-    badge: null
-  },
-  {
-    title: "Wallet",
-    url: "/wallet",
-    icon: Wallet,
-    badge: null
-  },
-  {
-    title: "Subscriptions",
-    url: "/subscriptions",
-    icon: Calendar,
-    badge: null
-  }
-];
+// Role-based navigation items
+const getNavigationItems = (role: string | undefined) => {
+  const commonItems = [
+    {
+      title: "Dashboard",
+      url: "/dashboard",
+      icon: Home,
+      badge: null
+    }
+  ];
 
-const bottomItems = [
+  switch (role) {
+    case 'end_user':
+      return [
+        ...commonItems,
+        {
+          title: "Property Marketplace",
+          url: "/marketplace",
+          icon: Building2,
+          badge: null
+        },
+        {
+          title: "Rent & Payments",
+          url: "/payments",
+          icon: CreditCard,
+          badge: null
+        },
+        {
+          title: "Logistics & Movers",
+          url: "/movers",
+          icon: Truck,
+          badge: null
+        },
+        {
+          title: "Utilities & Bills",
+          url: "/utilities",
+          icon: Zap,
+          badge: null
+        },
+        {
+          title: "Insurance & Security",
+          url: "/insurance",
+          icon: Shield,
+          badge: null
+        },
+        {
+          title: "Wallet",
+          url: "/wallet",
+          icon: Wallet,
+          badge: null
+        }
+      ];
+
+    case 'agent':
+      return [
+        ...commonItems,
+        {
+          title: "Property Listings",
+          url: "/agent/listings",
+          icon: Building2,
+          badge: null
+        },
+        {
+          title: "Leads & Inquiries",
+          url: "/agent/leads",
+          icon: Users,
+          badge: "5"
+        },
+        {
+          title: "Subscriptions",
+          url: "/subscriptions",
+          icon: Calendar,
+          badge: null
+        },
+        {
+          title: "Payments & Earnings",
+          url: "/payments",
+          icon: CreditCard,
+          badge: null
+        },
+        {
+          title: "Analytics",
+          url: "/agent/analytics",
+          icon: BarChart3,
+          badge: null
+        }
+      ];
+
+    case 'vendor':
+      return [
+        ...commonItems,
+        {
+          title: "Products & Services",
+          url: "/vendor/products",
+          icon: Package,
+          badge: null
+        },
+        {
+          title: "Orders",
+          url: "/vendor/orders",
+          icon: FileText,
+          badge: "3"
+        },
+        {
+          title: "Earnings",
+          url: "/vendor/earnings",
+          icon: CreditCard,
+          badge: null
+        },
+        {
+          title: "Subscriptions",
+          url: "/subscriptions",
+          icon: Calendar,
+          badge: null
+        }
+      ];
+
+    case 'logistics_provider':
+      return [
+        ...commonItems,
+        {
+          title: "Fleet Management",
+          url: "/logistics/fleet",
+          icon: Truck,
+          badge: null
+        },
+        {
+          title: "Active Bookings",
+          url: "/logistics/bookings",
+          icon: Clock,
+          badge: "7"
+        },
+        {
+          title: "Payments",
+          url: "/payments",
+          icon: CreditCard,
+          badge: null
+        },
+        {
+          title: "Subscriptions",
+          url: "/subscriptions",
+          icon: Calendar,
+          badge: null
+        }
+      ];
+
+    case 'admin':
+      return [
+        ...commonItems,
+        {
+          title: "User Management",
+          url: "/admin/users",
+          icon: Users,
+          badge: null
+        },
+        {
+          title: "Properties",
+          url: "/admin/properties",
+          icon: Building2,
+          badge: null
+        },
+        {
+          title: "Vendors & Agents",
+          url: "/admin/vendors",
+          icon: Package,
+          badge: null
+        },
+        {
+          title: "Payments & Disputes",
+          url: "/admin/payments",
+          icon: CreditCard,
+          badge: "12"
+        },
+        {
+          title: "Analytics",
+          url: "/admin/analytics",
+          icon: BarChart3,
+          badge: null
+        },
+        {
+          title: "Settings",
+          url: "/admin/settings",
+          icon: Settings,
+          badge: null
+        }
+      ];
+
+    default:
+      return [
+        ...commonItems,
+        {
+          title: "Property Marketplace",
+          url: "/marketplace",
+          icon: Building2,
+          badge: null
+        },
+        {
+          title: "Payments",
+          url: "/payments",
+          icon: CreditCard,
+          badge: null
+        },
+        {
+          title: "Services",
+          url: "/services",
+          icon: Wrench,
+          badge: null
+        }
+      ];
+  }
+};
+
+const getBottomItems = (unreadCount: number) => [
   {
     title: "Messages",
     url: "/messages",
     icon: MessageSquare,
-    badge: "2" // Example: 2 unread messages
+    badge: unreadCount > 0 ? unreadCount.toString() : null
   },
   {
     title: "Profile",
@@ -100,9 +263,15 @@ const bottomItems = [
     badge: null
   },
   {
-    title: "Settings",
-    url: "/settings",
-    icon: Settings,
+    title: "Notifications",
+    url: "/notifications",
+    icon: Bell,
+    badge: null
+  },
+  {
+    title: "Logout",
+    url: "/logout",
+    icon: LogOut,
     badge: null
   }
 ];
@@ -111,6 +280,11 @@ export function AppSidebar() {
   const { open } = useSidebar();
   const location = useLocation();
   const currentPath = location.pathname;
+  const { profile } = useAuth();
+  const { unreadCount } = useNotifications();
+
+  const navigationItems = getNavigationItems(profile?.role);
+  const bottomItems = getBottomItems(unreadCount);
 
   const isActive = (path: string) => {
     if (path === "/dashboard" && currentPath === "/") return true;
