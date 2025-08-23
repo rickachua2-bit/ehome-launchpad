@@ -3093,6 +3093,42 @@ export type Database = {
           },
         ]
       }
+      property_location_analytics: {
+        Row: {
+          created_at: string | null
+          discovery_method: string
+          distance_km: number | null
+          id: string
+          property_id: string
+          search_radius: number | null
+          user_id: string | null
+          user_lat: number | null
+          user_lng: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          discovery_method: string
+          distance_km?: number | null
+          id?: string
+          property_id: string
+          search_radius?: number | null
+          user_id?: string | null
+          user_lat?: number | null
+          user_lng?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          discovery_method?: string
+          distance_km?: number | null
+          id?: string
+          property_id?: string
+          search_radius?: number | null
+          user_id?: string | null
+          user_lat?: number | null
+          user_lng?: number | null
+        }
+        Relationships: []
+      }
       property_status_logs: {
         Row: {
           created_at: string
@@ -4486,6 +4522,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_location_preferences: {
+        Row: {
+          auto_detect_location: boolean | null
+          created_at: string | null
+          default_radius: number | null
+          id: string
+          location_notifications: boolean | null
+          saved_location_lat: number | null
+          saved_location_lng: number | null
+          saved_location_name: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          auto_detect_location?: boolean | null
+          created_at?: string | null
+          default_radius?: number | null
+          id?: string
+          location_notifications?: boolean | null
+          saved_location_lat?: number | null
+          saved_location_lng?: number | null
+          saved_location_name?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          auto_detect_location?: boolean | null
+          created_at?: string | null
+          default_radius?: number | null
+          id?: string
+          location_notifications?: boolean | null
+          saved_location_lat?: number | null
+          saved_location_lng?: number | null
+          saved_location_name?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       user_loyalty_profiles: {
         Row: {
