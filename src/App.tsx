@@ -228,6 +228,38 @@ const App = () => (
             </ProtectedRoute>
           } />
           
+          {/* Logistics routes */}
+          <Route path="/logistics/fleet" element={
+            <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <LogisticsDashboard />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          <Route path="/logistics/*" element={
+            <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <LogisticsDashboard />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
           {/* Redirects for agent and messaging routes */}
           <Route path="/bookings" element={
             <ProtectedRoute allowedRoles={['logistics_provider', 'admin', 'end_user']}>
