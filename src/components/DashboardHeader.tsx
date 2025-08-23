@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -18,6 +19,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 export const DashboardHeader = () => {
   const { wallet } = useWallet();
   const { user, profile, signOut } = useAuth();
+  const navigate = useNavigate();
   const [notifications] = useState(3); // Mock notification count
 
   const handleSignOut = async () => {
@@ -62,7 +64,7 @@ export const DashboardHeader = () => {
               <span className="font-medium">
                 {wallet.currency} {wallet.balance.toFixed(2)}
               </span>
-              <Button size="sm" variant="ghost" className="h-6 px-2">
+              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => navigate('/wallet')}>
                 <Plus className="w-3 h-3" />
               </Button>
             </div>
