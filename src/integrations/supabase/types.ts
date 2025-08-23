@@ -1887,6 +1887,132 @@ export type Database = {
           },
         ]
       }
+      loyalty_redemptions: {
+        Row: {
+          applied_to_transaction_id: string | null
+          applied_to_transaction_type: string | null
+          created_at: string
+          description: string | null
+          id: string
+          metadata: Json | null
+          naira_value: number
+          points_redeemed: number
+          redemption_type: string
+          status: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          applied_to_transaction_id?: string | null
+          applied_to_transaction_type?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          naira_value: number
+          points_redeemed: number
+          redemption_type: string
+          status?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          applied_to_transaction_id?: string | null
+          applied_to_transaction_type?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          naira_value?: number
+          points_redeemed?: number
+          redemption_type?: string
+          status?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      loyalty_settings: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean | null
+          setting_key: string
+          setting_value: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          setting_key: string
+          setting_value: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          setting_key?: string
+          setting_value?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      loyalty_transactions: {
+        Row: {
+          created_at: string
+          description: string | null
+          expires_at: string | null
+          id: string
+          is_expired: boolean | null
+          metadata: Json | null
+          naira_value: number | null
+          points_amount: number
+          points_balance_after: number
+          source: Database["public"]["Enums"]["loyalty_source"]
+          source_reference: string | null
+          source_transaction_id: string | null
+          transaction_type: Database["public"]["Enums"]["loyalty_transaction_type"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_expired?: boolean | null
+          metadata?: Json | null
+          naira_value?: number | null
+          points_amount: number
+          points_balance_after: number
+          source: Database["public"]["Enums"]["loyalty_source"]
+          source_reference?: string | null
+          source_transaction_id?: string | null
+          transaction_type: Database["public"]["Enums"]["loyalty_transaction_type"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_expired?: boolean | null
+          metadata?: Json | null
+          naira_value?: number | null
+          points_amount?: number
+          points_balance_after?: number
+          source?: Database["public"]["Enums"]["loyalty_source"]
+          source_reference?: string | null
+          source_transaction_id?: string | null
+          transaction_type?: Database["public"]["Enums"]["loyalty_transaction_type"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       message_attachments: {
         Row: {
           created_at: string
@@ -4361,6 +4487,54 @@ export type Database = {
           },
         ]
       }
+      user_loyalty_profiles: {
+        Row: {
+          created_at: string
+          current_points_balance: number | null
+          current_tier: Database["public"]["Enums"]["loyalty_tier"] | null
+          id: string
+          next_tier_points_needed: number | null
+          referral_code: string | null
+          referred_by_user_id: string | null
+          tier_achieved_at: string | null
+          total_points_earned: number | null
+          total_points_redeemed: number | null
+          total_referrals: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_points_balance?: number | null
+          current_tier?: Database["public"]["Enums"]["loyalty_tier"] | null
+          id?: string
+          next_tier_points_needed?: number | null
+          referral_code?: string | null
+          referred_by_user_id?: string | null
+          tier_achieved_at?: string | null
+          total_points_earned?: number | null
+          total_points_redeemed?: number | null
+          total_referrals?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_points_balance?: number | null
+          current_tier?: Database["public"]["Enums"]["loyalty_tier"] | null
+          id?: string
+          next_tier_points_needed?: number | null
+          referral_code?: string | null
+          referred_by_user_id?: string | null
+          tier_achieved_at?: string | null
+          total_points_earned?: number | null
+          total_points_redeemed?: number | null
+          total_referrals?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_preferences: {
         Row: {
           amenities: string[] | null
@@ -5325,6 +5499,10 @@ export type Database = {
           total_amount: number
         }[]
       }
+      calculate_next_tier_points: {
+        Args: { current_total: number }
+        Returns: number
+      }
       calculate_service_apartment_totals: {
         Args: {
           caution_fee_param: number
@@ -5340,11 +5518,19 @@ export type Database = {
           total_amount: number
         }[]
       }
+      calculate_user_tier: {
+        Args: { total_points: number }
+        Returns: Database["public"]["Enums"]["loyalty_tier"]
+      }
       generate_booking_reference: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
       generate_order_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_referral_code: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
@@ -5406,7 +5592,24 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      loyalty_source:
+        | "service_apartment_booking"
+        | "rent_payment"
+        | "rent_to_own_payment"
+        | "pay_to_own_payment"
+        | "utility_payment"
+        | "inspection_booking"
+        | "user_referral"
+        | "signup_bonus"
+        | "tier_bonus"
+        | "admin_adjustment"
+      loyalty_tier: "bronze" | "silver" | "gold" | "platinum"
+      loyalty_transaction_type:
+        | "earned"
+        | "redeemed"
+        | "bonus"
+        | "expired"
+        | "adjustment"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -5533,6 +5736,27 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      loyalty_source: [
+        "service_apartment_booking",
+        "rent_payment",
+        "rent_to_own_payment",
+        "pay_to_own_payment",
+        "utility_payment",
+        "inspection_booking",
+        "user_referral",
+        "signup_bonus",
+        "tier_bonus",
+        "admin_adjustment",
+      ],
+      loyalty_tier: ["bronze", "silver", "gold", "platinum"],
+      loyalty_transaction_type: [
+        "earned",
+        "redeemed",
+        "bonus",
+        "expired",
+        "adjustment",
+      ],
+    },
   },
 } as const
