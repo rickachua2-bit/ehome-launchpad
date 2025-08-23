@@ -96,7 +96,7 @@ export const PropertySearchWithLocation = ({
                 <SelectValue placeholder="Property Type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Types</SelectItem>
+                <SelectItem value="all">All Types</SelectItem>
                 <SelectItem value="apartment">Apartment</SelectItem>
                 <SelectItem value="house">House</SelectItem>
                 <SelectItem value="duplex">Duplex</SelectItem>
@@ -113,7 +113,7 @@ export const PropertySearchWithLocation = ({
                 <SelectValue placeholder="Listing Type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Listings</SelectItem>
+                <SelectItem value="all">All Listings</SelectItem>
                 <SelectItem value="for_rent">For Rent</SelectItem>
                 <SelectItem value="for_sale">For Sale</SelectItem>
                 <SelectItem value="rent_to_own">Rent-to-Own</SelectItem>
@@ -130,7 +130,7 @@ export const PropertySearchWithLocation = ({
                 <SelectValue placeholder="Bedrooms" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any</SelectItem>
+                <SelectItem value="any">Any</SelectItem>
                 <SelectItem value="1">1+</SelectItem>
                 <SelectItem value="2">2+</SelectItem>
                 <SelectItem value="3">3+</SelectItem>
@@ -161,7 +161,7 @@ export const PropertySearchWithLocation = ({
                 <SelectValue placeholder="Agent Trust" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Agents</SelectItem>
+                <SelectItem value="all">All Agents</SelectItem>
                 <SelectItem value="verified">Verified Only</SelectItem>
                 <SelectItem value="gold">Gold Agents</SelectItem>
                 <SelectItem value="silver">Silver+ Agents</SelectItem>
