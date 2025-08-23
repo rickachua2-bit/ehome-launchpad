@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { AdminPasswordUpdater } from "@/components/AdminPasswordUpdater";
 
 const PAGE_TITLE = "Super Admin Login | eHomes";
 const META_DESC = "Secure super admin login to access the eHomes platform control dashboard.";
@@ -14,8 +15,8 @@ export default function SuperAdminLogin() {
   const navigate = useNavigate();
   const { signIn, signOut, userRole, user } = useAuth();
   const { toast } = useToast();
-  const [email, setEmail] = useState("superadmin@ehomes.com");
-  const [password, setPassword] = useState("SuperAdmin@12345");
+  const [email, setEmail] = useState("info@travsify.com");
+  const [password, setPassword] = useState("12345678");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -80,7 +81,7 @@ export default function SuperAdminLogin() {
                     autoComplete="username"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="superadmin@ehomes.com"
+                    placeholder="info@travsify.com"
                     required
                   />
                 </div>
@@ -121,6 +122,7 @@ export default function SuperAdminLogin() {
           </Card>
         </div>
       </section>
+      <AdminPasswordUpdater />
       <link rel="canonical" href={window.location.origin + "/super-admin-login"} />
     </main>
   );
