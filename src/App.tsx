@@ -200,13 +200,13 @@ const App = () => (
                         <Route path="appointments" element={<Appointments />} />
                         <Route path="inspections/*" element={<Inspections />} />
                         
-                        {/* Restricted logistics routes */}
+                         {/* Restricted logistics routes */}
                         <Route path="/fleet/*" element={
                           <ProtectedRoute allowedRoles={['logistics_provider', 'admin']} requiresVerification={true}>
                             <LogisticsDashboard />
                           </ProtectedRoute>
                         } />
-                        <Route path="/bookings" element={
+                        <Route path="bookings" element={
                           <ProtectedRoute allowedRoles={['logistics_provider', 'admin', 'end_user']}>
                             <LogisticsDashboard />
                           </ProtectedRoute>
@@ -229,6 +229,21 @@ const App = () => (
           } />
           
           {/* Redirects for agent and messaging routes */}
+          <Route path="/bookings" element={
+            <ProtectedRoute allowedRoles={['logistics_provider', 'admin', 'end_user']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <LogisticsDashboard />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
           <Route path="/vendor/products" element={
             <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
               <SidebarProvider>
