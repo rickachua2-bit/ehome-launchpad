@@ -5755,6 +5755,10 @@ export type Database = {
         | "vendor"
         | "logistics_provider"
         | "end_user"
+        | "finance_admin"
+        | "property_admin"
+        | "support_admin"
+        | "content_admin"
       loyalty_source:
         | "service_apartment_booking"
         | "rent_payment"
@@ -5773,6 +5777,27 @@ export type Database = {
         | "bonus"
         | "expired"
         | "adjustment"
+      module_type:
+        | "users"
+        | "agents"
+        | "developers"
+        | "properties"
+        | "inspections"
+        | "escrow"
+        | "payments"
+        | "wallets"
+        | "commissions"
+        | "disputes"
+        | "contracts"
+        | "subscriptions"
+        | "settings"
+        | "content"
+        | "analytics"
+        | "notifications"
+        | "logistics"
+        | "insurance"
+        | "marketplace"
+      permission_type: "create" | "read" | "update" | "delete"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -5909,6 +5934,10 @@ export const Constants = {
         "vendor",
         "logistics_provider",
         "end_user",
+        "finance_admin",
+        "property_admin",
+        "support_admin",
+        "content_admin",
       ],
       loyalty_source: [
         "service_apartment_booking",
@@ -5930,6 +5959,28 @@ export const Constants = {
         "expired",
         "adjustment",
       ],
+      module_type: [
+        "users",
+        "agents",
+        "developers",
+        "properties",
+        "inspections",
+        "escrow",
+        "payments",
+        "wallets",
+        "commissions",
+        "disputes",
+        "contracts",
+        "subscriptions",
+        "settings",
+        "content",
+        "analytics",
+        "notifications",
+        "logistics",
+        "insurance",
+        "marketplace",
+      ],
+      permission_type: ["create", "read", "update", "delete"],
     },
   },
 } as const
