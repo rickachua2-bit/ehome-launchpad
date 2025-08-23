@@ -204,7 +204,7 @@ const Services = () => {
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-2">Service Type</label>
                   <div className="relative">
-                    <Wrench className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5 z-10" />
+                    <Wrench className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 z-10 pointer-events-none" />
                     <Select value={searchQuery} onValueChange={setSearchQuery}>
                       <SelectTrigger className="pl-10 h-12 border-0 bg-muted">
                         <SelectValue placeholder="Select a service..." />
