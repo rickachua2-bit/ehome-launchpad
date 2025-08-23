@@ -41,63 +41,103 @@ serve(async (req) => {
       );
     }
 
-    // Check if user already exists first
-    const { data: existingUser } = await supabaseAdmin.auth.admin.listUsers();
-    const userExists = existingUser?.users?.find(u => u.email === email);
-
-    let authUser;
+    // Check if user already exists first - use a more reliable method
+    console.log("Checking if user exists:", email);
     
-    if (userExists) {
-      console.log("User already exists, updating password and metadata");
-      // Update existing user
-      const { data: updatedUser, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
-        userExists.id,
-        {
+    let authUser;
+    let userExists = false;
+    
+    // Try to get user by email first
+    try {
+      const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers({
+        page: 1,
+        perPage: 1000 // Get all users to search
+      });
+      
+      const foundUser = existingUsers?.users?.find(u => u.email?.toLowerCase() === email.toLowerCase());
+      
+      if (foundUser) {
+        console.log("User found, updating existing user:", foundUser.id);
+        userExists = true;
+        
+        // Update existing user
+        const { data: updatedUser, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
+          foundUser.id,
+          {
+            password: password,
+            email_confirm: true,
+            user_metadata: {
+              full_name: full_name || "Super Administrator",
+              role: "super_admin"
+            }
+          }
+        );
+
+        if (updateError) {
+          console.error("User update failed:", updateError);
+          return new Response(
+            JSON.stringify({ error: `Failed to update existing user: ${updateError.message}` }),
+            {
+              headers: { ...corsHeaders, "Content-Type": "application/json" },
+              status: 400,
+            }
+          );
+        }
+        
+        authUser = { user: updatedUser.user };
+      }
+    } catch (listError) {
+      console.error("Error checking existing users:", listError);
+      // Continue to try creating new user
+    }
+    
+    // If user doesn't exist, create new one
+    if (!userExists) {
+      console.log("Creating new user");
+      try {
+        const { data: newUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
+          email: email,
           password: password,
           email_confirm: true,
           user_metadata: {
             full_name: full_name || "Super Administrator",
             role: "super_admin"
           }
-        }
-      );
+        });
 
-      if (updateError) {
-        console.error("User update failed:", updateError);
+        if (authError) {
+          console.error("Auth user creation failed:", authError);
+          // If creation fails due to existing user, try to find and update them
+          if (authError.message?.includes('User already registered')) {
+            console.log("User exists but not found in listing, trying different approach");
+            return new Response(
+              JSON.stringify({ error: "User already exists. Try using the Super Admin Login page instead." }),
+              {
+                headers: { ...corsHeaders, "Content-Type": "application/json" },
+                status: 400,
+              }
+            );
+          }
+          return new Response(
+            JSON.stringify({ error: `Failed to create auth user: ${authError.message}` }),
+            {
+              headers: { ...corsHeaders, "Content-Type": "application/json" },
+              status: 400,
+            }
+          );
+        }
+        
+        authUser = newUser;
+      } catch (createError: any) {
+        console.error("Unexpected creation error:", createError);
         return new Response(
-          JSON.stringify({ error: `Failed to update existing user: ${updateError.message}` }),
+          JSON.stringify({ error: `Failed to create user: ${createError.message}` }),
           {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
-            status: 400,
+            status: 500,
           }
         );
       }
-      
-      authUser = { user: updatedUser.user };
-    } else {
-      // Create new user
-      const { data: newUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
-        email: email,
-        password: password,
-        email_confirm: true,
-        user_metadata: {
-          full_name: full_name || "Super Administrator",
-          role: "super_admin"
-        }
-      });
-
-      if (authError) {
-        console.error("Auth user creation failed:", authError);
-        return new Response(
-          JSON.stringify({ error: `Failed to create auth user: ${authError.message}` }),
-          {
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-            status: 400,
-          }
-        );
-      }
-      
-      authUser = newUser;
     }
 
     if (!authUser.user) {
