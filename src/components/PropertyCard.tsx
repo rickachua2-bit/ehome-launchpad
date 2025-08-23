@@ -7,6 +7,7 @@ import { useFavorites } from '@/hooks/useFavorites';
 import { useNavigate } from 'react-router-dom';
 import { PropertyStatusBadge } from './PropertyStatusBadge';
 import { ReportPropertyModal } from './ReportPropertyModal';
+import { AgentTrustBadge } from './AgentTrustBadge';
 
 interface PropertyCardProps {
   property: Property;
@@ -160,6 +161,16 @@ export const PropertyCard = ({ property }: PropertyCardProps) => {
         <p className="text-sm text-muted-foreground line-clamp-2">
           {property.description}
         </p>
+
+        {/* Agent Trust Badge */}
+        {property.agent_id && (
+          <div className="mt-3 pt-3 border-t">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">Listed by:</span>
+              <AgentTrustBadge agentId={property.agent_id} size="sm" />
+            </div>
+          </div>
+        )}
       </CardContent>
 
       <CardFooter className="p-4 pt-0">

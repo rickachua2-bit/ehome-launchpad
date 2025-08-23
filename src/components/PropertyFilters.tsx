@@ -144,6 +144,29 @@ export const PropertyFilters = ({ filters, onFiltersChange, onClearFilters }: Pr
         {/* Expanded Filters */}
         {isExpanded && (
           <div className="space-y-4 pt-4 border-t">
+            {/* Trust Badge Filter */}
+            <div className="space-y-2">
+              <Label>Agent Trust Level</Label>
+              <Select
+                value={filters.agentTrustLevel || 'all'}
+                onValueChange={(value) => onFiltersChange({ 
+                  ...filters, 
+                  agentTrustLevel: value === 'all' ? undefined : value 
+                })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="All Agents" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Agents</SelectItem>
+                  <SelectItem value="trusted">Trusted Agents Only</SelectItem>
+                  <SelectItem value="platinum">Platinum & Above</SelectItem>
+                  <SelectItem value="gold">Gold & Above</SelectItem>
+                  <SelectItem value="silver">Silver & Above</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
             {/* Price Range */}
             <div className="space-y-3">
               <Label>Price Range</Label>

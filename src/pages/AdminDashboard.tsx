@@ -35,6 +35,7 @@ import { AdminInsuranceManagement } from "@/components/AdminInsuranceManagement"
 import { AdminCommissionSettings } from "@/components/AdminCommissionSettings";
 import { CommissionReportsView } from "@/components/CommissionReportsView";
 import { AdminPropertyReportsDashboard } from "@/components/AdminPropertyReportsDashboard";
+import { AdminTrustManagement } from "@/components/AdminTrustManagement";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -121,6 +122,10 @@ export default function AdminDashboard() {
               <AlertTriangle className="h-3 w-3" />
               <span className="hidden sm:inline ml-1">Disputes</span>
             </TabsTrigger>
+            <TabsTrigger value="trust" className="text-xs">
+              <Shield className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Trust</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
@@ -174,6 +179,10 @@ export default function AdminDashboard() {
 
           <TabsContent value="disputes" className="space-y-6">
             <AdminDisputeCenter />
+          </TabsContent>
+
+          <TabsContent value="trust" className="space-y-6">
+            <AdminTrustManagement />
           </TabsContent>
         </Tabs>
       </div>

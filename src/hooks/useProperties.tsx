@@ -35,12 +35,13 @@ export interface Property {
 
 export interface PropertyFilters {
   location?: string;
+  propertyType?: string;
+  availability?: string;
   minPrice?: number;
   maxPrice?: number;
-  propertyType?: string;
   bedrooms?: number;
   bathrooms?: number;
-  availability?: string;
+  agentTrustLevel?: string;
 }
 
 export const useProperties = (filters?: PropertyFilters) => {
