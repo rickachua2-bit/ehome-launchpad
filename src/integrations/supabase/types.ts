@@ -297,6 +297,51 @@ export type Database = {
           },
         ]
       }
+      escrow_releases: {
+        Row: {
+          amount: number
+          created_at: string
+          escrow_transaction_id: string
+          id: string
+          inspection_booking_id: string
+          metadata: Json | null
+          net_amount: number
+          platform_commission: number | null
+          processed_by: string | null
+          reason: string | null
+          release_type: string
+          released_to: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          escrow_transaction_id: string
+          id?: string
+          inspection_booking_id: string
+          metadata?: Json | null
+          net_amount: number
+          platform_commission?: number | null
+          processed_by?: string | null
+          reason?: string | null
+          release_type: string
+          released_to: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          escrow_transaction_id?: string
+          id?: string
+          inspection_booking_id?: string
+          metadata?: Json | null
+          net_amount?: number
+          platform_commission?: number | null
+          processed_by?: string | null
+          reason?: string | null
+          release_type?: string
+          released_to?: string
+        }
+        Relationships: []
+      }
       escrow_transactions: {
         Row: {
           admin_notes: string | null
@@ -379,11 +424,18 @@ export type Database = {
         Row: {
           agent_amount: number | null
           agent_id: string
+          auto_release_at: string | null
           booking_reference: string
           booking_status: string
           cancelled_at: string | null
           completed_at: string | null
+          completion_confirmed_by_agent: boolean | null
+          completion_confirmed_by_user: boolean | null
           created_at: string
+          dispute_raised: boolean | null
+          dispute_reason: string | null
+          escrow_status: string | null
+          escrow_transaction_id: string | null
           fee_amount: number
           id: string
           inspection_fee_id: string
@@ -394,6 +446,9 @@ export type Database = {
           platform_commission_amount: number | null
           platform_commission_rate: number | null
           property_id: string
+          refund_amount: number | null
+          refund_processed_at: string | null
+          refund_reason: string | null
           scheduled_date: string
           scheduled_time: string
           updated_at: string
@@ -403,11 +458,18 @@ export type Database = {
         Insert: {
           agent_amount?: number | null
           agent_id: string
+          auto_release_at?: string | null
           booking_reference?: string
           booking_status?: string
           cancelled_at?: string | null
           completed_at?: string | null
+          completion_confirmed_by_agent?: boolean | null
+          completion_confirmed_by_user?: boolean | null
           created_at?: string
+          dispute_raised?: boolean | null
+          dispute_reason?: string | null
+          escrow_status?: string | null
+          escrow_transaction_id?: string | null
           fee_amount: number
           id?: string
           inspection_fee_id: string
@@ -418,6 +480,9 @@ export type Database = {
           platform_commission_amount?: number | null
           platform_commission_rate?: number | null
           property_id: string
+          refund_amount?: number | null
+          refund_processed_at?: string | null
+          refund_reason?: string | null
           scheduled_date: string
           scheduled_time: string
           updated_at?: string
@@ -427,11 +492,18 @@ export type Database = {
         Update: {
           agent_amount?: number | null
           agent_id?: string
+          auto_release_at?: string | null
           booking_reference?: string
           booking_status?: string
           cancelled_at?: string | null
           completed_at?: string | null
+          completion_confirmed_by_agent?: boolean | null
+          completion_confirmed_by_user?: boolean | null
           created_at?: string
+          dispute_raised?: boolean | null
+          dispute_reason?: string | null
+          escrow_status?: string | null
+          escrow_transaction_id?: string | null
           fee_amount?: number
           id?: string
           inspection_fee_id?: string
@@ -442,11 +514,62 @@ export type Database = {
           platform_commission_amount?: number | null
           platform_commission_rate?: number | null
           property_id?: string
+          refund_amount?: number | null
+          refund_processed_at?: string | null
+          refund_reason?: string | null
           scheduled_date?: string
           scheduled_time?: string
           updated_at?: string
           user_id?: string
           wallet_transaction_id?: string | null
+        }
+        Relationships: []
+      }
+      inspection_disputes: {
+        Row: {
+          admin_notes: string | null
+          assigned_admin: string | null
+          created_at: string
+          description: string
+          dispute_type: string
+          evidence_urls: string[] | null
+          id: string
+          inspection_booking_id: string
+          raised_by: string
+          resolution: string | null
+          resolved_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          assigned_admin?: string | null
+          created_at?: string
+          description: string
+          dispute_type: string
+          evidence_urls?: string[] | null
+          id?: string
+          inspection_booking_id: string
+          raised_by: string
+          resolution?: string | null
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          assigned_admin?: string | null
+          created_at?: string
+          description?: string
+          dispute_type?: string
+          evidence_urls?: string[] | null
+          id?: string
+          inspection_booking_id?: string
+          raised_by?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -3502,6 +3625,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      calculate_auto_release_time: {
+        Args: { scheduled_date: string; scheduled_time: string }
+        Returns: string
+      }
       calculate_logistics_pricing: {
         Args: { distance_km: number; vehicle_id: string }
         Returns: {

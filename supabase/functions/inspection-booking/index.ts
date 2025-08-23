@@ -93,7 +93,28 @@ serve(async (req) => {
         );
       }
 
-      // Create inspection booking with admin client to bypass RLS
+      // Create escrow transaction first
+      const { data: escrowTransaction, error: escrowError } = await supabaseAdmin
+        .from("escrow_transactions")
+        .insert({
+          payer_id: user.id,
+          payee_id: agent_id,
+          amount: inspectionFee.fee_amount,
+          currency: 'NGN',
+          escrow_type: 'inspection_fee',
+          status: 'funded',
+          terms_conditions: 'Inspection fee held in escrow until completion confirmation',
+          release_conditions: { auto_release_hours: 24, requires_user_confirmation: true }
+        })
+        .select()
+        .single();
+
+      if (escrowError) {
+        console.error("Escrow creation error:", escrowError);
+        throw new Error("Failed to create escrow transaction");
+      }
+
+      // Create inspection booking with escrow reference
       const { data: booking, error: bookingError } = await supabaseAdmin
         .from("inspection_bookings")
         .insert({
@@ -107,6 +128,8 @@ serve(async (req) => {
           payment_status: 'paid',
           payment_method: 'wallet',
           platform_commission_rate: commissionRate,
+          escrow_transaction_id: escrowTransaction.id,
+          escrow_status: 'pending',
           notes
         })
         .select()
@@ -135,48 +158,25 @@ serve(async (req) => {
         throw new Error("Failed to process payment");
       }
 
-      // Add to agent wallet
-      const { data: agentWallet } = await supabaseAdmin
-        .from("wallets")
-        .select("*")
-        .eq("user_id", agent_id)
-        .single();
+      // Note: With escrow, we don't add to agent wallet immediately.
+      // Funds are held in escrow until inspection completion or auto-release.
 
-      if (agentWallet) {
-        await supabaseAdmin
-          .from("wallets")
-          .update({ 
-            balance: agentWallet.balance + agentAmount,
-            updated_at: new Date().toISOString()
-          })
-          .eq("user_id", agent_id);
-      }
-
-      // Create wallet transactions
-      await supabaseAdmin.from("wallet_transactions").insert([
-        {
-          user_id: user.id,
-          transaction_type: 'debit',
-          amount: inspectionFee.fee_amount,
-          description: `Inspection fee for property booking ${booking.booking_reference}`,
-          reference: booking.booking_reference,
-          status: 'completed'
-        },
-        {
-          user_id: agent_id,
-          transaction_type: 'credit',
-          amount: agentAmount,
-          description: `Inspection fee received from booking ${booking.booking_reference}`,
-          reference: booking.booking_reference,
-          status: 'completed'
-        }
-      ]);
+      // Create wallet transaction for user (debit)
+      await supabaseAdmin.from("wallet_transactions").insert({
+        user_id: user.id,
+        transaction_type: 'debit',
+        amount: inspectionFee.fee_amount,
+        description: `Inspection fee (escrow-protected) - ${booking.booking_reference}`,
+        reference: booking.booking_reference,
+        status: 'completed'
+      });
 
       return new Response(
         JSON.stringify({ 
           success: true, 
           booking,
-          message: "Inspection booked successfully! Payment deducted from wallet."
+          escrow_transaction_id: escrowTransaction.id,
+          message: "Inspection booked successfully! Payment secured in escrow until completion."
         }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -221,7 +221,7 @@ serve(async (req) => {
         throw new Error(paystackData.message || 'Paystack initialization failed');
       }
 
-      // Create pending inspection booking
+      // Create pending inspection booking (escrow will be created after payment confirmation)
       const { data: booking, error: bookingError } = await supabaseAdmin
         .from("inspection_bookings")
         .insert({
@@ -236,6 +236,7 @@ serve(async (req) => {
           payment_method: 'paystack',
           payment_reference: paystackData.data.reference,
           platform_commission_rate: commissionRate,
+          escrow_status: 'pending',
           notes
         })
         .select()
