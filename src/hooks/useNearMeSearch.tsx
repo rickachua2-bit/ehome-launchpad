@@ -92,11 +92,11 @@ export const useNearMeSearch = () => {
           search_lat: coordinates.lat,
           search_lng: coordinates.lng,
           radius_km: radius,
-          property_type: filters?.propertyType || null,
-          listing_type: filters?.listingType || null,
-          min_price: filters?.minPrice || null,
-          max_price: filters?.maxPrice || null,
-          bedrooms: filters?.bedrooms || null
+          property_type_param: filters?.propertyType || null,
+          listing_type_param: filters?.listingType || null,
+          min_price_param: filters?.minPrice || null,
+          max_price_param: filters?.maxPrice || null,
+          bedrooms_param: filters?.bedrooms || null
         }
       );
 
@@ -105,7 +105,7 @@ export const useNearMeSearch = () => {
       }
 
       // Transform the data to match our Property interface
-      const transformedProperties: NearMeProperty[] = (data || []).map((item: any) => ({
+      const transformedProperties: NearMeProperty[] = Array.isArray(data) ? data.map((item: any) => ({
         id: item.property_id,
         title: item.title,
         description: item.description,
@@ -133,7 +133,7 @@ export const useNearMeSearch = () => {
           rating: 0,
           total_reviews: 0
         } : undefined
-      }));
+      })) : [];
 
       setProperties(transformedProperties);
 

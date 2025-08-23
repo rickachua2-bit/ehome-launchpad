@@ -5647,6 +5647,37 @@ export type Database = {
         Args: { target_agent_id: string }
         Returns: number
       }
+      search_properties_near_location: {
+        Args: {
+          bedrooms_param?: number
+          listing_type_param?: string
+          max_price_param?: number
+          min_price_param?: number
+          property_type_param?: string
+          radius_km?: number
+          search_lat: number
+          search_lng: number
+        }
+        Returns: {
+          agent_name: string
+          agent_verified: boolean
+          amenities: string[]
+          bathrooms: number
+          bedrooms: number
+          description: string
+          distance_km: number
+          images: string[]
+          latitude: number
+          listing_type: string
+          location: string
+          longitude: number
+          price: number
+          property_id: string
+          property_type: string
+          size_sqft: number
+          title: string
+        }[]
+      }
       update_agent_trust_badge: {
         Args: { target_agent_id: string }
         Returns: string
