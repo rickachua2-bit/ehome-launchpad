@@ -42,6 +42,7 @@ export const NigerianWalletDashboard = () => {
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [fundAmount, setFundAmount] = useState('');
   const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [withdrawing, setWithdrawing] = useState(false);
   const [bankDetails, setBankDetails] = useState({
     bank_name: '',
     account_number: '',
@@ -91,21 +92,43 @@ export const NigerianWalletDashboard = () => {
       return;
     }
 
+    if (!wallet || amount > wallet.balance) {
+      toast.error('Insufficient balance for this withdrawal');
+      return;
+    }
+
     if (!bankDetails.bank_name || !bankDetails.account_number || !bankDetails.account_name) {
       toast.error('Please fill in all bank details');
       return;
     }
 
-    const success = await requestWithdrawal(amount, bankDetails);
-    if (success) {
-      setShowWithdrawDialog(false);
-      setWithdrawAmount('');
-      setBankDetails({
-        bank_name: '',
-        account_number: '',
-        account_name: '',
-        bank_code: ''
-      });
+    try {
+      setWithdrawing(true);
+      toast.loading('Processing withdrawal request...', { id: 'withdrawal-loading' });
+
+      const success = await requestWithdrawal(amount, bankDetails);
+      
+      toast.dismiss('withdrawal-loading');
+      
+      if (success) {
+        toast.success('Withdrawal request submitted successfully!');
+        setShowWithdrawDialog(false);
+        setWithdrawAmount('');
+        setBankDetails({
+          bank_name: '',
+          account_number: '',
+          account_name: '',
+          bank_code: ''
+        });
+      } else {
+        toast.error('Failed to submit withdrawal request. Please try again.');
+      }
+    } catch (error: any) {
+      console.error('Withdrawal error:', error);
+      toast.dismiss('withdrawal-loading');
+      toast.error(error.message || 'An error occurred during withdrawal request');
+    } finally {
+      setWithdrawing(false);
     }
   };
 
@@ -189,10 +212,17 @@ export const NigerianWalletDashboard = () => {
                 variant="outline" 
                 className="flex-1 h-12"
                 onClick={() => setShowWithdrawDialog(true)}
-                disabled={!wallet || wallet.balance < 1000}
+                disabled={!wallet || wallet.balance < 1000 || loading}
               >
-                <Minus className="w-4 h-4 mr-2" />
+                {loading ? (
+                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Minus className="w-4 h-4 mr-2" />
+                )}
                 Withdraw
+                {wallet && wallet.balance < 1000 && (
+                  <span className="ml-2 text-xs opacity-70">(Min ₦1,000)</span>
+                )}
               </Button>
             </div>
 
@@ -372,9 +402,11 @@ export const NigerianWalletDashboard = () => {
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
                   min="1000"
+                  max={wallet?.balance || 0}
+                  disabled={withdrawing}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Minimum amount: ₦1,000
+                  Minimum: ₦1,000 • Available: {wallet ? formatCurrency(wallet.balance) : '₦0.00'}
                 </p>
               </div>
 
@@ -428,10 +460,25 @@ export const NigerianWalletDashboard = () => {
               </div>
 
               <div className="flex gap-2">
-                <Button onClick={handleWithdrawal} className="flex-1">
-                  Request Withdrawal
+                <Button 
+                  onClick={handleWithdrawal} 
+                  disabled={withdrawing || !wallet}
+                  className="flex-1 min-w-32"
+                >
+                  {withdrawing ? (
+                    <div className="flex items-center gap-2">
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      Processing...
+                    </div>
+                  ) : (
+                    'Request Withdrawal'
+                  )}
                 </Button>
-                <Button variant="outline" onClick={() => setShowWithdrawDialog(false)}>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowWithdrawDialog(false)}
+                  disabled={withdrawing}
+                >
                   Cancel
                 </Button>
               </div>
