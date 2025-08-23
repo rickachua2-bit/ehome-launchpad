@@ -138,7 +138,7 @@ const App = () => (
                             <VendorDashboard />
                           </ProtectedRoute>
                         } />
-                        <Route path="/products/*" element={
+                        <Route path="/vendor/*" element={
                           <ProtectedRoute allowedRoles={['vendor', 'admin']} requiresVerification={true}>
                             <VendorDashboard />
                           </ProtectedRoute>

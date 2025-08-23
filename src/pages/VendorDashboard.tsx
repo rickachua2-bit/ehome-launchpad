@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Package, Settings, TrendingUp, Users, Calendar, Star, Edit, Trash2 } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -112,12 +113,29 @@ const mockBookings = [
 ];
 
 export const VendorDashboard = () => {
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState('overview');
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [showAddService, setShowAddService] = useState(false);
   const [showProfileSettings, setShowProfileSettings] = useState(false);
   const [profileData, setProfileData] = useState(mockVendor);
   const { toast } = useToast();
+
+  // Set active tab based on URL path
+  useEffect(() => {
+    const path = location.pathname;
+    if (path.includes('/vendor/products')) {
+      setActiveTab('products');
+    } else if (path.includes('/vendor/services')) {
+      setActiveTab('services');
+    } else if (path.includes('/vendor/orders')) {
+      setActiveTab('orders');
+    } else if (path.includes('/vendor/bookings')) {
+      setActiveTab('bookings');
+    } else {
+      setActiveTab('overview');
+    }
+  }, [location.pathname]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-NG', {

@@ -143,13 +143,13 @@ const getNavigationItems = (role: string | undefined) => {
         ...commonItems,
         {
           title: "Products & Services",
-          url: "/vendor/products",
+          url: "/dashboard/vendor/products",
           icon: Package,
           badge: null
         },
         {
           title: "Orders",
-          url: "/vendor/orders",
+          url: "/dashboard/vendor/orders",
           icon: FileText,
           badge: "3"
         },
