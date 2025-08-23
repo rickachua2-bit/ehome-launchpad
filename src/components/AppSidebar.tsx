@@ -62,7 +62,7 @@ import {
 const getSuperAdminNavigation = () => [
   {
     title: "Dashboard",
-    url: "/dashboard/admin",
+    url: "/admin",
     icon: Monitor,
     badge: null
   },
