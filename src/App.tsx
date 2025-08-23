@@ -232,6 +232,11 @@ const App = () => (
               <Navigate to="/dashboard/payments" replace />
             </ProtectedRoute>
           } />
+          <Route path="/wallet" element={
+            <ProtectedRoute>
+              <Navigate to="/dashboard/wallet" replace />
+            </ProtectedRoute>
+          } />
           <Route path="/agent/analytics" element={
             <ProtectedRoute allowedRoles={['agent', 'admin']}>
               <Navigate to="/dashboard/agent/analytics" replace />
