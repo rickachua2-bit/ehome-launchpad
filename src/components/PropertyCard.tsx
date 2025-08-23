@@ -38,29 +38,38 @@ export const PropertyCard = ({ property }: PropertyCardProps) => {
     navigate(`/marketplace/${property.id}`);
   };
 
-  const getAvailabilityColor = (availability: string) => {
-    switch (availability) {
+  const getListingTypeDetails = (listingType: string) => {
+    switch (listingType) {
       case 'for_rent':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300';
+        return {
+          color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+          text: '🏠 For Rent',
+          emoji: '🏠'
+        };
       case 'for_sale':
-        return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
+        return {
+          color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
+          text: '🏢 For Sale',
+          emoji: '🏢'
+        };
+      case 'rent_to_own':
+        return {
+          color: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
+          text: '🔄 Rent-to-Own',
+          emoji: '🔄'
+        };
       case 'pay_to_own':
-        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
+        return {
+          color: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300',
+          text: '💳 Pay-to-Own',
+          emoji: '💳'
+        };
       default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300';
-    }
-  };
-
-  const getAvailabilityText = (availability: string) => {
-    switch (availability) {
-      case 'for_rent':
-        return 'For Rent';
-      case 'for_sale':
-        return 'For Sale';
-      case 'pay_to_own':
-        return 'Pay-to-Own';
-      default:
-        return availability;
+        return {
+          color: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300',
+          text: listingType,
+          emoji: '🏠'
+        };
     }
   };
 
@@ -73,9 +82,15 @@ export const PropertyCard = ({ property }: PropertyCardProps) => {
           className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
         />
         <div className="absolute top-3 left-3 flex gap-2">
-          <Badge className={getAvailabilityColor(property.availability)}>
-            {getAvailabilityText(property.availability)}
-          </Badge>
+          {(() => {
+            const listingType = property.listing_type || property.availability;
+            const details = getListingTypeDetails(listingType);
+            return (
+              <Badge className={details.color}>
+                {details.text}
+              </Badge>
+            );
+          })()}
           {property.is_verified && (
             <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">
               ✓ Verified
@@ -125,10 +140,39 @@ export const PropertyCard = ({ property }: PropertyCardProps) => {
         <div className="flex items-start justify-between mb-2">
           <h3 className="font-semibold text-lg leading-tight line-clamp-1">{property.title}</h3>
           <div className="text-right">
-            <p className="text-xl font-bold text-primary">{formatPrice(property.price)}</p>
-            {property.availability === 'for_rent' && (
-              <p className="text-sm text-muted-foreground">/month</p>
-            )}
+            {(() => {
+              const listingType = property.listing_type || property.availability;
+              let displayPrice = property.price;
+              let priceLabel = '';
+              
+              switch (listingType) {
+                case 'for_rent':
+                  displayPrice = property.rent_details?.rent_amount || property.price;
+                  priceLabel = property.rent_details?.payment_frequency ? `/${property.rent_details.payment_frequency}` : '/month';
+                  break;
+                case 'for_sale':
+                  displayPrice = property.sale_details?.sale_price || property.price;
+                  break;
+                case 'rent_to_own':
+                  displayPrice = property.rent_to_own_details?.monthly_rent || property.price;
+                  priceLabel = '/month';
+                  break;
+                case 'pay_to_own':
+                  displayPrice = property.price;
+                  break;
+                default:
+                  displayPrice = property.price;
+              }
+              
+              return (
+                <>
+                  <p className="text-xl font-bold text-primary">{formatPrice(displayPrice)}</p>
+                  {priceLabel && (
+                    <p className="text-sm text-muted-foreground">{priceLabel}</p>
+                  )}
+                </>
+              );
+            })()}
           </div>
         </div>
         

@@ -123,19 +123,20 @@ export const PropertyFilters = ({ filters, onFiltersChange, onClearFilters }: Pr
           </div>
 
           <div className="space-y-2">
-            <Label>Availability</Label>
+            <Label>Listing Type</Label>
             <Select
               value={filters.availability || 'all'}
               onValueChange={handleAvailabilityChange}
             >
               <SelectTrigger>
-                <SelectValue placeholder="All" />
+                <SelectValue placeholder="All Types" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All</SelectItem>
-                <SelectItem value="for_rent">For Rent</SelectItem>
-                <SelectItem value="for_sale">For Sale</SelectItem>
-                <SelectItem value="pay_to_own">Pay-to-Own</SelectItem>
+                <SelectItem value="all">All Types</SelectItem>
+                <SelectItem value="for_rent">🏠 For Rent</SelectItem>
+                <SelectItem value="for_sale">🏢 For Sale</SelectItem>
+                <SelectItem value="rent_to_own">🔄 Rent-to-Own</SelectItem>
+                <SelectItem value="pay_to_own">💳 Pay-to-Own</SelectItem>
               </SelectContent>
             </Select>
           </div>

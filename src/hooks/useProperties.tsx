@@ -20,6 +20,30 @@ export interface Property {
   agent_id?: string;
   created_at: string;
   updated_at: string;
+  listing_type?: string;
+  // Dynamic listing type details
+  rent_details?: {
+    rent_amount: number;
+    payment_frequency: string;
+    security_deposit?: number;
+  };
+  sale_details?: {
+    sale_price: number;
+  };
+  rent_to_own_details?: {
+    monthly_rent: number;
+    equity_percentage: number;
+    duration_years: number;
+    default_penalty?: number;
+  };
+  pay_to_own_details?: {
+    down_payment_percentage: number;
+    installment_duration_months: number;
+    interest_rate_3_months: number;
+    interest_rate_6_months: number;
+    interest_rate_12_months: number;
+    default_policy?: string;
+  };
   agents?: {
     id: string;
     name: string;

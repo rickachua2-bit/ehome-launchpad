@@ -29,6 +29,7 @@ import {
 import { useState } from 'react';
 import { PropertyStatusBadge } from '@/components/PropertyStatusBadge';
 import { ReportPropertyModal } from '@/components/ReportPropertyModal';
+import { PropertyListingTypeDetails } from '@/components/PropertyListingTypeDetails';
 
 // Fix for Cube import cache issue - force rebuild
 
@@ -69,29 +70,38 @@ const PropertyDetail = () => {
     }).format(price);
   };
 
-  const getAvailabilityColor = (availability: string) => {
-    switch (availability) {
+  const getListingTypeDetails = (listingType: string) => {
+    switch (listingType) {
       case 'for_rent':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300';
+        return {
+          color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+          text: '🏠 For Rent',
+          emoji: '🏠'
+        };
       case 'for_sale':
-        return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
+        return {
+          color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
+          text: '🏢 For Sale',
+          emoji: '🏢'
+        };
+      case 'rent_to_own':
+        return {
+          color: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
+          text: '🔄 Rent-to-Own',
+          emoji: '🔄'
+        };
       case 'pay_to_own':
-        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
+        return {
+          color: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300',
+          text: '💳 Pay-to-Own',
+          emoji: '💳'
+        };
       default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300';
-    }
-  };
-
-  const getAvailabilityText = (availability: string) => {
-    switch (availability) {
-      case 'for_rent':
-        return 'For Rent';
-      case 'for_sale':
-        return 'For Sale';
-      case 'pay_to_own':
-        return 'Pay-to-Own';
-      default:
-        return availability;
+        return {
+          color: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300',
+          text: listingType,
+          emoji: '🏠'
+        };
     }
   };
 
@@ -100,6 +110,31 @@ const PropertyDetail = () => {
       await removeFromFavorites(property.id);
     } else {
       await addToFavorites(property.id);
+    }
+  };
+
+  const handlePropertyAction = (actionType: string) => {
+    console.log(`Action: ${actionType} for property ${property.id}`);
+    // Handle different actions based on listing type
+    switch (actionType) {
+      case 'pay_rent':
+      case 'setup_auto_pay':
+        navigate(`/dashboard/payments/rent/${property.id}`);
+        break;
+      case 'buy_now':
+        navigate(`/dashboard/escrow/purchase/${property.id}`);
+        break;
+      case 'mortgage_calculator':
+        navigate(`/dashboard/mortgage/calculator?property=${property.id}`);
+        break;
+      case 'start_rent_to_own':
+        navigate(`/dashboard/contracts/rent-to-own/${property.id}`);
+        break;
+      case 'start_pay_to_own':
+        navigate(`/dashboard/contracts/pay-to-own/${property.id}`);
+        break;
+      default:
+        console.log('Unknown action type:', actionType);
     }
   };
 
@@ -130,9 +165,15 @@ const PropertyDetail = () => {
                   />
                   <div className="absolute top-4 left-4 flex flex-col gap-2">
                     <div className="flex gap-2">
-                      <Badge className={getAvailabilityColor(property.availability)}>
-                        {getAvailabilityText(property.availability)}
-                      </Badge>
+                      {(() => {
+                        const listingType = property.listing_type || property.availability;
+                        const details = getListingTypeDetails(listingType);
+                        return (
+                          <Badge className={details.color}>
+                            {details.text}
+                          </Badge>
+                        );
+                      })()}
                       {property.is_verified && (
                         <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">
                           ✓ Verified
@@ -198,10 +239,41 @@ const PropertyDetail = () => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-primary">{formatPrice(property.price)}</div>
-                    {property.availability === 'for_rent' && (
-                      <div className="text-muted-foreground">/month</div>
-                    )}
+                    {(() => {
+                      const listingType = property.listing_type || property.availability;
+                      let displayPrice = property.price;
+                      let priceLabel = '';
+                      
+                      switch (listingType) {
+                        case 'for_rent':
+                          displayPrice = property.rent_details?.rent_amount || property.price;
+                          priceLabel = property.rent_details?.payment_frequency ? `/${property.rent_details.payment_frequency}` : '/month';
+                          break;
+                        case 'for_sale':
+                          displayPrice = property.sale_details?.sale_price || property.price;
+                          priceLabel = 'total';
+                          break;
+                        case 'rent_to_own':
+                          displayPrice = property.rent_to_own_details?.monthly_rent || property.price;
+                          priceLabel = '/month';
+                          break;
+                        case 'pay_to_own':
+                          displayPrice = property.price;
+                          priceLabel = 'total';
+                          break;
+                        default:
+                          displayPrice = property.price;
+                      }
+                      
+                      return (
+                        <>
+                          <div className="text-3xl font-bold text-primary">{formatPrice(displayPrice)}</div>
+                          {priceLabel && (
+                            <div className="text-muted-foreground">{priceLabel}</div>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               </CardHeader>
@@ -336,10 +408,16 @@ const PropertyDetail = () => {
               </Card>
             )}
 
-            {/* Actions */}
+            {/* Property Type Specific Actions */}
+            <PropertyListingTypeDetails 
+              property={property} 
+              onAction={handlePropertyAction}
+            />
+
+            {/* Schedule Viewing */}
             <Card>
               <CardHeader>
-                <CardTitle>Actions</CardTitle>
+                <CardTitle>Schedule Viewing</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {/* Show warning for unavailable properties */}
@@ -358,22 +436,12 @@ const PropertyDetail = () => {
                 <Button 
                   className="w-full"
                   disabled={(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status)}
+                  onClick={() => navigate(`/dashboard/inspections/book/${property.id}`)}
                 >
                   <Calendar className="h-4 w-4 mr-2" />
                   {(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status)
                     ? 'Unavailable for Viewing'
                     : 'Schedule Viewing'
-                  }
-                </Button>
-                <Button 
-                  variant="outline" 
-                  className="w-full"
-                  disabled={(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status)}
-                >
-                  <CreditCard className="h-4 w-4 mr-2" />
-                  {(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status)
-                    ? 'Payment Unavailable'
-                    : 'Make Payment'
                   }
                 </Button>
               </CardContent>
