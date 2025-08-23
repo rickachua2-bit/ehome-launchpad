@@ -195,9 +195,11 @@ export type Database = {
         Row: {
           conversation_type: string
           created_at: string
+          escrow_amount: number | null
           escrow_transaction_id: string | null
           id: string
           is_active: boolean | null
+          language_preference: string | null
           last_message_at: string | null
           last_message_id: string | null
           participant_1_id: string
@@ -207,13 +209,16 @@ export type Database = {
           property_id: string | null
           service_booking_id: string | null
           updated_at: string
+          verification_level: string | null
         }
         Insert: {
           conversation_type?: string
           created_at?: string
+          escrow_amount?: number | null
           escrow_transaction_id?: string | null
           id?: string
           is_active?: boolean | null
+          language_preference?: string | null
           last_message_at?: string | null
           last_message_id?: string | null
           participant_1_id: string
@@ -223,13 +228,16 @@ export type Database = {
           property_id?: string | null
           service_booking_id?: string | null
           updated_at?: string
+          verification_level?: string | null
         }
         Update: {
           conversation_type?: string
           created_at?: string
+          escrow_amount?: number | null
           escrow_transaction_id?: string | null
           id?: string
           is_active?: boolean | null
+          language_preference?: string | null
           last_message_at?: string | null
           last_message_id?: string | null
           participant_1_id?: string
@@ -239,6 +247,7 @@ export type Database = {
           property_id?: string | null
           service_booking_id?: string | null
           updated_at?: string
+          verification_level?: string | null
         }
         Relationships: [
           {
@@ -981,14 +990,17 @@ export type Database = {
       }
       messages: {
         Row: {
+          contains_property_info: boolean | null
           content: string | null
           conversation_id: string
           created_at: string
           deleted_at: string | null
           edited_at: string | null
+          escrow_related: boolean | null
           id: string
           is_deleted: boolean | null
           is_edited: boolean | null
+          message_priority: string | null
           message_type: string
           metadata: Json | null
           reply_to_message_id: string | null
@@ -996,14 +1008,17 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          contains_property_info?: boolean | null
           content?: string | null
           conversation_id: string
           created_at?: string
           deleted_at?: string | null
           edited_at?: string | null
+          escrow_related?: boolean | null
           id?: string
           is_deleted?: boolean | null
           is_edited?: boolean | null
+          message_priority?: string | null
           message_type?: string
           metadata?: Json | null
           reply_to_message_id?: string | null
@@ -1011,14 +1026,17 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          contains_property_info?: boolean | null
           content?: string | null
           conversation_id?: string
           created_at?: string
           deleted_at?: string | null
           edited_at?: string | null
+          escrow_related?: boolean | null
           id?: string
           is_deleted?: boolean | null
           is_edited?: boolean | null
+          message_priority?: string | null
           message_type?: string
           metadata?: Json | null
           reply_to_message_id?: string | null
@@ -1161,6 +1179,48 @@ export type Database = {
           total_policies?: number | null
           updated_at?: string
           website_url?: string | null
+        }
+        Relationships: []
+      }
+      notification_preferences: {
+        Row: {
+          business_hours_only: boolean | null
+          chat_sounds: boolean | null
+          created_at: string
+          email_notifications: boolean | null
+          id: string
+          message_previews: boolean | null
+          offline_notifications: boolean | null
+          push_notifications: boolean | null
+          sms_notifications: boolean | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          business_hours_only?: boolean | null
+          chat_sounds?: boolean | null
+          created_at?: string
+          email_notifications?: boolean | null
+          id?: string
+          message_previews?: boolean | null
+          offline_notifications?: boolean | null
+          push_notifications?: boolean | null
+          sms_notifications?: boolean | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          business_hours_only?: boolean | null
+          chat_sounds?: boolean | null
+          created_at?: string
+          email_notifications?: boolean | null
+          id?: string
+          message_previews?: boolean | null
+          offline_notifications?: boolean | null
+          push_notifications?: boolean | null
+          sms_notifications?: boolean | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -2214,6 +2274,101 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_notifications: {
+        Row: {
+          created_at: string
+          days_before_expiry: number | null
+          id: string
+          is_sent: boolean | null
+          notification_type: string
+          sent_at: string | null
+          subscription_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          days_before_expiry?: number | null
+          id?: string
+          is_sent?: boolean | null
+          notification_type: string
+          sent_at?: string | null
+          subscription_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          days_before_expiry?: number | null
+          id?: string
+          is_sent?: boolean | null
+          notification_type?: string
+          sent_at?: string | null
+          subscription_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_notifications_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "user_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscription_tiers: {
+        Row: {
+          created_at: string
+          description: string | null
+          featured_listings: number | null
+          features: Json | null
+          id: string
+          is_active: boolean | null
+          is_unlimited_listings: boolean | null
+          max_listings: number | null
+          name: string
+          price_monthly: number
+          price_quarterly: number | null
+          price_yearly: number | null
+          role: string
+          tier_level: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          featured_listings?: number | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          is_unlimited_listings?: boolean | null
+          max_listings?: number | null
+          name: string
+          price_monthly: number
+          price_quarterly?: number | null
+          price_yearly?: number | null
+          role: string
+          tier_level: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          featured_listings?: number | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          is_unlimited_listings?: boolean | null
+          max_listings?: number | null
+          name?: string
+          price_monthly?: number
+          price_quarterly?: number | null
+          price_yearly?: number | null
+          role?: string
+          tier_level?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_favorites: {
         Row: {
           created_at: string
@@ -2380,6 +2535,98 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_presence: {
+        Row: {
+          created_at: string
+          device_type: string | null
+          id: string
+          last_seen: string
+          location_info: Json | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          device_type?: string | null
+          id?: string
+          last_seen?: string
+          location_info?: Json | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_type?: string | null
+          id?: string
+          last_seen?: string
+          location_info?: Json | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_subscriptions: {
+        Row: {
+          amount_paid: number
+          auto_renew: boolean | null
+          billing_cycle: string
+          created_at: string
+          currency: string | null
+          expires_at: string
+          id: string
+          payment_reference: string | null
+          started_at: string
+          status: string
+          tier_id: string
+          updated_at: string
+          user_id: string
+          wallet_transaction_id: string | null
+        }
+        Insert: {
+          amount_paid: number
+          auto_renew?: boolean | null
+          billing_cycle?: string
+          created_at?: string
+          currency?: string | null
+          expires_at: string
+          id?: string
+          payment_reference?: string | null
+          started_at?: string
+          status?: string
+          tier_id: string
+          updated_at?: string
+          user_id: string
+          wallet_transaction_id?: string | null
+        }
+        Update: {
+          amount_paid?: number
+          auto_renew?: boolean | null
+          billing_cycle?: string
+          created_at?: string
+          currency?: string | null
+          expires_at?: string
+          id?: string
+          payment_reference?: string | null
+          started_at?: string
+          status?: string
+          tier_id?: string
+          updated_at?: string
+          user_id?: string
+          wallet_transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_subscriptions_tier_id_fkey"
+            columns: ["tier_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_tiers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_verifications: {
         Row: {
