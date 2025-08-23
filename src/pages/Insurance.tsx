@@ -32,7 +32,8 @@ import {
   Zap,
   Car,
   Heart,
-  Briefcase
+  Briefcase,
+  Building
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useInsurance, InsurancePlan } from '@/hooks/useInsurance';
@@ -51,7 +52,7 @@ const Insurance = () => {
   const [selectedPlan, setSelectedPlan] = useState<InsurancePlan | null>(null);
   const [showPurchaseFlow, setShowPurchaseFlow] = useState(false);
   const [searchQuery, setSearchQuery] = useState('all');
-  const [selectedProvider, setSelectedProvider] = useState('');
+  const [selectedProvider, setSelectedProvider] = useState('all');
   
   const { user } = useAuth();
   const { providers, plans, userPolicies, loading, fetchPlans } = useInsurance();
@@ -307,13 +308,29 @@ const Insurance = () => {
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-2">Provider</label>
                   <div className="relative">
-                    <Input
-                      type="text"
-                      placeholder="Leadway, AIICO, AXA..."
-                      value={selectedProvider}
-                      onChange={(e) => setSelectedProvider(e.target.value)}
-                      className="h-12 border-0 bg-muted"
-                    />
+                    <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 z-10 pointer-events-none" />
+                    <Select value={selectedProvider} onValueChange={setSelectedProvider}>
+                      <SelectTrigger className="pl-10 h-12 border-0 bg-muted text-foreground">
+                        <SelectValue placeholder="Select provider..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background border border-border shadow-lg z-50">
+                        <SelectItem value="all" className="text-foreground">All Providers</SelectItem>
+                        {providers.map((provider) => (
+                          <SelectItem key={provider.id} value={provider.id} className="text-foreground">
+                            <div className="flex items-center justify-between w-full">
+                              <div className="flex items-center gap-2">
+                                <Shield className="w-4 h-4 text-primary" />
+                                <span>{provider.name}</span>
+                              </div>
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                <Star className="w-3 h-3 fill-current text-accent" />
+                                <span>{provider.rating}</span>
+                              </div>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
                 
