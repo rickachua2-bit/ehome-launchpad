@@ -10,10 +10,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, X, Plus, Upload, AlertTriangle, MapPin } from 'lucide-react';
+import { Loader2, X, Plus, AlertTriangle } from 'lucide-react';
 
 interface PropertyFormData {
   title: string;
@@ -21,7 +20,7 @@ interface PropertyFormData {
   price: number;
   location: string;
   property_type: string;
-  availability: string;
+  listing_type: string;
   bedrooms: number;
   bathrooms: number;
   size_sqft: number;
@@ -29,21 +28,32 @@ interface PropertyFormData {
   longitude: number;
   amenities: string[];
   images: string[];
-  // New fields for enhanced form
   inspection_fee: number;
-  financing_options: {
-    rent_to_own_available: boolean;
-    pay_to_own_available: boolean;
-    rent_to_own_terms?: {
-      monthly_rent: number;
-      equity_percentage: number;
-      lease_duration_months: number;
-    };
-    pay_to_own_terms?: {
-      down_payment_percentage: number;
-      installment_months: number;
-      interest_rate: number;
-    };
+  // For Rent specific fields
+  rent_details?: {
+    rent_amount: number;
+    payment_frequency: string;
+    security_deposit?: number;
+  };
+  // For Sale specific fields
+  sale_details?: {
+    sale_price: number;
+  };
+  // Rent-to-Own specific fields
+  rent_to_own_details?: {
+    monthly_rent: number;
+    equity_percentage: number;
+    duration_years: number;
+    default_penalty?: number;
+  };
+  // Pay-to-Own specific fields
+  pay_to_own_details?: {
+    down_payment_percentage: number;
+    installment_duration_months: number;
+    interest_rate_3_months: number;
+    interest_rate_6_months: number;
+    interest_rate_12_months: number;
+    default_policy?: string;
   };
 }
 
@@ -63,7 +73,7 @@ const PropertyForm = () => {
     price: 0,
     location: '',
     property_type: 'apartment',
-    availability: 'for_sale',
+    listing_type: 'for_rent',
     bedrooms: 0,
     bathrooms: 0,
     size_sqft: 0,
@@ -71,11 +81,7 @@ const PropertyForm = () => {
     longitude: 0,
     amenities: [],
     images: [],
-    inspection_fee: 0,
-    financing_options: {
-      rent_to_own_available: false,
-      pay_to_own_available: false
-    }
+    inspection_fee: 0
   });
 
   const propertyTypes = [
@@ -90,11 +96,17 @@ const PropertyForm = () => {
     { value: 'land', label: 'Land' }
   ];
 
-  const availabilityOptions = [
-    { value: 'for_sale', label: 'For Sale' },
-    { value: 'for_rent', label: 'For Rent' },
-    { value: 'sold', label: 'Sold' },
-    { value: 'rented', label: 'Rented' }
+  const listingTypeOptions = [
+    { value: 'for_rent', label: '🏠 For Rent', emoji: '🏠' },
+    { value: 'for_sale', label: '🏢 For Sale', emoji: '🏢' },
+    { value: 'rent_to_own', label: '🔄 Rent-to-Own', emoji: '🔄' },
+    { value: 'pay_to_own', label: '💳 Pay-to-Own', emoji: '💳' }
+  ];
+
+  const paymentFrequencyOptions = [
+    { value: 'monthly', label: 'Monthly' },
+    { value: 'quarterly', label: 'Quarterly' },
+    { value: 'yearly', label: 'Yearly' }
   ];
 
   // Load existing property for editing
@@ -134,7 +146,7 @@ const PropertyForm = () => {
           price: data.price || 0,
           location: data.location || '',
           property_type: data.property_type || 'apartment',
-          availability: data.availability || 'for_sale',
+          listing_type: data.availability || 'for_rent', // Map old availability to listing_type
           bedrooms: data.bedrooms || 0,
           bathrooms: data.bathrooms || 0,
           size_sqft: data.size_sqft || 0,
@@ -142,11 +154,7 @@ const PropertyForm = () => {
           longitude: data.longitude || 0,
           amenities: data.amenities || [],
           images: data.images || [],
-          inspection_fee: 0, // Default for existing properties
-          financing_options: {
-            rent_to_own_available: false,
-            pay_to_own_available: false
-          }
+          inspection_fee: 0
         });
       }
     } catch (error) {
@@ -221,11 +229,45 @@ const PropertyForm = () => {
       return;
     }
 
+    // Listing type specific validation
+    if (formData.listing_type === 'rent_to_own' && (!formData.rent_to_own_details || 
+        !formData.rent_to_own_details.monthly_rent || 
+        !formData.rent_to_own_details.equity_percentage || 
+        !formData.rent_to_own_details.duration_years)) {
+      toast({
+        title: "Validation Error",
+        description: "Please fill out Rent-to-Own financing details before publishing.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (formData.listing_type === 'pay_to_own' && (!formData.pay_to_own_details || 
+        !formData.pay_to_own_details.down_payment_percentage || 
+        !formData.pay_to_own_details.installment_duration_months)) {
+      toast({
+        title: "Validation Error",
+        description: "Please fill out Pay-to-Own financing details before publishing.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (formData.listing_type === 'for_rent' && (!formData.rent_details || !formData.rent_details.rent_amount)) {
+      toast({
+        title: "Validation Error",
+        description: "Please fill out rental details before publishing.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     try {
       setLoading(true);
 
       const propertyData = {
         ...formData,
+        availability: formData.listing_type, // Map listing_type to availability for DB
         agent_id: user.id
       };
 
@@ -335,7 +377,7 @@ const PropertyForm = () => {
               </div>
 
               <div>
-                <Label htmlFor="price">Price (₦) *</Label>
+                <Label htmlFor="price">Base Price (₦) *</Label>
                 <Input
                   id="price"
                   type="number"
@@ -345,15 +387,18 @@ const PropertyForm = () => {
                   required
                   min="0"
                 />
+                <p className="text-sm text-muted-foreground mt-1">
+                  Property value (used for calculations in financing options)
+                </p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Location & Availability */}
+        {/* Location & Listing Type */}
         <Card>
           <CardHeader>
-            <CardTitle>Location & Availability</CardTitle>
+            <CardTitle>Location & Listing Type</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
@@ -368,16 +413,16 @@ const PropertyForm = () => {
             </div>
 
             <div>
-              <Label htmlFor="availability">Availability *</Label>
+              <Label htmlFor="listing_type">Property Listing Type *</Label>
               <Select
-                value={formData.availability}
-                onValueChange={(value) => handleInputChange('availability', value)}
+                value={formData.listing_type}
+                onValueChange={(value) => handleInputChange('listing_type', value)}
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {availabilityOptions.map(option => (
+                  {listingTypeOptions.map(option => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
                     </SelectItem>
@@ -492,12 +537,12 @@ const PropertyForm = () => {
           </CardContent>
         </Card>
 
-        {/* Inspection & Financing Options */}
+        {/* Inspection Fee */}
         <Card>
           <CardHeader>
-            <CardTitle>Inspection & Financing</CardTitle>
+            <CardTitle>Inspection Settings</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent>
             <div>
               <Label htmlFor="inspection_fee">Inspection Fee (₦)</Label>
               <Input
@@ -512,179 +557,371 @@ const PropertyForm = () => {
                 Fee charged for property inspections (optional)
               </p>
             </div>
+          </CardContent>
+        </Card>
 
-            <div className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="rent-to-own"
-                  checked={formData.financing_options.rent_to_own_available}
-                  onCheckedChange={(checked) => 
-                    handleInputChange('financing_options', {
-                      ...formData.financing_options,
-                      rent_to_own_available: checked
+        {/* Dynamic Listing Type Fields */}
+        {formData.listing_type === 'for_rent' && (
+          <Card>
+            <CardHeader>
+              <CardTitle>🏠 Rental Details</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="rent_amount">Rent Amount (₦) *</Label>
+                  <Input
+                    id="rent_amount"
+                    type="number"
+                    value={formData.rent_details?.rent_amount || 0}
+                    onChange={(e) => 
+                      handleInputChange('rent_details', {
+                        ...formData.rent_details,
+                        rent_amount: Number(e.target.value),
+                        payment_frequency: formData.rent_details?.payment_frequency || 'monthly'
+                      })
+                    }
+                    placeholder="0"
+                    min="0"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="payment_frequency">Payment Frequency *</Label>
+                  <Select
+                    value={formData.rent_details?.payment_frequency || 'monthly'}
+                    onValueChange={(value) => 
+                      handleInputChange('rent_details', {
+                        ...formData.rent_details,
+                        rent_amount: formData.rent_details?.rent_amount || 0,
+                        payment_frequency: value
+                      })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {paymentFrequencyOptions.map(option => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="security_deposit">Security Deposit (₦) - Optional</Label>
+                <Input
+                  id="security_deposit"
+                  type="number"
+                  value={formData.rent_details?.security_deposit || 0}
+                  onChange={(e) => 
+                    handleInputChange('rent_details', {
+                      ...formData.rent_details,
+                      rent_amount: formData.rent_details?.rent_amount || 0,
+                      payment_frequency: formData.rent_details?.payment_frequency || 'monthly',
+                      security_deposit: Number(e.target.value)
                     })
                   }
+                  placeholder="0"
+                  min="0"
                 />
-                <Label htmlFor="rent-to-own">Enable Rent-to-Own</Label>
               </div>
+            </CardContent>
+          </Card>
+        )}
 
-              {formData.financing_options.rent_to_own_available && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 border rounded-lg bg-muted/20">
+        {formData.listing_type === 'for_sale' && (
+          <Card>
+            <CardHeader>
+              <CardTitle>🏢 Sale Details</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div>
+                <Label htmlFor="sale_price">Sale Price (₦) *</Label>
+                <Input
+                  id="sale_price"
+                  type="number"
+                  value={formData.sale_details?.sale_price || formData.price}
+                  onChange={(e) => {
+                    const salePrice = Number(e.target.value);
+                    handleInputChange('sale_details', {
+                      sale_price: salePrice
+                    });
+                    handleInputChange('price', salePrice); // Keep price in sync
+                  }}
+                  placeholder="0"
+                  min="0"
+                  required
+                />
+                <p className="text-sm text-muted-foreground mt-1">
+                  One-time payment for full ownership
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {formData.listing_type === 'rent_to_own' && (
+          <Card>
+            <CardHeader>
+              <CardTitle>🔄 Rent-to-Own Details</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Alert>
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>
+                  Please fill out all Rent-to-Own financing details before publishing.
+                </AlertDescription>
+              </Alert>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="rto_monthly_rent">Monthly Rent Amount (₦) *</Label>
+                  <Input
+                    id="rto_monthly_rent"
+                    type="number"
+                    value={formData.rent_to_own_details?.monthly_rent || 0}
+                    onChange={(e) => 
+                      handleInputChange('rent_to_own_details', {
+                        ...formData.rent_to_own_details,
+                        monthly_rent: Number(e.target.value),
+                        equity_percentage: formData.rent_to_own_details?.equity_percentage || 40,
+                        duration_years: formData.rent_to_own_details?.duration_years || 3
+                      })
+                    }
+                    placeholder="0"
+                    min="0"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="equity_percentage">Equity Portion per Payment (%) *</Label>
+                  <Input
+                    id="equity_percentage"
+                    type="number"
+                    value={formData.rent_to_own_details?.equity_percentage || 0}
+                    onChange={(e) => 
+                      handleInputChange('rent_to_own_details', {
+                        ...formData.rent_to_own_details,
+                        monthly_rent: formData.rent_to_own_details?.monthly_rent || 0,
+                        equity_percentage: Number(e.target.value),
+                        duration_years: formData.rent_to_own_details?.duration_years || 3
+                      })
+                    }
+                    placeholder="40"
+                    min="10"
+                    max="100"
+                    required
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="duration_years">Duration (Years) *</Label>
+                  <Select
+                    value={formData.rent_to_own_details?.duration_years?.toString() || '3'}
+                    onValueChange={(value) => 
+                      handleInputChange('rent_to_own_details', {
+                        ...formData.rent_to_own_details,
+                        monthly_rent: formData.rent_to_own_details?.monthly_rent || 0,
+                        equity_percentage: formData.rent_to_own_details?.equity_percentage || 40,
+                        duration_years: Number(value)
+                      })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1">1 Year</SelectItem>
+                      <SelectItem value="2">2 Years</SelectItem>
+                      <SelectItem value="3">3 Years</SelectItem>
+                      <SelectItem value="4">4 Years</SelectItem>
+                      <SelectItem value="5">5 Years</SelectItem>
+                      <SelectItem value="7">7 Years</SelectItem>
+                      <SelectItem value="10">10 Years</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="default_penalty">Default Penalty (%) - Optional</Label>
+                  <Input
+                    id="default_penalty"
+                    type="number"
+                    value={formData.rent_to_own_details?.default_penalty || 0}
+                    onChange={(e) => 
+                      handleInputChange('rent_to_own_details', {
+                        ...formData.rent_to_own_details,
+                        monthly_rent: formData.rent_to_own_details?.monthly_rent || 0,
+                        equity_percentage: formData.rent_to_own_details?.equity_percentage || 40,
+                        duration_years: formData.rent_to_own_details?.duration_years || 3,
+                        default_penalty: Number(e.target.value)
+                      })
+                    }
+                    placeholder="5"
+                    min="0"
+                    max="25"
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {formData.listing_type === 'pay_to_own' && (
+          <Card>
+            <CardHeader>
+              <CardTitle>💳 Pay-to-Own Details</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Alert>
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>
+                  Please fill out all Pay-to-Own financing details before publishing.
+                </AlertDescription>
+              </Alert>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="down_payment">Down Payment (%) *</Label>
+                  <Input
+                    id="down_payment"
+                    type="number"
+                    value={formData.pay_to_own_details?.down_payment_percentage || 0}
+                    onChange={(e) => 
+                      handleInputChange('pay_to_own_details', {
+                        ...formData.pay_to_own_details,
+                        down_payment_percentage: Number(e.target.value),
+                        installment_duration_months: formData.pay_to_own_details?.installment_duration_months || 12,
+                        interest_rate_3_months: formData.pay_to_own_details?.interest_rate_3_months || 0,
+                        interest_rate_6_months: formData.pay_to_own_details?.interest_rate_6_months || 5,
+                        interest_rate_12_months: formData.pay_to_own_details?.interest_rate_12_months || 10
+                      })
+                    }
+                    placeholder="20"
+                    min="10"
+                    max="50"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="installment_duration">Installment Plan Duration *</Label>
+                  <Select
+                    value={formData.pay_to_own_details?.installment_duration_months?.toString() || '12'}
+                    onValueChange={(value) => 
+                      handleInputChange('pay_to_own_details', {
+                        ...formData.pay_to_own_details,
+                        down_payment_percentage: formData.pay_to_own_details?.down_payment_percentage || 20,
+                        installment_duration_months: Number(value),
+                        interest_rate_3_months: formData.pay_to_own_details?.interest_rate_3_months || 0,
+                        interest_rate_6_months: formData.pay_to_own_details?.interest_rate_6_months || 5,
+                        interest_rate_12_months: formData.pay_to_own_details?.interest_rate_12_months || 10
+                      })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="3">3 Months</SelectItem>
+                      <SelectItem value="6">6 Months</SelectItem>
+                      <SelectItem value="12">12 Months</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-4">
+                <h4 className="font-medium">Interest Rate Configuration</h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <Label htmlFor="monthly_rent">Monthly Rent (₦)</Label>
+                    <Label htmlFor="rate_3m">0-3 Months Rate (%)</Label>
                     <Input
-                      id="monthly_rent"
+                      id="rate_3m"
                       type="number"
-                      value={formData.financing_options.rent_to_own_terms?.monthly_rent || 0}
+                      value={formData.pay_to_own_details?.interest_rate_3_months || 0}
                       onChange={(e) => 
-                        handleInputChange('financing_options', {
-                          ...formData.financing_options,
-                          rent_to_own_terms: {
-                            ...formData.financing_options.rent_to_own_terms,
-                            monthly_rent: Number(e.target.value),
-                            equity_percentage: formData.financing_options.rent_to_own_terms?.equity_percentage || 20,
-                            lease_duration_months: formData.financing_options.rent_to_own_terms?.lease_duration_months || 24
-                          }
+                        handleInputChange('pay_to_own_details', {
+                          ...formData.pay_to_own_details,
+                          down_payment_percentage: formData.pay_to_own_details?.down_payment_percentage || 20,
+                          installment_duration_months: formData.pay_to_own_details?.installment_duration_months || 12,
+                          interest_rate_3_months: Number(e.target.value),
+                          interest_rate_6_months: formData.pay_to_own_details?.interest_rate_6_months || 5,
+                          interest_rate_12_months: formData.pay_to_own_details?.interest_rate_12_months || 10
                         })
                       }
                       placeholder="0"
                       min="0"
+                      max="25"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="equity_percentage">Equity % per payment</Label>
+                    <Label htmlFor="rate_6m">3-6 Months Rate (%)</Label>
                     <Input
-                      id="equity_percentage"
+                      id="rate_6m"
                       type="number"
-                      value={formData.financing_options.rent_to_own_terms?.equity_percentage || 0}
+                      value={formData.pay_to_own_details?.interest_rate_6_months || 0}
                       onChange={(e) => 
-                        handleInputChange('financing_options', {
-                          ...formData.financing_options,
-                          rent_to_own_terms: {
-                            ...formData.financing_options.rent_to_own_terms,
-                            monthly_rent: formData.financing_options.rent_to_own_terms?.monthly_rent || 0,
-                            equity_percentage: Number(e.target.value),
-                            lease_duration_months: formData.financing_options.rent_to_own_terms?.lease_duration_months || 24
-                          }
+                        handleInputChange('pay_to_own_details', {
+                          ...formData.pay_to_own_details,
+                          down_payment_percentage: formData.pay_to_own_details?.down_payment_percentage || 20,
+                          installment_duration_months: formData.pay_to_own_details?.installment_duration_months || 12,
+                          interest_rate_3_months: formData.pay_to_own_details?.interest_rate_3_months || 0,
+                          interest_rate_6_months: Number(e.target.value),
+                          interest_rate_12_months: formData.pay_to_own_details?.interest_rate_12_months || 10
                         })
                       }
-                      placeholder="20"
-                      min="1"
-                      max="100"
+                      placeholder="5"
+                      min="0"
+                      max="25"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="lease_duration">Lease Duration (months)</Label>
+                    <Label htmlFor="rate_12m">6-12 Months Rate (%)</Label>
                     <Input
-                      id="lease_duration"
+                      id="rate_12m"
                       type="number"
-                      value={formData.financing_options.rent_to_own_terms?.lease_duration_months || 0}
+                      value={formData.pay_to_own_details?.interest_rate_12_months || 0}
                       onChange={(e) => 
-                        handleInputChange('financing_options', {
-                          ...formData.financing_options,
-                          rent_to_own_terms: {
-                            ...formData.financing_options.rent_to_own_terms,
-                            monthly_rent: formData.financing_options.rent_to_own_terms?.monthly_rent || 0,
-                            equity_percentage: formData.financing_options.rent_to_own_terms?.equity_percentage || 20,
-                            lease_duration_months: Number(e.target.value)
-                          }
+                        handleInputChange('pay_to_own_details', {
+                          ...formData.pay_to_own_details,
+                          down_payment_percentage: formData.pay_to_own_details?.down_payment_percentage || 20,
+                          installment_duration_months: formData.pay_to_own_details?.installment_duration_months || 12,
+                          interest_rate_3_months: formData.pay_to_own_details?.interest_rate_3_months || 0,
+                          interest_rate_6_months: formData.pay_to_own_details?.interest_rate_6_months || 5,
+                          interest_rate_12_months: Number(e.target.value)
                         })
                       }
-                      placeholder="24"
-                      min="6"
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="pay-to-own"
-                  checked={formData.financing_options.pay_to_own_available}
-                  onCheckedChange={(checked) => 
-                    handleInputChange('financing_options', {
-                      ...formData.financing_options,
-                      pay_to_own_available: checked
-                    })
-                  }
-                />
-                <Label htmlFor="pay-to-own">Enable Pay-to-Own</Label>
-              </div>
-
-              {formData.financing_options.pay_to_own_available && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 border rounded-lg bg-muted/20">
-                  <div>
-                    <Label htmlFor="down_payment">Down Payment (%)</Label>
-                    <Input
-                      id="down_payment"
-                      type="number"
-                      value={formData.financing_options.pay_to_own_terms?.down_payment_percentage || 0}
-                      onChange={(e) => 
-                        handleInputChange('financing_options', {
-                          ...formData.financing_options,
-                          pay_to_own_terms: {
-                            ...formData.financing_options.pay_to_own_terms,
-                            down_payment_percentage: Number(e.target.value),
-                            installment_months: formData.financing_options.pay_to_own_terms?.installment_months || 36,
-                            interest_rate: formData.financing_options.pay_to_own_terms?.interest_rate || 5
-                          }
-                        })
-                      }
-                      placeholder="20"
-                      min="5"
-                      max="50"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="installment_months">Installment Period (months)</Label>
-                    <Input
-                      id="installment_months"
-                      type="number"
-                      value={formData.financing_options.pay_to_own_terms?.installment_months || 0}
-                      onChange={(e) => 
-                        handleInputChange('financing_options', {
-                          ...formData.financing_options,
-                          pay_to_own_terms: {
-                            ...formData.financing_options.pay_to_own_terms,
-                            down_payment_percentage: formData.financing_options.pay_to_own_terms?.down_payment_percentage || 20,
-                            installment_months: Number(e.target.value),
-                            interest_rate: formData.financing_options.pay_to_own_terms?.interest_rate || 5
-                          }
-                        })
-                      }
-                      placeholder="36"
-                      min="6"
-                      max="60"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="interest_rate">Interest Rate (%)</Label>
-                    <Input
-                      id="interest_rate"
-                      type="number"
-                      step="0.1"
-                      value={formData.financing_options.pay_to_own_terms?.interest_rate || 0}
-                      onChange={(e) => 
-                        handleInputChange('financing_options', {
-                          ...formData.financing_options,
-                          pay_to_own_terms: {
-                            ...formData.financing_options.pay_to_own_terms,
-                            down_payment_percentage: formData.financing_options.pay_to_own_terms?.down_payment_percentage || 20,
-                            installment_months: formData.financing_options.pay_to_own_terms?.installment_months || 36,
-                            interest_rate: Number(e.target.value)
-                          }
-                        })
-                      }
-                      placeholder="5.0"
+                      placeholder="10"
                       min="0"
                       max="25"
                     />
                   </div>
                 </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+                <div>
+                  <Label htmlFor="default_policy">Default Policy - Optional</Label>
+                  <Textarea
+                    id="default_policy"
+                    value={formData.pay_to_own_details?.default_policy || ''}
+                    onChange={(e) => 
+                      handleInputChange('pay_to_own_details', {
+                        ...formData.pay_to_own_details,
+                        down_payment_percentage: formData.pay_to_own_details?.down_payment_percentage || 20,
+                        installment_duration_months: formData.pay_to_own_details?.installment_duration_months || 12,
+                        interest_rate_3_months: formData.pay_to_own_details?.interest_rate_3_months || 0,
+                        interest_rate_6_months: formData.pay_to_own_details?.interest_rate_6_months || 5,
+                        interest_rate_12_months: formData.pay_to_own_details?.interest_rate_12_months || 10,
+                        default_policy: e.target.value
+                      })
+                    }
+                    placeholder="Describe what happens if buyer stops paying..."
+                    rows={3}
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Submit Buttons */}
         <div className="flex justify-end gap-4">
