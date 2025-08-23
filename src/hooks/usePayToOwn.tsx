@@ -46,7 +46,7 @@ export const usePayToOwn = () => {
         return;
       }
 
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('pay_to_own_contracts')
         .select(`
           *,
@@ -92,7 +92,7 @@ export const usePayToOwn = () => {
       const nextPaymentDate = new Date();
       nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 1);
 
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('pay_to_own_contracts')
         .insert({
           property_id: propertyId,
@@ -159,7 +159,7 @@ export const usePayToOwn = () => {
       const nextPaymentDate = new Date(contract.next_payment_due);
       nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 1);
 
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('pay_to_own_contracts')
         .update({
           total_paid: newTotalPaid,
@@ -174,7 +174,7 @@ export const usePayToOwn = () => {
       if (error) throw error;
 
       // Record the payment
-      await supabase
+      await (supabase as any)
         .from('contract_payments')
         .insert({
           contract_id: contractId,
