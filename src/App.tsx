@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { DashboardHeader } from "@/components/DashboardHeader";
@@ -133,7 +133,7 @@ const App = () => (
                             <AgentDashboard />
                           </ProtectedRoute>
                         } />
-                        <Route path="/agent/listings" element={
+                        <Route path="agent/listings" element={
                           <ProtectedRoute allowedRoles={['agent', 'admin']}>
                             <MarketplaceListings />
                           </ProtectedRoute>
@@ -164,6 +164,13 @@ const App = () => (
                   </div>
                 </div>
               </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          {/* Redirects for agent routes */}
+          <Route path="/agent/listings" element={
+            <ProtectedRoute allowedRoles={['agent', 'admin']}>
+              <Navigate to="/dashboard/agent/listings" replace />
             </ProtectedRoute>
           } />
           
