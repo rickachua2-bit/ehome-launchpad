@@ -3695,6 +3695,83 @@ export type Database = {
           },
         ]
       }
+      service_apartment_promotions: {
+        Row: {
+          advance_booking_days: number | null
+          created_at: string
+          current_usage_count: number | null
+          description: string | null
+          fixed_amount_off: number | null
+          free_nights_offered: number | null
+          id: string
+          is_active: boolean | null
+          last_minute_hours: number | null
+          max_usage_limit: number | null
+          min_booking_amount: number | null
+          min_nights_required: number | null
+          percentage_off: number | null
+          promotion_name: string
+          promotion_type: string
+          property_id: string
+          terms_conditions: string | null
+          updated_at: string
+          valid_from: string | null
+          valid_until: string | null
+        }
+        Insert: {
+          advance_booking_days?: number | null
+          created_at?: string
+          current_usage_count?: number | null
+          description?: string | null
+          fixed_amount_off?: number | null
+          free_nights_offered?: number | null
+          id?: string
+          is_active?: boolean | null
+          last_minute_hours?: number | null
+          max_usage_limit?: number | null
+          min_booking_amount?: number | null
+          min_nights_required?: number | null
+          percentage_off?: number | null
+          promotion_name: string
+          promotion_type: string
+          property_id: string
+          terms_conditions?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          advance_booking_days?: number | null
+          created_at?: string
+          current_usage_count?: number | null
+          description?: string | null
+          fixed_amount_off?: number | null
+          free_nights_offered?: number | null
+          id?: string
+          is_active?: boolean | null
+          last_minute_hours?: number | null
+          max_usage_limit?: number | null
+          min_booking_amount?: number | null
+          min_nights_required?: number | null
+          percentage_off?: number | null
+          promotion_name?: string
+          promotion_type?: string
+          property_id?: string
+          terms_conditions?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_apartment_promotions_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_bookings: {
         Row: {
           booking_reference: string
@@ -5204,6 +5281,34 @@ export type Database = {
           pricing_breakdown: Json
           rent_amount: number
           total_amount: number
+          total_nights: number
+          weekday_nights: number
+          weekday_rate_total: number
+          weekend_nights: number
+          weekend_rate_total: number
+        }[]
+      }
+      calculate_dynamic_service_apartment_totals_with_discounts: {
+        Args: {
+          base_daily_rate_param: number
+          caution_fee_param?: number
+          check_in_date_param: string
+          check_out_date_param: string
+          inspection_fee_param?: number
+          property_id_param: string
+          weekday_rate_param?: number
+          weekend_rate_param?: number
+        }
+        Returns: {
+          applicable_promotions: Json
+          base_rate_total: number
+          discounted_rent_amount: number
+          peak_nights: number
+          peak_rate_total: number
+          pricing_breakdown: Json
+          rent_amount: number
+          total_amount: number
+          total_discount_amount: number
           total_nights: number
           weekday_nights: number
           weekday_rate_total: number
