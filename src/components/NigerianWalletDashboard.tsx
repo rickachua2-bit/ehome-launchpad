@@ -210,19 +210,23 @@ export const NigerianWalletDashboard = () => {
               </Button>
               <Button 
                 variant="outline" 
-                className="flex-1 h-12"
+                className="flex-1 h-12 border-2 transition-all duration-300 hover:border-primary/50 hover:bg-primary/5 disabled:opacity-50 disabled:cursor-not-allowed group"
                 onClick={() => setShowWithdrawDialog(true)}
                 disabled={!wallet || wallet.balance < 1000 || loading}
               >
-                {loading ? (
-                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                ) : (
-                  <Minus className="w-4 h-4 mr-2" />
-                )}
-                Withdraw
-                {wallet && wallet.balance < 1000 && (
-                  <span className="ml-2 text-xs opacity-70">(Min ₦1,000)</span>
-                )}
+                <div className="flex items-center justify-center w-full">
+                  {loading ? (
+                    <RefreshCw className="w-4 h-4 mr-2 animate-spin text-muted-foreground" />
+                  ) : (
+                    <Minus className="w-4 h-4 mr-2 text-muted-foreground group-hover:text-primary transition-colors" />
+                  )}
+                  <span className="font-medium">Withdraw</span>
+                  {wallet && wallet.balance < 1000 && (
+                    <span className="ml-2 text-xs opacity-70 bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">
+                      Min ₦1,000
+                    </span>
+                  )}
+                </div>
               </Button>
             </div>
 
@@ -463,7 +467,7 @@ export const NigerianWalletDashboard = () => {
                 <Button 
                   onClick={handleWithdrawal} 
                   disabled={withdrawing || !wallet}
-                  className="flex-1 min-w-32"
+                  className="flex-1 min-w-32 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground shadow-lg transition-all duration-300 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {withdrawing ? (
                     <div className="flex items-center gap-2">
