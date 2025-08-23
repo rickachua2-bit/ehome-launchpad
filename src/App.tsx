@@ -162,6 +162,13 @@ const App = () => (
             </ProtectedRoute>
           } />
           
+          {/* Agent listings route */}
+          <Route path="/agent/listings" element={
+            <ProtectedRoute allowedRoles={['agent', 'admin']}>
+              <MarketplaceListings />
+            </ProtectedRoute>
+          } />
+          
           {/* Public pages */}
           <Route path="/marketplace" element={<Marketplace />} />
           <Route path="/services" element={<Services />} />
