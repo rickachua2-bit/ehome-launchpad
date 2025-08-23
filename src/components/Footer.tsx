@@ -113,10 +113,10 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold text-foreground mb-4">Services</h4>
             <ul className="space-y-3">
-              {quickLinks.map((link) => {
+              {quickLinks.map((link, index) => {
                 const Icon = link.icon;
                 return (
-                  <li key={link.href}>
+                  <li key={`quick-${index}-${link.href}`}>
                     <Link 
                       to={link.href}
                       className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-primary transition-colors"
@@ -134,8 +134,8 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold text-foreground mb-4">Company</h4>
             <ul className="space-y-3">
-              {companyLinks.map((link) => (
-                <li key={link.href}>
+              {companyLinks.map((link, index) => (
+                <li key={`company-${index}-${link.href}`}>
                   <Link 
                     to={link.href}
                     className="text-sm text-muted-foreground hover:text-primary transition-colors"
@@ -151,8 +151,8 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold text-foreground mb-4">Support</h4>
             <ul className="space-y-3">
-              {supportLinks.map((link) => (
-                <li key={link.href}>
+              {supportLinks.map((link, index) => (
+                <li key={`support-${index}-${link.href}`}>
                   <Link 
                     to={link.href}
                     className="text-sm text-muted-foreground hover:text-primary transition-colors"
@@ -184,11 +184,11 @@ const Footer = () => {
 
             {/* Social Links */}
             <div className="flex items-center space-x-4">
-              {socialLinks.map((social) => {
+              {socialLinks.map((social, index) => {
                 const Icon = social.icon;
                 return (
                   <Button
-                    key={social.label}
+                    key={`social-${index}-${social.label}`}
                     variant="ghost"
                     size="sm"
                     className="h-9 w-9 p-0 hover:bg-primary/10"

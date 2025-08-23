@@ -160,6 +160,7 @@ const App = () => (
           } />
           
           {/* Public pages */}
+          <Route path="/marketplace" element={<Marketplace />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           
