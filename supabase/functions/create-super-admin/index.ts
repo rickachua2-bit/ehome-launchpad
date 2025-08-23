@@ -33,10 +33,10 @@ serve(async (req) => {
     // Validate input
     if (!email || !password) {
       return new Response(
-        JSON.stringify({ error: "Email and password are required" }),
+        JSON.stringify({ success: false, error: "Email and password are required" }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 400,
+          status: 200,
         }
       );
     }
@@ -76,10 +76,10 @@ serve(async (req) => {
         if (updateError) {
           console.error("User update failed:", updateError);
           return new Response(
-            JSON.stringify({ error: `Failed to update existing user: ${updateError.message}` }),
+            JSON.stringify({ success: false, error: `Failed to update existing user: ${updateError.message}` }),
             {
               headers: { ...corsHeaders, "Content-Type": "application/json" },
-              status: 400,
+              status: 200,
             }
           );
         }
@@ -111,18 +111,18 @@ serve(async (req) => {
           if (authError.message?.includes('User already registered')) {
             console.log("User exists but not found in listing, trying different approach");
             return new Response(
-              JSON.stringify({ error: "User already exists. Try using the Super Admin Login page instead." }),
+              JSON.stringify({ success: false, error: "User already exists. Try using the Super Admin Login page instead." }),
               {
                 headers: { ...corsHeaders, "Content-Type": "application/json" },
-                status: 400,
+                status: 200,
               }
             );
           }
           return new Response(
-            JSON.stringify({ error: `Failed to create auth user: ${authError.message}` }),
+            JSON.stringify({ success: false, error: `Failed to create auth user: ${authError.message}` }),
             {
               headers: { ...corsHeaders, "Content-Type": "application/json" },
-              status: 400,
+              status: 200,
             }
           );
         }
@@ -131,10 +131,10 @@ serve(async (req) => {
       } catch (createError: any) {
         console.error("Unexpected creation error:", createError);
         return new Response(
-          JSON.stringify({ error: `Failed to create user: ${createError.message}` }),
+          JSON.stringify({ success: false, error: `Failed to create user: ${createError.message}` }),
           {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
-            status: 500,
+            status: 200,
           }
         );
       }
@@ -142,10 +142,10 @@ serve(async (req) => {
 
     if (!authUser.user) {
       return new Response(
-        JSON.stringify({ error: "User creation failed - no user returned" }),
+        JSON.stringify({ success: false, error: "User creation failed - no user returned" }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 400,
+          status: 200,
         }
       );
     }
@@ -170,10 +170,10 @@ serve(async (req) => {
     if (profileError) {
       console.error("Profile creation/update failed:", profileError);
       return new Response(
-        JSON.stringify({ error: `Failed to create/update profile: ${profileError.message}` }),
+        JSON.stringify({ success: false, error: `Failed to create/update profile: ${profileError.message}` }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 400,
+          status: 200,
         }
       );
     }

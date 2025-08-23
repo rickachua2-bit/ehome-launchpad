@@ -1,1 +1,4 @@
 project_id = "nkqqwzehyakeegrockyt"
+
+[functions.create-super-admin]
+verify_jwt = false
