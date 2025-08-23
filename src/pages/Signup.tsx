@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Eye, EyeOff, Home, Mail, Lock, User, Phone, Building, Package, Truck, ArrowLeft } from 'lucide-react';
+import Footer from '@/components/Footer';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 
@@ -285,6 +286,8 @@ const Signup = () => {
           </Card>
         </div>
       </div>
+
+      <Footer />
     </div>
   );
 };

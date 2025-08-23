@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Eye, EyeOff, Home, Mail, Lock, ArrowLeft } from 'lucide-react';
+import Footer from '@/components/Footer';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 
@@ -196,6 +197,8 @@ const Login = () => {
           </Card>
         </div>
       </div>
+
+      <Footer />
     </div>
   );
 };

@@ -23,6 +23,7 @@ import {
   ArrowRight,
   Play
 } from 'lucide-react';
+import Footer from '@/components/Footer';
 import heroImage from '@/assets/hero-real-estate.jpg';
 import property1 from '@/assets/property-1.jpg';
 import property2 from '@/assets/property-2.jpg';
@@ -419,6 +420,8 @@ const Homepage = () => {
           </div>
         </div>
       </section>
+
+      <Footer />
     </div>
   );
 };
