@@ -94,11 +94,11 @@ export default function AdminPropertiesRent() {
       );
     }
 
-    if (statusFilter) {
+    if (statusFilter && statusFilter !== "all-statuses") {
       filtered = filtered.filter(property => property.property_status === statusFilter);
     }
 
-    if (typeFilter) {
+    if (typeFilter && typeFilter !== "all-types") {
       filtered = filtered.filter(property => property.property_type === typeFilter);
     }
 
@@ -231,7 +231,7 @@ export default function AdminPropertiesRent() {
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Statuses</SelectItem>
+                <SelectItem value="all-statuses">All Statuses</SelectItem>
                 <SelectItem value="available">Available</SelectItem>
                 <SelectItem value="rented">Rented</SelectItem>
                 <SelectItem value="maintenance">Maintenance</SelectItem>
@@ -244,7 +244,7 @@ export default function AdminPropertiesRent() {
                 <SelectValue placeholder="Filter by type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Types</SelectItem>
+                <SelectItem value="all-types">All Types</SelectItem>
                 <SelectItem value="apartment">Apartment</SelectItem>
                 <SelectItem value="house">House</SelectItem>
                 <SelectItem value="studio">Studio</SelectItem>
