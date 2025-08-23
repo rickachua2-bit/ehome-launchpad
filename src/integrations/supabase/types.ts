@@ -41,6 +41,48 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_audit_log: {
+        Row: {
+          action_details: Json | null
+          action_type: string
+          admin_role: Database["public"]["Enums"]["app_role"]
+          admin_user_id: string
+          created_at: string | null
+          id: string
+          ip_address: unknown | null
+          module_name: string
+          target_id: string | null
+          target_type: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          action_details?: Json | null
+          action_type: string
+          admin_role: Database["public"]["Enums"]["app_role"]
+          admin_user_id: string
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown | null
+          module_name: string
+          target_id?: string | null
+          target_type?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          action_details?: Json | null
+          action_type?: string
+          admin_role?: Database["public"]["Enums"]["app_role"]
+          admin_user_id?: string
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown | null
+          module_name?: string
+          target_id?: string | null
+          target_type?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       admin_report_logs: {
         Row: {
           created_at: string
@@ -3565,6 +3607,33 @@ export type Database = {
         }
         Relationships: []
       }
+      role_permissions: {
+        Row: {
+          created_at: string | null
+          id: string
+          module: Database["public"]["Enums"]["module_type"]
+          permission: Database["public"]["Enums"]["permission_type"]
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          module: Database["public"]["Enums"]["module_type"]
+          permission: Database["public"]["Enums"]["permission_type"]
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          module?: Database["public"]["Enums"]["module_type"]
+          permission?: Database["public"]["Enums"]["permission_type"]
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       saved_searches: {
         Row: {
           created_at: string
@@ -5676,6 +5745,21 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_user_permissions: {
+        Args: { _user_id: string }
+        Returns: {
+          module: Database["public"]["Enums"]["module_type"]
+          permission: Database["public"]["Enums"]["permission_type"]
+        }[]
+      }
+      has_permission: {
+        Args: {
+          _module: Database["public"]["Enums"]["module_type"]
+          _permission: Database["public"]["Enums"]["permission_type"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -5686,6 +5770,17 @@ export type Database = {
       is_super_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      log_admin_action: {
+        Args: {
+          _action_details?: Json
+          _action_type: string
+          _admin_user_id: string
+          _module_name: string
+          _target_id?: string
+          _target_type?: string
+        }
+        Returns: undefined
       }
       notify_admin_alert: {
         Args: { payload: Json }
