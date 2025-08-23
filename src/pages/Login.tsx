@@ -46,7 +46,7 @@ const Login = () => {
   useEffect(() => {
     if (user && profile) {
       // Redirect authenticated users to their dashboard
-      switch (profile.role) {
+      switch (profile.primary_role) {
         case 'admin':
           navigate('/dashboard/admin', { replace: true });
           break;

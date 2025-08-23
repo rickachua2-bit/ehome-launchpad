@@ -29,7 +29,7 @@ const Notifications = () => {
   const [loading, setLoading] = useState(false);
 
   // Check if user is an agent
-  const isAgent = profile?.role === 'agent' || profile?.role === 'admin';
+  const isAgent = profile?.primary_role === 'agent' || profile?.primary_role === 'admin';
 
   const fetchNotifications = async () => {
     if (!user) return;

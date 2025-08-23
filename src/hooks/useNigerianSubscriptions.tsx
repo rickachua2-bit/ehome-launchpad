@@ -54,11 +54,11 @@ export const useNigerianSubscriptions = () => {
 
   // Fetch subscription tiers based on user role
   const fetchSubscriptionTiers = async () => {
-    if (!profile?.role) return;
+    if (!profile?.primary_role) return;
 
     try {
       // If user is end_user, show agent tiers as default
-      const roleToQuery = profile.role === 'end_user' ? 'agent' : profile.role;
+      const roleToQuery = profile.primary_role === 'end_user' ? 'agent' : profile.primary_role;
       
       const { data, error } = await supabase
         .from('subscription_tiers')

@@ -25,7 +25,7 @@ export const SuperDashboard = () => {
   const getDashboardComponent = () => {
     if (!profile) return <Dashboard />;
 
-    switch (profile.role) {
+    switch (profile.primary_role) {
       case 'end_user':
         return <BuyerDashboard />;
       case 'agent':

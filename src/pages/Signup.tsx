@@ -55,7 +55,7 @@ const Signup = () => {
   useEffect(() => {
     if (user && profile) {
       // Redirect authenticated users to their dashboard
-      switch (profile.role) {
+      switch (profile.primary_role) {
         case 'admin':
           navigate('/dashboard/admin', { replace: true });
           break;
@@ -94,7 +94,11 @@ const Signup = () => {
       if (!formData.role) {
         throw new Error('Please select your role');
       }
-      await signUp(formData.email, formData.password, formData.fullName, formData.phone, formData.role);
+      const { error } = await signUp(formData.email, formData.password, {
+        full_name: formData.fullName,
+        phone: formData.phone,
+        role: formData.role
+      });
       toast.success('Welcome to the eHomes revolution!');
     } catch (error: any) {
       toast.error(error.message || 'Signup failed');

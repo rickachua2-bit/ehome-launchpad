@@ -64,7 +64,7 @@ export const EscrowBookingManagement = () => {
         .order('scheduled_date', { ascending: true });
 
       // Filter based on user role
-      if (profile.role === 'agent' || profile.role === 'admin') {
+      if (profile.primary_role === 'agent' || profile.primary_role === 'admin') {
         query = query.eq('agent_id', user.id);
       } else {
         query = query.eq('user_id', user.id);
@@ -205,7 +205,7 @@ export const EscrowBookingManagement = () => {
 
   const BookingCard = ({ booking }: { booking: EscrowBooking }) => {
     const dateTime = formatDateTime(booking.scheduled_date, booking.scheduled_time);
-    const isUserView = profile?.role !== 'agent' && profile?.role !== 'admin';
+    const isUserView = profile?.primary_role !== 'agent' && profile?.primary_role !== 'admin';
     const canComplete = booking.booking_status === 'scheduled' && !booking.dispute_raised;
     const canCancel = booking.booking_status === 'scheduled' && !booking.completion_confirmed_by_user && !booking.completion_confirmed_by_agent;
     const canDispute = booking.booking_status === 'scheduled' && !booking.dispute_raised;

@@ -67,7 +67,7 @@ export const InspectionDashboard = () => {
     }
   };
 
-  const isAgent = profile?.role === 'agent';
+  const isAgent = profile?.primary_role === 'agent';
   const upcomingBookings = inspectionBookings.filter(booking => 
     booking.booking_status === 'scheduled' && new Date(booking.scheduled_date) >= new Date()
   );

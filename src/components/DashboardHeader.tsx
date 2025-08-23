@@ -39,8 +39,8 @@ export const DashboardHeader = () => {
   };
 
   const getRoleDisplay = () => {
-    if (!profile?.role) return 'User';
-    return profile.role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+    if (!profile?.primary_role) return 'User';
+    return profile.primary_role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
   return (

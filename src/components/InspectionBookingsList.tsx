@@ -60,7 +60,7 @@ export const InspectionBookingsList = () => {
       const { data, error } = await supabase
         .from('inspection_bookings')
         .select('*')
-        .eq(profile.role === 'agent' || profile.role === 'admin' ? 'agent_id' : 'user_id', user.id)
+        .eq(profile.primary_role === 'agent' || profile.primary_role === 'admin' ? 'agent_id' : 'user_id', user.id)
         .order('scheduled_date', { ascending: true });
 
       if (error) throw error;
@@ -168,7 +168,7 @@ export const InspectionBookingsList = () => {
   };
 
   const canManageBooking = (booking: InspectionBooking) => {
-    return profile?.role === 'agent' || profile?.role === 'admin' || booking.user_id === user?.id;
+    return profile?.primary_role === 'agent' || profile?.primary_role === 'admin' || booking.user_id === user?.id;
   };
 
   const upcomingBookings = bookings.filter(booking => {
@@ -193,7 +193,7 @@ export const InspectionBookingsList = () => {
 
   const BookingCard = ({ booking }: { booking: InspectionBooking }) => {
     const dateTime = formatDateTime(booking.scheduled_date, booking.scheduled_time);
-    const isUserView = profile?.role !== 'agent' && profile?.role !== 'admin';
+    const isUserView = profile?.primary_role !== 'agent' && profile?.primary_role !== 'admin';
     const contactPerson = isUserView ? booking.agent_profile : booking.user_profile;
     const contactLabel = isUserView ? 'Agent' : 'Client';
 
@@ -332,7 +332,7 @@ export const InspectionBookingsList = () => {
             Inspection Bookings
           </CardTitle>
           <CardDescription>
-            {profile?.role === 'agent' || profile?.role === 'admin' 
+            {profile?.primary_role === 'agent' || profile?.primary_role === 'admin' 
               ? "Manage inspection bookings for your properties"
               : "View and manage your scheduled property inspections"
             }
@@ -359,7 +359,7 @@ export const InspectionBookingsList = () => {
                 <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-lg font-medium mb-2">No Upcoming Inspections</h3>
                 <p className="text-muted-foreground">
-                  {profile?.role === 'agent' || profile?.role === 'admin'
+                  {profile?.primary_role === 'agent' || profile?.primary_role === 'admin'
                     ? "No upcoming inspection bookings for your properties."
                     : "You don't have any upcoming property inspections scheduled."
                   }

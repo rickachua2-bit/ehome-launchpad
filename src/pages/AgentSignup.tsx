@@ -112,16 +112,18 @@ const AgentSignup = () => {
     if (!validateStep2()) return;
 
     try {
-      const result = await signUp(
+      const { error } = await signUp(
         formData.email,
         formData.password,
-        formData.fullName,
-        formData.phone,
-        'agent'
+        {
+          full_name: formData.fullName,
+          phone: formData.phone,
+          role: 'agent'
+        }
       );
 
-      if (result.error) {
-        setErrors({ submit: result.error.message });
+      if (error) {
+        setErrors({ submit: error.message });
       } else {
         // Redirect to dashboard with success message
         navigate('/dashboard/agent');

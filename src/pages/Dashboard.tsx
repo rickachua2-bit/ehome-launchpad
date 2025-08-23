@@ -40,7 +40,7 @@ export const Dashboard = () => {
   const user = {
     name: profile?.full_name || "User",
     firstName: profile?.full_name?.split(' ')[0] || "User",
-    role: profile?.role || "User"
+    role: profile?.primary_role || "User"
   };
 
   const savedProperties = properties.slice(0, 5); // Last 5 saved properties

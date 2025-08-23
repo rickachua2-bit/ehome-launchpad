@@ -39,7 +39,7 @@ const Header = () => {
   const getDashboardLink = () => {
     if (!profile) return '/dashboard';
     
-    switch (profile.role) {
+    switch (profile.primary_role) {
       case 'admin':
         return '/dashboard/admin';
       case 'agent':

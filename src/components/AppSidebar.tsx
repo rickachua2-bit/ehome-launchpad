@@ -296,7 +296,7 @@ export function AppSidebar() {
   const { profile } = useAuth();
   const { unreadCount } = useNotifications();
 
-  const navigationItems = getNavigationItems(profile?.role);
+  const navigationItems = getNavigationItems(profile?.primary_role);
   const bottomItems = getBottomItems(unreadCount);
 
   const isActive = (path: string) => {
