@@ -431,7 +431,18 @@ const Insurance = () => {
                         <span className="font-semibold">{category.coverage}</span>
                       </div>
                     </div>
-                    <Button className="w-full btn-primary group-hover:bg-primary-dark">
+                    <Button 
+                      className="w-full btn-primary group-hover:bg-primary-dark"
+                      onClick={(e) => {
+                        e.stopPropagation(); // Prevent card click
+                        handleCategoryFilter(category.id);
+                        // Scroll to plans section
+                        const plansSection = document.getElementById('insurance-plans');
+                        if (plansSection) {
+                          plansSection.scrollIntoView({ behavior: 'smooth' });
+                        }
+                      }}
+                    >
                       Get Quote
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
@@ -515,7 +526,22 @@ const Insurance = () => {
                     </div>
 
                     <div className="flex gap-2 pt-2">
-                      <Button className="flex-1 btn-primary">
+                      <Button 
+                        className="flex-1 btn-primary"
+                        onClick={() => {
+                          // For featured plans, filter by category and scroll to marketplace
+                          handleCategoryFilter(plan.category);
+                          
+                          // Scroll to the marketplace section
+                          const marketplaceSection = document.getElementById('insurance-plans');
+                          if (marketplaceSection) {
+                            marketplaceSection.scrollIntoView({ behavior: 'smooth' });
+                          }
+                          
+                          // Set search criteria to match this plan type
+                          setSearchQuery(plan.category);
+                        }}
+                      >
                         <CreditCard className="w-4 h-4 mr-2" />
                         Get Quote
                       </Button>
