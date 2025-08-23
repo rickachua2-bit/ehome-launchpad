@@ -3,6 +3,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
 import { 
   Users, 
   Building2, 
@@ -41,6 +46,17 @@ import { AdminRevenueManagement } from "@/components/AdminRevenueManagement";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  
+  // Admin settings state
+  const [settings, setSettings] = useState({
+    enableNotifications: true,
+    autoBackup: true,
+    maintenanceMode: false,
+    debugMode: false,
+    sessionTimeout: "30",
+    maxLoginAttempts: "5",
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -60,10 +76,117 @@ export default function AdminDashboard() {
             <Badge variant="outline" className="text-success border-success">
               System Online
             </Badge>
-            <Button variant="outline" size="sm">
-              <Settings className="h-4 w-4 mr-2" />
-              Settings
-            </Button>
+            <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <Settings className="h-4 w-4 mr-2" />
+                  Settings
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Admin Settings</DialogTitle>
+                  <DialogDescription>
+                    Configure system settings and preferences for the admin dashboard.
+                  </DialogDescription>
+                </DialogHeader>
+                
+                <div className="space-y-6 py-4">
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium">System Settings</h3>
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="notifications">Enable Notifications</Label>
+                        <p className="text-sm text-muted-foreground">Receive system alerts and updates</p>
+                      </div>
+                      <Switch
+                        id="notifications"
+                        checked={settings.enableNotifications}
+                        onCheckedChange={(checked) => setSettings({...settings, enableNotifications: checked})}
+                      />
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="backup">Auto Backup</Label>
+                        <p className="text-sm text-muted-foreground">Automatically backup system data</p>
+                      </div>
+                      <Switch
+                        id="backup"
+                        checked={settings.autoBackup}
+                        onCheckedChange={(checked) => setSettings({...settings, autoBackup: checked})}
+                      />
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="maintenance">Maintenance Mode</Label>
+                        <p className="text-sm text-muted-foreground">Enable maintenance mode for system updates</p>
+                      </div>
+                      <Switch
+                        id="maintenance"
+                        checked={settings.maintenanceMode}
+                        onCheckedChange={(checked) => setSettings({...settings, maintenanceMode: checked})}
+                      />
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="debug">Debug Mode</Label>
+                        <p className="text-sm text-muted-foreground">Enable detailed logging for troubleshooting</p>
+                      </div>
+                      <Switch
+                        id="debug"
+                        checked={settings.debugMode}
+                        onCheckedChange={(checked) => setSettings({...settings, debugMode: checked})}
+                      />
+                    </div>
+                  </div>
+                  
+                  <Separator />
+                  
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium">Security Settings</h3>
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="timeout">Session Timeout (minutes)</Label>
+                        <Input
+                          id="timeout"
+                          type="number"
+                          value={settings.sessionTimeout}
+                          onChange={(e) => setSettings({...settings, sessionTimeout: e.target.value})}
+                        />
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="attempts">Max Login Attempts</Label>
+                        <Input
+                          id="attempts"
+                          type="number"
+                          value={settings.maxLoginAttempts}
+                          onChange={(e) => setSettings({...settings, maxLoginAttempts: e.target.value})}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex justify-end gap-2 pt-4">
+                    <Button variant="outline" onClick={() => setSettingsOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button onClick={() => {
+                      // Here you would typically save the settings to a backend
+                      console.log('Saving settings:', settings);
+                      setSettingsOpen(false);
+                    }}>
+                      Save Changes
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       </div>
