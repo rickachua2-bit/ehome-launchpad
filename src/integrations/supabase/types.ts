@@ -14,6 +14,120 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_alert_logs: {
+        Row: {
+          alert_type: string
+          created_at: string
+          id: string
+          message: string
+          meta: Json
+          recipients: string[]
+        }
+        Insert: {
+          alert_type: string
+          created_at?: string
+          id?: string
+          message: string
+          meta?: Json
+          recipients?: string[]
+        }
+        Update: {
+          alert_type?: string
+          created_at?: string
+          id?: string
+          message?: string
+          meta?: Json
+          recipients?: string[]
+        }
+        Relationships: []
+      }
+      admin_report_logs: {
+        Row: {
+          created_at: string
+          id: string
+          metadata: Json
+          period_end: string
+          period_start: string
+          period_type: string
+          sent_to: string[]
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          metadata?: Json
+          period_end: string
+          period_start: string
+          period_type: string
+          sent_to?: string[]
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          metadata?: Json
+          period_end?: string
+          period_start?: string
+          period_type?: string
+          sent_to?: string[]
+          status?: string
+        }
+        Relationships: []
+      }
+      admin_report_settings: {
+        Row: {
+          alert_defaults: boolean
+          alert_disputes: boolean
+          alert_escrow: boolean
+          alert_revenue_milestone: boolean
+          alerts_email_enabled: boolean
+          alerts_push_enabled: boolean
+          alerts_sms_enabled: boolean
+          created_at: string
+          id: string
+          monthly_enabled: boolean
+          quarterly_enabled: boolean
+          recipient_emails: string[]
+          revenue_milestone_threshold: number
+          updated_at: string
+          weekly_enabled: boolean
+        }
+        Insert: {
+          alert_defaults?: boolean
+          alert_disputes?: boolean
+          alert_escrow?: boolean
+          alert_revenue_milestone?: boolean
+          alerts_email_enabled?: boolean
+          alerts_push_enabled?: boolean
+          alerts_sms_enabled?: boolean
+          created_at?: string
+          id?: string
+          monthly_enabled?: boolean
+          quarterly_enabled?: boolean
+          recipient_emails?: string[]
+          revenue_milestone_threshold?: number
+          updated_at?: string
+          weekly_enabled?: boolean
+        }
+        Update: {
+          alert_defaults?: boolean
+          alert_disputes?: boolean
+          alert_escrow?: boolean
+          alert_revenue_milestone?: boolean
+          alerts_email_enabled?: boolean
+          alerts_push_enabled?: boolean
+          alerts_sms_enabled?: boolean
+          created_at?: string
+          id?: string
+          monthly_enabled?: boolean
+          quarterly_enabled?: boolean
+          recipient_emails?: string[]
+          revenue_milestone_threshold?: number
+          updated_at?: string
+          weekly_enabled?: boolean
+        }
+        Relationships: []
+      }
       agent_availability: {
         Row: {
           agent_id: string
@@ -472,6 +586,123 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      contract_notifications: {
+        Row: {
+          contract_id: string
+          contract_type: string
+          created_at: string
+          id: string
+          is_read: boolean | null
+          message: string
+          metadata: Json | null
+          notification_type: string
+          scheduled_for: string
+          sent_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          contract_id: string
+          contract_type: string
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message: string
+          metadata?: Json | null
+          notification_type: string
+          scheduled_for?: string
+          sent_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          contract_id?: string
+          contract_type?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          metadata?: Json | null
+          notification_type?: string
+          scheduled_for?: string
+          sent_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      contract_payments: {
+        Row: {
+          amount: number
+          contract_id: string
+          contract_type: string
+          created_at: string
+          days_overdue: number | null
+          due_date: string
+          equity_portion: number | null
+          escrow_transaction_id: string | null
+          id: string
+          interest_portion: number | null
+          late_fee: number | null
+          payment_date: string
+          payment_method: string
+          payment_notes: string | null
+          payment_reference: string
+          payment_status: string
+          paystack_reference: string | null
+          processed_by: string | null
+          rental_portion: number | null
+          updated_at: string
+          wallet_transaction_id: string | null
+        }
+        Insert: {
+          amount: number
+          contract_id: string
+          contract_type: string
+          created_at?: string
+          days_overdue?: number | null
+          due_date: string
+          equity_portion?: number | null
+          escrow_transaction_id?: string | null
+          id?: string
+          interest_portion?: number | null
+          late_fee?: number | null
+          payment_date: string
+          payment_method: string
+          payment_notes?: string | null
+          payment_reference?: string
+          payment_status?: string
+          paystack_reference?: string | null
+          processed_by?: string | null
+          rental_portion?: number | null
+          updated_at?: string
+          wallet_transaction_id?: string | null
+        }
+        Update: {
+          amount?: number
+          contract_id?: string
+          contract_type?: string
+          created_at?: string
+          days_overdue?: number | null
+          due_date?: string
+          equity_portion?: number | null
+          escrow_transaction_id?: string | null
+          id?: string
+          interest_portion?: number | null
+          late_fee?: number | null
+          payment_date?: string
+          payment_method?: string
+          payment_notes?: string | null
+          payment_reference?: string
+          payment_status?: string
+          paystack_reference?: string | null
+          processed_by?: string | null
+          rental_portion?: number | null
+          updated_at?: string
+          wallet_transaction_id?: string | null
+        }
+        Relationships: []
       }
       conversations: {
         Row: {
@@ -1935,6 +2166,117 @@ export type Database = {
         }
         Relationships: []
       }
+      pay_to_own_contracts: {
+        Row: {
+          completed_at: string | null
+          contract_duration_months: number
+          contract_reference: string
+          created_at: string
+          default_terms: Json | null
+          default_threshold_days: number | null
+          defaulted_at: string | null
+          developer_id: string
+          down_payment: number
+          escrow_status: string | null
+          final_payment_due: string
+          id: string
+          installment_amount: number
+          installment_frequency: string
+          installments_paid: number | null
+          installments_remaining: number
+          interest_free_period_months: number | null
+          interest_rate: number | null
+          interest_type: string | null
+          late_payment_penalty_rate: number | null
+          missed_payments: number | null
+          next_payment_due: string
+          ownership_transfer_conditions: Json | null
+          property_id: string
+          property_value: number
+          refund_policy: Json | null
+          remaining_balance: number
+          start_date: string
+          status: string
+          total_installments: number
+          total_interest_accrued: number | null
+          total_paid: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          contract_duration_months: number
+          contract_reference?: string
+          created_at?: string
+          default_terms?: Json | null
+          default_threshold_days?: number | null
+          defaulted_at?: string | null
+          developer_id: string
+          down_payment: number
+          escrow_status?: string | null
+          final_payment_due: string
+          id?: string
+          installment_amount: number
+          installment_frequency?: string
+          installments_paid?: number | null
+          installments_remaining: number
+          interest_free_period_months?: number | null
+          interest_rate?: number | null
+          interest_type?: string | null
+          late_payment_penalty_rate?: number | null
+          missed_payments?: number | null
+          next_payment_due: string
+          ownership_transfer_conditions?: Json | null
+          property_id: string
+          property_value: number
+          refund_policy?: Json | null
+          remaining_balance: number
+          start_date: string
+          status?: string
+          total_installments: number
+          total_interest_accrued?: number | null
+          total_paid?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          contract_duration_months?: number
+          contract_reference?: string
+          created_at?: string
+          default_terms?: Json | null
+          default_threshold_days?: number | null
+          defaulted_at?: string | null
+          developer_id?: string
+          down_payment?: number
+          escrow_status?: string | null
+          final_payment_due?: string
+          id?: string
+          installment_amount?: number
+          installment_frequency?: string
+          installments_paid?: number | null
+          installments_remaining?: number
+          interest_free_period_months?: number | null
+          interest_rate?: number | null
+          interest_type?: string | null
+          late_payment_penalty_rate?: number | null
+          missed_payments?: number | null
+          next_payment_due?: string
+          ownership_transfer_conditions?: Json | null
+          property_id?: string
+          property_value?: number
+          refund_policy?: Json | null
+          remaining_balance?: number
+          start_date?: string
+          status?: string
+          total_installments?: number
+          total_interest_accrued?: number | null
+          total_paid?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       pay_to_own_tracking: {
         Row: {
           contract_end_date: string | null
@@ -2661,6 +3003,105 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rent_to_own_contracts: {
+        Row: {
+          completed_at: string | null
+          contract_duration_months: number
+          contract_reference: string
+          created_at: string
+          default_terms: Json | null
+          default_threshold_days: number | null
+          defaulted_at: string | null
+          developer_id: string
+          down_payment: number | null
+          end_date: string
+          equity_percentage: number | null
+          equity_portion: number
+          id: string
+          interest_rate: number | null
+          late_payment_penalty_rate: number | null
+          missed_payments: number | null
+          monthly_rent: number
+          move_in_date: string | null
+          next_payment_due: string
+          payments_made: number | null
+          property_id: string
+          property_value: number
+          refund_policy: Json | null
+          rental_portion: number
+          special_conditions: string | null
+          start_date: string
+          status: string
+          total_paid_toward_equity: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          contract_duration_months: number
+          contract_reference?: string
+          created_at?: string
+          default_terms?: Json | null
+          default_threshold_days?: number | null
+          defaulted_at?: string | null
+          developer_id: string
+          down_payment?: number | null
+          end_date: string
+          equity_percentage?: number | null
+          equity_portion: number
+          id?: string
+          interest_rate?: number | null
+          late_payment_penalty_rate?: number | null
+          missed_payments?: number | null
+          monthly_rent: number
+          move_in_date?: string | null
+          next_payment_due: string
+          payments_made?: number | null
+          property_id: string
+          property_value: number
+          refund_policy?: Json | null
+          rental_portion: number
+          special_conditions?: string | null
+          start_date: string
+          status?: string
+          total_paid_toward_equity?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          contract_duration_months?: number
+          contract_reference?: string
+          created_at?: string
+          default_terms?: Json | null
+          default_threshold_days?: number | null
+          defaulted_at?: string | null
+          developer_id?: string
+          down_payment?: number | null
+          end_date?: string
+          equity_percentage?: number | null
+          equity_portion?: number
+          id?: string
+          interest_rate?: number | null
+          late_payment_penalty_rate?: number | null
+          missed_payments?: number | null
+          monthly_rent?: number
+          move_in_date?: string | null
+          next_payment_due?: string
+          payments_made?: number | null
+          property_id?: string
+          property_value?: number
+          refund_policy?: Json | null
+          rental_portion?: number
+          special_conditions?: string | null
+          start_date?: string
+          status?: string
+          total_paid_toward_equity?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       saved_searches: {
         Row: {
@@ -4068,6 +4509,21 @@ export type Database = {
         Args: { scheduled_date: string; scheduled_time: string }
         Returns: string
       }
+      calculate_contract_payment_amounts: {
+        Args: {
+          contract_id_param: string
+          contract_type_param: string
+          payment_date_param?: string
+        }
+        Returns: {
+          base_amount: number
+          equity_portion: number
+          interest_amount: number
+          late_fee_amount: number
+          rental_portion: number
+          total_amount: number
+        }[]
+      }
       calculate_logistics_pricing: {
         Args: { distance_km: number; vehicle_id: string }
         Returns: {
@@ -4100,6 +4556,10 @@ export type Database = {
           slot_end: string
           slot_start: string
         }[]
+      }
+      notify_admin_alert: {
+        Args: { payload: Json }
+        Returns: undefined
       }
       recalculate_agent_trust_with_reviews: {
         Args: { target_agent_id: string }
