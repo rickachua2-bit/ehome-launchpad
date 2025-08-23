@@ -27,26 +27,27 @@ import {
   Globe,
   Award,
   TrendingUp,
-  Heart,
+  CreditCard,
+  MapPin,
+  Verified,
   Clock
 } from 'lucide-react';
-import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 
 const Signup = () => {
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    confirmPassword: '',
     fullName: '',
     phone: '',
     role: ''
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
 
   const { signUp, signInWithGoogle, user, profile } = useAuth();
   const navigate = useNavigate();
@@ -73,6 +74,14 @@ const Signup = () => {
     }
   }, [user, profile, navigate]);
 
+  // Slideshow effect
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % 4);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
@@ -82,14 +91,11 @@ const Signup = () => {
     setIsLoading(true);
 
     try {
-      if (formData.password !== formData.confirmPassword) {
-        throw new Error('Passwords do not match');
-      }
       if (!formData.role) {
-        throw new Error('Please select a role');
+        throw new Error('Please select your role');
       }
       await signUp(formData.email, formData.password, formData.fullName, formData.phone, formData.role);
-      toast.success('Account created successfully!');
+      toast.success('Welcome to the eHomes revolution!');
     } catch (error: any) {
       toast.error(error.message || 'Signup failed');
     } finally {
@@ -112,74 +118,84 @@ const Signup = () => {
   const roleOptions = [
     { 
       value: 'end_user', 
-      label: 'End User (Buyer/Renter)', 
+      label: 'Buyer/Renter', 
       icon: User,
-      description: 'Looking to buy or rent properties'
+      description: 'Find and secure your dream property',
+      benefit: 'Access verified listings'
     },
     { 
       value: 'agent', 
       label: 'Agent/Developer', 
       icon: Building,
-      description: 'List and manage properties'
+      description: 'List properties and grow your business',
+      benefit: 'Sell faster with our tools'
     },
     { 
       value: 'vendor', 
-      label: 'Vendor (Furniture, Services)', 
+      label: 'Home Services Vendor', 
       icon: Package,
-      description: 'Sell furniture and home services'
+      description: 'Offer furniture and home services',
+      benefit: 'Reach more customers'
     },
     { 
       value: 'logistics_provider', 
       label: 'Logistics Provider', 
       icon: Truck,
-      description: 'Provide moving and logistics services'
+      description: 'Provide moving and logistics services',
+      benefit: 'Get more bookings'
     },
   ];
 
-  const benefits = [
+  const slides = [
+    {
+      title: 'Verified Property Cards',
+      description: 'Browse AI-verified listings with 360° tours and detailed insights.',
+      image: '🏠',
+      features: ['360° Virtual Tours', 'AI Verification', 'Price Analytics', 'Neighborhood Insights'],
+      stats: '25,000+ Properties'
+    },
+    {
+      title: 'Secure Paystack Checkout',
+      description: 'Safe, fast payments in Nigerian Naira with full escrow protection.',
+      image: '💳',
+      features: ['Escrow Protection', 'NGN Payments', 'Instant Receipts', 'Payment Plans'],
+      stats: '₦50B+ Processed'
+    },
+    {
+      title: 'Real-time Moving Tracker',
+      description: 'Track your belongings with GPS precision and live updates.',
+      image: '🚚',
+      features: ['GPS Tracking', 'Live Updates', 'Photo Reports', 'ETA Notifications'],
+      stats: '98% On-time Delivery'
+    },
+    {
+      title: 'Digital Insurance Certificates',
+      description: 'Instant insurance coverage for your property and belongings.',
+      image: '🛡️',
+      features: ['Instant Coverage', 'Digital Certificates', 'Claims Processing', 'Premium Calculators'],
+      stats: '99% Claims Approved'
+    }
+  ];
+
+  const trustBadges = [
+    {
+      icon: Verified,
+      title: 'Verified Properties',
+      description: 'Every listing verified by experts'
+    },
     {
       icon: Shield,
-      title: 'Secure & Trusted',
-      description: 'Bank-level security for all transactions'
-    },
-    {
-      icon: Clock,
-      title: 'Quick Setup',
-      description: 'Get started in less than 2 minutes'
-    },
-    {
-      icon: Globe,
-      title: 'Nigeria-Wide',
-      description: 'Access properties across all states'
+      title: 'Secure Escrow in ₦ NGN',
+      description: 'Your money is protected until completion'
     },
     {
       icon: Award,
-      title: 'Verified Listings',
-      description: 'All properties are verified by experts'
+      title: 'Powered by Top Partners',
+      description: 'Paystack, VTPass, VerifyMe integration'
     }
   ];
 
-  const testimonials = [
-    {
-      name: 'Sarah Adeleke',
-      role: 'Property Buyer',
-      content: 'Found my dream home in Lagos within a week!',
-      rating: 5
-    },
-    {
-      name: 'Michael Okafor',
-      role: 'Real Estate Agent',
-      content: 'Best platform to showcase my properties.',
-      rating: 5
-    }
-  ];
-
-  const stats = [
-    { label: 'Happy Customers', value: '50K+', icon: Users },
-    { label: 'Properties Sold', value: '15K+', icon: Building },
-    { label: 'Cities Covered', value: '150+', icon: Globe },
-    { label: 'Success Rate', value: '98%', icon: TrendingUp }
-  ];
+  const currentSlideData = slides[currentSlide];
 
   return (
     <div className="min-h-screen bg-background">
@@ -187,141 +203,76 @@ const Signup = () => {
       
       <div className="grid lg:grid-cols-2 min-h-[calc(100vh-80px)]">
         
-        {/* Left Side - Branding & Features */}
-        <div className="hidden lg:flex flex-col justify-center px-12 bg-gradient-to-br from-primary/10 via-background to-secondary/10 relative overflow-hidden">
-          
-          {/* Background Pattern */}
-          <div className="absolute inset-0 opacity-5">
-            <div className="absolute top-20 left-20 w-24 h-24 border border-primary rounded-full"></div>
-            <div className="absolute top-1/2 right-10 w-40 h-40 border border-secondary rounded-full"></div>
-            <div className="absolute bottom-10 left-10 w-20 h-20 border border-primary rounded-full"></div>
-          </div>
-
-          <div className="relative z-10 max-w-lg">
-            {/* Logo & Welcome */}
-            <div className="mb-8">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
-                  <Home className="w-7 h-7 text-white" />
-                </div>
-                <span className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                  eHomes
-                </span>
-              </div>
-              
-              <h1 className="text-4xl lg:text-5xl font-bold mb-4 leading-tight">
-                Join Nigeria's #1
-                <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent block">
-                  Property Platform
-                </span>
-              </h1>
-              
-              <p className="text-xl text-muted-foreground mb-8">
-                Start your property journey today. Whether you're buying, selling, or providing services - we've got you covered.
-              </p>
-              
-              <Badge variant="secondary" className="mb-8">
-                <Zap className="w-4 h-4 mr-2" />
-                Free to Join - No Hidden Fees
-              </Badge>
-            </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-2 gap-4 mb-8">
-              {stats.map((stat, index) => (
-                <div key={index} className="bg-card/50 backdrop-blur rounded-lg p-4 border">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-lg flex items-center justify-center">
-                      <stat.icon className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <div className="font-bold text-lg">{stat.value}</div>
-                      <div className="text-sm text-muted-foreground">{stat.label}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Benefits */}
-            <div className="space-y-4 mb-8">
-              {benefits.map((benefit, index) => (
-                <div key={index} className="flex items-center gap-4">
-                  <div className="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center flex-shrink-0">
-                    <benefit.icon className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold">{benefit.title}</h3>
-                    <p className="text-sm text-muted-foreground">{benefit.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Testimonials */}
-            <div className="space-y-4">
-              {testimonials.map((testimonial, index) => (
-                <div key={index} className="bg-card/30 backdrop-blur rounded-lg p-4 border">
-                  <div className="flex items-center gap-2 mb-2">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-2">"{testimonial.content}"</p>
-                  <div className="text-sm font-medium">{testimonial.name}</div>
-                  <div className="text-xs text-muted-foreground">{testimonial.role}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Side - Signup Form */}
-        <div className="flex items-center justify-center px-4 py-8 lg:px-12">
+        {/* Left Side - Signup Form */}
+        <div className="flex items-center justify-center px-4 py-8 lg:px-12 order-2 lg:order-1">
           <div className="w-full max-w-md">
             
             {/* Mobile Logo */}
-            <div className="lg:hidden text-center mb-8">
+            <div className="lg:hidden text-center mb-6">
               <div className="flex items-center justify-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+                <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center shadow-lg">
                   <Home className="w-7 h-7 text-white" />
                 </div>
-                <span className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                <span className="text-3xl font-bold text-gradient">
                   eHomes
                 </span>
               </div>
-              <p className="text-muted-foreground">Join Nigeria's leading property platform</p>
+              <p className="text-muted-foreground">Join the real estate revolution</p>
             </div>
 
-            <Card className="shadow-2xl border-0 bg-card/95 backdrop-blur">
+            <Card className="shadow-2xl border-0 bg-card/95 backdrop-blur-sm">
               <CardHeader className="text-center pb-6">
-                <CardTitle className="text-2xl lg:text-3xl font-bold">Create Account</CardTitle>
-                <CardDescription className="text-base">
-                  Start your property journey in just a few steps
+                <CardTitle className="text-2xl lg:text-3xl font-bold text-foreground">
+                  Join the Revolution
+                </CardTitle>
+                <CardDescription className="text-base text-muted-foreground">
+                  Create your eHomes account in seconds
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="space-y-6">
+              <CardContent className="space-y-5">
                 <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="space-y-2">
+                    <Label htmlFor="fullName" className="text-sm font-medium text-foreground">
+                      Full Name
+                    </Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      <Input
+                        id="fullName"
+                        type="text"
+                        placeholder="Enter your full name"
+                        value={formData.fullName}
+                        onChange={(e) => handleInputChange('fullName', e.target.value)}
+                        className="pl-11 h-12 text-base border-2 focus:border-primary rounded-lg"
+                        required
+                      />
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="fullName" className="text-sm font-medium">Full Name</Label>
+                      <Label htmlFor="email" className="text-sm font-medium text-foreground">
+                        Email Address
+                      </Label>
                       <div className="relative">
-                        <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                         <Input
-                          id="fullName"
-                          type="text"
-                          placeholder="Enter full name"
-                          value={formData.fullName}
-                          onChange={(e) => handleInputChange('fullName', e.target.value)}
-                          className="pl-11 h-12 text-base"
+                          id="email"
+                          type="email"
+                          placeholder="your@email.com"
+                          value={formData.email}
+                          onChange={(e) => handleInputChange('email', e.target.value)}
+                          className="pl-11 h-12 text-base border-2 focus:border-primary rounded-lg"
                           required
                         />
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="phone" className="text-sm font-medium">Phone Number</Label>
+                      <Label htmlFor="phone" className="text-sm font-medium text-foreground">
+                        Phone Number
+                      </Label>
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                         <Input
@@ -330,97 +281,62 @@ const Signup = () => {
                           placeholder="+234 800 000 0000"
                           value={formData.phone}
                           onChange={(e) => handleInputChange('phone', e.target.value)}
-                          className="pl-11 h-12 text-base"
+                          className="pl-11 h-12 text-base border-2 focus:border-primary rounded-lg"
+                          required
                         />
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="email" className="text-sm font-medium">Email Address</Label>
+                    <Label htmlFor="password" className="text-sm font-medium text-foreground">
+                      Password
+                    </Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <Input
-                        id="email"
-                        type="email"
-                        placeholder="Enter your email"
-                        value={formData.email}
-                        onChange={(e) => handleInputChange('email', e.target.value)}
-                        className="pl-11 h-12 text-base"
+                        id="password"
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder="Create a strong password"
+                        value={formData.password}
+                        onChange={(e) => handleInputChange('password', e.target.value)}
+                        className="pl-11 pr-12 h-12 text-base border-2 focus:border-primary rounded-lg"
                         required
                       />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="password" className="text-sm font-medium">Password</Label>
-                      <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input
-                          id="password"
-                          type={showPassword ? 'text' : 'password'}
-                          placeholder="Enter password"
-                          value={formData.password}
-                          onChange={(e) => handleInputChange('password', e.target.value)}
-                          className="pl-11 pr-12 h-12 text-base"
-                          required
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="absolute right-2 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0 hover:bg-transparent"
-                          onClick={() => setShowPassword(!showPassword)}
-                        >
-                          {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="confirmPassword" className="text-sm font-medium">Confirm Password</Label>
-                      <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input
-                          id="confirmPassword"
-                          type={showConfirmPassword ? 'text' : 'password'}
-                          placeholder="Confirm password"
-                          value={formData.confirmPassword}
-                          onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-                          className="pl-11 pr-12 h-12 text-base"
-                          required
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="absolute right-2 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0 hover:bg-transparent"
-                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        >
-                          {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                        </Button>
-                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-2 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0 hover:bg-transparent"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      </Button>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="role" className="text-sm font-medium">I am a...</Label>
+                    <Label htmlFor="role" className="text-sm font-medium text-foreground">
+                      I am a...
+                    </Label>
                     <Select value={formData.role} onValueChange={(value) => handleInputChange('role', value)}>
-                      <SelectTrigger className="h-12">
+                      <SelectTrigger className="h-12 border-2 focus:border-primary rounded-lg">
                         <SelectValue placeholder="Select your role" />
                       </SelectTrigger>
                       <SelectContent>
                         {roleOptions.map((option) => {
                           const Icon = option.icon;
                           return (
-                            <SelectItem key={option.value} value={option.value}>
+                            <SelectItem key={option.value} value={option.value} className="p-3">
                               <div className="flex items-center justify-between w-full">
                                 <div className="flex items-center">
-                                  <Icon className="h-4 w-4 mr-3" />
+                                  <Icon className="h-5 w-5 mr-3 text-primary" />
                                   <div>
-                                    <div className="font-medium">{option.label}</div>
+                                    <div className="font-semibold text-foreground">{option.label}</div>
                                     <div className="text-xs text-muted-foreground">{option.description}</div>
+                                    <Badge variant="secondary" className="text-xs mt-1 bg-primary/10 text-primary">
+                                      {option.benefit}
+                                    </Badge>
                                   </div>
                                 </div>
                               </div>
@@ -431,19 +347,19 @@ const Signup = () => {
                     </Select>
                   </div>
 
-                  <div className="flex items-start gap-3 text-sm">
-                    <input type="checkbox" required className="mt-1 rounded" />
+                  <div className="flex items-start gap-3 text-sm p-3 bg-muted/30 rounded-lg">
+                    <input type="checkbox" required className="mt-1 rounded border-2 border-primary text-primary focus:ring-primary" />
                     <span className="text-muted-foreground">
-                      I agree to the{' '}
-                      <Link to="/terms" className="text-primary hover:underline">Terms of Service</Link>
+                      I agree to eHomes{' '}
+                      <Link to="/terms" className="text-primary hover:underline font-medium">Terms of Service</Link>
                       {' '}and{' '}
-                      <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
+                      <Link to="/privacy" className="text-primary hover:underline font-medium">Privacy Policy</Link>
                     </span>
                   </div>
 
                   <Button 
                     type="submit" 
-                    className="w-full h-12 text-base bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 transition-all duration-200" 
+                    className="w-full h-12 text-base bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg shadow-lg hover:shadow-primary transition-all duration-300 hover:-translate-y-0.5" 
                     disabled={isLoading}
                   >
                     {isLoading ? (
@@ -453,8 +369,8 @@ const Signup = () => {
                       </div>
                     ) : (
                       <>
-                        <CheckCircle className="w-5 h-5 mr-2" />
-                        Create Account
+                        <Zap className="w-5 h-5 mr-2" />
+                        Join eHomes Revolution
                       </>
                     )}
                   </Button>
@@ -465,13 +381,13 @@ const Signup = () => {
                     <Separator className="w-full" />
                   </div>
                   <div className="relative flex justify-center text-sm">
-                    <span className="bg-card px-4 text-muted-foreground">Or sign up with</span>
+                    <span className="bg-card px-4 text-muted-foreground font-medium">Or sign up with</span>
                   </div>
                 </div>
 
                 <Button 
                   variant="outline" 
-                  className="w-full h-12 text-base border-2 hover:bg-card/50" 
+                  className="w-full h-12 text-base border-2 hover:bg-card/50 rounded-lg font-medium" 
                   onClick={handleGoogleSignIn}
                   disabled={isLoading}
                 >
@@ -486,17 +402,17 @@ const Signup = () => {
 
                 <div className="text-center pt-4">
                   <p className="text-sm text-muted-foreground">
-                    Already have an account?{' '}
-                    <Link to="/login" className="text-primary hover:underline font-medium">
-                      Sign in here
+                    Already revolutionizing real estate?{' '}
+                    <Link to="/login" className="text-primary hover:underline font-semibold hover:text-primary-dark transition-colors">
+                      Login here
                     </Link>
                   </p>
                 </div>
 
                 {/* Security Badge */}
                 <div className="flex items-center justify-center gap-2 pt-4 text-xs text-muted-foreground">
-                  <Shield className="w-4 h-4" />
-                  <span>Your data is protected with enterprise-grade security</span>
+                  <Shield className="w-4 h-4 text-primary" />
+                  <span>Enterprise-grade security & encryption</span>
                 </div>
               </CardContent>
             </Card>
@@ -507,6 +423,115 @@ const Signup = () => {
                 <ArrowLeft className="w-4 h-4" />
                 Back to Homepage
               </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Side - Vision Showcase */}
+        <div className="lg:flex flex-col justify-center px-8 lg:px-12 bg-gradient-to-br from-primary/5 via-background to-accent/5 relative overflow-hidden order-1 lg:order-2 min-h-[400px] lg:min-h-full">
+          
+          {/* Background Pattern */}
+          <div className="absolute inset-0 opacity-10">
+            <div className="absolute top-20 left-20 w-32 h-32 border-2 border-primary rounded-full animate-pulse"></div>
+            <div className="absolute top-1/2 right-10 w-24 h-24 border-2 border-accent rounded-full animate-pulse" style={{animationDelay: '1s'}}></div>
+            <div className="absolute bottom-20 left-1/3 w-20 h-20 border-2 border-primary rounded-full animate-pulse" style={{animationDelay: '2s'}}></div>
+          </div>
+
+          <div className="relative z-10 max-w-lg mx-auto lg:mx-0 py-8 lg:py-0">
+            {/* Logo & Main Message */}
+            <div className="mb-8">
+              <div className="hidden lg:flex items-center gap-3 mb-6">
+                <div className="w-14 h-14 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center shadow-lg">
+                  <Home className="w-8 h-8 text-white" />
+                </div>
+                <span className="text-4xl font-bold text-gradient">
+                  eHomes
+                </span>
+              </div>
+              
+              <h1 className="text-3xl lg:text-5xl font-bold mb-4 text-foreground leading-tight">
+                Join the Real Estate 
+                <span className="text-gradient block">
+                  Revolution
+                </span>
+              </h1>
+              
+              <p className="text-lg lg:text-xl text-muted-foreground mb-6 leading-relaxed">
+                From searching to moving, from paying bills to securing your home — eHomes is your trusted super app
+              </p>
+            </div>
+
+            {/* Dynamic Slideshow */}
+            <div className="mb-8 bg-white/60 backdrop-blur-sm rounded-2xl p-6 border shadow-lg">
+              <div className="text-center mb-4">
+                <div className="text-4xl mb-3">{currentSlideData.image}</div>
+                <h3 className="text-xl font-bold text-foreground mb-2">{currentSlideData.title}</h3>
+                <p className="text-muted-foreground text-sm mb-4">{currentSlideData.description}</p>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-2 mb-4">
+                {currentSlideData.features.map((feature, index) => (
+                  <div key={index} className="flex items-center gap-2 text-xs">
+                    <CheckCircle className="w-3 h-3 text-primary flex-shrink-0" />
+                    <span className="text-muted-foreground">{feature}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex justify-center items-center gap-2 mb-4">
+                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
+                  <TrendingUp className="w-3 h-3 mr-1" />
+                  {currentSlideData.stats}
+                </Badge>
+              </div>
+
+              {/* Slide indicators */}
+              <div className="flex justify-center gap-2">
+                {slides.map((_, index) => (
+                  <div
+                    key={index}
+                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                      index === currentSlide ? 'bg-primary w-6' : 'bg-muted-foreground/30'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Trust Badges */}
+            <div className="space-y-4 mb-6">
+              {trustBadges.map((badge, index) => (
+                <div key={index} className="flex items-start gap-3 bg-white/30 backdrop-blur-sm rounded-xl p-4 border">
+                  <div className="w-8 h-8 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center flex-shrink-0">
+                    <badge.icon className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-sm text-foreground mb-1">{badge.title}</h3>
+                    <p className="text-xs text-muted-foreground">{badge.description}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Partnership Indicators */}
+            <div className="bg-white/20 backdrop-blur-sm rounded-xl p-4 border">
+              <div className="text-center mb-3">
+                <h3 className="font-semibold text-sm text-foreground mb-2">Powered by Trusted Partners</h3>
+                <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-1">
+                    <CreditCard className="w-3 h-3" />
+                    <span>Paystack</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Zap className="w-3 h-3" />
+                    <span>VTPass</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Verified className="w-3 h-3" />
+                    <span>VerifyMe</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
