@@ -96,6 +96,9 @@ const App = () => (
           } />
           
           {/* Direct admin routes */}
+          {/* Dashboard admin redirect */}
+          <Route path="/dashboard/admin" element={<Navigate to="/admin" replace />} />
+          
           <Route path="/admin" element={
             <ProtectedRoute allowedRoles={['super_admin']}>
               <SidebarProvider>
