@@ -13,15 +13,29 @@ import {
   Shield, 
   Search, 
   MapPin, 
-  DollarSign,
-  Star,
   CheckCircle,
   Bot,
   Lock,
   MessageCircle,
   Wallet,
   ArrowRight,
-  Play
+  Play,
+  Users,
+  TrendingUp,
+  Award,
+  Globe,
+  Smartphone,
+  Star,
+  Quote,
+  Facebook,
+  Instagram,
+  Twitter,
+  Linkedin,
+  ChevronRight,
+  Building,
+  UserCheck,
+  Clock,
+  Phone
 } from 'lucide-react';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
@@ -32,212 +46,403 @@ import property3 from '@/assets/property-3.jpg';
 
 const Homepage = () => {
   const [searchLocation, setSearchLocation] = useState('');
-  const [priceRange, setPriceRange] = useState([100000, 1000000]);
 
-  const coreModules = [
+  // Value Proposition Cards
+  const valueProps = [
     {
-      icon: Home,
-      title: 'Property Marketplace',
-      description: 'Browse, filter, favorites, 3D/VR tours',
-      href: '/marketplace',
+      icon: CheckCircle,
+      title: 'Verified Properties',
+      description: 'Find homes you can trust',
       color: 'text-primary'
     },
     {
       icon: CreditCard,
-      title: 'Rent & Mortgage Payments',
-      description: 'Payment gateway, auto reminders, mortgage calculator',
-      href: '/payments',
+      title: 'Easy Payments',
+      description: 'Rent, mortgage, utilities — all in ₦ NGN',
       color: 'text-accent'
     },
     {
       icon: Truck,
-      title: 'Logistics & Movers',
-      description: 'Book movers, trucks, live tracking',
-      href: '/movers',
-      color: 'text-blue-600'
-    },
-    {
-      icon: Wrench,
-      title: 'Home Services & Furnishing',
-      description: 'Furniture, appliances, handyman, reviews',
-      href: '/services',
-      color: 'text-purple-600'
-    },
-    {
-      icon: Zap,
-      title: 'Utilities & Bills',
-      description: 'Electricity, water, internet payments',
-      href: '/utilities',
-      color: 'text-orange-600'
-    },
-    {
-      icon: Shield,
-      title: 'Insurance & Security',
-      description: 'Buy/rent insurance, claims, CCTV marketplace',
-      href: '/insurance',
-      color: 'text-red-600'
-    }
-  ];
-
-  const whyEhomes = [
-    {
-      icon: CheckCircle,
-      title: 'Verified Listings',
-      description: 'All properties verified by owners, agents, and developers'
-    },
-    {
-      icon: Bot,
-      title: 'AI Recommendations',
-      description: 'Personalized property matching powered by AI'
+      title: 'Moving & Services',
+      description: 'Book movers, furniture, and handymen instantly',
+      color: 'text-primary'
     },
     {
       icon: Lock,
-      title: 'Digital Escrow',
-      description: 'Secure transactions with digital escrow protection'
-    },
-    {
-      icon: MessageCircle,
-      title: 'Chat & Video Call',
-      description: 'Direct communication with agents and property owners'
-    },
-    {
-      icon: Wallet,
-      title: 'Wallet & Subscriptions',
-      description: 'Quick payments and agent/vendor subscriptions'
+      title: 'Secure Escrow',
+      description: 'Transactions protected until handover',
+      color: 'text-accent'
     }
   ];
 
+  // Featured Properties with Nigerian locations and NGN
   const featuredProperties = [
     {
       id: 1,
       image: property1,
-      price: '$750,000',
-      title: 'Modern Family Home',
-      location: 'Beverly Hills, CA',
-      type: 'House',
+      price: '₦85,000,000',
+      title: 'Modern Family Duplex',
+      location: 'Lekki Phase 1, Lagos',
+      type: 'Duplex',
       beds: 4,
       baths: 3,
-      sqft: '2,500 sq ft'
+      sqft: '2,500 sq ft',
+      verified: true
     },
     {
       id: 2,
       image: property2,
-      price: '$450,000',
-      title: 'Downtown Luxury Apartment',
-      location: 'Manhattan, NY',
+      price: '₦45,000,000',
+      title: 'Luxury Apartment',
+      location: 'Victoria Island, Lagos',
       type: 'Apartment',
-      beds: 2,
+      beds: 3,
       baths: 2,
-      sqft: '1,200 sq ft'
+      sqft: '1,800 sq ft',
+      verified: true
     },
     {
       id: 3,
       image: property3,
-      price: '$1,200,000',
-      title: 'Oceanview Villa',
-      location: 'Malibu, CA',
+      price: '₦120,000,000',
+      title: 'Executive Villa',
+      location: 'Banana Island, Lagos',
       type: 'Villa',
       beds: 5,
       baths: 4,
-      sqft: '3,800 sq ft'
+      sqft: '4,200 sq ft',
+      verified: true
     }
+  ];
+
+  // Super App Services
+  const superAppServices = [
+    {
+      icon: Home,
+      title: 'Properties Marketplace',
+      description: 'Verified listings across Nigeria',
+      href: '/marketplace'
+    },
+    {
+      icon: Zap,
+      title: 'Utilities & Bills',
+      description: 'Pay NEPA, cable, airtime bills',
+      href: '/utilities'
+    },
+    {
+      icon: Shield,
+      title: 'Insurance & Security',
+      description: 'Protect your investment',
+      href: '/insurance'
+    },
+    {
+      icon: Wrench,
+      title: 'Home Services & Furnishing',
+      description: 'Everything to make it home',
+      href: '/services'
+    },
+    {
+      icon: Truck,
+      title: 'Logistics & Movers',
+      description: 'Professional moving services',
+      href: '/movers'
+    },
+    {
+      icon: Wallet,
+      title: 'eHomes Wallet',
+      description: 'Secure payments in Naira',
+      href: '/wallet'
+    }
+  ];
+
+  // How It Works Steps
+  const howItWorksSteps = [
+    {
+      icon: UserCheck,
+      title: 'Sign Up / Login',
+      description: 'Create your free eHomes account'
+    },
+    {
+      icon: Search,
+      title: 'Browse Verified Properties',
+      description: 'Find your perfect home from verified listings'
+    },
+    {
+      icon: Wallet,
+      title: 'Pay with Wallet in ₦',
+      description: 'Secure payments through eHomes Wallet'
+    },
+    {
+      icon: Truck,
+      title: 'Book Movers / Services',
+      description: 'Professional services at your fingertips'
+    },
+    {
+      icon: Lock,
+      title: 'Secure Escrow & Insurance',
+      description: 'Complete protection for your transaction'
+    }
+  ];
+
+  // Testimonials
+  const testimonials = [
+    {
+      name: 'Adebayo Ogundimu',
+      role: 'Property Buyer',
+      content: 'I found my Lekki apartment and paid rent seamlessly on eHomes. The verification process gave me complete confidence.',
+      avatar: '👨🏿‍💼'
+    },
+    {
+      name: 'Sarah Okechukwu',
+      role: 'Real Estate Agent',
+      content: 'eHomes helped me close deals faster with verified escrow. My clients trust the platform completely.',
+      avatar: '👩🏿‍💼'
+    },
+    {
+      name: 'Michael Adeyemi',
+      role: 'Furniture Vendor',
+      content: 'I sell furniture directly to new homeowners via eHomes. The integrated marketplace is brilliant for business.',
+      avatar: '👨🏿‍🔧'
+    }
+  ];
+
+  // Partners
+  const partners = [
+    'Paystack', 'VTPass', 'VerifyMe', 'Leadway Assurance', 'Kwik Delivery', 'AIICO Insurance'
   ];
 
   return (
     <div className="min-h-screen">
+      {/* SEO Meta Tags */}
+      <title>eHomes – Nigeria's Real Estate Super App | Buy, Rent, Move & More</title>
+      <meta name="description" content="Discover, Rent, Buy, Pay Bills & Insure with eHomes, the #1 property super app for Nigeria & Africa. Verified properties, secure payments in Naira." />
+      <meta property="og:title" content="eHomes – Nigeria's Real Estate Super App" />
+      <meta property="og:description" content="The future of real estate in Nigeria & Africa. Find verified properties, pay bills, and more." />
+      <meta property="og:type" content="website" />
+      <meta name="twitter:card" content="summary_large_image" />
+      
       <Header />
       
       {/* Hero Section */}
       <section 
-        className="relative h-[600px] lg:h-[700px] flex items-center justify-center text-white"
+        className="relative min-h-[100vh] flex items-center justify-center text-white overflow-hidden"
         style={{
-          backgroundImage: `linear-gradient(135deg, hsl(145 63% 49% / 0.9), hsl(210 29% 24% / 0.8)), url(${heroImage})`,
+          backgroundImage: `linear-gradient(135deg, hsl(145 63% 49% / 0.95), hsl(210 29% 24% / 0.85)), url(${heroImage})`,
           backgroundSize: 'cover',
-          backgroundPosition: 'center'
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed'
         }}
       >
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 animate-fade-in">
-            Find Your Perfect Home
-          </h1>
-          <p className="text-xl sm:text-2xl mb-8 max-w-2xl mx-auto animate-slide-up">
-            The most comprehensive real estate platform with everything you need
-          </p>
-          
-          {/* Search Bar */}
-          <div className="max-w-4xl mx-auto bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow-large animate-slide-up">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-foreground mb-2">Location</label>
-                <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
-                  <Input
-                    type="text"
-                    placeholder="City, neighborhood, or ZIP"
-                    value={searchLocation}
-                    onChange={(e) => setSearchLocation(e.target.value)}
-                    className="pl-10 h-12"
-                  />
-                </div>
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Price Range</label>
-                <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
-                  <Input
-                    type="text"
-                    placeholder="$100k - $1M+"
-                    className="pl-10 h-12"
-                  />
-                </div>
-              </div>
-              
-              <Button className="btn-hero h-12">
-                <Search className="w-5 h-5 mr-2" />
-                Search
-              </Button>
-            </div>
+        {/* Animated Background Elements */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-20 left-10 w-20 h-20 bg-accent/20 rounded-full animate-pulse" />
+          <div className="absolute bottom-40 right-20 w-32 h-32 bg-primary/10 rounded-full animate-pulse animation-delay-2000" />
+          <div className="absolute top-1/2 left-1/4 w-16 h-16 bg-accent/30 rounded-full animate-pulse animation-delay-1000" />
+        </div>
+
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <div className="max-w-5xl mx-auto">
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-8 animate-fade-in leading-tight">
+              The Future of Real Estate in{' '}
+              <span className="text-gradient bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">
+                Nigeria & Africa
+              </span>
+            </h1>
+            <p className="text-xl sm:text-2xl lg:text-3xl mb-12 max-w-4xl mx-auto animate-slide-up opacity-95 leading-relaxed">
+              Discover, Rent, Buy, Move, Pay Bills, and Insure — all in one revolutionary super app
+            </p>
             
-            <div className="flex flex-wrap gap-4 mt-6 justify-center">
-              <Button className="btn-hero">
-                Find Your Home
-              </Button>
-              <Button variant="outline" className="btn-outline-primary h-12 px-8">
-                List Your Property
-              </Button>
+            <div className="flex flex-col sm:flex-row gap-6 justify-center mb-16 animate-scale-in">
+              <Link to="/signup">
+                <Button className="btn-hero text-lg px-10 py-4 h-auto group">
+                  Get Started
+                  <ArrowRight className="w-6 h-6 ml-3 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+              <Link to="/marketplace">
+                <Button variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-primary text-lg px-10 py-4 h-auto transition-all duration-300">
+                  Explore Properties
+                </Button>
+              </Link>
             </div>
+
+            {/* Quick Search Preview */}
+            <div className="max-w-2xl mx-auto bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 animate-slide-up">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1">
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/70 h-5 w-5" />
+                    <Input
+                      type="text"
+                      placeholder="Search Lagos, Abuja, Port Harcourt..."
+                      value={searchLocation}
+                      onChange={(e) => setSearchLocation(e.target.value)}
+                      className="pl-10 h-12 bg-white/10 border-white/30 text-white placeholder:text-white/70"
+                    />
+                  </div>
+                </div>
+                <Button className="bg-accent hover:bg-accent/90 text-accent-foreground h-12 px-8">
+                  <Search className="w-5 h-5 mr-2" />
+                  Search Properties
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Scroll Indicator */}
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+          <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center">
+            <div className="w-1 h-3 bg-white/50 rounded-full mt-2 animate-pulse" />
           </div>
         </div>
       </section>
 
-      {/* Core Modules */}
-      <section className="section-padding bg-muted/30">
+      {/* Why eHomes Value Proposition */}
+      <section className="section-padding bg-gradient-to-b from-background to-muted/20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl lg:text-4xl font-bold mb-4">
-              Everything You Need in One App
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">
+              Why <span className="text-gradient">eHomes</span>?
             </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              From finding your home to managing utilities - eHomes covers every aspect of real estate
+            <p className="text-xl lg:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              We are redefining real estate in Africa with cutting-edge technology and unmatched trust
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {valueProps.map((prop, index) => (
+              <div key={index} className="text-center group">
+                <div className={`w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center group-hover:from-primary/20 group-hover:to-accent/20 transition-all duration-300 hover:scale-110`}>
+                  <prop.icon className={`w-10 h-10 ${prop.color}`} />
+                </div>
+                <h3 className="text-xl font-bold mb-3 group-hover:text-primary transition-colors">{prop.title}</h3>
+                <p className="text-muted-foreground leading-relaxed">{prop.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Properties Section */}
+      <section className="section-padding bg-muted/30">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-12 gap-6">
+            <div>
+              <h2 className="text-4xl lg:text-5xl font-bold mb-4">
+                Featured Properties
+              </h2>
+              <p className="text-xl text-muted-foreground max-w-2xl">
+                Discover verified properties across Nigeria with our <span className="text-primary font-semibold">AI recommendation engine</span>
+              </p>
+            </div>
+            <Link to="/marketplace">
+              <Button className="btn-hero group">
+                View All Properties
+                <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+              </Button>
+            </Link>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+            {featuredProperties.map((property) => (
+              <Card key={property.id} className="card-property group cursor-pointer">
+                <div className="relative h-64 overflow-hidden">
+                  <img 
+                    src={property.image} 
+                    alt={property.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                  
+                  {/* Verified Badge */}
+                  {property.verified && (
+                    <Badge className="absolute top-4 left-4 bg-primary text-primary-foreground border-0 font-semibold">
+                      <CheckCircle className="w-3 h-3 mr-1" />
+                      Verified
+                    </Badge>
+                  )}
+                  
+                  {/* Property Type */}
+                  <Badge className="absolute top-4 right-4 bg-accent text-accent-foreground border-0">
+                    {property.type}
+                  </Badge>
+                  
+                  {/* Price */}
+                  <div className="absolute bottom-4 left-4 text-white">
+                    <p className="text-2xl font-bold">{property.price}</p>
+                  </div>
+                </div>
+                
+                <CardContent className="p-6">
+                  <h3 className="text-xl font-bold mb-3 group-hover:text-primary transition-colors">
+                    {property.title}
+                  </h3>
+                  <p className="text-muted-foreground mb-4 flex items-center">
+                    <MapPin className="w-4 h-4 mr-2 text-primary" />
+                    {property.location}
+                  </p>
+                  <div className="flex items-center justify-between text-sm font-medium">
+                    <span className="flex items-center">
+                      <Home className="w-4 h-4 mr-1" />
+                      {property.beds} beds
+                    </span>
+                    <span className="flex items-center">
+                      <Building className="w-4 h-4 mr-1" />
+                      {property.baths} baths
+                    </span>
+                    <span className="text-muted-foreground">{property.sqft}</span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* AI Recommendations Preview */}
+          <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-2xl p-8 text-center">
+            <div className="flex items-center justify-center mb-4">
+              <Bot className="w-8 h-8 text-primary mr-3" />
+              <h3 className="text-2xl font-bold">Homes You Might Like</h3>
+            </div>
+            <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+              Our AI analyzes your preferences to recommend perfect properties. Sign up to unlock personalized recommendations.
+            </p>
+            <Link to="/signup">
+              <Button className="btn-hero">
+                Start Your Journey → Sign Up to Access Full Listings
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Super App Services Showcase */}
+      <section className="section-padding">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">
+              One Super App for Everything
+            </h2>
+            <p className="text-xl lg:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              From property discovery to bill payments — everything you need is integrated
             </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {coreModules.map((module, index) => (
-              <Link key={index} to={module.href}>
-                <Card className="card-elevated group cursor-pointer">
+            {superAppServices.map((service, index) => (
+              <Link key={index} to={service.href}>
+                <Card className="card-elevated group cursor-pointer h-full">
                   <CardHeader className="text-center pb-4">
-                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 ${module.color} bg-current/10`}>
-                      <module.icon className={`w-8 h-8 ${module.color}`} />
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center mx-auto mb-4 group-hover:from-primary/20 group-hover:to-accent/20 transition-all duration-300">
+                      <service.icon className="w-8 h-8 text-primary" />
                     </div>
                     <CardTitle className="text-xl group-hover:text-primary transition-colors">
-                      {module.title}
+                      {service.title}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <CardDescription className="text-center text-base">
-                      {module.description}
+                      {service.description}
                     </CardDescription>
                   </CardContent>
                 </Card>
@@ -247,39 +452,64 @@ const Homepage = () => {
         </div>
       </section>
 
-      {/* Why eHomes */}
-      <section className="section-padding">
+      {/* How It Works */}
+      <section className="section-padding bg-muted/30">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl lg:text-4xl font-bold mb-4">
-              Why Choose eHomes?
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">
+              How It Works
             </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              We're revolutionizing real estate with cutting-edge technology and trusted partnerships
+            <p className="text-xl lg:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              Your journey to finding the perfect home in 5 simple steps
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-            {whyEhomes.slice(0, 3).map((feature, index) => (
-              <div key={index} className="text-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <feature.icon className="w-8 h-8 text-primary" />
+          <div className="relative">
+            {/* Timeline Line */}
+            <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-primary to-accent transform -translate-y-1/2 z-0" />
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8 relative z-10">
+              {howItWorksSteps.map((step, index) => (
+                <div key={index} className="text-center">
+                  <div className="w-20 h-20 bg-white rounded-full border-4 border-primary flex items-center justify-center mx-auto mb-6 shadow-lg">
+                    <step.icon className="w-8 h-8 text-primary" />
+                  </div>
+                  <div className="bg-white rounded-2xl p-6 shadow-medium">
+                    <h3 className="text-lg font-bold mb-3">{step.title}</h3>
+                    <p className="text-muted-foreground text-sm">{step.description}</p>
+                  </div>
                 </div>
-                <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-                <p className="text-muted-foreground">{feature.description}</p>
-              </div>
-            ))}
+              ))}
+            </div>
+          </div>
+
+          <div className="text-center mt-12">
+            <Link to="/signup">
+              <Button className="btn-hero text-lg px-10 py-4 h-auto">
+                Join eHomes Today → Start Free
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Trust & Partners */}
+      <section className="section-padding">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl lg:text-4xl font-bold mb-4">
+              Trusted by Nigeria's Leading Service Providers
+            </h2>
+            <p className="text-xl text-muted-foreground">
+              We partner with the best to deliver exceptional experiences
+            </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {whyEhomes.slice(3).map((feature, index) => (
-              <div key={index} className="flex items-start space-x-4">
-                <div className="w-12 h-12 bg-accent/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <feature.icon className="w-6 h-6 text-accent" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold mb-2">{feature.title}</h3>
-                  <p className="text-muted-foreground">{feature.description}</p>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 items-center opacity-60">
+            {partners.map((partner, index) => (
+              <div key={index} className="text-center">
+                <div className="bg-muted/50 rounded-lg px-4 py-6 font-semibold text-sm">
+                  {partner}
                 </div>
               </div>
             ))}
@@ -287,53 +517,34 @@ const Homepage = () => {
         </div>
       </section>
 
-      {/* Featured Properties */}
-      <section className="section-padding bg-muted/30">
+      {/* Testimonials */}
+      <section className="section-padding">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center mb-12">
-            <div>
-              <h2 className="text-3xl lg:text-4xl font-bold mb-4">
-                Featured Properties
-              </h2>
-              <p className="text-xl text-muted-foreground">
-                Handpicked premium properties from verified sellers
-              </p>
-            </div>
-            <Button variant="outline" className="hidden md:flex">
-              View All Properties
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
+          <div className="text-center mb-16">
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">
+              What Our Users Say
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Real stories from real people who transformed their lives with eHomes
+            </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredProperties.map((property) => (
-              <Card key={property.id} className="card-property group cursor-pointer">
-                <div className="relative h-48 overflow-hidden">
-                  <img 
-                    src={property.image} 
-                    alt={property.title}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                  <Badge className="absolute top-4 left-4 bg-primary text-primary-foreground">
-                    {property.type}
-                  </Badge>
-                  <div className="absolute bottom-4 left-4 text-white">
-                    <p className="text-2xl font-bold">{property.price}</p>
-                  </div>
-                </div>
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
-                    {property.title}
-                  </h3>
-                  <p className="text-muted-foreground mb-4 flex items-center">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    {property.location}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {testimonials.map((testimonial, index) => (
+              <Card key={index} className="card-elevated">
+                <CardContent className="p-8">
+                  <Quote className="w-8 h-8 text-primary mb-4" />
+                  <p className="text-muted-foreground mb-6 leading-relaxed italic">
+                    "{testimonial.content}"
                   </p>
-                  <div className="flex items-center justify-between text-sm text-muted-foreground">
-                    <span>{property.beds} beds</span>
-                    <span>{property.baths} baths</span>
-                    <span>{property.sqft}</span>
+                  <div className="flex items-center">
+                    <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center text-white text-xl mr-4">
+                      {testimonial.avatar}
+                    </div>
+                    <div>
+                      <h4 className="font-bold">{testimonial.name}</h4>
+                      <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -342,51 +553,26 @@ const Homepage = () => {
         </div>
       </section>
 
-      {/* Trust & Revenue Section */}
-      <section className="section-padding">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-r from-primary to-accent rounded-3xl p-8 lg:p-12 text-center text-white">
-            <h2 className="text-3xl lg:text-4xl font-bold mb-4">
-              Safe, Verified, and Smart Real Estate for Everyone
-            </h2>
-            <p className="text-xl mb-8 opacity-90 max-w-2xl mx-auto">
-              Trusted by thousands of buyers, sellers, and agents nationwide
-            </p>
-            <div className="flex flex-wrap justify-center items-center gap-8 mb-8">
-              <div className="text-center">
-                <p className="text-3xl font-bold">50K+</p>
-                <p className="opacity-90">Properties Listed</p>
-              </div>
-              <div className="text-center">
-                <p className="text-3xl font-bold">15K+</p>
-                <p className="opacity-90">Happy Customers</p>
-              </div>
-              <div className="text-center">
-                <p className="text-3xl font-bold">500+</p>
-                <p className="opacity-90">Partner Agents</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="section-padding bg-muted/30">
+      {/* Final CTA Banner */}
+      <section className="section-padding bg-gradient-to-r from-primary to-accent text-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl lg:text-4xl font-bold mb-4">
-            Start Your Journey to Your Next Home Today
+          <h2 className="text-4xl lg:text-5xl font-bold mb-6">
+            Join the Real Estate Revolution Today
           </h2>
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Join thousands of satisfied customers who found their perfect home with eHomes
+          <p className="text-xl lg:text-2xl mb-12 opacity-95 max-w-3xl mx-auto leading-relaxed">
+            Be part of the future of African real estate. Start your journey with eHomes now.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button className="btn-hero">
-              Browse Properties
-              <ArrowRight className="w-5 h-5 ml-2" />
-            </Button>
-            <Button variant="outline" className="btn-outline-primary h-12 px-8">
-              List Your Property
-            </Button>
+          <div className="flex flex-col sm:flex-row gap-6 justify-center">
+            <Link to="/signup">
+              <Button className="bg-white text-primary hover:bg-white/90 text-lg px-10 py-4 h-auto font-bold">
+                Sign Up (Free)
+              </Button>
+            </Link>
+            <Link to="/agent-signup">
+              <Button variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-primary text-lg px-10 py-4 h-auto font-bold">
+                List a Property (Agents)
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
