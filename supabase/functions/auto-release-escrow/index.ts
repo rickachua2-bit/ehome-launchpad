@@ -167,6 +167,21 @@ serve(async (req) => {
           })
           .eq("id", booking.id);
 
+        // Auto-update property status when auto-release occurs
+        if (!bookingUpdateError) {
+          const { error: statusUpdateError } = await supabaseAdmin.rpc('update_property_status_with_log', {
+            target_property_id: booking.property_id,
+            new_status: 'pending_verification',
+            updated_by_user: null,
+            update_source: 'escrow_auto',
+            reason: `Auto-release triggered for inspection booking ${booking.booking_reference} - property needs status verification`
+          });
+
+          if (statusUpdateError) {
+            console.error(`Error updating property status for booking ${booking.id}:`, statusUpdateError);
+          }
+        }
+
         if (bookingUpdateError) {
           console.error(`Error updating booking status for booking ${booking.id}:`, bookingUpdateError);
           failed++;

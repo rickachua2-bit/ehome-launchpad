@@ -407,6 +407,16 @@ async function releaseEscrowToAgent(supabaseAdmin: any, booking: any, releaseTyp
       completed_at: new Date().toISOString()
     })
     .eq("id", booking.id);
+
+  // Auto-update property status when escrow is released
+  // Mark property as needing status verification after transaction completion
+  await supabaseAdmin.rpc('update_property_status_with_log', {
+    target_property_id: booking.property_id,
+    new_status: 'pending_verification',
+    updated_by_user: null,
+    update_source: 'escrow_auto',
+    reason: `Escrow released for inspection booking ${booking.booking_reference} - property may need status update`
+  });
 }
 
 async function processRefund(supabaseAdmin: any, booking: any, refundAmount: number, reason: string) {
