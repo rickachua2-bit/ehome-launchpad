@@ -138,9 +138,9 @@ const App = () => (
                         <Route path="/home-services" element={<HomeServices />} />
                         <Route path="/utilities" element={<Utilities />} />
                         <Route path="/insurance" element={<Insurance />} />
-                        <Route path="/logistics-marketplace" element={<LogisticsMarketplace />} />
-                        <Route path="/logistics-tracker" element={<LogisticsTracker />} />
-                        <Route path="/notifications" element={<Notifications />} />
+                         <Route path="/logistics-marketplace" element={<LogisticsMarketplace />} />
+                         <Route path="/logistics-tracker" element={<LogisticsTracker />} />
+                         <Route path="/notifications" element={<Notifications />} />
                         <Route path="/profile" element={<Profile />} />
                         <Route path="/my-financing" element={<MyFinancing />} />
                         <Route path="/logistics-dashboard" element={
@@ -253,6 +253,21 @@ const App = () => (
           } />
           
           {/* Logistics routes - specific routes first */}
+          <Route path="/logistics/bookings" element={
+            <ProtectedRoute allowedRoles={['logistics_provider', 'admin', 'end_user']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <LogisticsBookings />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
           <Route path="/logistics/fleet" element={
             <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
               <SidebarProvider>
