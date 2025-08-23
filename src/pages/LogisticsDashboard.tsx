@@ -5,6 +5,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
 import { 
   Truck, 
   Plus, 
@@ -21,14 +27,23 @@ import {
   AlertTriangle,
   Navigation,
   Fuel,
-  Route
+  Route,
+  Settings,
+  Wrench
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 const LogisticsDashboard = () => {
   const { profile } = useAuth();
   const location = useLocation();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('fleet');
+  const [showServiceModal, setShowServiceModal] = useState(false);
+  const [selectedVehicle, setSelectedVehicle] = useState('');
+  const [serviceType, setServiceType] = useState('');
+  const [serviceDate, setServiceDate] = useState('');
+  const [serviceNotes, setServiceNotes] = useState('');
+  const [isScheduling, setIsScheduling] = useState(false);
 
   // Set active tab based on route
   useEffect(() => {
@@ -162,6 +177,38 @@ const LogisticsDashboard = () => {
       case 'van': return Package;
       default: return Truck;
     }
+  };
+
+  const handleScheduleService = (vehicleName: string, priority: string) => {
+    setSelectedVehicle(vehicleName);
+    setShowServiceModal(true);
+  };
+
+  const handleServiceSubmit = async () => {
+    if (!serviceType || !serviceDate) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please select service type and date',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    setIsScheduling(true);
+    
+    // Simulate API call
+    setTimeout(() => {
+      setIsScheduling(false);
+      setShowServiceModal(false);
+      setServiceType('');
+      setServiceDate('');
+      setServiceNotes('');
+      
+      toast({
+        title: 'Service Scheduled Successfully',
+        description: `${serviceType} for ${selectedVehicle} has been scheduled for ${serviceDate}`,
+      });
+    }, 1500);
   };
 
   return (
@@ -453,7 +500,13 @@ const LogisticsDashboard = () => {
                         <p className="text-sm text-muted-foreground">Due for service in 2 days</p>
                         <p className="text-sm text-muted-foreground">Last service: 45 days ago</p>
                       </div>
-                      <Button variant="outline" size="sm">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border-blue-200 text-blue-700 hover:text-blue-800 transition-all duration-300 shadow-sm hover:shadow-md active:scale-95 font-medium"
+                        onClick={() => handleScheduleService('Mercedes Sprinter (Red)', 'high')}
+                      >
+                        <Calendar className="h-4 w-4 mr-2" />
                         Schedule Service
                       </Button>
                     </div>
@@ -477,6 +530,91 @@ const LogisticsDashboard = () => {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Service Scheduling Modal */}
+      <Dialog open={showServiceModal} onOpenChange={setShowServiceModal}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Wrench className="h-5 w-5 text-blue-600" />
+              Schedule Service
+            </DialogTitle>
+            <DialogDescription>
+              Schedule maintenance service for {selectedVehicle}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="serviceType">Service Type</Label>
+              <Select value={serviceType} onValueChange={setServiceType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select service type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="oil-change">Oil Change</SelectItem>
+                  <SelectItem value="tire-service">Tire Service</SelectItem>
+                  <SelectItem value="brake-service">Brake Service</SelectItem>
+                  <SelectItem value="engine-tune">Engine Tune-up</SelectItem>
+                  <SelectItem value="general-maintenance">General Maintenance</SelectItem>
+                  <SelectItem value="transmission">Transmission Service</SelectItem>
+                  <SelectItem value="ac-service">AC Service</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="serviceDate">Preferred Date</Label>
+              <Input
+                id="serviceDate"
+                type="date"
+                value={serviceDate}
+                onChange={(e) => setServiceDate(e.target.value)}
+                min={new Date().toISOString().split('T')[0]}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="serviceNotes">Additional Notes (Optional)</Label>
+              <Textarea
+                id="serviceNotes"
+                placeholder="Any specific requirements or issues to mention..."
+                value={serviceNotes}
+                onChange={(e) => setServiceNotes(e.target.value)}
+                rows={3}
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <Button 
+              variant="outline" 
+              onClick={() => setShowServiceModal(false)}
+              className="flex-1"
+              disabled={isScheduling}
+            >
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleServiceSubmit}
+              disabled={isScheduling}
+              className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+            >
+              {isScheduling ? (
+                <>
+                  <Settings className="h-4 w-4 mr-2 animate-spin" />
+                  Scheduling...
+                </>
+              ) : (
+                <>
+                  <Calendar className="h-4 w-4 mr-2" />
+                  Schedule Service
+                </>
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
