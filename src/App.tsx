@@ -27,6 +27,7 @@ import Movers from "./pages/Movers";
 import Services from "./pages/Services";
 import Utilities from "./pages/Utilities";
 import Insurance from "./pages/Insurance";
+import Logistics from "./pages/Logistics";
 import AdminDashboard from "./pages/AdminDashboard";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
@@ -164,6 +165,7 @@ const App = () => (
           <Route path="/services" element={<Services />} />
           <Route path="/utilities" element={<Utilities />} />
           <Route path="/insurance" element={<Insurance />} />
+          <Route path="/logistics" element={<Logistics />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           
