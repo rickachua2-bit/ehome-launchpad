@@ -334,7 +334,30 @@ const Insurance = () => {
                   </div>
                 </div>
                 
-                <Button className="btn-hero h-12 bg-primary hover:bg-primary-dark">
+                <Button 
+                  className="btn-hero h-12 bg-primary hover:bg-primary-dark text-white font-semibold"
+                  onClick={() => {
+                    // Apply filters based on selected criteria
+                    fetchPlans(searchQuery === 'all' ? undefined : searchQuery);
+                    
+                    // Scroll to insurance plans section
+                    const plansSection = document.getElementById('insurance-plans');
+                    if (plansSection) {
+                      plansSection.scrollIntoView({ behavior: 'smooth' });
+                    }
+                    
+                    // Update selected category to match search
+                    if (searchQuery !== 'all') {
+                      setSelectedCategory(searchQuery);
+                    }
+                    
+                    // Log search activity for analytics
+                    console.log('Insurance search:', { 
+                      type: searchQuery, 
+                      provider: selectedProvider 
+                    });
+                  }}
+                >
                   <Search className="w-5 h-5 mr-2" />
                   Find Insurance
                 </Button>
@@ -421,7 +444,7 @@ const Insurance = () => {
       </section>
 
       {/* Featured Plans */}
-      <section className="section-padding bg-secondary/30">
+      <section id="insurance-plans" className="section-padding bg-secondary/30">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center mb-12">
             <div>
