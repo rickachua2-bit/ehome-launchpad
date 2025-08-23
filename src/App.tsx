@@ -12,6 +12,7 @@ import Signup from "./pages/Signup";
 import AgentSignup from "./pages/AgentSignup";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BuyerDashboard from "./pages/BuyerDashboard";
+import Appointments from "./pages/Appointments";
 import PropertyForm from "./pages/PropertyForm";
 import PropertyDetail from "./pages/PropertyDetail";
 import Messages from "./pages/Messages";
@@ -158,6 +159,7 @@ const App = () => (
                           </ProtectedRoute>
                         } />
                         <Route path="properties/:id" element={<PropertyDetail />} />
+                        <Route path="appointments" element={<Appointments />} />
                         
                         {/* Restricted logistics routes */}
                         <Route path="/fleet/*" element={

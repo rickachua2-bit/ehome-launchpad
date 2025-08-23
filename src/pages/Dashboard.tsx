@@ -145,7 +145,7 @@ export const Dashboard = () => {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-semibold">Quick Access</h2>
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard/marketplace')}>
             View All <ArrowRight className="w-4 h-4 ml-1" />
           </Button>
         </div>
@@ -158,7 +158,7 @@ export const Dashboard = () => {
             icon={Heart}
             iconColor="text-red-500"
             actionLabel="View Properties"
-            onAction={() => navigate('/marketplace/favorites')}
+            onAction={() => navigate('/dashboard/marketplace/favorites')}
           />
 
           <QuickAccessCard
@@ -170,7 +170,7 @@ export const Dashboard = () => {
             icon={CreditCard}
             iconColor="text-blue-600"
             actionLabel="Pay Now"
-            onAction={() => navigate('/payments')}
+            onAction={() => navigate('/dashboard/payments')}
           />
 
           <QuickAccessCard
@@ -182,7 +182,7 @@ export const Dashboard = () => {
             icon={Zap}
             iconColor="text-yellow-600"
             actionLabel="Pay Bills"
-            onAction={() => navigate('/utilities')}
+            onAction={() => navigate('/dashboard/utilities')}
           />
 
           <QuickAccessCard
@@ -192,7 +192,7 @@ export const Dashboard = () => {
             icon={Shield}
             iconColor="text-green-600"
             actionLabel="View Policies"
-            onAction={() => navigate('/insurance')}
+            onAction={() => navigate('/dashboard/insurance')}
           />
 
           <QuickAccessCard
@@ -201,7 +201,7 @@ export const Dashboard = () => {
             icon={Truck}
             iconColor="text-purple-600"
             actionLabel="Book Movers"
-            onAction={() => navigate('/movers')}
+            onAction={() => navigate('/dashboard/movers')}
           />
 
           <QuickAccessCard
@@ -211,7 +211,7 @@ export const Dashboard = () => {
             icon={Building2}
             iconColor="text-primary"
             actionLabel="Top Up"
-            onAction={() => navigate('/wallet')}
+            onAction={() => navigate('/dashboard/wallet')}
           />
         </div>
       </div>
@@ -233,7 +233,7 @@ export const Dashboard = () => {
               icon={MessageSquare}
               iconColor="text-blue-600"
               actionLabel="View Messages"
-              onAction={() => navigate('/messages')}
+              onAction={() => navigate('/dashboard/messages')}
             />
 
             <QuickAccessCard
@@ -245,7 +245,7 @@ export const Dashboard = () => {
               icon={Calendar}
               iconColor="text-purple-600"
               actionLabel="View Calendar"
-              onAction={() => navigate('/appointments')}
+              onAction={() => navigate('/dashboard/appointments')}
             />
           </div>
         </div>
