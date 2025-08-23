@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,14 +12,15 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useWallet } from '@/hooks/useWallet';
 import { useAuth } from '@/hooks/useAuth';
+import { useNotifications } from '@/hooks/useNotifications';
 import { Bell, Plus, Wallet, ChevronDown, LogOut, Settings, User } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 
 export const DashboardHeader = () => {
   const { wallet } = useWallet();
   const { user, profile, signOut } = useAuth();
+  const { unreadCount } = useNotifications();
   const navigate = useNavigate();
-  const [notifications] = useState(3); // Mock notification count
 
   const handleSignOut = async () => {
     await signOut();
@@ -72,14 +72,19 @@ export const DashboardHeader = () => {
 
           {/* Notifications */}
           <div className="relative">
-            <Button variant="ghost" size="sm" className="relative">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="relative"
+              onClick={() => navigate('/notifications')}
+            >
               <Bell className="w-5 h-5" />
-              {notifications > 0 && (
+              {unreadCount > 0 && (
                 <Badge 
                   variant="destructive" 
                   className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs"
                 >
-                  {notifications}
+                  {unreadCount > 99 ? '99+' : unreadCount}
                 </Badge>
               )}
             </Button>
