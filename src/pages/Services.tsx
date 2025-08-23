@@ -204,14 +204,24 @@ const Services = () => {
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-2">Service Type</label>
                   <div className="relative">
-                    <Wrench className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
-                    <Input
-                      type="text"
-                      placeholder="Plumber, Painter, Furniture..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 h-12 border-0 bg-muted"
-                    />
+                    <Wrench className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5 z-10" />
+                    <Select value={searchQuery} onValueChange={setSearchQuery}>
+                      <SelectTrigger className="pl-10 h-12 border-0 bg-muted">
+                        <SelectValue placeholder="Select a service..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background border border-border shadow-lg z-50">
+                        <SelectItem value="all">All Services</SelectItem>
+                        {serviceCategories.map((category) => (
+                          <SelectItem key={category.id} value={category.id}>
+                            <div className="flex items-center gap-2">
+                              <category.icon className={`w-4 h-4 ${category.color}`} />
+                              <span>{category.name}</span>
+                              <span className="text-xs text-muted-foreground">({category.count} providers)</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
                 
