@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { AdminPasswordUpdater } from "@/components/AdminPasswordUpdater";
 import { ManualPasswordTest } from "@/components/ManualPasswordTest";
+import { supabase } from "@/integrations/supabase/client";
 
 const PAGE_TITLE = "Super Admin Login | eHomes";
 const META_DESC = "Secure super admin login to access the eHomes platform control dashboard.";
@@ -29,19 +30,40 @@ export default function SuperAdminLogin() {
   }, []);
 
   useEffect(() => {
-    if (user && userRole) {
+    const verifyAndRoute = async () => {
+      if (!user) return;
+
+      // Primary: context role
       if (userRole === "super_admin") {
         navigate("/dashboard/admin", { replace: true });
-      } else {
+        return;
+      }
+
+      // Fallback 1: user metadata role from session
+      const metaRole = (user as any)?.user_metadata?.role as string | undefined;
+      if (metaRole === "super_admin") {
+        navigate("/dashboard/admin", { replace: true });
+        return;
+      }
+
+      // Fallback 2: definitive DB check via RPC
+      const { data: isSuper } = await supabase.rpc("is_super_admin");
+      if (isSuper) {
+        navigate("/dashboard/admin", { replace: true });
+        return;
+      }
+
+      if (userRole) {
         toast({
           title: "Access Denied",
           description: "Invalid Super Admin credentials. Please try again.",
           variant: "destructive",
         });
-        // Immediately end non-super sessions from this login page
+        // End non-super sessions only after all checks fail
         signOut();
       }
-    }
+    };
+    verifyAndRoute();
   }, [user, userRole, navigate, toast, signOut]);
 
   const handleSubmit = async (e: React.FormEvent) => {
