@@ -232,10 +232,10 @@ const Utilities = () => {
                   return (
                     <Button 
                       key={action.category}
-                      variant="outline" 
+                      variant="secondary"
                       size="sm"
                       onClick={() => handleCategoryClick(action.category)}
-                      className="hover:bg-primary/10"
+                      className="bg-white text-primary border-2 border-primary hover:bg-primary hover:text-white shadow-soft hover:shadow-medium transition-all duration-300"
                     >
                       <Icon className="w-4 h-4 mr-2" />
                       {action.label}
