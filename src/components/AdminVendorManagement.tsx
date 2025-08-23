@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -21,120 +23,99 @@ import {
 
 interface Vendor {
   id: string;
-  businessName: string;
-  ownerName: string;
+  business_name: string;
+  contact_person: string;
   email: string;
   phone: string;
-  category: 'furniture' | 'appliances' | 'home_services' | 'security';
-  status: 'pending' | 'approved' | 'suspended' | 'rejected';
-  monthlyEarnings: number;
-  totalProducts: number;
-  totalOrders: number;
+  business_type: string;
   rating: number;
-  joinDate: string;
-  location: string;
-  verificationStatus: 'verified' | 'unverified' | 'pending';
+  total_reviews: number;
+  created_at: string;
+  updated_at: string;
+  is_verified: boolean;
+  is_active: boolean;
+  address?: string;
+  description?: string;
 }
 
-const mockVendors: Vendor[] = [
-  {
-    id: '1',
-    businessName: 'Lagos Furniture Palace',
-    ownerName: 'Adebayo Johnson',
-    email: 'adebayo@lagospalace.ng',
-    phone: '+234 803 456 7890',
-    category: 'furniture',
-    status: 'approved',
-    monthlyEarnings: 2450000, // ₦24.5k in kobo
-    totalProducts: 127,
-    totalOrders: 89,
-    rating: 4.7,
-    joinDate: '2024-01-15',
-    location: 'Lagos Island',
-    verificationStatus: 'verified'
-  },
-  {
-    id: '2',
-    businessName: 'Abuja Home Appliances',
-    ownerName: 'Fatima Mohammed',
-    email: 'fatima@abujaappliances.ng',
-    phone: '+234 806 123 4567',
-    category: 'appliances',
-    status: 'approved',
-    monthlyEarnings: 3200000, // ₦32k in kobo
-    totalProducts: 85,
-    totalOrders: 156,
-    rating: 4.9,
-    joinDate: '2024-02-03',
-    location: 'Wuse II, Abuja',
-    verificationStatus: 'verified'
-  },
-  {
-    id: '3',
-    businessName: 'CleanPro Services',
-    ownerName: 'Chinedu Okafor',
-    email: 'chinedu@cleanpro.ng',
-    phone: '+234 701 987 6543',
-    category: 'home_services',
-    status: 'pending',
-    monthlyEarnings: 180000, // ₦1.8k in kobo
-    totalProducts: 12,
-    totalOrders: 23,
-    rating: 4.3,
-    joinDate: '2024-12-28',
-    location: 'Ikeja, Lagos',
-    verificationStatus: 'pending'
-  },
-  {
-    id: '4',
-    businessName: 'SecureNaija Systems',
-    ownerName: 'Olumide Adelowo',
-    email: 'olumide@securenaija.ng',
-    phone: '+234 809 555 4321',
-    category: 'security',
-    status: 'suspended',
-    monthlyEarnings: 0,
-    totalProducts: 45,
-    totalOrders: 67,
-    rating: 3.8,
-    joinDate: '2024-11-12',
-    location: 'Victoria Island, Lagos',
-    verificationStatus: 'unverified'
-  }
-];
-
 export function AdminVendorManagement() {
-  const [vendors, setVendors] = useState<Vendor[]>(mockVendors);
+  const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const { toast } = useToast();
+
+  useEffect(() => {
+    fetchVendors();
+  }, []);
+
+  const fetchVendors = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('vendors')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setVendors(data || []);
+    } catch (error) {
+      console.error('Error fetching vendors:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load vendors. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStatusChange = async (vendorId: string, newStatus: boolean) => {
+    try {
+      const { error } = await supabase
+        .from('vendors')
+        .update({ is_active: newStatus, updated_at: new Date().toISOString() })
+        .eq('id', vendorId);
+
+      if (error) throw error;
+
+      setVendors(prevVendors =>
+        prevVendors.map(vendor =>
+          vendor.id === vendorId ? { ...vendor, is_active: newStatus } : vendor
+        )
+      );
+
+      toast({
+        title: "Success",
+        description: `Vendor ${newStatus ? 'activated' : 'deactivated'}`,
+      });
+    } catch (error) {
+      console.error('Error updating vendor:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update vendor status. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   const filteredVendors = vendors.filter(vendor => {
-    const matchesSearch = vendor.businessName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         vendor.ownerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         vendor.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || vendor.status === statusFilter;
-    const matchesCategory = categoryFilter === 'all' || vendor.category === categoryFilter;
+    const matchesSearch = vendor.business_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         vendor.contact_person?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         vendor.email?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || 
+                         (statusFilter === 'active' && vendor.is_active) ||
+                         (statusFilter === 'inactive' && !vendor.is_active);
+    const matchesCategory = categoryFilter === 'all' || vendor.business_type === categoryFilter;
     return matchesSearch && matchesStatus && matchesCategory;
   });
 
-  const handleStatusChange = (vendorId: string, newStatus: 'approved' | 'suspended' | 'rejected') => {
-    setVendors(prevVendors =>
-      prevVendors.map(vendor =>
-        vendor.id === vendorId ? { ...vendor, status: newStatus } : vendor
-      )
-    );
-  };
-
-  const getStatusBadge = (status: string) => {
-    const statusConfig = {
-      approved: { variant: 'default' as const, color: 'bg-success/10 text-success border-success/20' },
-      pending: { variant: 'secondary' as const, color: 'bg-accent/10 text-accent border-accent/20' },
-      suspended: { variant: 'destructive' as const, color: 'bg-destructive/10 text-destructive border-destructive/20' },
-      rejected: { variant: 'destructive' as const, color: 'bg-destructive/10 text-destructive border-destructive/20' }
-    };
-    
-    return statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
+  const getStatusBadge = (isActive: boolean) => {
+    return isActive 
+      ? { variant: 'default' as const, color: 'bg-success/10 text-success border-success/20' }
+      : { variant: 'secondary' as const, color: 'bg-muted/10 text-muted-foreground border-muted/20' };
   };
 
   const getCategoryLabel = (category: string) => {
@@ -150,11 +131,27 @@ export function AdminVendorManagement() {
   // Summary stats
   const stats = {
     totalVendors: vendors.length,
-    approvedVendors: vendors.filter(v => v.status === 'approved').length,
-    pendingApproval: vendors.filter(v => v.status === 'pending').length,
-    totalEarnings: vendors.reduce((sum, v) => sum + v.monthlyEarnings, 0),
-    totalProducts: vendors.reduce((sum, v) => sum + v.totalProducts, 0)
+    activeVendors: vendors.filter(v => v.is_active).length,
+    inactiveVendors: vendors.filter(v => !v.is_active).length,
+    averageRating: vendors.length > 0 ? (vendors.reduce((sum, v) => sum + (v.rating || 0), 0) / vendors.length).toFixed(1) : '0.0',
+    totalReviews: vendors.reduce((sum, v) => sum + (v.total_reviews || 0), 0)
   };
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="animate-pulse">
+          <div className="h-8 bg-muted rounded mb-4"></div>
+          <div className="grid grid-cols-5 gap-4 mb-6">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="h-24 bg-muted rounded"></div>
+            ))}
+          </div>
+          <div className="h-64 bg-muted rounded"></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -176,8 +173,8 @@ export function AdminVendorManagement() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Approved</p>
-                <p className="text-2xl font-bold text-success">{stats.approvedVendors}</p>
+                <p className="text-sm text-muted-foreground">Active Vendors</p>
+                <p className="text-2xl font-bold text-success">{stats.activeVendors}</p>
               </div>
               <CheckCircle className="w-8 h-8 text-success" />
             </div>
@@ -188,10 +185,10 @@ export function AdminVendorManagement() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Pending</p>
-                <p className="text-2xl font-bold text-accent">{stats.pendingApproval}</p>
+                <p className="text-sm text-muted-foreground">Inactive</p>
+                <p className="text-2xl font-bold text-muted-foreground">{stats.inactiveVendors}</p>
               </div>
-              <Eye className="w-8 h-8 text-accent" />
+              <XCircle className="w-8 h-8 text-muted-foreground" />
             </div>
           </CardContent>
         </Card>
@@ -200,10 +197,10 @@ export function AdminVendorManagement() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Monthly Earnings</p>
-                <p className="text-2xl font-bold">₦{(stats.totalEarnings / 100).toLocaleString()}</p>
+                <p className="text-sm text-muted-foreground">Avg Rating</p>
+                <p className="text-2xl font-bold">{stats.averageRating}/5.0</p>
               </div>
-              <DollarSign className="w-8 h-8 text-success" />
+              <TrendingUp className="w-8 h-8 text-success" />
             </div>
           </CardContent>
         </Card>
@@ -212,10 +209,10 @@ export function AdminVendorManagement() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Products Listed</p>
-                <p className="text-2xl font-bold">{stats.totalProducts}</p>
+                <p className="text-sm text-muted-foreground">Total Reviews</p>
+                <p className="text-2xl font-bold">{stats.totalReviews}</p>
               </div>
-              <ShoppingBag className="w-8 h-8 text-primary" />
+              <Users className="w-8 h-8 text-primary" />
             </div>
           </CardContent>
         </Card>
@@ -249,10 +246,8 @@ export function AdminVendorManagement() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="suspended">Suspended</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="inactive">Inactive</SelectItem>
               </SelectContent>
             </Select>
             <Select value={categoryFilter} onValueChange={setCategoryFilter}>
@@ -261,10 +256,11 @@ export function AdminVendorManagement() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                <SelectItem value="furniture">Furniture & Decor</SelectItem>
-                <SelectItem value="appliances">Home Appliances</SelectItem>
+                <SelectItem value="furniture">Furniture</SelectItem>
+                <SelectItem value="appliances">Appliances</SelectItem>
                 <SelectItem value="home_services">Home Services</SelectItem>
-                <SelectItem value="security">Security Systems</SelectItem>
+                <SelectItem value="security">Security</SelectItem>
+                <SelectItem value="other">Other</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -288,106 +284,81 @@ export function AdminVendorManagement() {
                   <TableRow key={vendor.id}>
                     <TableCell>
                       <div>
-                        <p className="font-medium">{vendor.businessName}</p>
+                        <p className="font-medium">{vendor.business_name || 'N/A'}</p>
                         <p className="text-sm text-muted-foreground">{vendor.email}</p>
-                        <p className="text-xs text-muted-foreground">{vendor.location}</p>
+                        <p className="text-xs text-muted-foreground">
+                          Joined: {new Date(vendor.created_at).toLocaleDateString()}
+                        </p>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div>
-                        <p className="font-medium">{vendor.ownerName}</p>
+                        <p className="font-medium">{vendor.contact_person}</p>
                         <p className="text-sm text-muted-foreground">{vendor.phone}</p>
                         <Badge 
                           variant="outline" 
                           className={`text-xs mt-1 ${
-                            vendor.verificationStatus === 'verified' 
+                            vendor.is_verified 
                               ? 'border-success text-success' 
-                              : vendor.verificationStatus === 'pending'
-                              ? 'border-accent text-accent'
-                              : 'border-destructive text-destructive'
+                              : 'border-muted text-muted-foreground'
                           }`}
                         >
-                          {vendor.verificationStatus}
+                          {vendor.is_verified ? 'Verified' : 'Unverified'}
                         </Badge>
                       </div>
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="text-xs">
-                        {getCategoryLabel(vendor.category)}
+                        {vendor.business_type || 'General'}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 text-sm">
-                          <ShoppingBag className="w-3 h-3" />
-                          {vendor.totalProducts} products
+                          <span className="text-accent">★</span>
+                          {vendor.rating?.toFixed(1) || '0.0'}/5.0
                         </div>
                         <div className="flex items-center gap-2 text-sm">
                           <Users className="w-3 h-3" />
-                          {vendor.totalOrders} orders
-                        </div>
-                        <div className="flex items-center gap-2 text-sm">
-                          <span className="text-accent">★</span>
-                          {vendor.rating}/5.0
+                          {vendor.total_reviews || 0} reviews
                         </div>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div>
-                        <p className="font-medium">₦{(vendor.monthlyEarnings / 100).toLocaleString()}</p>
+                        <p className="font-medium">{vendor.is_active ? 'Active' : 'Inactive'}</p>
                         <div className="flex items-center gap-1 text-xs text-success">
                           <TrendingUp className="w-3 h-3" />
-                          +12.5%
+                          Live Data
                         </div>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge className={getStatusBadge(vendor.status).color}>
-                        {vendor.status}
+                      <Badge className={getStatusBadge(vendor.is_active).color}>
+                        {vendor.is_active ? 'Active' : 'Inactive'}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
-                        {vendor.status === 'pending' && (
-                          <>
-                            <Button
-                              size="sm"
-                              onClick={() => handleStatusChange(vendor.id, 'approved')}
-                              className="h-8"
-                            >
-                              <CheckCircle className="w-3 h-3 mr-1" />
-                              Approve
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => handleStatusChange(vendor.id, 'rejected')}
-                              className="h-8"
-                            >
-                              <XCircle className="w-3 h-3 mr-1" />
-                              Reject
-                            </Button>
-                          </>
-                        )}
-                        {vendor.status === 'approved' && (
+                        {!vendor.is_active && (
                           <Button
                             size="sm"
-                            variant="destructive"
-                            onClick={() => handleStatusChange(vendor.id, 'suspended')}
-                            className="h-8"
-                          >
-                            <XCircle className="w-3 h-3 mr-1" />
-                            Suspend
-                          </Button>
-                        )}
-                        {vendor.status === 'suspended' && (
-                          <Button
-                            size="sm"
-                            onClick={() => handleStatusChange(vendor.id, 'approved')}
+                            onClick={() => handleStatusChange(vendor.id, true)}
                             className="h-8"
                           >
                             <CheckCircle className="w-3 h-3 mr-1" />
-                            Reactivate
+                            Activate
+                          </Button>
+                        )}
+                        {vendor.is_active && (
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => handleStatusChange(vendor.id, false)}
+                            className="h-8"
+                          >
+                            <XCircle className="w-3 h-3 mr-1" />
+                            Deactivate
                           </Button>
                         )}
                         <Button size="sm" variant="outline" className="h-8">
