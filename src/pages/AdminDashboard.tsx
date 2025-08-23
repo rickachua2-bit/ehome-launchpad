@@ -18,7 +18,8 @@ import {
   Truck,
   Zap,
   ShieldCheck,
-  Receipt
+  Receipt,
+  Flag
 } from "lucide-react";
 import { AdminMetricsCards } from "@/components/AdminMetricsCards";
 import { AdminAnalyticsCharts } from "@/components/AdminAnalyticsCharts";
@@ -33,6 +34,7 @@ import { AdminUtilitiesManagement } from "@/components/AdminUtilitiesManagement"
 import { AdminInsuranceManagement } from "@/components/AdminInsuranceManagement";
 import { AdminCommissionSettings } from "@/components/AdminCommissionSettings";
 import { CommissionReportsView } from "@/components/CommissionReportsView";
+import { AdminPropertyReportsDashboard } from "@/components/AdminPropertyReportsDashboard";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -66,7 +68,7 @@ export default function AdminDashboard() {
       {/* Main Content */}
       <div className="p-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid grid-cols-6 lg:grid-cols-11 gap-1">
+          <TabsList className="grid grid-cols-6 lg:grid-cols-12 gap-1">
             <TabsTrigger value="overview" className="text-xs">
               <TrendingUp className="h-3 w-3" />
               <span className="hidden sm:inline ml-1">Overview</span>
@@ -79,6 +81,10 @@ export default function AdminDashboard() {
               <Building2 className="h-3 w-3" />
               <span className="hidden sm:inline ml-1">Properties</span>
             </TabsTrigger>
+            <TabsTrigger value="property-reports" className="text-xs">
+              <Flag className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Reports</span>
+            </TabsTrigger>
             <TabsTrigger value="payments" className="text-xs">
               <CreditCard className="h-3 w-3" />
               <span className="hidden sm:inline ml-1">Payments</span>
@@ -89,7 +95,7 @@ export default function AdminDashboard() {
             </TabsTrigger>
             <TabsTrigger value="reports" className="text-xs">
               <Receipt className="h-3 w-3" />
-              <span className="hidden sm:inline ml-1">Reports</span>
+              <span className="hidden sm:inline ml-1">Analytics</span>
             </TabsTrigger>
             <TabsTrigger value="subscriptions" className="text-xs">
               <Calendar className="h-3 w-3" />
@@ -128,6 +134,10 @@ export default function AdminDashboard() {
 
           <TabsContent value="properties" className="space-y-6">
             <AdminPropertyManagement />
+          </TabsContent>
+
+          <TabsContent value="property-reports" className="space-y-6">
+            <AdminPropertyReportsDashboard />
           </TabsContent>
 
           <TabsContent value="payments" className="space-y-6">

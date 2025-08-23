@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
   ArrowLeft,
   Heart,
@@ -22,9 +23,12 @@ import {
   Calendar,
   CreditCard,
   Box,
-  Eye
+  Eye,
+  AlertTriangle
 } from 'lucide-react';
 import { useState } from 'react';
+import { PropertyStatusBadge } from '@/components/PropertyStatusBadge';
+import { ReportPropertyModal } from '@/components/ReportPropertyModal';
 
 // Fix for Cube import cache issue - force rebuild
 
@@ -124,17 +128,30 @@ const PropertyDetail = () => {
                     alt={property.title}
                     className="w-full h-[400px] object-cover rounded-t-lg"
                   />
-                  <div className="absolute top-4 left-4 flex gap-2">
-                    <Badge className={getAvailabilityColor(property.availability)}>
-                      {getAvailabilityText(property.availability)}
-                    </Badge>
-                    {property.is_verified && (
-                      <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">
-                        ✓ Verified
+                  <div className="absolute top-4 left-4 flex flex-col gap-2">
+                    <div className="flex gap-2">
+                      <Badge className={getAvailabilityColor(property.availability)}>
+                        {getAvailabilityText(property.availability)}
                       </Badge>
+                      {property.is_verified && (
+                        <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">
+                          ✓ Verified
+                        </Badge>
+                      )}
+                    </div>
+                    {/* Property Status Badge */}
+                    {(property as any).property_status && (property as any).property_status !== 'available' && (
+                      <PropertyStatusBadge 
+                        status={(property as any).property_status} 
+                        size="md"
+                      />
                     )}
                   </div>
                   <div className="absolute top-4 right-4 flex gap-2">
+                    <ReportPropertyModal 
+                      propertyId={property.id}
+                      propertyTitle={property.title}
+                    />
                     <Button
                       variant="secondary"
                       size="icon"
@@ -325,13 +342,39 @@ const PropertyDetail = () => {
                 <CardTitle>Actions</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Button className="w-full">
+                {/* Show warning for unavailable properties */}
+                {(property as any).property_status && ['rented', 'sold', 'flagged', 'pending_verification'].includes((property as any).property_status) && (
+                  <Alert>
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertDescription>
+                      {(property as any).property_status === 'rented' && 'This property has been rented and is no longer available for viewing.'}
+                      {(property as any).property_status === 'sold' && 'This property has been sold and is no longer available.'}
+                      {(property as any).property_status === 'flagged' && 'This property is currently under review and not available for booking.'}
+                      {(property as any).property_status === 'pending_verification' && 'The status of this property is being verified. Please check back soon.'}
+                    </AlertDescription>
+                  </Alert>
+                )}
+                
+                <Button 
+                  className="w-full"
+                  disabled={(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status)}
+                >
                   <Calendar className="h-4 w-4 mr-2" />
-                  Schedule Viewing
+                  {(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status)
+                    ? 'Unavailable for Viewing'
+                    : 'Schedule Viewing'
+                  }
                 </Button>
-                <Button variant="outline" className="w-full">
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  disabled={(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status)}
+                >
                   <CreditCard className="h-4 w-4 mr-2" />
-                  Make Payment
+                  {(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status)
+                    ? 'Payment Unavailable'
+                    : 'Make Payment'
+                  }
                 </Button>
               </CardContent>
             </Card>

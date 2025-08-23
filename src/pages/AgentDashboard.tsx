@@ -19,13 +19,19 @@ import {
   BarChart3,
   Clock,
   CheckCircle,
-  AlertCircle
+  AlertCircle,
+  Flag,
+  Shield
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { AgentPropertyStatusManager } from '@/components/AgentPropertyStatusManager';
+import { AgentTrustBadge } from '@/components/AgentTrustBadge';
+import { useAgentTrust } from '@/hooks/useAgentTrust';
 
 const AgentDashboard = () => {
   const { profile } = useAuth();
   const navigate = useNavigate();
+  const { getPendingRemindersCount, getOverdueRemindersCount } = useAgentTrust();
 
   // Mock data - in real app, this would come from API calls
   const myListings = [
@@ -132,10 +138,36 @@ const AgentDashboard = () => {
     <div className="space-y-6 p-6">
       {/* Welcome Section */}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">Agent Dashboard</h1>
-        <p className="text-muted-foreground">
-          Welcome back, {profile?.full_name}! Manage your property listings and grow your business.
-        </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Agent Dashboard</h1>
+            <p className="text-muted-foreground">
+              Welcome back, {profile?.full_name}! Manage your property listings and grow your business.
+            </p>
+          </div>
+          <div className="flex items-center gap-4">
+            {/* Trust Badge */}
+            <AgentTrustBadge />
+            {/* Status Reminders Alert */}
+            {(getPendingRemindersCount() > 0 || getOverdueRemindersCount() > 0) && (
+              <Card className="border-orange-200 bg-orange-50">
+                <CardContent className="p-3">
+                  <div className="flex items-center gap-2">
+                    <Flag className="h-4 w-4 text-orange-600" />
+                    <div className="text-sm">
+                      <span className="font-medium text-orange-800">
+                        {getOverdueRemindersCount() > 0 
+                          ? `${getOverdueRemindersCount()} overdue property updates`
+                          : `${getPendingRemindersCount()} pending property updates`
+                        }
+                      </span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Quick Stats */}
@@ -220,6 +252,14 @@ const AgentDashboard = () => {
           <TabsTrigger value="listings">My Listings</TabsTrigger>
           <TabsTrigger value="inquiries">Recent Inquiries</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
+          <TabsTrigger value="property-status">
+            Property Status
+            {(getPendingRemindersCount() > 0 || getOverdueRemindersCount() > 0) && (
+              <Badge variant="destructive" className="ml-2 text-xs px-1.5 py-0.5">
+                {getOverdueRemindersCount() + getPendingRemindersCount()}
+              </Badge>
+            )}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="listings" className="space-y-4">
@@ -380,7 +420,16 @@ const AgentDashboard = () => {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Trust Score Details */}
+            <div className="md:col-span-2">
+              <AgentTrustBadge showDetails={true} />
+            </div>
           </div>
+        </TabsContent>
+
+        <TabsContent value="property-status" className="space-y-4">
+          <AgentPropertyStatusManager />
         </TabsContent>
       </Tabs>
     </div>

@@ -5,6 +5,8 @@ import { Heart, MapPin, Bed, Bath, Square, Eye } from 'lucide-react';
 import { Property } from '@/hooks/useProperties';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useNavigate } from 'react-router-dom';
+import { PropertyStatusBadge } from './PropertyStatusBadge';
+import { ReportPropertyModal } from './ReportPropertyModal';
 
 interface PropertyCardProps {
   property: Property;
@@ -79,18 +81,43 @@ export const PropertyCard = ({ property }: PropertyCardProps) => {
             </Badge>
           )}
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="absolute top-3 right-3 bg-white/80 hover:bg-white"
-          onClick={handleFavoriteClick}
-        >
-          <Heart
-            className={`h-4 w-4 ${
-              isFavorite(property.id) ? 'fill-red-500 text-red-500' : 'text-gray-600'
-            }`}
+        <div className="absolute top-3 right-3 flex gap-2">
+          <ReportPropertyModal 
+            propertyId={property.id}
+            propertyTitle={property.title}
+            trigger={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="bg-white/80 hover:bg-white text-orange-600 text-xs px-2 py-1"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Report
+              </Button>
+            }
           />
-        </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="bg-white/80 hover:bg-white"
+            onClick={handleFavoriteClick}
+          >
+            <Heart
+              className={`h-4 w-4 ${
+                isFavorite(property.id) ? 'fill-red-500 text-red-500' : 'text-gray-600'
+              }`}
+            />
+          </Button>
+        </div>
+        {/* Property Status Badge */}
+        {(property as any).property_status && (property as any).property_status !== 'available' && (
+          <div className="absolute bottom-3 left-3">
+            <PropertyStatusBadge 
+              status={(property as any).property_status} 
+              size="sm"
+            />
+          </div>
+        )}
       </div>
       
       <CardContent className="p-4">
@@ -136,13 +163,33 @@ export const PropertyCard = ({ property }: PropertyCardProps) => {
       </CardContent>
 
       <CardFooter className="p-4 pt-0">
-        <Button className="w-full" onClick={(e) => {
-          e.stopPropagation();
-          handleViewDetails();
-        }}>
-          <Eye className="h-4 w-4 mr-2" />
-          View Details
-        </Button>
+        <div className="w-full space-y-2">
+          {/* Show status warning if property is unavailable */}
+          {(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status) && (
+            <div className="text-center p-2 bg-muted rounded-md">
+              <p className="text-sm text-muted-foreground">
+                This property is currently {(property as any).property_status === 'flagged' ? 'under review' : (property as any).property_status}
+              </p>
+            </div>
+          )}
+          
+          <Button 
+            className="w-full" 
+            onClick={(e) => {
+              e.stopPropagation();
+              handleViewDetails();
+            }}
+            disabled={(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status)}
+          >
+            <Eye className="h-4 w-4 mr-2" />
+            {(property as any).property_status && ['rented', 'sold'].includes((property as any).property_status) 
+              ? 'View Details (Unavailable)' 
+              : (property as any).property_status === 'flagged'
+              ? 'Under Review'
+              : 'View Details'
+            }
+          </Button>
+        </div>
       </CardFooter>
     </Card>
   );

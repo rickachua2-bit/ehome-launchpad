@@ -6,8 +6,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { Bell, Check, Trash2, MessageCircle, Calendar, DollarSign, AlertCircle, Settings } from "lucide-react";
+import { Bell, Check, Trash2, MessageCircle, Calendar, DollarSign, AlertCircle, Settings, Flag } from "lucide-react";
 import { format, parseISO } from "date-fns";
+import { AgentStatusReminders } from "@/components/AgentStatusReminders";
 
 interface Notification {
   id: string;
@@ -22,10 +23,13 @@ interface Notification {
 }
 
 const Notifications = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { toast } = useToast();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(false);
+
+  // Check if user is an agent
+  const isAgent = profile?.role === 'agent' || profile?.role === 'admin';
 
   const fetchNotifications = async () => {
     if (!user) return;
@@ -257,7 +261,7 @@ const Notifications = () => {
       </div>
 
       <Tabs defaultValue="unread" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className={`grid w-full ${isAgent ? 'grid-cols-3' : 'grid-cols-2'}`}>
           <TabsTrigger value="unread" className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4" />
             Unread ({unreadNotifications.length})
@@ -266,6 +270,12 @@ const Notifications = () => {
             <Bell className="h-4 w-4" />
             All ({notifications.length})
           </TabsTrigger>
+          {isAgent && (
+            <TabsTrigger value="property-reminders" className="flex items-center gap-2">
+              <Flag className="h-4 w-4" />
+              Property Status
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="unread">
@@ -307,6 +317,13 @@ const Notifications = () => {
             </div>
           )}
         </TabsContent>
+
+        {/* Agent Property Status Reminders Tab */}
+        {isAgent && (
+          <TabsContent value="property-reminders">
+            <AgentStatusReminders />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );
