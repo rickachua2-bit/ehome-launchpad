@@ -116,6 +116,99 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_status_reminders: {
+        Row: {
+          agent_id: string
+          completed_at: string | null
+          created_at: string
+          due_date: string
+          escalation_count: number | null
+          id: string
+          inspection_booking_id: string | null
+          property_id: string
+          reminder_type: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          completed_at?: string | null
+          created_at?: string
+          due_date: string
+          escalation_count?: number | null
+          id?: string
+          inspection_booking_id?: string | null
+          property_id: string
+          reminder_type: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          completed_at?: string | null
+          created_at?: string
+          due_date?: string
+          escalation_count?: number | null
+          id?: string
+          inspection_booking_id?: string | null
+          property_id?: string
+          reminder_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      agent_trust_ratings: {
+        Row: {
+          agent_id: string
+          badge_earned_at: string | null
+          badge_level: string | null
+          created_at: string
+          id: string
+          last_calculated_at: string | null
+          late_updates: number | null
+          missed_updates: number | null
+          timely_updates: number | null
+          total_properties: number | null
+          trust_score: number | null
+          updated_at: string
+          user_reports_resolved: number | null
+          user_reports_valid: number | null
+        }
+        Insert: {
+          agent_id: string
+          badge_earned_at?: string | null
+          badge_level?: string | null
+          created_at?: string
+          id?: string
+          last_calculated_at?: string | null
+          late_updates?: number | null
+          missed_updates?: number | null
+          timely_updates?: number | null
+          total_properties?: number | null
+          trust_score?: number | null
+          updated_at?: string
+          user_reports_resolved?: number | null
+          user_reports_valid?: number | null
+        }
+        Update: {
+          agent_id?: string
+          badge_earned_at?: string | null
+          badge_level?: string | null
+          created_at?: string
+          id?: string
+          last_calculated_at?: string | null
+          late_updates?: number | null
+          missed_updates?: number | null
+          timely_updates?: number | null
+          total_properties?: number | null
+          trust_score?: number | null
+          updated_at?: string
+          user_reports_resolved?: number | null
+          user_reports_valid?: number | null
+        }
+        Relationships: []
+      }
       agents: {
         Row: {
           bio: string | null
@@ -2041,13 +2134,18 @@ export type Database = {
           id: string
           images: string[] | null
           is_verified: boolean | null
+          last_inspection_date: string | null
           last_verified_at: string | null
           latitude: number | null
           location: string
           longitude: number | null
+          needs_status_update: boolean | null
           price: number
+          property_status: string
           property_type: string
           size_sqft: number | null
+          status_updated_at: string | null
+          status_updated_by: string | null
           title: string
           updated_at: string
           verification_id: string | null
@@ -2064,13 +2162,18 @@ export type Database = {
           id?: string
           images?: string[] | null
           is_verified?: boolean | null
+          last_inspection_date?: string | null
           last_verified_at?: string | null
           latitude?: number | null
           location: string
           longitude?: number | null
+          needs_status_update?: boolean | null
           price: number
+          property_status?: string
           property_type: string
           size_sqft?: number | null
+          status_updated_at?: string | null
+          status_updated_by?: string | null
           title: string
           updated_at?: string
           verification_id?: string | null
@@ -2087,13 +2190,18 @@ export type Database = {
           id?: string
           images?: string[] | null
           is_verified?: boolean | null
+          last_inspection_date?: string | null
           last_verified_at?: string | null
           latitude?: number | null
           location?: string
           longitude?: number | null
+          needs_status_update?: boolean | null
           price?: number
+          property_status?: string
           property_type?: string
           size_sqft?: number | null
+          status_updated_at?: string | null
+          status_updated_by?: string | null
           title?: string
           updated_at?: string
           verification_id?: string | null
@@ -2108,6 +2216,87 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      property_status_logs: {
+        Row: {
+          created_at: string
+          id: string
+          metadata: Json | null
+          new_status: string
+          previous_status: string
+          property_id: string
+          reason: string | null
+          update_source: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          new_status: string
+          previous_status: string
+          property_id: string
+          reason?: string | null
+          update_source: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          new_status?: string
+          previous_status?: string
+          property_id?: string
+          reason?: string | null
+          update_source?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      property_status_reports: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          evidence_urls: string[] | null
+          id: string
+          property_id: string
+          report_reason: string | null
+          report_type: string
+          reported_by: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          evidence_urls?: string[] | null
+          id?: string
+          property_id: string
+          report_reason?: string | null
+          report_type: string
+          reported_by: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          evidence_urls?: string[] | null
+          id?: string
+          property_id?: string
+          report_reason?: string | null
+          report_type?: string
+          reported_by?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       property_verifications: {
         Row: {
@@ -3742,6 +3931,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      calculate_agent_trust_score: {
+        Args: { target_agent_id: string }
+        Returns: number
+      }
       calculate_auto_release_time: {
         Args: { scheduled_date: string; scheduled_time: string }
         Returns: string
@@ -3778,6 +3971,20 @@ export type Database = {
           slot_end: string
           slot_start: string
         }[]
+      }
+      update_agent_trust_badge: {
+        Args: { target_agent_id: string }
+        Returns: string
+      }
+      update_property_status_with_log: {
+        Args: {
+          new_status: string
+          reason?: string
+          target_property_id: string
+          update_source?: string
+          updated_by_user?: string
+        }
+        Returns: boolean
       }
     }
     Enums: {
