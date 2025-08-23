@@ -32,8 +32,8 @@ import Footer from '@/components/Footer';
 
 const Services = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [location, setLocation] = useState('');
+  const [searchQuery, setSearchQuery] = useState('all');
+  const [location, setLocation] = useState('all');
 
   const serviceCategories = [
     {
