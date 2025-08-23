@@ -77,6 +77,11 @@ const sidebarMenuItems = [
     expandable: true,
     items: [
       { title: "All Properties", icon: Building2, url: "/dashboard/admin/properties", badge: null },
+      { title: "Rent Properties", icon: Home, url: "/dashboard/admin/properties/rent", badge: null },
+      { title: "Sale Properties", icon: Building2, url: "/dashboard/admin/properties/sale", badge: null },
+      { title: "Rent-to-Own", icon: UserPlus, url: "/dashboard/admin/properties/rent-to-own", badge: null },
+      { title: "Pay-to-Own", icon: CreditCard, url: "/dashboard/admin/properties/pay-to-own", badge: null },
+      { title: "Service Apartments", icon: Package, url: "/dashboard/admin/properties/service-apartments", badge: null },
       { title: "Pending Approvals", icon: CheckCircle2, url: "/dashboard/admin/property-approvals", badge: 5 },
       { title: "Status Management", icon: Activity, url: "/dashboard/admin/property-status", badge: null },
       { title: "Flagged Properties", icon: Flag, url: "/dashboard/admin/property-reports", badge: 3 }
@@ -90,8 +95,8 @@ const sidebarMenuItems = [
       { title: "Escrow Management", icon: Shield, url: "/dashboard/admin/escrow", badge: null },
       { title: "Wallets & Transactions", icon: Wallet, url: "/dashboard/admin/wallets", badge: null },
       { title: "Commissions & Fees", icon: Receipt, url: "/dashboard/admin/commission", badge: null },
-      { title: "Refund Management", icon: RefreshCw, url: "/dashboard/admin/refunds", badge: 2 },
-      { title: "Revenue Reports", icon: TrendingUp, url: "/dashboard/admin/reports", badge: null }
+      { title: "Refund Requests", icon: RefreshCw, url: "/dashboard/admin/refunds", badge: 2 },
+      { title: "Finance Reports", icon: TrendingUp, url: "/dashboard/admin/reports", badge: null }
     ]
   },
   {
@@ -99,9 +104,10 @@ const sidebarMenuItems = [
     icon: Calendar,
     expandable: true,
     items: [
-      { title: "Manage Subscriptions", icon: Calendar, url: "/dashboard/admin/subscriptions", badge: null },
+      { title: "Agent/Developer Subscriptions", icon: UserCheck, url: "/dashboard/admin/subscriptions", badge: null },
       { title: "Pricing Plans", icon: Receipt, url: "/dashboard/admin/pricing-plans", badge: null },
-      { title: "Active/Expired Plans", icon: Activity, url: "/dashboard/admin/subscription-status", badge: null }
+      { title: "Active Subscriptions", icon: CheckCircle2, url: "/dashboard/admin/subscription-active", badge: null },
+      { title: "Expired Subscriptions", icon: Activity, url: "/dashboard/admin/subscription-expired", badge: null }
     ]
   },
   {
@@ -110,28 +116,29 @@ const sidebarMenuItems = [
     expandable: true,
     items: [
       { title: "User Complaints", icon: AlertTriangle, url: "/dashboard/admin/complaints", badge: 8 },
-      { title: "Dispute Resolution", icon: AlertTriangle, url: "/dashboard/admin/disputes", badge: 12 },
+      { title: "Dispute Resolution Center", icon: AlertTriangle, url: "/dashboard/admin/disputes", badge: 12 },
       { title: "Escalated Cases", icon: Flag, url: "/dashboard/admin/escalated", badge: 3 },
-      { title: "Support Admin", icon: UserCheck, url: "/dashboard/admin/support", badge: null }
+      { title: "Support Admin Monitor", icon: UserCheck, url: "/dashboard/admin/support", badge: null }
     ]
   },
   {
-    title: "Service Ecosystem",
+    title: "Services & Integrations",
     icon: Package,
     expandable: true,
     items: [
-      { title: "Utilities", icon: Zap, url: "/dashboard/admin/utilities", badge: null },
+      { title: "Utilities (Bill Payments)", icon: Zap, url: "/dashboard/admin/utilities", badge: null },
       { title: "Insurance & Security", icon: ShieldCheck, url: "/dashboard/admin/insurance", badge: null },
-      { title: "Home Services", icon: Package, url: "/dashboard/admin/services", badge: null },
-      { title: "Logistics Providers", icon: Truck, url: "/dashboard/admin/logistics-providers", badge: null }
+      { title: "Home Services & Furnishing", icon: Package, url: "/dashboard/admin/services", badge: null },
+      { title: "Logistics Providers", icon: Truck, url: "/dashboard/admin/logistics-providers", badge: null },
+      { title: "API Integrations", icon: Settings, url: "/dashboard/admin/integrations", badge: null }
     ]
   },
   {
-    title: "Loyalty & Rewards",
+    title: "Loyalty, Rewards & Affiliates",
     icon: Award,
     expandable: true,
     items: [
-      { title: "Loyalty Points", icon: Award, url: "/dashboard/admin/loyalty", badge: null },
+      { title: "Loyalty Points System", icon: Award, url: "/dashboard/admin/loyalty", badge: null },
       { title: "Cashback Rules", icon: Gift, url: "/dashboard/admin/cashback", badge: null },
       { title: "Referral Program", icon: Users, url: "/dashboard/admin/referrals", badge: null },
       { title: "Affiliate Program", icon: Target, url: "/dashboard/admin/affiliates", badge: null }
@@ -142,11 +149,11 @@ const sidebarMenuItems = [
     icon: FileText,
     expandable: true,
     items: [
-      { title: "User Growth", icon: TrendingUp, url: "/dashboard/admin/analytics/users", badge: null },
-      { title: "Agent Performance", icon: UserCheck, url: "/dashboard/admin/analytics/agents", badge: null },
-      { title: "Revenue Analytics", icon: BarChart3, url: "/dashboard/admin/analytics/revenue", badge: null },
-      { title: "Disputes Analytics", icon: AlertTriangle, url: "/dashboard/admin/analytics/disputes", badge: null },
-      { title: "Demand Heatmap", icon: MapPin, url: "/dashboard/admin/analytics/heatmap", badge: null }
+      { title: "Revenue Reports", icon: TrendingUp, url: "/dashboard/admin/analytics/revenue", badge: null },
+      { title: "User Growth Trends", icon: Users, url: "/dashboard/admin/analytics/users", badge: null },
+      { title: "Agent/Developer Performance", icon: UserCheck, url: "/dashboard/admin/analytics/agents", badge: null },
+      { title: "Disputes & Defaults Analytics", icon: AlertTriangle, url: "/dashboard/admin/analytics/disputes", badge: null },
+      { title: "Demand vs Supply Heatmaps", icon: MapPin, url: "/dashboard/admin/analytics/heatmap", badge: null }
     ]
   },
   {
@@ -154,11 +161,10 @@ const sidebarMenuItems = [
     icon: Settings,
     expandable: true,
     items: [
-      { title: "General Settings", icon: Cog, url: "/dashboard/admin/settings/general", badge: null },
-      { title: "Commission Rules", icon: Receipt, url: "/dashboard/admin/settings/commission", badge: null },
-      { title: "API Integrations", icon: Settings, url: "/dashboard/admin/settings/api", badge: null },
-      { title: "Security Settings", icon: Shield, url: "/dashboard/admin/settings/security", badge: null },
-      { title: "Notifications", icon: Bell, url: "/dashboard/admin/settings/notifications", badge: null }
+      { title: "Branding (Logo & Colors)", icon: Cog, url: "/dashboard/admin/settings/branding", badge: null },
+      { title: "Security (2FA & Passwords)", icon: Shield, url: "/dashboard/admin/settings/security", badge: null },
+      { title: "Commission & Penalty Rules", icon: Receipt, url: "/dashboard/admin/settings/commission", badge: null },
+      { title: "Notifications (Email/SMS/Push)", icon: Bell, url: "/dashboard/admin/settings/notifications", badge: null }
     ]
   },
   {
@@ -167,8 +173,8 @@ const sidebarMenuItems = [
     expandable: true,
     items: [
       { title: "Admin Audit Trail", icon: FileSearch, url: "/dashboard/admin/audit", badge: null },
-      { title: "System Logs", icon: Activity, url: "/dashboard/admin/logs", badge: null },
-      { title: "Compliance Reports", icon: FileText, url: "/dashboard/admin/compliance", badge: null }
+      { title: "Activity Logs", icon: Activity, url: "/dashboard/admin/logs", badge: null },
+      { title: "Exportable Compliance Logs", icon: FileText, url: "/dashboard/admin/compliance", badge: null }
     ]
   }
 ];
@@ -232,33 +238,35 @@ export function AppSidebar() {
 
       <Sidebar
         className={`
-          ${isCollapsed ? "w-16" : "w-72"} 
+          ${isCollapsed ? "w-16" : "w-80"} 
           ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
           fixed lg:relative z-50 transition-all duration-300 ease-in-out
-          bg-gradient-to-b from-emerald-900 via-emerald-800 to-emerald-900
-          border-r border-emerald-700
+          bg-gradient-to-b from-emerald-900 via-emerald-800 to-emerald-700
+          border-r border-emerald-600/30 shadow-2xl
         `}
         collapsible="icon"
       >
-        {/* Header */}
-        <div className="p-4 border-b border-emerald-700">
+        {/* Enhanced Header */}
+        <div className="p-4 border-b border-emerald-600/30 bg-gradient-to-r from-emerald-800/50 to-emerald-700/50 backdrop-blur">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 backdrop-blur">
-              <Home className="h-6 w-6 text-white" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-white/20 to-white/10 backdrop-blur border border-white/20 shadow-lg">
+              <Home className="h-7 w-7 text-white" />
             </div>
             {!isCollapsed && (
               <div>
-                <h1 className="text-lg font-bold text-white">eHomes</h1>
-                <p className="text-xs text-emerald-200">Super Admin</p>
+                <h1 className="text-xl font-bold text-white tracking-tight">eHomes</h1>
+                <p className="text-sm text-emerald-100 font-medium">Super Admin Portal</p>
               </div>
             )}
           </div>
           {!isCollapsed && getTotalBadgeCount() > 0 && (
-            <div className="mt-3 flex items-center gap-2">
-              <Bell className="h-4 w-4 text-emerald-200" />
-              <span className="text-sm text-emerald-200">
-                {getTotalBadgeCount()} pending items
-              </span>
+            <div className="mt-4 p-3 bg-white/10 rounded-lg border border-white/10 backdrop-blur">
+              <div className="flex items-center gap-2">
+                <Bell className="h-4 w-4 text-emerald-100" />
+                <span className="text-sm text-emerald-100 font-medium">
+                  {getTotalBadgeCount()} items need attention
+                </span>
+              </div>
             </div>
           )}
         </div>
@@ -274,47 +282,50 @@ export function AppSidebar() {
                         <SidebarMenuButton
                           onClick={() => toggleExpanded(item.title)}
                           className={`
-                            group w-full justify-between hover:bg-white/10 text-white
-                            ${hasActiveChild(item.items || []) ? 'bg-white/15 text-white' : ''}
+                            group w-full justify-between hover:bg-white/15 text-white transition-all duration-200
+                            ${hasActiveChild(item.items || []) ? 'bg-white/20 text-white shadow-lg' : ''}
+                            rounded-lg border border-white/10 hover:border-white/20 mb-1
                           `}
                         >
                           <div className="flex items-center gap-3">
-                            <item.icon className="h-5 w-5" />
+                            <div className={`p-1.5 rounded-lg ${hasActiveChild(item.items || []) ? 'bg-white/20' : 'bg-white/10'}`}>
+                              <item.icon className="h-4 w-4" />
+                            </div>
                             {!isCollapsed && <span className="text-sm font-medium">{item.title}</span>}
                           </div>
                           {!isCollapsed && (
                             <div className="flex items-center gap-2">
                               {item.badge && (
-                                <Badge variant="secondary" className="bg-red-500 text-white text-xs px-1.5 py-0.5">
+                                <Badge variant="secondary" className="bg-red-500/90 hover:bg-red-500 text-white text-xs px-2 py-0.5 shadow-sm">
                                   {item.badge}
                                 </Badge>
                               )}
-                              {isExpanded(item.title) ? (
-                                <ChevronDown className="h-4 w-4" />
-                              ) : (
-                                <ChevronRight className="h-4 w-4" />
-                              )}
+                              <div className={`p-1 rounded transition-transform duration-200 ${isExpanded(item.title) ? 'rotate-180' : ''}`}>
+                                <ChevronDown className="h-3 w-3" />
+                              </div>
                             </div>
                           )}
                         </SidebarMenuButton>
                         
                         {isExpanded(item.title) && !isCollapsed && (
-                          <div className="ml-8 mt-1 space-y-1">
+                          <div className="ml-6 mt-2 space-y-1 border-l border-white/10 pl-4">
                             {item.items?.map((subItem) => (
                               <SidebarMenuButton key={subItem.title} asChild>
                                 <NavLink
                                   to={subItem.url}
                                   className={({ isActive }) =>
-                                    `flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-white/10 ${
-                                      isActive ? 'bg-white/20 text-white font-medium' : 'text-emerald-200'
+                                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 hover:bg-white/15 hover:translate-x-1 ${
+                                      isActive ? 'bg-white/25 text-white font-medium shadow-lg border border-white/20' : 'text-emerald-100 hover:text-white'
                                     }`
                                   }
                                   onClick={() => setMobileOpen(false)}
                                 >
-                                  <subItem.icon className="h-4 w-4" />
-                                  <span>{subItem.title}</span>
+                                  <div className={`p-1 rounded ${isActive ? 'bg-white/20' : 'bg-white/10'}`}>
+                                    <subItem.icon className="h-3.5 w-3.5" />
+                                  </div>
+                                  <span className="text-xs font-medium">{subItem.title}</span>
                                   {subItem.badge && (
-                                    <Badge variant="secondary" className="bg-red-500 text-white text-xs px-1.5 py-0.5 ml-auto">
+                                    <Badge variant="secondary" className="bg-red-500/90 hover:bg-red-500 text-white text-xs px-1.5 py-0.5 ml-auto shadow-sm">
                                       {subItem.badge}
                                     </Badge>
                                   )}
@@ -329,18 +340,20 @@ export function AppSidebar() {
                         <NavLink
                           to={item.url}
                           className={({ isActive }) =>
-                            `flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-white/10 ${
-                              isActive ? 'bg-white/20 text-white font-medium' : 'text-emerald-200'
+                            `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 hover:bg-white/15 mb-1 border border-white/10 hover:border-white/20 ${
+                              isActive ? 'bg-white/25 text-white font-medium shadow-lg border-white/30' : 'text-emerald-100 hover:text-white'
                             }`
                           }
                           onClick={() => setMobileOpen(false)}
                         >
-                          <item.icon className="h-5 w-5" />
+                          <div className={`p-1.5 rounded-lg ${isActive ? 'bg-white/20' : 'bg-white/10'}`}>
+                            <item.icon className="h-4 w-4" />
+                          </div>
                           {!isCollapsed && (
                             <>
                               <span className="font-medium">{item.title}</span>
                               {item.badge && (
-                                <Badge variant="secondary" className="bg-red-500 text-white text-xs px-1.5 py-0.5 ml-auto">
+                                <Badge variant="secondary" className="bg-red-500/90 hover:bg-red-500 text-white text-xs px-2 py-0.5 ml-auto shadow-sm">
                                   {item.badge}
                                 </Badge>
                               )}
@@ -356,9 +369,9 @@ export function AppSidebar() {
           </SidebarGroup>
         </SidebarContent>
 
-        {/* Collapse toggle */}
-        <div className="p-4 border-t border-emerald-700">
-          <SidebarTrigger className="w-full justify-center bg-white/10 hover:bg-white/20 text-white border-emerald-600" />
+        {/* Enhanced Collapse Toggle */}
+        <div className="p-4 border-t border-emerald-600/30 bg-gradient-to-r from-emerald-800/50 to-emerald-700/50">
+          <SidebarTrigger className="w-full justify-center bg-white/15 hover:bg-white/25 text-white border border-white/20 hover:border-white/30 rounded-lg py-2.5 transition-all duration-200 shadow-lg hover:shadow-xl" />
         </div>
       </Sidebar>
     </>
