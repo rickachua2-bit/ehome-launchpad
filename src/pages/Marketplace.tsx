@@ -162,13 +162,13 @@ const Marketplace = () => {
                 <div>
                   <label className="block text-sm font-semibold text-foreground mb-3">Location</label>
                   <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5" />
+                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 z-10" />
                     <Input
                       type="text"
                       placeholder="Lagos, Abuja, Port Harcourt..."
                       value={searchLocation}
                       onChange={(e) => setSearchLocation(e.target.value)}
-                      className="pl-10 h-12 border-2 border-muted hover:border-primary/50 focus:border-primary bg-white shadow-soft transition-all duration-300"
+                      className="pl-10 h-12 border-2 border-primary/30 hover:border-primary/60 focus:border-primary bg-white text-foreground placeholder:text-muted-foreground shadow-medium hover:shadow-large focus:shadow-primary transition-all duration-300 font-medium"
                     />
                   </div>
                 </div>
@@ -176,7 +176,7 @@ const Marketplace = () => {
                 <div>
                   <label className="block text-sm font-semibold text-foreground mb-3">Price Range (₦)</label>
                   <Select value={priceRange} onValueChange={setPriceRange}>
-                    <SelectTrigger className="h-12 border-2 border-muted hover:border-primary/50 focus:border-primary bg-white shadow-soft transition-all duration-300">
+                    <SelectTrigger className="h-12 border-2 border-primary/30 hover:border-primary/60 focus:border-primary bg-white text-foreground shadow-medium hover:shadow-large focus:shadow-primary transition-all duration-300 font-medium">
                       <SelectValue placeholder="Any Price" />
                     </SelectTrigger>
                     <SelectContent>
@@ -192,7 +192,7 @@ const Marketplace = () => {
                 <div>
                   <label className="block text-sm font-semibold text-foreground mb-3">Property Type</label>
                   <Select value={propertyType} onValueChange={setPropertyType}>
-                    <SelectTrigger className="h-12 border-2 border-muted hover:border-primary/50 focus:border-primary bg-white shadow-soft transition-all duration-300">
+                    <SelectTrigger className="h-12 border-2 border-primary/30 hover:border-primary/60 focus:border-primary bg-white text-foreground shadow-medium hover:shadow-large focus:shadow-primary transition-all duration-300 font-medium">
                       <SelectValue placeholder="Any Type" />
                     </SelectTrigger>
                     <SelectContent>
