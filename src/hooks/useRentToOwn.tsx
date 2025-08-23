@@ -17,6 +17,11 @@ export interface RentToOwnContract {
   contract_duration_months: number;
   next_payment_due: string;
   status: 'active' | 'completed' | 'defaulted';
+  payment_mode?: string;
+  auto_debit_enabled?: boolean;
+  paystack_authorization_code?: string;
+  last_auto_debit_attempt?: string;
+  auto_debit_failures?: number;
   created_at: string;
   updated_at: string;
   properties?: {
@@ -60,7 +65,11 @@ export const useRentToOwn = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setContracts(data as RentToOwnContract[] || []);
+      setContracts(data ? data.map(contract => ({
+        ...contract,
+        payment_mode: contract.payment_mode || 'manual',
+        auto_debit_enabled: contract.auto_debit_enabled || false,
+      })) : []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -108,6 +117,8 @@ export const useRentToOwn = () => {
           contract_duration_months: durationMonths,
           next_payment_due: nextPaymentDate.toISOString().split('T')[0],
           status: 'active',
+          payment_mode: 'manual',
+          auto_debit_enabled: false,
         });
 
       if (error) throw error;

@@ -452,6 +452,42 @@ export type Database = {
         }
         Relationships: []
       }
+      auto_debit_settings: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean | null
+          max_retry_attempts: number | null
+          notification_preferences: Json | null
+          paystack_authorization_code: string | null
+          preferred_method: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          max_retry_attempts?: number | null
+          notification_preferences?: Json | null
+          paystack_authorization_code?: string | null
+          preferred_method?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          max_retry_attempts?: number | null
+          notification_preferences?: Json | null
+          paystack_authorization_code?: string | null
+          preferred_method?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       booking_tracking_events: {
         Row: {
           booking_id: string
@@ -635,6 +671,8 @@ export type Database = {
       contract_payments: {
         Row: {
           amount: number
+          auto_debit_attempt_count: number | null
+          auto_debit_failure_reason: string | null
           contract_id: string
           contract_type: string
           created_at: string
@@ -644,6 +682,7 @@ export type Database = {
           escrow_transaction_id: string | null
           id: string
           interest_portion: number | null
+          is_auto_debit: boolean | null
           late_fee: number | null
           payment_date: string
           payment_method: string
@@ -658,6 +697,8 @@ export type Database = {
         }
         Insert: {
           amount: number
+          auto_debit_attempt_count?: number | null
+          auto_debit_failure_reason?: string | null
           contract_id: string
           contract_type: string
           created_at?: string
@@ -667,6 +708,7 @@ export type Database = {
           escrow_transaction_id?: string | null
           id?: string
           interest_portion?: number | null
+          is_auto_debit?: boolean | null
           late_fee?: number | null
           payment_date: string
           payment_method: string
@@ -681,6 +723,8 @@ export type Database = {
         }
         Update: {
           amount?: number
+          auto_debit_attempt_count?: number | null
+          auto_debit_failure_reason?: string | null
           contract_id?: string
           contract_type?: string
           created_at?: string
@@ -690,6 +734,7 @@ export type Database = {
           escrow_transaction_id?: string | null
           id?: string
           interest_portion?: number | null
+          is_auto_debit?: boolean | null
           late_fee?: number | null
           payment_date?: string
           payment_method?: string
@@ -2261,6 +2306,8 @@ export type Database = {
       }
       pay_to_own_contracts: {
         Row: {
+          auto_debit_enabled: boolean | null
+          auto_debit_failures: number | null
           completed_at: string | null
           contract_duration_months: number
           contract_reference: string
@@ -2280,10 +2327,13 @@ export type Database = {
           interest_free_period_months: number | null
           interest_rate: number | null
           interest_type: string | null
+          last_auto_debit_attempt: string | null
           late_payment_penalty_rate: number | null
           missed_payments: number | null
           next_payment_due: string
           ownership_transfer_conditions: Json | null
+          payment_mode: string | null
+          paystack_authorization_code: string | null
           property_id: string
           property_value: number
           refund_policy: Json | null
@@ -2297,6 +2347,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          auto_debit_enabled?: boolean | null
+          auto_debit_failures?: number | null
           completed_at?: string | null
           contract_duration_months: number
           contract_reference?: string
@@ -2316,10 +2368,13 @@ export type Database = {
           interest_free_period_months?: number | null
           interest_rate?: number | null
           interest_type?: string | null
+          last_auto_debit_attempt?: string | null
           late_payment_penalty_rate?: number | null
           missed_payments?: number | null
           next_payment_due: string
           ownership_transfer_conditions?: Json | null
+          payment_mode?: string | null
+          paystack_authorization_code?: string | null
           property_id: string
           property_value: number
           refund_policy?: Json | null
@@ -2333,6 +2388,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          auto_debit_enabled?: boolean | null
+          auto_debit_failures?: number | null
           completed_at?: string | null
           contract_duration_months?: number
           contract_reference?: string
@@ -2352,10 +2409,13 @@ export type Database = {
           interest_free_period_months?: number | null
           interest_rate?: number | null
           interest_type?: string | null
+          last_auto_debit_attempt?: string | null
           late_payment_penalty_rate?: number | null
           missed_payments?: number | null
           next_payment_due?: string
           ownership_transfer_conditions?: Json | null
+          payment_mode?: string | null
+          paystack_authorization_code?: string | null
           property_id?: string
           property_value?: number
           refund_policy?: Json | null
@@ -2425,6 +2485,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      payment_notifications: {
+        Row: {
+          contract_id: string | null
+          contract_type: string | null
+          created_at: string
+          id: string
+          is_read: boolean | null
+          message: string
+          metadata: Json | null
+          notification_type: string
+          scheduled_for: string | null
+          sent_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          contract_id?: string | null
+          contract_type?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message: string
+          metadata?: Json | null
+          notification_type: string
+          scheduled_for?: string | null
+          sent_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          contract_id?: string | null
+          contract_type?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          metadata?: Json | null
+          notification_type?: string
+          scheduled_for?: string | null
+          sent_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       payment_reminders: {
         Row: {
@@ -3099,6 +3204,8 @@ export type Database = {
       }
       rent_to_own_contracts: {
         Row: {
+          auto_debit_enabled: boolean | null
+          auto_debit_failures: number | null
           completed_at: string | null
           contract_duration_months: number
           contract_reference: string
@@ -3113,12 +3220,15 @@ export type Database = {
           equity_portion: number
           id: string
           interest_rate: number | null
+          last_auto_debit_attempt: string | null
           late_payment_penalty_rate: number | null
           missed_payments: number | null
           monthly_rent: number
           move_in_date: string | null
           next_payment_due: string
+          payment_mode: string | null
           payments_made: number | null
+          paystack_authorization_code: string | null
           property_id: string
           property_value: number
           refund_policy: Json | null
@@ -3131,6 +3241,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          auto_debit_enabled?: boolean | null
+          auto_debit_failures?: number | null
           completed_at?: string | null
           contract_duration_months: number
           contract_reference?: string
@@ -3145,12 +3257,15 @@ export type Database = {
           equity_portion: number
           id?: string
           interest_rate?: number | null
+          last_auto_debit_attempt?: string | null
           late_payment_penalty_rate?: number | null
           missed_payments?: number | null
           monthly_rent: number
           move_in_date?: string | null
           next_payment_due: string
+          payment_mode?: string | null
           payments_made?: number | null
+          paystack_authorization_code?: string | null
           property_id: string
           property_value: number
           refund_policy?: Json | null
@@ -3163,6 +3278,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          auto_debit_enabled?: boolean | null
+          auto_debit_failures?: number | null
           completed_at?: string | null
           contract_duration_months?: number
           contract_reference?: string
@@ -3177,12 +3294,15 @@ export type Database = {
           equity_portion?: number
           id?: string
           interest_rate?: number | null
+          last_auto_debit_attempt?: string | null
           late_payment_penalty_rate?: number | null
           missed_payments?: number | null
           monthly_rent?: number
           move_in_date?: string | null
           next_payment_due?: string
+          payment_mode?: string | null
           payments_made?: number | null
+          paystack_authorization_code?: string | null
           property_id?: string
           property_value?: number
           refund_policy?: Json | null
@@ -4807,6 +4927,19 @@ export type Database = {
           is_available: boolean
           slot_end: string
           slot_start: string
+        }[]
+      }
+      get_due_payments_for_auto_debit: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount: number
+          auto_debit_enabled: boolean
+          contract_id: string
+          contract_type: string
+          due_date: string
+          payment_mode: string
+          paystack_authorization_code: string
+          user_id: string
         }[]
       }
       notify_admin_alert: {
