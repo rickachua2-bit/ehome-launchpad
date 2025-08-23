@@ -772,6 +772,99 @@ export type Database = {
           },
         ]
       }
+      developer_monthly_statements: {
+        Row: {
+          active_pay_to_own_contracts: number
+          active_rent_to_own_contracts: number
+          badge_maintained: boolean | null
+          contracts_over_50_percent: number
+          created_at: string
+          csv_statement_url: string | null
+          developer_id: string
+          email_sent: boolean | null
+          email_sent_at: string | null
+          generation_status: string
+          id: string
+          net_earnings: number
+          open_disputes: number
+          pdf_statement_url: string | null
+          platform_commission_paid: number
+          properties_flagged_unavailable: number
+          properties_rented_this_month: number
+          properties_sold_this_month: number
+          statement_month: number
+          statement_year: number
+          total_earnings: number
+          total_escrow_released: number
+          total_property_value_managed: number
+          trust_badge_level: string | null
+          trust_score: number | null
+          updated_at: string
+          users_with_late_payments: number
+          users_with_missed_payments: number
+        }
+        Insert: {
+          active_pay_to_own_contracts?: number
+          active_rent_to_own_contracts?: number
+          badge_maintained?: boolean | null
+          contracts_over_50_percent?: number
+          created_at?: string
+          csv_statement_url?: string | null
+          developer_id: string
+          email_sent?: boolean | null
+          email_sent_at?: string | null
+          generation_status?: string
+          id?: string
+          net_earnings?: number
+          open_disputes?: number
+          pdf_statement_url?: string | null
+          platform_commission_paid?: number
+          properties_flagged_unavailable?: number
+          properties_rented_this_month?: number
+          properties_sold_this_month?: number
+          statement_month: number
+          statement_year: number
+          total_earnings?: number
+          total_escrow_released?: number
+          total_property_value_managed?: number
+          trust_badge_level?: string | null
+          trust_score?: number | null
+          updated_at?: string
+          users_with_late_payments?: number
+          users_with_missed_payments?: number
+        }
+        Update: {
+          active_pay_to_own_contracts?: number
+          active_rent_to_own_contracts?: number
+          badge_maintained?: boolean | null
+          contracts_over_50_percent?: number
+          created_at?: string
+          csv_statement_url?: string | null
+          developer_id?: string
+          email_sent?: boolean | null
+          email_sent_at?: string | null
+          generation_status?: string
+          id?: string
+          net_earnings?: number
+          open_disputes?: number
+          pdf_statement_url?: string | null
+          platform_commission_paid?: number
+          properties_flagged_unavailable?: number
+          properties_rented_this_month?: number
+          properties_sold_this_month?: number
+          statement_month?: number
+          statement_year?: number
+          total_earnings?: number
+          total_escrow_released?: number
+          total_property_value_managed?: number
+          trust_badge_level?: string | null
+          trust_score?: number | null
+          updated_at?: string
+          users_with_late_payments?: number
+          users_with_missed_payments?: number
+        }
+        Relationships: []
+      }
       escrow_events: {
         Row: {
           actor_id: string | null
@@ -3413,6 +3506,165 @@ export type Database = {
           vendor_id?: string
         }
         Relationships: []
+      }
+      statement_defaults_disputes: {
+        Row: {
+          action_required: string | null
+          amount_overdue: number | null
+          created_at: string
+          days_overdue: number | null
+          dispute_description: string | null
+          id: string
+          issue_type: string
+          property_title: string
+          statement_id: string
+          user_id: string
+          user_name: string
+        }
+        Insert: {
+          action_required?: string | null
+          amount_overdue?: number | null
+          created_at?: string
+          days_overdue?: number | null
+          dispute_description?: string | null
+          id?: string
+          issue_type: string
+          property_title: string
+          statement_id: string
+          user_id: string
+          user_name: string
+        }
+        Update: {
+          action_required?: string | null
+          amount_overdue?: number | null
+          created_at?: string
+          days_overdue?: number | null
+          dispute_description?: string | null
+          id?: string
+          issue_type?: string
+          property_title?: string
+          statement_id?: string
+          user_id?: string
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "statement_defaults_disputes_statement_id_fkey"
+            columns: ["statement_id"]
+            isOneToOne: false
+            referencedRelation: "developer_monthly_statements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      statement_payment_items: {
+        Row: {
+          amount_paid: number
+          buyer_name: string
+          buyer_user_id: string
+          commission_deducted: number
+          contract_id: string
+          contract_type: string
+          created_at: string
+          days_late: number | null
+          id: string
+          net_credited: number
+          payment_date: string
+          payment_status: string
+          property_title: string
+          statement_id: string
+        }
+        Insert: {
+          amount_paid: number
+          buyer_name: string
+          buyer_user_id: string
+          commission_deducted: number
+          contract_id: string
+          contract_type: string
+          created_at?: string
+          days_late?: number | null
+          id?: string
+          net_credited: number
+          payment_date: string
+          payment_status: string
+          property_title: string
+          statement_id: string
+        }
+        Update: {
+          amount_paid?: number
+          buyer_name?: string
+          buyer_user_id?: string
+          commission_deducted?: number
+          contract_id?: string
+          contract_type?: string
+          created_at?: string
+          days_late?: number | null
+          id?: string
+          net_credited?: number
+          payment_date?: string
+          payment_status?: string
+          property_title?: string
+          statement_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "statement_payment_items_statement_id_fkey"
+            columns: ["statement_id"]
+            isOneToOne: false
+            referencedRelation: "developer_monthly_statements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      statement_property_changes: {
+        Row: {
+          change_date: string
+          change_type: string
+          created_at: string
+          id: string
+          new_status: string | null
+          previous_status: string | null
+          property_id: string
+          property_title: string
+          revenue_impact: number | null
+          statement_id: string
+          trust_impact: string | null
+        }
+        Insert: {
+          change_date: string
+          change_type: string
+          created_at?: string
+          id?: string
+          new_status?: string | null
+          previous_status?: string | null
+          property_id: string
+          property_title: string
+          revenue_impact?: number | null
+          statement_id: string
+          trust_impact?: string | null
+        }
+        Update: {
+          change_date?: string
+          change_type?: string
+          created_at?: string
+          id?: string
+          new_status?: string | null
+          previous_status?: string | null
+          property_id?: string
+          property_title?: string
+          revenue_impact?: number | null
+          statement_id?: string
+          trust_impact?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "statement_property_changes_statement_id_fkey"
+            columns: ["statement_id"]
+            isOneToOne: false
+            referencedRelation: "developer_monthly_statements"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subscription_notifications: {
         Row: {
