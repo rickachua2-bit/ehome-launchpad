@@ -49,6 +49,7 @@ import AgentProfile from "./pages/AgentProfile";
 import Profile from "./pages/Profile";
 import Inspections from "./pages/Inspections";
 import Logout from "./pages/Logout";
+import VehicleForm from "./pages/VehicleForm";
 
 import MyFinancing from "./pages/MyFinancing";
 
@@ -91,11 +92,16 @@ const App = () => (
                             <VendorDashboard />
                           </ProtectedRoute>
                         } />
-                        <Route path="/logistics" element={
-                          <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
-                            <LogisticsDashboard />
-                          </ProtectedRoute>
-                        } />
+                         <Route path="/logistics" element={
+                           <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
+                             <LogisticsDashboard />
+                           </ProtectedRoute>
+                         } />
+                         <Route path="/logistics/vehicles/new" element={
+                           <ProtectedRoute allowedRoles={['logistics_provider', 'admin']}>
+                             <VehicleForm />
+                           </ProtectedRoute>
+                         } />
                         <Route path="/admin" element={
                           <ProtectedRoute allowedRoles={['admin']}>
                             <AdminDashboard />
