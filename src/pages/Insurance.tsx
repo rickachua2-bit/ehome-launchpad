@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useState } from 'react';
 import { 
@@ -49,7 +50,7 @@ const Insurance = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedPlan, setSelectedPlan] = useState<InsurancePlan | null>(null);
   const [showPurchaseFlow, setShowPurchaseFlow] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState('all');
   const [selectedProvider, setSelectedProvider] = useState('');
   
   const { user } = useAuth();
@@ -282,14 +283,24 @@ const Insurance = () => {
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-2">Insurance Type</label>
                   <div className="relative">
-                    <Shield className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
-                    <Input
-                      type="text"
-                      placeholder="Home, Auto, Health, Life..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 h-12 border-0 bg-muted"
-                    />
+                    <Shield className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 z-10 pointer-events-none" />
+                    <Select value={searchQuery} onValueChange={setSearchQuery}>
+                      <SelectTrigger className="pl-10 h-12 border-0 bg-muted text-foreground">
+                        <SelectValue placeholder="Select insurance type..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background border border-border shadow-lg z-50">
+                        <SelectItem value="all" className="text-foreground">All Insurance Types</SelectItem>
+                        {insuranceCategories.map((category) => (
+                          <SelectItem key={category.id} value={category.id} className="text-foreground">
+                            <div className="flex items-center gap-2">
+                              <category.icon className={`w-4 h-4 ${category.color}`} />
+                              <span>{category.name}</span>
+                              <span className="text-xs text-muted-foreground ml-auto">({category.providers} providers)</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
                 
