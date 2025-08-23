@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +42,7 @@ import { AdminRevenueManagement } from "@/components/AdminRevenueManagement";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background">
@@ -60,7 +62,11 @@ export default function AdminDashboard() {
             <Badge variant="outline" className="text-success border-success">
               System Online
             </Badge>
-            <Button variant="outline" size="sm">
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => navigate("/dashboard/admin/settings")}
+            >
               <Settings className="h-4 w-4 mr-2" />
               Settings
             </Button>

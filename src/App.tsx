@@ -67,6 +67,7 @@ import AdminDisputes from "./pages/admin/AdminDisputes";
 import AdminSubscriptions from "./pages/admin/AdminSubscriptions";
 import AdminServices from "./pages/admin/AdminServices";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminSettings from "./pages/admin/AdminSettings";
 
 const queryClient = new QueryClient();
 
@@ -286,16 +287,16 @@ const App = () => (
                               <AdminAnalytics />
                             </ProtectedRoute>
                           } />
-                          <Route path="/admin/settings" element={
-                            <ProtectedRoute allowedRoles={['super_admin']}>
-                              <AdminServices />
-                            </ProtectedRoute>
-                          } />
-                          <Route path="/admin/settings/*" element={
-                            <ProtectedRoute allowedRoles={['super_admin']}>
-                              <AdminServices />
-                            </ProtectedRoute>
-                          } />
+                           <Route path="/admin/settings" element={
+                             <ProtectedRoute allowedRoles={['super_admin']}>
+                               <AdminSettings />
+                             </ProtectedRoute>
+                           } />
+                           <Route path="/admin/settings/*" element={
+                             <ProtectedRoute allowedRoles={['super_admin']}>
+                               <AdminSettings />
+                             </ProtectedRoute>
+                           } />
                           <Route path="/admin/audit" element={
                             <ProtectedRoute allowedRoles={['super_admin']}>
                               <AdminAnalytics />
