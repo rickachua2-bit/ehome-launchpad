@@ -26,6 +26,7 @@ import SuperDashboard from "./pages/SuperDashboard";
 import Homepage from "./pages/Homepage";
 import Marketplace from "./pages/Marketplace";
 import MarketplaceListings from "./pages/MarketplaceListings";
+import { AgentPropertyListings } from "./pages/AgentPropertyListings";
 import UserFavorites from "./pages/UserFavorites";
 import Payments from "./pages/Payments";
 import Wallet from "./pages/Wallet";
@@ -146,7 +147,7 @@ const App = () => (
                         } />
                         <Route path="agent/listings" element={
                           <ProtectedRoute allowedRoles={['agent', 'admin']}>
-                            <MarketplaceListings />
+                            <AgentPropertyListings />
                           </ProtectedRoute>
                         } />
                         <Route path="agent/leads" element={

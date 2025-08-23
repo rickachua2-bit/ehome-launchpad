@@ -34,7 +34,8 @@ import {
   BarChart3,
   FileText,
   Clock,
-  LogOut
+  LogOut,
+  Plus
 } from "lucide-react";
 
 // Role-based navigation items
@@ -94,9 +95,15 @@ const getNavigationItems = (role: string | undefined) => {
       return [
         ...commonItems,
         {
-          title: "Property Listings",
+          title: "My Properties",
           url: "/dashboard/agent/listings",
           icon: Building2,
+          badge: null
+        },
+        {
+          title: "➕ Add Property",
+          url: "/dashboard/properties/new",
+          icon: Plus,
           badge: null
         },
         {
