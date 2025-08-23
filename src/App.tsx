@@ -161,6 +161,9 @@ const App = () => (
           
           {/* Public pages */}
           <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/utilities" element={<Utilities />} />
+          <Route path="/insurance" element={<Insurance />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           
