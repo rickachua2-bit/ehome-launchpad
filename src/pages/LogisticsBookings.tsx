@@ -8,7 +8,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useLogisticsBookings } from '@/hooks/useLogisticsBookings';
+import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
 import { 
   Truck, 
   Package, 
@@ -17,7 +24,6 @@ import {
   Phone,
   MessageSquare,
   Eye,
-  Calendar,
   Filter,
   Search,
   ArrowRight,
@@ -27,7 +33,9 @@ import {
   Star,
   MoreHorizontal,
   Download,
-  RefreshCw
+  RefreshCw,
+  CalendarIcon,
+  Loader2
 } from 'lucide-react';
 
 const LogisticsBookings = () => {
@@ -41,7 +49,48 @@ const LogisticsBookings = () => {
     refetchBookings,
     stats 
   } = useLogisticsBookings();
+  
+  const { toast } = useToast();
+  
+  // New booking modal state
+  const [isNewBookingOpen, setIsNewBookingOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [bookingForm, setBookingForm] = useState({
+    serviceType: '',
+    pickupLocation: '',
+    destinationLocation: '',
+    scheduledDate: undefined as Date | undefined,
+    scheduledTime: '',
+    items: '',
+    specialInstructions: '',
+    vehicleType: '',
+    priority: 'standard'
+  });
 
+  const serviceTypes = [
+    'Residential Moving',
+    'Office Relocation',
+    'Same Day Delivery',
+    'Express Shipping',
+    'Commercial Moving',
+    'Storage Solutions',
+    'Packing Services',
+    'Specialized Transport'
+  ];
+  
+  const vehicleTypes = [
+    'Small Van',
+    'Medium Truck',
+    'Large Truck',
+    'Pickup Truck',
+    'Motorcycle',
+    'Container Truck'
+  ];
+  
+  const timeSlots = [
+    '08:00', '09:00', '10:00', '11:00', '12:00',
+    '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'
+  ];
   const bookingStats = [
     { label: 'Total Bookings', value: stats.total.toString(), icon: Package, change: '+12%', color: 'text-primary' },
     { label: 'Active Moves', value: stats.active.toString(), icon: Truck, change: '+8%', color: 'text-warning' },
@@ -49,6 +98,53 @@ const LogisticsBookings = () => {
     { label: 'Avg Rating', value: stats.avgRating, icon: Star, change: '+0.2', color: 'text-accent' }
   ];
 
+  const handleCreateBooking = async () => {
+    if (!bookingForm.serviceType || !bookingForm.pickupLocation || 
+        !bookingForm.destinationLocation || !bookingForm.scheduledDate) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    try {
+      // Simulate API call - in production, this would create a real booking
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      toast({
+        title: "Booking Created",
+        description: `Your ${bookingForm.serviceType.toLowerCase()} booking has been created successfully.`,
+      });
+      
+      setIsNewBookingOpen(false);
+      setBookingForm({
+        serviceType: '',
+        pickupLocation: '',
+        destinationLocation: '',
+        scheduledDate: undefined,
+        scheduledTime: '',
+        items: '',
+        specialInstructions: '',
+        vehicleType: '',
+        priority: 'standard'
+      });
+      
+      // Refresh bookings list
+      refetchBookings();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to create booking. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-NG', {
       style: 'currency',
@@ -139,10 +235,208 @@ const LogisticsBookings = () => {
               <Download className="w-4 h-4 mr-2" />
               Export
             </Button>
-            <Button size="sm">
-              <Package className="w-4 h-4 mr-2" />
-              New Booking
-            </Button>
+            <Dialog open={isNewBookingOpen} onOpenChange={setIsNewBookingOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm">
+                  <Package className="w-4 h-4 mr-2" />
+                  New Booking
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Create New Logistics Booking</DialogTitle>
+                  <DialogDescription>
+                    Fill in the details below to create a new logistics booking
+                  </DialogDescription>
+                </DialogHeader>
+                
+                <div className="grid gap-6 py-4">
+                  {/* Service Type */}
+                  <div className="grid gap-2">
+                    <Label htmlFor="serviceType">Service Type *</Label>
+                    <Select 
+                      value={bookingForm.serviceType} 
+                      onValueChange={(value) => setBookingForm(prev => ({ ...prev, serviceType: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select service type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {serviceTypes.map((service) => (
+                          <SelectItem key={service} value={service}>
+                            {service}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* Locations */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="pickup">Pickup Location *</Label>
+                      <div className="relative">
+                        <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                        <Input
+                          id="pickup"
+                          placeholder="Enter pickup address"
+                          value={bookingForm.pickupLocation}
+                          onChange={(e) => setBookingForm(prev => ({ ...prev, pickupLocation: e.target.value }))}
+                          className="pl-10"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="destination">Destination *</Label>
+                      <div className="relative">
+                        <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                        <Input
+                          id="destination"
+                          placeholder="Enter destination address"
+                          value={bookingForm.destinationLocation}
+                          onChange={(e) => setBookingForm(prev => ({ ...prev, destinationLocation: e.target.value }))}
+                          className="pl-10"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Date and Time */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                      <Label>Scheduled Date *</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={`w-full justify-start text-left font-normal ${
+                              !bookingForm.scheduledDate && "text-muted-foreground"
+                            }`}
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {bookingForm.scheduledDate ? format(bookingForm.scheduledDate, "PPP") : "Select date"}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={bookingForm.scheduledDate}
+                            onSelect={(date) => setBookingForm(prev => ({ ...prev, scheduledDate: date }))}
+                            disabled={(date) => date < new Date()}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="time">Preferred Time</Label>
+                      <Select 
+                        value={bookingForm.scheduledTime} 
+                        onValueChange={(value) => setBookingForm(prev => ({ ...prev, scheduledTime: value }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select time" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {timeSlots.map((time) => (
+                            <SelectItem key={time} value={time}>
+                              {time}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  
+                  {/* Vehicle Type and Priority */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="vehicleType">Vehicle Type</Label>
+                      <Select 
+                        value={bookingForm.vehicleType} 
+                        onValueChange={(value) => setBookingForm(prev => ({ ...prev, vehicleType: value }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select vehicle type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {vehicleTypes.map((vehicle) => (
+                            <SelectItem key={vehicle} value={vehicle}>
+                              {vehicle}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="priority">Priority</Label>
+                      <Select 
+                        value={bookingForm.priority} 
+                        onValueChange={(value) => setBookingForm(prev => ({ ...prev, priority: value }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="standard">Standard</SelectItem>
+                          <SelectItem value="urgent">Urgent</SelectItem>
+                          <SelectItem value="express">Express</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  
+                  {/* Items */}
+                  <div className="grid gap-2">
+                    <Label htmlFor="items">Items to Move</Label>
+                    <Input
+                      id="items"
+                      placeholder="e.g., Furniture, Electronics, Documents"
+                      value={bookingForm.items}
+                      onChange={(e) => setBookingForm(prev => ({ ...prev, items: e.target.value }))}
+                    />
+                  </div>
+                  
+                  {/* Special Instructions */}
+                  <div className="grid gap-2">
+                    <Label htmlFor="instructions">Special Instructions</Label>
+                    <Textarea
+                      id="instructions"
+                      placeholder="Any special handling requirements, floor level, etc."
+                      value={bookingForm.specialInstructions}
+                      onChange={(e) => setBookingForm(prev => ({ ...prev, specialInstructions: e.target.value }))}
+                      rows={3}
+                    />
+                  </div>
+                </div>
+                
+                <DialogFooter>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setIsNewBookingOpen(false)}
+                    disabled={isSubmitting}
+                  >
+                    Cancel
+                  </Button>
+                  <Button 
+                    onClick={handleCreateBooking}
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Creating...
+                      </>
+                    ) : (
+                      <>
+                        <Package className="mr-2 h-4 w-4" />
+                        Create Booking
+                      </>
+                    )}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
       </div>
 
@@ -193,9 +487,9 @@ const LogisticsBookings = () => {
                   <SelectItem value="cancelled">Cancelled</SelectItem>
                 </SelectContent>
               </Select>
-              <Select value={filters.dateRange} onValueChange={(value) => setFilters(prev => ({ ...prev, dateRange: value }))}>
+               <Select value={filters.dateRange} onValueChange={(value) => setFilters(prev => ({ ...prev, dateRange: value }))}>
                 <SelectTrigger className="w-[150px]">
-                  <Calendar className="w-4 h-4 mr-2" />
+                  <CalendarIcon className="w-4 h-4 mr-2" />
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -248,10 +542,10 @@ const LogisticsBookings = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="flex-1">
                     <h3 className="font-semibold text-lg text-foreground">{booking.service_type}</h3>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Calendar className="w-4 h-4" />
-                      {booking.scheduled_date} at {booking.scheduled_time}
-                    </div>
+                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                       <CalendarIcon className="w-4 h-4" />
+                       {booking.scheduled_date} at {booking.scheduled_time}
+                     </div>
                   </div>
                   
                   <div className="flex items-center gap-3">
