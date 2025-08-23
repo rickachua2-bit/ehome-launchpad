@@ -251,6 +251,11 @@ const App = () => (
               <Navigate to="/dashboard/notifications" replace />
             </ProtectedRoute>
           } />
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <Navigate to="/dashboard/profile" replace />
+            </ProtectedRoute>
+          } />
           
           {/* Public pages */}
           <Route path="/marketplace" element={<Marketplace />} />
