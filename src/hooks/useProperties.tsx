@@ -142,7 +142,7 @@ export const useProperty = (id: string) => {
           )
         `)
         .eq('id', id)
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
       setProperty(data);

@@ -30,8 +30,8 @@ const AgentDashboard = () => {
   // Mock data - in real app, this would come from API calls
   const myListings = [
     {
-      id: 1,
-      title: '4BR Duplex in Victoria Island',
+      id: 'b3c2d7ca-5f2b-44b5-882a-791972019332',
+      title: 'Modern 3BR Apartment in Victoria Island',
       price: 15000000,
       status: 'active',
       views: 234,
@@ -40,9 +40,9 @@ const AgentDashboard = () => {
       daysListed: 15
     },
     {
-      id: 2,
-      title: '2BR Apartment in Lekki Phase 1',
-      price: 3500000,
+      id: 'd3ba6e32-b8fc-4931-b6cf-09da66da2adf',
+      title: '4BR Duplex for Sale in Lekki',
+      price: 35000000,
       status: 'pending',
       views: 89,
       inquiries: 5,
@@ -50,9 +50,9 @@ const AgentDashboard = () => {
       daysListed: 8
     },
     {
-      id: 3,
-      title: '5BR Mansion in Banana Island',
-      price: 45000000,
+      id: 'fe7ccc0e-7f09-4bf4-bb24-8aae2a185ba4',
+      title: '2BR Apartment - Pay-to-Own',
+      price: 8500000,
       status: 'sold',
       views: 567,
       inquiries: 28,
