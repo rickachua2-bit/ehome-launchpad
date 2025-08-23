@@ -38,6 +38,90 @@ const Marketplace = () => {
   const [transactionType, setTransactionType] = useState('');
   const [isVerifiedOnly, setIsVerifiedOnly] = useState(false);
 
+  // Nigerian States and Major Cities
+  const nigerianLocations = [
+    // FCT and States
+    { value: 'abuja-fct', label: 'Abuja (FCT)', type: 'state' },
+    { value: 'abia', label: 'Abia State', type: 'state' },
+    { value: 'adamawa', label: 'Adamawa State', type: 'state' },
+    { value: 'akwa-ibom', label: 'Akwa Ibom State', type: 'state' },
+    { value: 'anambra', label: 'Anambra State', type: 'state' },
+    { value: 'bauchi', label: 'Bauchi State', type: 'state' },
+    { value: 'bayelsa', label: 'Bayelsa State', type: 'state' },
+    { value: 'benue', label: 'Benue State', type: 'state' },
+    { value: 'borno', label: 'Borno State', type: 'state' },
+    { value: 'cross-river', label: 'Cross River State', type: 'state' },
+    { value: 'delta', label: 'Delta State', type: 'state' },
+    { value: 'ebonyi', label: 'Ebonyi State', type: 'state' },
+    { value: 'edo', label: 'Edo State', type: 'state' },
+    { value: 'ekiti', label: 'Ekiti State', type: 'state' },
+    { value: 'enugu', label: 'Enugu State', type: 'state' },
+    { value: 'gombe', label: 'Gombe State', type: 'state' },
+    { value: 'imo', label: 'Imo State', type: 'state' },
+    { value: 'jigawa', label: 'Jigawa State', type: 'state' },
+    { value: 'kaduna', label: 'Kaduna State', type: 'state' },
+    { value: 'kano', label: 'Kano State', type: 'state' },
+    { value: 'katsina', label: 'Katsina State', type: 'state' },
+    { value: 'kebbi', label: 'Kebbi State', type: 'state' },
+    { value: 'kogi', label: 'Kogi State', type: 'state' },
+    { value: 'kwara', label: 'Kwara State', type: 'state' },
+    { value: 'lagos', label: 'Lagos State', type: 'state' },
+    { value: 'nasarawa', label: 'Nasarawa State', type: 'state' },
+    { value: 'niger', label: 'Niger State', type: 'state' },
+    { value: 'ogun', label: 'Ogun State', type: 'state' },
+    { value: 'ondo', label: 'Ondo State', type: 'state' },
+    { value: 'osun', label: 'Osun State', type: 'state' },
+    { value: 'oyo', label: 'Oyo State', type: 'state' },
+    { value: 'plateau', label: 'Plateau State', type: 'state' },
+    { value: 'rivers', label: 'Rivers State', type: 'state' },
+    { value: 'sokoto', label: 'Sokoto State', type: 'state' },
+    { value: 'taraba', label: 'Taraba State', type: 'state' },
+    { value: 'yobe', label: 'Yobe State', type: 'state' },
+    { value: 'zamfara', label: 'Zamfara State', type: 'state' },
+    
+    // Major Cities
+    { value: 'lagos-island', label: 'Lagos Island', type: 'city', state: 'Lagos' },
+    { value: 'victoria-island', label: 'Victoria Island', type: 'city', state: 'Lagos' },
+    { value: 'ikoyi', label: 'Ikoyi', type: 'city', state: 'Lagos' },
+    { value: 'lekki', label: 'Lekki', type: 'city', state: 'Lagos' },
+    { value: 'ikeja', label: 'Ikeja', type: 'city', state: 'Lagos' },
+    { value: 'surulere', label: 'Surulere', type: 'city', state: 'Lagos' },
+    { value: 'yaba', label: 'Yaba', type: 'city', state: 'Lagos' },
+    { value: 'mainland-lagos', label: 'Lagos Mainland', type: 'city', state: 'Lagos' },
+    
+    { value: 'garki', label: 'Garki', type: 'city', state: 'FCT' },
+    { value: 'wuse', label: 'Wuse', type: 'city', state: 'FCT' },
+    { value: 'maitama', label: 'Maitama', type: 'city', state: 'FCT' },
+    { value: 'asokoro', label: 'Asokoro', type: 'city', state: 'FCT' },
+    { value: 'gwarimpa', label: 'Gwarimpa', type: 'city', state: 'FCT' },
+    { value: 'kubwa', label: 'Kubwa', type: 'city', state: 'FCT' },
+    
+    { value: 'port-harcourt', label: 'Port Harcourt', type: 'city', state: 'Rivers' },
+    { value: 'obio-akpor', label: 'Obio-Akpor', type: 'city', state: 'Rivers' },
+    
+    { value: 'kano-city', label: 'Kano City', type: 'city', state: 'Kano' },
+    { value: 'ibadan', label: 'Ibadan', type: 'city', state: 'Oyo' },
+    { value: 'kaduna-city', label: 'Kaduna City', type: 'city', state: 'Kaduna' },
+    { value: 'jos', label: 'Jos', type: 'city', state: 'Plateau' },
+    { value: 'benin-city', label: 'Benin City', type: 'city', state: 'Edo' },
+    { value: 'maiduguri', label: 'Maiduguri', type: 'city', state: 'Borno' },
+    { value: 'zaria', label: 'Zaria', type: 'city', state: 'Kaduna' },
+    { value: 'aba', label: 'Aba', type: 'city', state: 'Abia' },
+    { value: 'ilorin', label: 'Ilorin', type: 'city', state: 'Kwara' },
+    { value: 'onitsha', label: 'Onitsha', type: 'city', state: 'Anambra' },
+    { value: 'warri', label: 'Warri', type: 'city', state: 'Delta' },
+    { value: 'okene', label: 'Okene', type: 'city', state: 'Kogi' },
+    { value: 'calabar', label: 'Calabar', type: 'city', state: 'Cross River' },
+    { value: 'uyo', label: 'Uyo', type: 'city', state: 'Akwa Ibom' },
+    { value: 'enugu-city', label: 'Enugu', type: 'city', state: 'Enugu' },
+    { value: 'abeokuta', label: 'Abeokuta', type: 'city', state: 'Ogun' },
+    { value: 'akure', label: 'Akure', type: 'city', state: 'Ondo' },
+    { value: 'osogbo', label: 'Osogbo', type: 'city', state: 'Osun' },
+    { value: 'owerri', label: 'Owerri', type: 'city', state: 'Imo' },
+    { value: 'abakaliki', label: 'Abakaliki', type: 'city', state: 'Ebonyi' },
+    { value: 'yenagoa', label: 'Yenagoa', type: 'city', state: 'Bayelsa' }
+  ];
+
   const featuredProperties = [
     {
       id: 1,
@@ -164,13 +248,47 @@ const Marketplace = () => {
                   <label className="block text-sm font-semibold text-foreground mb-3">Location</label>
                   <div className="relative">
                     <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5 z-10" />
-                    <Input
-                      type="text"
-                      placeholder="Lagos, Abuja, Port Harcourt..."
-                      value={searchLocation}
-                      onChange={(e) => setSearchLocation(e.target.value)}
-                      className="pl-10 h-12 border-2 border-primary/30 hover:border-primary/60 focus:border-primary bg-white text-foreground placeholder:text-muted-foreground shadow-medium hover:shadow-large focus:shadow-primary transition-all duration-300 font-medium"
-                    />
+                    <Select value={searchLocation} onValueChange={setSearchLocation}>
+                      <SelectTrigger className="pl-10 h-12 border-2 border-primary/30 hover:border-primary/60 focus:border-primary bg-white text-foreground shadow-medium hover:shadow-large focus:shadow-primary transition-all duration-300 font-medium">
+                        <SelectValue placeholder="Select State or City..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white border border-primary/20 shadow-xl z-50 max-h-80">
+                        {/* States Section */}
+                        <div className="px-2 py-1">
+                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">States & FCT</p>
+                        </div>
+                        {nigerianLocations
+                          .filter(location => location.type === 'state')
+                          .map((location) => (
+                            <SelectItem key={location.value} value={location.value} className="hover:bg-primary/10 focus:bg-primary/10">
+                              <div className="flex items-center gap-2">
+                                <Building2 className="w-4 h-4 text-primary" />
+                                <span>{location.label}</span>
+                              </div>
+                            </SelectItem>
+                          ))
+                        }
+                        
+                        {/* Cities Section */}
+                        <div className="px-2 py-1 mt-2 border-t border-muted">
+                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Major Cities</p>
+                        </div>
+                        {nigerianLocations
+                          .filter(location => location.type === 'city')
+                          .map((location) => (
+                            <SelectItem key={location.value} value={location.value} className="hover:bg-primary/10 focus:bg-primary/10">
+                              <div className="flex items-center gap-2">
+                                <Home className="w-4 h-4 text-accent" />
+                                <span>{location.label}</span>
+                                {location.state && (
+                                  <span className="text-xs text-muted-foreground">({location.state})</span>
+                                )}
+                              </div>
+                            </SelectItem>
+                          ))
+                        }
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
