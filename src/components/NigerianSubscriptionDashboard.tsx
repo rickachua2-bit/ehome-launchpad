@@ -23,6 +23,7 @@ import {
   Truck
 } from 'lucide-react';
 import { format, addMonths, addDays } from 'date-fns';
+import { toast } from 'sonner';
 
 export const NigerianSubscriptionDashboard = () => {
   const { user, profile } = useAuth();
@@ -43,6 +44,7 @@ export const NigerianSubscriptionDashboard = () => {
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [selectedTier, setSelectedTier] = useState<string>('');
   const [selectedCycle, setSelectedCycle] = useState<'monthly' | 'quarterly' | 'yearly'>('monthly');
+  const [subscribing, setSubscribing] = useState(false);
 
   const roleIcons = {
     agent: Users,
@@ -74,12 +76,48 @@ export const NigerianSubscriptionDashboard = () => {
   };
 
   const handleSubscribe = async () => {
-    if (!selectedTier) return;
+    if (!selectedTier) {
+      toast.error('Please select a subscription plan');
+      return;
+    }
 
-    const success = await subscribeToPlan(selectedTier, selectedCycle, 'paystack');
-    if (success) {
-      setShowUpgradeDialog(false);
-      setSelectedTier('');
+    try {
+      setSubscribing(true);
+      
+      const selectedTierData = subscriptionTiers.find(t => t.id === selectedTier);
+      if (!selectedTierData) {
+        toast.error('Invalid subscription plan selected');
+        return;
+      }
+
+      // Show loading toast
+      toast.loading('Processing your subscription...', {
+        id: 'subscription-loading'
+      });
+
+      const success = await subscribeToPlan(selectedTier, selectedCycle, 'paystack');
+      
+      // Dismiss loading toast
+      toast.dismiss('subscription-loading');
+      
+      if (success) {
+        toast.success(`Successfully subscribed to ${selectedTierData.name}!`);
+        setShowUpgradeDialog(false);
+        setSelectedTier('');
+        
+        // Refresh subscription data after successful payment
+        setTimeout(() => {
+          refreshSubscriptions();
+        }, 2000);
+      } else {
+        toast.error('Subscription failed. Please try again.');
+      }
+    } catch (error: any) {
+      console.error('Subscription error:', error);
+      toast.dismiss('subscription-loading');
+      toast.error(error.message || 'An error occurred during subscription');
+    } finally {
+      setSubscribing(false);
     }
   };
 
@@ -227,9 +265,22 @@ export const NigerianSubscriptionDashboard = () => {
               <p className="text-muted-foreground mb-4">
                 Choose a plan to unlock premium features for your {getRoleDisplayName(profile.role)} account
               </p>
-              <Button onClick={() => setShowUpgradeDialog(true)}>
-                <Crown className="w-4 h-4 mr-2" />
-                Subscribe Now
+              <Button 
+                onClick={() => setShowUpgradeDialog(true)}
+                disabled={loading}
+                className="min-w-32"
+              >
+                {loading ? (
+                  <div className="flex items-center gap-2">
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    Loading...
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <Crown className="w-4 h-4" />
+                    Subscribe Now
+                  </div>
+                )}
               </Button>
             </CardContent>
           </Card>
@@ -387,11 +438,28 @@ export const NigerianSubscriptionDashboard = () => {
                       </div>
 
                       <div className="flex gap-2">
-                        <Button onClick={handleSubscribe} className="flex-1">
-                          <CreditCard className="w-4 h-4 mr-2" />
-                          Pay with Paystack
+                        <Button 
+                          onClick={handleSubscribe} 
+                          disabled={subscribing || !selectedTier}
+                          className="flex-1 min-w-32"
+                        >
+                          {subscribing ? (
+                            <div className="flex items-center gap-2">
+                              <RefreshCw className="w-4 h-4 animate-spin" />
+                              Processing...
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-2">
+                              <CreditCard className="w-4 h-4" />
+                              Pay with Paystack
+                            </div>
+                          )}
                         </Button>
-                        <Button variant="outline" onClick={() => setShowUpgradeDialog(false)}>
+                        <Button 
+                          variant="outline" 
+                          onClick={() => setShowUpgradeDialog(false)}
+                          disabled={subscribing}
+                        >
                           Cancel
                         </Button>
                       </div>
