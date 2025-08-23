@@ -266,7 +266,13 @@ export const NigerianSubscriptionDashboard = () => {
                 Choose a plan to unlock premium features for your {getRoleDisplayName(profile.role)} account
               </p>
               <Button 
-                onClick={() => setShowUpgradeDialog(true)}
+                onClick={() => {
+                  setShowUpgradeDialog(true);
+                  // Set default tier to the first available tier
+                  if (subscriptionTiers.length > 0) {
+                    setSelectedTier(subscriptionTiers[0].id);
+                  }
+                }}
                 disabled={loading}
                 className="min-w-32"
               >
