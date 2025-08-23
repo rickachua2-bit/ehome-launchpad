@@ -63,6 +63,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminAgents from "./pages/admin/AdminAgents";
 import AdminProperties from "./pages/admin/AdminProperties";
 import AdminPropertiesRent from "./pages/admin/AdminPropertiesRent";
+import AdminPropertiesSale from "./pages/admin/AdminPropertiesSale";
 import AdminPayments from "./pages/admin/AdminPayments";
 import AdminDisputes from "./pages/admin/AdminDisputes";
 import AdminSubscriptions from "./pages/admin/AdminSubscriptions";
@@ -204,6 +205,22 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <AdminPropertiesRent />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/properties/sale" element={
+            <ProtectedRoute allowedRoles={['super_admin', 'property_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminPropertiesSale />
                     </main>
                   </div>
                 </div>
