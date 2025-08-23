@@ -170,6 +170,7 @@ export const useInspections = () => {
     agentId: string;
     scheduledDate: string;
     scheduledTime: string;
+    paymentMethod?: 'wallet' | 'paystack';
     notes?: string;
   }) => {
     if (!user) throw new Error('User not authenticated');
