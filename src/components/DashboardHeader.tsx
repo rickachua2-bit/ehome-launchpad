@@ -123,7 +123,7 @@ export const DashboardHeader = () => {
                 <Wallet className="w-4 h-4 mr-2" />
                 Wallet
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate('/dashboard/profile')}>
                 <Settings className="w-4 h-4 mr-2" />
                 Settings
               </DropdownMenuItem>
