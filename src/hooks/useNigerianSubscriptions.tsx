@@ -89,18 +89,16 @@ export const useNigerianSubscriptions = () => {
         .eq('user_id', user.id)
         .eq('status', 'active')
         .order('created_at', { ascending: false })
-        .limit(1)
-        .single();
+        .limit(1);
 
-      if (error && error.code !== 'PGRST116') {
+      if (error) {
         throw error;
       }
 
-      setUserSubscription((data as any) || null);
+      // Handle array response - take the first item if it exists
+      setUserSubscription(data && data.length > 0 ? data[0] as any : null);
     } catch (err: any) {
-      if (err.code !== 'PGRST116') {
-        setError(err.message);
-      }
+      setError(err.message);
     }
   };
 
