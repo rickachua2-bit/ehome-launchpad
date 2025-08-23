@@ -2,10 +2,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Target, Award, Heart } from 'lucide-react';
 import Footer from '@/components/Footer';
+import Header from '@/components/Header';
 
 const About = () => {
   return (
     <div className="min-h-screen bg-background">
+      <Header />
+      
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-16">
           <h1 className="text-4xl lg:text-5xl font-bold mb-4">About eHomes</h1>

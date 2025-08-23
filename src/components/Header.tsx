@@ -1,107 +1,192 @@
-import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Menu, X, Home } from 'lucide-react';
+import { 
+  Home,
+  Menu,
+  X
+} from 'lucide-react';
+import { useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
 
 const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { user, profile, signOut } = useAuth();
 
-  const navigation = [
-    { name: 'Home', href: '/' },
-    { name: 'Marketplace', href: '/marketplace' },
-    { name: 'Browse Properties', href: '/marketplace/listings' },
-    { name: 'Favorites', href: '/marketplace/favorites' },
-    { name: 'Payments', href: '/payments' },
-    { name: 'Movers', href: '/movers' },
-    { name: 'Services', href: '/services' },
-    { name: 'Utilities', href: '/utilities' },
-    { name: 'Insurance', href: '/insurance' },
-    { name: 'About', href: '/about' },
-    { name: 'Contact', href: '/contact' },
+  const navigationLinks = [
+    { label: 'Home', href: '/' },
+    { label: 'Properties', href: '/marketplace' },
+    { label: 'Services', href: '/services' },
+    { label: 'Utilities', href: '/utilities' },
+    { label: 'Insurance', href: '/insurance' },
+    { label: 'Contact', href: '/contact' }
   ];
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActiveLink = (href: string) => {
+    if (href === '/') {
+      return location.pathname === '/';
+    }
+    return location.pathname.startsWith(href);
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    setIsMobileMenuOpen(false);
+  };
+
+  const getDashboardLink = () => {
+    if (!profile) return '/dashboard';
+    
+    switch (profile.role) {
+      case 'admin':
+        return '/dashboard/admin';
+      case 'agent':
+        return '/dashboard/agent';
+      case 'vendor':
+        return '/dashboard/vendor';
+      case 'logistics_provider':
+        return '/dashboard/logistics';
+      default:
+        return '/dashboard';
+    }
+  };
 
   return (
-    <header className="bg-background/95 backdrop-blur-sm border-b border-border sticky top-0 z-50">
+    <header className="border-b bg-card/95 backdrop-blur sticky top-0 z-50">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-              <Home className="w-6 h-6 text-primary-foreground" />
-            </div>
-            <span className="text-2xl font-bold text-gradient">eHomes</span>
+            <Home className="h-8 w-8 text-primary" />
+            <span className="text-2xl font-bold text-primary">eHomes</span>
           </Link>
-
+          
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-8">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                to={item.href}
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  isActive(item.href)
-                    ? 'text-primary'
-                    : 'text-foreground/70'
+          <nav className="hidden md:flex items-center space-x-8">
+            {navigationLinks.map((link) => (
+              <Link 
+                key={link.href}
+                to={link.href} 
+                className={`transition-colors ${
+                  isActiveLink(link.href)
+                    ? 'text-primary font-medium'
+                    : 'text-muted-foreground hover:text-primary'
                 }`}
               >
-                {item.name}
+                {link.label}
               </Link>
             ))}
           </nav>
-
-          {/* Auth Buttons */}
-          <div className="hidden lg:flex items-center space-x-4">
-            <Button variant="ghost" className="text-sm font-medium">
-              Login
-            </Button>
-            <Button className="btn-primary text-sm font-medium">
-              Sign Up
-            </Button>
+          
+          {/* Desktop Auth/User Menu */}
+          <div className="hidden md:flex items-center space-x-4">
+            {user ? (
+              <>
+                <Link to={getDashboardLink()}>
+                  <Button variant="ghost" className="text-muted-foreground hover:text-primary">
+                    Dashboard
+                  </Button>
+                </Link>
+                <Button 
+                  variant="outline"
+                  onClick={handleSignOut}
+                  className="text-muted-foreground hover:text-primary"
+                >
+                  Sign Out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to="/login">
+                  <Button variant="ghost" className="text-muted-foreground hover:text-primary">
+                    Login
+                  </Button>
+                </Link>
+                <Link to="/signup">
+                  <Button className="bg-primary hover:bg-primary/90">
+                    Sign Up
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
 
-          {/* Mobile menu button */}
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="lg:hidden p-2 rounded-md text-foreground hover:text-primary hover:bg-muted transition-colors"
+          {/* Mobile Menu Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="md:hidden"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
-            {isMenuOpen ? (
+            {isMobileMenuOpen ? (
               <X className="h-6 w-6" />
             ) : (
               <Menu className="h-6 w-6" />
             )}
-          </button>
+          </Button>
         </div>
 
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="lg:hidden py-4 border-t border-border animate-fade-in">
-            <div className="flex flex-col space-y-4">
-              {navigation.map((item) => (
-                <Link
-                  key={item.name}
-                  to={item.href}
-                  onClick={() => setIsMenuOpen(false)}
-                  className={`text-base font-medium transition-colors hover:text-primary ${
-                    isActive(item.href)
-                      ? 'text-primary'
-                      : 'text-foreground/70'
+        {/* Mobile Menu */}
+        {isMobileMenuOpen && (
+          <div className="md:hidden border-t border-border/50 py-4">
+            <nav className="flex flex-col space-y-4">
+              {navigationLinks.map((link) => (
+                <Link 
+                  key={link.href}
+                  to={link.href}
+                  className={`transition-colors ${
+                    isActiveLink(link.href)
+                      ? 'text-primary font-medium'
+                      : 'text-muted-foreground hover:text-primary'
                   }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  {item.name}
+                  {link.label}
                 </Link>
               ))}
-              <div className="flex flex-col space-y-2 pt-4 border-t border-border">
-                <Button variant="ghost" className="justify-start">
-                  Login
-                </Button>
-                <Button className="btn-primary justify-start">
-                  Sign Up
-                </Button>
+              
+              {/* Mobile Auth/User Menu */}
+              <div className="pt-4 border-t border-border/50 space-y-3">
+                {user ? (
+                  <>
+                    <Link 
+                      to={getDashboardLink()}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-primary">
+                        Dashboard
+                      </Button>
+                    </Link>
+                    <Button 
+                      variant="outline"
+                      onClick={handleSignOut}
+                      className="w-full text-muted-foreground hover:text-primary"
+                    >
+                      Sign Out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Link 
+                      to="/login"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-primary">
+                        Login
+                      </Button>
+                    </Link>
+                    <Link 
+                      to="/signup"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      <Button className="w-full bg-primary hover:bg-primary/90">
+                        Sign Up
+                      </Button>
+                    </Link>
+                  </>
+                )}
               </div>
-            </div>
+            </nav>
           </div>
         )}
       </div>

@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { Eye, EyeOff, Home, Mail, Lock, User, Phone, Building, Package, Truck, ArrowLeft } from 'lucide-react';
 import Footer from '@/components/Footer';
+import Header from '@/components/Header';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 
@@ -94,22 +95,7 @@ const Signup = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-secondary/20">
-      {/* Header */}
-      <header className="border-b bg-card/95 backdrop-blur sticky top-0 z-50">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link to="/" className="flex items-center space-x-2">
-              <Home className="h-8 w-8 text-primary" />
-              <span className="text-2xl font-bold text-primary">eHomes</span>
-            </Link>
-            
-            <Link to="/" className="flex items-center text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Home
-            </Link>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       {/* Signup Form */}
       <div className="flex items-center justify-center p-4 pt-8">

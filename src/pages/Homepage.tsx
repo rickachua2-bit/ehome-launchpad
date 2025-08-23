@@ -24,6 +24,7 @@ import {
   Play
 } from 'lucide-react';
 import Footer from '@/components/Footer';
+import Header from '@/components/Header';
 import heroImage from '@/assets/hero-real-estate.jpg';
 import property1 from '@/assets/property-1.jpg';
 import property2 from '@/assets/property-2.jpg';
@@ -144,39 +145,8 @@ const Homepage = () => {
 
   return (
     <div className="min-h-screen">
-      {/* Header */}
-      <header className="border-b bg-card/95 backdrop-blur sticky top-0 z-50">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link to="/" className="flex items-center space-x-2">
-              <Home className="h-8 w-8 text-primary" />
-              <span className="text-2xl font-bold text-primary">eHomes</span>
-            </Link>
-            
-            <nav className="hidden md:flex items-center space-x-8">
-              <Link to="/" className="text-foreground hover:text-primary transition-colors">Home</Link>
-              <Link to="/marketplace" className="text-muted-foreground hover:text-primary transition-colors">Properties</Link>
-              <Link to="/services" className="text-muted-foreground hover:text-primary transition-colors">Services</Link>
-              <Link to="/utilities" className="text-muted-foreground hover:text-primary transition-colors">Utilities</Link>
-              <Link to="/insurance" className="text-muted-foreground hover:text-primary transition-colors">Insurance</Link>
-              <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors">Contact</Link>
-            </nav>
-            
-            <div className="flex items-center space-x-4">
-              <Link to="/login">
-                <Button variant="ghost" className="text-muted-foreground hover:text-primary">
-                  Login
-                </Button>
-              </Link>
-              <Link to="/signup">
-                <Button className="bg-primary hover:bg-primary/90">
-                  Sign Up
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Header />
+      
       {/* Hero Section */}
       <section 
         className="relative h-[600px] lg:h-[700px] flex items-center justify-center text-white"
