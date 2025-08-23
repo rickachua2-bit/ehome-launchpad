@@ -34,6 +34,7 @@ export const SuperDashboard = () => {
         return <VendorDashboard />;
       case 'logistics_provider':
         return <LogisticsDashboard />;
+      case 'super_admin':
       case 'admin':
         return <AdminDashboard />;
       default:
