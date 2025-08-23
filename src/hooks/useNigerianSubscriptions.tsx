@@ -57,10 +57,13 @@ export const useNigerianSubscriptions = () => {
     if (!profile?.role) return;
 
     try {
+      // If user is end_user, show agent tiers as default
+      const roleToQuery = profile.role === 'end_user' ? 'agent' : profile.role;
+      
       const { data, error } = await supabase
         .from('subscription_tiers')
         .select('*')
-        .eq('role', profile.role)
+        .eq('role', roleToQuery)
         .eq('is_active', true)
         .order('price_monthly', { ascending: true });
 

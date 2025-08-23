@@ -47,7 +47,8 @@ export const NigerianSubscriptionDashboard = () => {
   const roleIcons = {
     agent: Users,
     vendor: Package,
-    logistics_provider: Truck
+    logistics_provider: Truck,
+    end_user: Users
   };
 
   const tierIcons = {
@@ -67,7 +68,8 @@ export const NigerianSubscriptionDashboard = () => {
       case 'agent': return 'Property Agent';
       case 'vendor': return 'Service Vendor';
       case 'logistics_provider': return 'Logistics Provider';
-      default: return role;
+      case 'end_user': return 'Property Professional';
+      default: return 'Professional';
     }
   };
 
