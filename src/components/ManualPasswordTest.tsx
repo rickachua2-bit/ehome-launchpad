@@ -11,7 +11,7 @@ export const ManualPasswordTest = () => {
     setResult('Testing...');
     
     const result = await updatePassword({
-      email: 'info@travsify.com',
+      email: 'abrahamsemovo@gmail.com',
       newPassword: '12345678'
     });
     

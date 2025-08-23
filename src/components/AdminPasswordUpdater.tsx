@@ -15,7 +15,7 @@ export const AdminPasswordUpdater = () => {
       
       try {
         const result = await updatePassword({
-          email: 'info@travsify.com',
+          email: 'abrahamsemovo@gmail.com',
           newPassword: '12345678'
         });
         console.log('AdminPasswordUpdater: Password update result:', result);

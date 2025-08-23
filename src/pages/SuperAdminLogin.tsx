@@ -16,7 +16,7 @@ export default function SuperAdminLogin() {
   const navigate = useNavigate();
   const { signIn, signOut, userRole, user } = useAuth();
   const { toast } = useToast();
-  const [email, setEmail] = useState("info@travsify.com");
+  const [email, setEmail] = useState("abrahamsemovo@gmail.com");
   const [password, setPassword] = useState("12345678");
   const [loading, setLoading] = useState(false);
 
@@ -84,7 +84,7 @@ export default function SuperAdminLogin() {
                     autoComplete="username"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="info@travsify.com"
+                    placeholder="abrahamsemovo@gmail.com"
                     required
                   />
                 </div>
