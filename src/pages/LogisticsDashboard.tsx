@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +27,21 @@ import { useAuth } from '@/hooks/useAuth';
 
 const LogisticsDashboard = () => {
   const { profile } = useAuth();
+  const location = useLocation();
+  const [activeTab, setActiveTab] = useState('fleet');
+
+  // Set active tab based on route
+  useEffect(() => {
+    if (location.pathname === '/bookings' || location.pathname === '/dashboard/bookings') {
+      setActiveTab('bookings');
+    } else if (location.pathname.includes('fleet')) {
+      setActiveTab('fleet');
+    } else if (location.pathname.includes('performance')) {
+      setActiveTab('performance');
+    } else if (location.pathname.includes('maintenance')) {
+      setActiveTab('maintenance');
+    }
+  }, [location.pathname]);
 
   // Mock data - in real app, this would come from API calls
   const vehicles = [
@@ -217,32 +232,34 @@ const LogisticsDashboard = () => {
       {/* Quick Actions */}
       <div className="grid gap-4 md:grid-cols-4">
         <Button asChild className="h-16 flex-col">
-          <Link to="/vehicles/new">
+          <Link to="/dashboard/logistics/vehicles/new">
             <Plus className="h-5 w-5 mb-1" />
             Add Vehicle
           </Link>
         </Button>
-        <Button variant="outline" asChild className="h-16 flex-col">
-          <Link to="/bookings">
-            <Calendar className="h-5 w-5 mb-1" />
-            View Bookings
-          </Link>
+        <Button 
+          variant={location.pathname === '/bookings' ? 'default' : 'outline'} 
+          className="h-16 flex-col"
+          onClick={() => setActiveTab('bookings')}
+        >
+          <Calendar className="h-5 w-5 mb-1" />
+          View Bookings
         </Button>
         <Button variant="outline" asChild className="h-16 flex-col">
-          <Link to="/routes">
+          <Link to="/dashboard/logistics/routes">
             <Route className="h-5 w-5 mb-1" />
             Plan Route
           </Link>
         </Button>
         <Button variant="outline" asChild className="h-16 flex-col">
-          <Link to="/earnings">
+          <Link to="/dashboard/logistics/earnings">
             <BarChart3 className="h-5 w-5 mb-1" />
             Earnings
           </Link>
         </Button>
       </div>
 
-      <Tabs defaultValue="fleet" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList>
           <TabsTrigger value="fleet">My Fleet</TabsTrigger>
           <TabsTrigger value="bookings">Active Bookings</TabsTrigger>
