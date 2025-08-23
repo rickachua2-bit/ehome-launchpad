@@ -12,6 +12,8 @@ import Signup from "./pages/Signup";
 import AgentSignup from "./pages/AgentSignup";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BuyerDashboard from "./pages/BuyerDashboard";
+import PropertyForm from "./pages/PropertyForm";
+import PropertyDetail from "./pages/PropertyDetail";
 import Messages from "./pages/Messages";
 import AgentDashboard from "./pages/AgentDashboard";
 import AgentLeads from "./pages/AgentLeads";
@@ -21,7 +23,6 @@ import SuperDashboard from "./pages/SuperDashboard";
 import Homepage from "./pages/Homepage";
 import Marketplace from "./pages/Marketplace";
 import MarketplaceListings from "./pages/MarketplaceListings";
-import PropertyDetail from "./pages/PropertyDetail";
 import UserFavorites from "./pages/UserFavorites";
 import Payments from "./pages/Payments";
 import Wallet from "./pages/Wallet";
@@ -146,6 +147,17 @@ const App = () => (
                           </ProtectedRoute>
                         } />
                         <Route path="messages" element={<Messages />} />
+                        <Route path="properties/new" element={
+                          <ProtectedRoute allowedRoles={['agent', 'admin']}>
+                            <PropertyForm />
+                          </ProtectedRoute>
+                        } />
+                        <Route path="properties/edit/:id" element={
+                          <ProtectedRoute allowedRoles={['agent', 'admin']}>
+                            <PropertyForm />
+                          </ProtectedRoute>
+                        } />
+                        <Route path="properties/:id" element={<PropertyDetail />} />
                         
                         {/* Restricted logistics routes */}
                         <Route path="/fleet/*" element={

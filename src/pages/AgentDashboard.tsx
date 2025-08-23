@@ -195,13 +195,13 @@ const AgentDashboard = () => {
       {/* Quick Actions */}
       <div className="grid gap-4 md:grid-cols-3">
         <Button asChild className="h-20 flex-col">
-          <Link to="/properties/new">
+          <Link to="/dashboard/properties/new">
             <Plus className="h-6 w-6 mb-2" />
             Add New Listing
           </Link>
         </Button>
         <Button variant="outline" asChild className="h-20 flex-col">
-          <Link to="/messages">
+          <Link to="/dashboard/messages">
             <MessageSquare className="h-6 w-6 mb-2" />
             View Messages
           </Link>
