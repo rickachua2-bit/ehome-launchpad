@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,6 +46,25 @@ import property3 from '@/assets/property-3.jpg';
 
 const Homepage = () => {
   const [searchLocation, setSearchLocation] = useState('');
+  const navigate = useNavigate();
+
+  // Handle search functionality
+  const handleSearch = () => {
+    if (searchLocation.trim()) {
+      // Navigate to marketplace with location filter
+      navigate(`/marketplace?location=${encodeURIComponent(searchLocation.trim())}`);
+    } else {
+      // Navigate to marketplace without filter
+      navigate('/marketplace');
+    }
+  };
+
+  // Handle Enter key press in search input
+  const handleSearchKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
 
   // Value Proposition Cards
   const valueProps = [
@@ -277,14 +296,34 @@ const Homepage = () => {
                       placeholder="Search Lagos, Abuja, Port Harcourt..."
                       value={searchLocation}
                       onChange={(e) => setSearchLocation(e.target.value)}
-                      className="pl-10 h-12 bg-white/10 border-white/30 text-white placeholder:text-white/70"
+                      onKeyPress={handleSearchKeyPress}
+                      className="pl-10 h-12 bg-white/10 border-white/30 text-white placeholder:text-white/70 focus:bg-white/20 focus:border-white/50 transition-all duration-300"
                     />
                   </div>
                 </div>
-                <Button className="bg-accent hover:bg-accent/90 text-accent-foreground h-12 px-8">
+                <Button 
+                  onClick={handleSearch}
+                  className="bg-accent hover:bg-accent/90 text-accent-foreground h-12 px-8 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
+                >
                   <Search className="w-5 h-5 mr-2" />
                   Search Properties
                 </Button>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {['Lagos', 'Abuja', 'Port Harcourt', 'Kano', 'Ibadan'].map((city) => (
+                  <Button
+                    key={city}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setSearchLocation(city);
+                      navigate(`/marketplace?location=${encodeURIComponent(city)}`);
+                    }}
+                    className="text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200 text-sm"
+                  >
+                    {city}
+                  </Button>
+                ))}
               </div>
             </div>
           </div>
