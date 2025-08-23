@@ -539,7 +539,11 @@ const Utilities = () => {
             Join over 250,000 Nigerians who trust eHomes for their utility payments
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-white text-primary hover:bg-white/90">
+            <Button 
+              size="lg" 
+              className="bg-white text-primary hover:bg-white/90 hover:shadow-lg transition-all duration-300"
+              onClick={() => setSelectedCategory('electricity')}
+            >
               Pay Your First Bill
               <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
