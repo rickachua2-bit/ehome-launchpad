@@ -22,7 +22,8 @@ import {
   ArrowRight,
   TrendingUp,
   Users,
-  Award
+  Award,
+  Clock
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -156,26 +157,26 @@ const Marketplace = () => {
             </p>
 
             {/* Search Bar */}
-            <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow-2xl animate-scale-in">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <div className="max-w-5xl mx-auto bg-white rounded-2xl p-8 shadow-large border border-primary/10 animate-scale-in">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">Location</label>
+                  <label className="block text-sm font-semibold text-foreground mb-3">Location</label>
                   <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
+                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-5 w-5" />
                     <Input
                       type="text"
                       placeholder="Lagos, Abuja, Port Harcourt..."
                       value={searchLocation}
                       onChange={(e) => setSearchLocation(e.target.value)}
-                      className="pl-10 h-12 border-0 bg-muted"
+                      className="pl-10 h-12 border-2 border-muted hover:border-primary/50 focus:border-primary bg-white shadow-soft transition-all duration-300"
                     />
                   </div>
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">Price Range (₦)</label>
+                  <label className="block text-sm font-semibold text-foreground mb-3">Price Range (₦)</label>
                   <Select value={priceRange} onValueChange={setPriceRange}>
-                    <SelectTrigger className="h-12 border-0 bg-muted">
+                    <SelectTrigger className="h-12 border-2 border-muted hover:border-primary/50 focus:border-primary bg-white shadow-soft transition-all duration-300">
                       <SelectValue placeholder="Any Price" />
                     </SelectTrigger>
                     <SelectContent>
@@ -189,9 +190,9 @@ const Marketplace = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">Property Type</label>
+                  <label className="block text-sm font-semibold text-foreground mb-3">Property Type</label>
                   <Select value={propertyType} onValueChange={setPropertyType}>
-                    <SelectTrigger className="h-12 border-0 bg-muted">
+                    <SelectTrigger className="h-12 border-2 border-muted hover:border-primary/50 focus:border-primary bg-white shadow-soft transition-all duration-300">
                       <SelectValue placeholder="Any Type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -204,26 +205,54 @@ const Marketplace = () => {
                   </Select>
                 </div>
                 
-                <Button className="btn-hero h-12 bg-primary hover:bg-primary-dark">
+                <Button className="btn-primary h-12 px-8 font-semibold shadow-primary hover:shadow-large hover:-translate-y-0.5 transition-all duration-300">
                   <Search className="w-5 h-5 mr-2" />
                   Search Properties
                 </Button>
               </div>
 
               {/* Quick Actions */}
-              <div className="flex flex-wrap gap-3 mt-6 justify-center">
+              <div className="flex flex-wrap gap-3 mt-8 justify-center">
                 <Button 
-                  variant="outline" 
-                  className={`${isVerifiedOnly ? 'bg-success text-success-foreground' : ''}`}
+                  variant={isVerifiedOnly ? "default" : "secondary"}
+                  className={`${isVerifiedOnly ? 'bg-primary text-white shadow-primary' : 'bg-white text-primary border-2 border-primary hover:bg-primary hover:text-white'} transition-all duration-300 shadow-soft hover:shadow-medium`}
                   onClick={() => setIsVerifiedOnly(!isVerifiedOnly)}
                 >
                   <Shield className="w-4 h-4 mr-2" />
                   Verified Only
                 </Button>
-                <Button variant="outline">
-                  <Filter className="w-4 h-4 mr-2" />
-                  More Filters
+                <Button 
+                  variant="secondary"
+                  className="bg-white text-primary border-2 border-accent hover:bg-accent hover:text-accent-foreground transition-all duration-300 shadow-soft hover:shadow-medium"
+                >
+                  <TrendingUp className="w-4 h-4 mr-2" />
+                  Price Drops
                 </Button>
+                <Button 
+                  variant="secondary"
+                  className="bg-white text-primary border-2 border-success hover:bg-success hover:text-success-foreground transition-all duration-300 shadow-soft hover:shadow-medium"
+                >
+                  <Clock className="w-4 h-4 mr-2" />
+                  New Listings
+                </Button>
+              </div>
+
+              {/* Popular Locations */}
+              <div className="mt-6 pt-6 border-t border-muted">
+                <p className="text-sm font-medium text-muted-foreground mb-3 text-center">Popular Locations:</p>
+                <div className="flex flex-wrap gap-2 justify-center">
+                  {['Lagos Island', 'Victoria Island', 'Lekki', 'Ikoyi', 'Abuja FCT', 'Port Harcourt', 'Kaduna', 'Ibadan'].map((location) => (
+                    <Button
+                      key={location}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSearchLocation(location)}
+                      className="text-primary hover:bg-primary/10 hover:text-primary-dark transition-all duration-200 text-xs px-3 py-1 rounded-full"
+                    >
+                      {location}
+                    </Button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
