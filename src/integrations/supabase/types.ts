@@ -2531,6 +2531,45 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_penalties: {
+        Row: {
+          amount: number
+          applied_at: string
+          contract_id: string
+          contract_type: string
+          created_at: string
+          days_overdue: number
+          due_date: string
+          id: string
+          reason: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          applied_at?: string
+          contract_id: string
+          contract_type: string
+          created_at?: string
+          days_overdue?: number
+          due_date: string
+          id?: string
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          applied_at?: string
+          contract_id?: string
+          contract_type?: string
+          created_at?: string
+          days_overdue?: number
+          due_date?: string
+          id?: string
+          reason?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       payment_reminders: {
         Row: {
           created_at: string
@@ -2590,6 +2629,36 @@ export type Database = {
           setting_value?: string
           updated_at?: string
           updated_by?: string | null
+        }
+        Relationships: []
+      }
+      penalty_settings: {
+        Row: {
+          auto_escalate_days: number
+          created_at: string
+          day3_fixed_fee: number
+          id: string
+          is_active: boolean
+          updated_at: string
+          weekly_penalty_rate: number
+        }
+        Insert: {
+          auto_escalate_days?: number
+          created_at?: string
+          day3_fixed_fee?: number
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          weekly_penalty_rate?: number
+        }
+        Update: {
+          auto_escalate_days?: number
+          created_at?: string
+          day3_fixed_fee?: number
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          weekly_penalty_rate?: number
         }
         Relationships: []
       }
@@ -4934,6 +5003,7 @@ export type Database = {
         Returns: {
           amount: number
           auto_debit_enabled: boolean
+          auto_debit_failures: number
           contract_id: string
           contract_type: string
           due_date: string
