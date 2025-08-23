@@ -43,39 +43,85 @@ export const ServiceApartmentBookingWidget = ({ property, isOpen, onClose }: Ser
 
   const calculateBookingCosts = () => {
     if (!checkInDate || !checkOutDate || !serviceDetails) {
-      return { durationDays: 0, rentAmount: 0, totalAmount: 0, durationType: 'daily' as const };
+      return { 
+        nights: 0, 
+        rent: 0, 
+        total: 0, 
+        breakdown: { weekday: 0, weekend: 0, peak: 0 },
+        details: [] as any[]
+      };
     }
 
-    const durationDays = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
+    const start = new Date(checkInDate);
+    const end = new Date(checkOutDate);
+    const nights = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (nights <= 0) return { 
+      nights: 0, 
+      rent: 0, 
+      total: 0, 
+      breakdown: { weekday: 0, weekend: 0, peak: 0 },
+      details: [] as any[]
+    };
+
+    // Simple calculation for now - we can enhance with dynamic pricing later
+    let rent = 0;
+    const baseRate = serviceDetails.daily_rate;
+    const weekdayRate = property.weekday_rate || baseRate;
+    const weekendRate = property.weekend_rate || baseRate;
     
-    let rentAmount = 0;
-    let durationType: 'daily' | 'weekly' | 'monthly' = 'daily';
-
-    // Determine best pricing tier
-    if (durationDays >= 30 && serviceDetails.monthly_rate) {
-      rentAmount = Math.ceil(durationDays / 30) * serviceDetails.monthly_rate;
-      durationType = 'monthly';
-    } else if (durationDays >= 7 && serviceDetails.weekly_rate) {
-      rentAmount = Math.ceil(durationDays / 7) * serviceDetails.weekly_rate;
-      durationType = 'weekly';
-    } else {
-      rentAmount = durationDays * serviceDetails.daily_rate;
-      durationType = 'daily';
+    let weekdayNights = 0;
+    let weekendNights = 0;
+    
+    // Calculate day-by-day pricing
+    for (let d = new Date(start); d < end; d.setDate(d.getDate() + 1)) {
+      const dayOfWeek = d.getDay(); // 0 = Sunday, 6 = Saturday
+      
+      if (dayOfWeek === 5 || dayOfWeek === 6 || dayOfWeek === 0) { // Fri, Sat, Sun
+        weekendNights++;
+        rent += weekendRate;
+      } else { // Mon-Thu
+        weekdayNights++;
+        rent += weekdayRate;
+      }
     }
 
-    const totalAmount = rentAmount + serviceDetails.caution_fee + inspectionFee;
-
-    return { durationDays, rentAmount, totalAmount, durationType };
+    const total = rent + serviceDetails.caution_fee + inspectionFee;
+    
+    return { 
+      nights, 
+      rent, 
+      total,
+      breakdown: { 
+        weekday: weekdayNights * weekdayRate, 
+        weekend: weekendNights * weekendRate, 
+        peak: 0 
+      },
+      details: [
+        ...(weekdayNights > 0 ? [{
+          type: 'weekday',
+          nights: weekdayNights,
+          rate: weekdayRate,
+          total: weekdayNights * weekdayRate
+        }] : []),
+        ...(weekendNights > 0 ? [{
+          type: 'weekend', 
+          nights: weekendNights,
+          rate: weekendRate,
+          total: weekendNights * weekendRate
+        }] : [])
+      ]
+    };
   };
 
   const costs = calculateBookingCosts();
-  const canUseWallet = balance >= costs.totalAmount;
+  const canUseWallet = balance >= costs.total;
   const minStay = serviceDetails?.min_stay_duration || 1;
 
   const handleDateNext = () => {
     if (!checkInDate || !checkOutDate) return;
     
-    if (costs.durationDays < minStay) {
+    if (costs.nights < minStay) {
       return;
     }
 
@@ -93,7 +139,7 @@ export const ServiceApartmentBookingWidget = ({ property, isOpen, onClose }: Ser
         agent_id: property.agent_id,
         check_in_date: checkInDate.toISOString().split('T')[0],
         check_out_date: checkOutDate.toISOString().split('T')[0],
-        duration_days: costs.durationDays,
+        duration_days: costs.nights,
         daily_rate: serviceDetails.daily_rate,
         weekly_rate: serviceDetails.weekly_rate,
         monthly_rate: serviceDetails.monthly_rate,
@@ -201,10 +247,10 @@ export const ServiceApartmentBookingWidget = ({ property, isOpen, onClose }: Ser
                 <div className="bg-blue-50 p-4 rounded-lg space-y-2">
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-blue-600" />
-                    <span className="font-medium">Stay Duration: {costs.durationDays} nights</span>
+                    <span className="font-medium">Stay Duration: {costs.nights} nights</span>
                   </div>
                   
-                  {costs.durationDays < minStay && (
+                  {costs.nights < minStay && (
                     <Alert>
                       <AlertDescription>
                         Minimum stay requirement: {minStay} nights
@@ -212,11 +258,21 @@ export const ServiceApartmentBookingWidget = ({ property, isOpen, onClose }: Ser
                     </Alert>
                   )}
 
-                  <div className="space-y-1 text-sm">
-                    <div className="flex justify-between">
-                      <span>Accommodation ({costs.durationType} rate):</span>
-                      <span>{formatCurrency(costs.rentAmount)}</span>
-                    </div>
+                  <div className="space-y-3">
+                    {costs.details.map((detail, index) => (
+                      <div key={index} className="flex justify-between">
+                        <span className="capitalize">
+                          {detail.type} ({detail.nights} nights @ {formatCurrency(detail.rate)})
+                        </span>
+                        <span className="font-medium">{formatCurrency(detail.total)}</span>
+                      </div>
+                    ))}
+                    {costs.details.length === 0 && (
+                      <div className="flex justify-between">
+                        <span>Accommodation ({costs.nights} nights)</span>
+                        <span className="font-medium">{formatCurrency(costs.rent)}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between">
                       <span>Caution Fee (Refundable):</span>
                       <span>{formatCurrency(serviceDetails.caution_fee)}</span>
@@ -230,7 +286,7 @@ export const ServiceApartmentBookingWidget = ({ property, isOpen, onClose }: Ser
                     <hr className="my-2" />
                     <div className="flex justify-between font-semibold">
                       <span>Total Amount:</span>
-                      <span>{formatCurrency(costs.totalAmount)}</span>
+                      <span>{formatCurrency(costs.total)}</span>
                     </div>
                   </div>
                 </div>
@@ -242,7 +298,7 @@ export const ServiceApartmentBookingWidget = ({ property, isOpen, onClose }: Ser
                 </Button>
                 <Button 
                   onClick={handleDateNext} 
-                  disabled={!checkInDate || !checkOutDate || costs.durationDays < minStay}
+                  disabled={!checkInDate || !checkOutDate || costs.nights < minStay}
                   className="flex-1"
                 >
                   Continue to Payment
@@ -266,11 +322,11 @@ export const ServiceApartmentBookingWidget = ({ property, isOpen, onClose }: Ser
                   </div>
                   <div className="flex justify-between">
                     <span>Duration:</span>
-                    <span>{costs.durationDays} nights</span>
+                    <span>{costs.nights} nights</span>
                   </div>
                   <div className="flex justify-between font-semibold">
                     <span>Total:</span>
-                    <span>{formatCurrency(costs.totalAmount)}</span>
+                    <span>{formatCurrency(costs.total)}</span>
                   </div>
                 </div>
               </div>

@@ -2878,6 +2878,7 @@ export type Database = {
           location: string
           longitude: number | null
           needs_status_update: boolean | null
+          peak_season_rates: Json | null
           price: number
           property_status: string
           property_type: string
@@ -2889,6 +2890,8 @@ export type Database = {
           updated_at: string
           verification_id: string | null
           verification_score: number | null
+          weekday_rate: number | null
+          weekend_rate: number | null
         }
         Insert: {
           agent_id?: string | null
@@ -2907,6 +2910,7 @@ export type Database = {
           location: string
           longitude?: number | null
           needs_status_update?: boolean | null
+          peak_season_rates?: Json | null
           price: number
           property_status?: string
           property_type: string
@@ -2918,6 +2922,8 @@ export type Database = {
           updated_at?: string
           verification_id?: string | null
           verification_score?: number | null
+          weekday_rate?: number | null
+          weekend_rate?: number | null
         }
         Update: {
           agent_id?: string | null
@@ -2936,6 +2942,7 @@ export type Database = {
           location?: string
           longitude?: number | null
           needs_status_update?: boolean | null
+          peak_season_rates?: Json | null
           price?: number
           property_status?: string
           property_type?: string
@@ -2947,6 +2954,8 @@ export type Database = {
           updated_at?: string
           verification_id?: string | null
           verification_score?: number | null
+          weekday_rate?: number | null
+          weekend_rate?: number | null
         }
         Relationships: [
           {
@@ -3638,6 +3647,50 @@ export type Database = {
             columns: ["booking_id"]
             isOneToOne: false
             referencedRelation: "service_apartment_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_apartment_peak_seasons: {
+        Row: {
+          created_at: string
+          daily_rate: number
+          end_date: string
+          id: string
+          is_active: boolean | null
+          property_id: string
+          season_name: string
+          start_date: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          daily_rate: number
+          end_date: string
+          id?: string
+          is_active?: boolean | null
+          property_id: string
+          season_name: string
+          start_date: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          daily_rate?: number
+          end_date?: string
+          id?: string
+          is_active?: boolean | null
+          property_id?: string
+          season_name?: string
+          start_date?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_apartment_peak_seasons_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
             referencedColumns: ["id"]
           },
         ]
@@ -5131,6 +5184,31 @@ export type Database = {
           late_fee_amount: number
           rental_portion: number
           total_amount: number
+        }[]
+      }
+      calculate_dynamic_service_apartment_totals: {
+        Args: {
+          base_daily_rate_param: number
+          caution_fee_param?: number
+          check_in_date_param: string
+          check_out_date_param: string
+          inspection_fee_param?: number
+          property_id_param: string
+          weekday_rate_param?: number
+          weekend_rate_param?: number
+        }
+        Returns: {
+          base_rate_total: number
+          peak_nights: number
+          peak_rate_total: number
+          pricing_breakdown: Json
+          rent_amount: number
+          total_amount: number
+          total_nights: number
+          weekday_nights: number
+          weekday_rate_total: number
+          weekend_nights: number
+          weekend_rate_total: number
         }[]
       }
       calculate_logistics_pricing: {

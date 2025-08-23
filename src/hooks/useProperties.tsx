@@ -52,6 +52,10 @@ export interface Property {
     caution_fee: number;
     min_stay_duration?: number;
   };
+  // Dynamic pricing fields
+  weekday_rate?: number;
+  weekend_rate?: number;
+  peak_season_rates?: any[];
   agents?: {
     id: string;
     name: string;
@@ -139,7 +143,10 @@ export const useProperties = (filters?: PropertyFilters) => {
         ...property,
         service_apartment_details: typeof property.service_apartment_details === 'string' 
           ? JSON.parse(property.service_apartment_details as string)
-          : property.service_apartment_details
+          : property.service_apartment_details,
+        weekday_rate: property.weekday_rate || null,
+        weekend_rate: property.weekend_rate || null,
+        peak_season_rates: property.peak_season_rates || []
       })) as Property[];
       
       setProperties(transformedData);
@@ -194,7 +201,10 @@ export const useProperty = (id: string) => {
           ...data,
           service_apartment_details: typeof data.service_apartment_details === 'string' 
             ? JSON.parse(data.service_apartment_details as string)
-            : data.service_apartment_details
+            : data.service_apartment_details,
+          weekday_rate: data.weekday_rate || null,
+          weekend_rate: data.weekend_rate || null,
+          peak_season_rates: data.peak_season_rates || []
         } as Property;
         setProperty(transformedProperty);
       } else {

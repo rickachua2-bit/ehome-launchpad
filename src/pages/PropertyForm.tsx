@@ -63,6 +63,9 @@ interface PropertyFormData {
     caution_fee: number;
     min_stay_duration?: number;
   };
+  // Dynamic pricing fields
+  weekday_rate?: number;
+  weekend_rate?: number;
 }
 
 const PropertyForm = () => {
@@ -948,138 +951,179 @@ const PropertyForm = () => {
         )}
 
         {formData.listing_type === 'service_apartment' && (
-          <Card>
-            <CardHeader>
-              <CardTitle>🏨 Service Apartment Details</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Alert>
-                <AlertTriangle className="h-4 w-4" />
-                <AlertDescription>
-                  Please fill out all Service Apartment pricing details before publishing.
-                </AlertDescription>
-              </Alert>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="sa_daily_rate">Daily Rate (₦) *</Label>
-                  <Input
-                    id="sa_daily_rate"
-                    type="number"
-                    value={formData.service_apartment_details?.daily_rate || 0}
-                    onChange={(e) => 
-                      handleInputChange('service_apartment_details', {
-                        ...formData.service_apartment_details,
-                        daily_rate: Number(e.target.value),
-                        caution_fee: formData.service_apartment_details?.caution_fee || 0
-                      })
-                    }
-                    placeholder="0"
-                    min="0"
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="sa_weekly_rate">Weekly Rate (₦) - Optional</Label>
-                  <Input
-                    id="sa_weekly_rate"
-                    type="number"
-                    value={formData.service_apartment_details?.weekly_rate || 0}
-                    onChange={(e) => 
-                      handleInputChange('service_apartment_details', {
-                        ...formData.service_apartment_details,
-                        daily_rate: formData.service_apartment_details?.daily_rate || 0,
-                        weekly_rate: Number(e.target.value),
-                        caution_fee: formData.service_apartment_details?.caution_fee || 0
-                      })
-                    }
-                    placeholder="0"
-                    min="0"
-                  />
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Better rates for 7+ day stays
-                  </p>
-                </div>
-              </div>
+          <div>
+            <Card>
+              <CardHeader>
+                <CardTitle>🏨 Service Apartment Details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <Alert>
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertDescription>
+                    Please fill out all Service Apartment pricing details before publishing.
+                  </AlertDescription>
+                </Alert>
+                
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Base Rates</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="sa_daily_rate">Base Daily Rate (₦) *</Label>
+                      <Input
+                        id="sa_daily_rate"
+                        type="number"
+                        value={formData.service_apartment_details?.daily_rate || 0}
+                        onChange={(e) => 
+                          handleInputChange('service_apartment_details', {
+                            ...formData.service_apartment_details,
+                            daily_rate: Number(e.target.value),
+                            caution_fee: formData.service_apartment_details?.caution_fee || 0
+                          })
+                        }
+                        placeholder="e.g., 15000"
+                        min="0"
+                        required
+                      />
+                    </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="sa_monthly_rate">Monthly Rate (₦) - Optional</Label>
-                  <Input
-                    id="sa_monthly_rate"
-                    type="number"
-                    value={formData.service_apartment_details?.monthly_rate || 0}
-                    onChange={(e) => 
-                      handleInputChange('service_apartment_details', {
-                        ...formData.service_apartment_details,
-                        daily_rate: formData.service_apartment_details?.daily_rate || 0,
-                        monthly_rate: Number(e.target.value),
-                        caution_fee: formData.service_apartment_details?.caution_fee || 0
-                      })
-                    }
-                    placeholder="0"
-                    min="0"
-                  />
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Best rates for 30+ day stays
-                  </p>
-                </div>
-                <div>
-                  <Label htmlFor="sa_caution_fee">Caution Fee (₦) *</Label>
-                  <Input
-                    id="sa_caution_fee"
-                    type="number"
-                    value={formData.service_apartment_details?.caution_fee || 0}
-                    onChange={(e) => 
-                      handleInputChange('service_apartment_details', {
-                        ...formData.service_apartment_details,
-                        daily_rate: formData.service_apartment_details?.daily_rate || 0,
-                        caution_fee: Number(e.target.value)
-                      })
-                    }
-                    placeholder="0"
-                    min="0"
-                    required
-                  />
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Refundable security deposit
-                  </p>
-                </div>
-              </div>
+                    <div>
+                      <Label htmlFor="sa_caution_fee">Caution Fee (₦) *</Label>
+                      <Input
+                        id="sa_caution_fee"
+                        type="number"
+                        value={formData.service_apartment_details?.caution_fee || 0}
+                        onChange={(e) => 
+                          handleInputChange('service_apartment_details', {
+                            ...formData.service_apartment_details,
+                            daily_rate: formData.service_apartment_details?.daily_rate || 0,
+                            caution_fee: Number(e.target.value)
+                          })
+                        }
+                        placeholder="e.g., 30000"
+                        min="0"
+                        required
+                      />
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Refundable security deposit
+                      </p>
+                    </div>
 
-              <div>
-                <Label htmlFor="sa_min_stay">Minimum Stay Duration (Days) - Optional</Label>
-                <Input
-                  id="sa_min_stay"
-                  type="number"
-                  value={formData.service_apartment_details?.min_stay_duration || 1}
-                  onChange={(e) => 
-                    handleInputChange('service_apartment_details', {
-                      ...formData.service_apartment_details,
-                      daily_rate: formData.service_apartment_details?.daily_rate || 0,
-                      caution_fee: formData.service_apartment_details?.caution_fee || 0,
-                      min_stay_duration: Number(e.target.value)
-                    })
-                  }
-                  placeholder="1"
-                  min="1"
-                />
-                <p className="text-sm text-muted-foreground mt-1">
-                  Minimum number of days required for booking (default: 1)
-                </p>
-              </div>
+                    <div>
+                      <Label htmlFor="sa_weekly_rate">Weekly Rate (₦)</Label>
+                      <Input
+                        id="sa_weekly_rate"
+                        type="number"
+                        value={formData.service_apartment_details?.weekly_rate || 0}
+                        onChange={(e) => 
+                          handleInputChange('service_apartment_details', {
+                            ...formData.service_apartment_details,
+                            daily_rate: formData.service_apartment_details?.daily_rate || 0,
+                            weekly_rate: Number(e.target.value) || undefined,
+                            caution_fee: formData.service_apartment_details?.caution_fee || 0
+                          })
+                        }
+                        placeholder="e.g., 90000"
+                        min="0"
+                      />
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Optional: Better rates for 7+ day stays
+                      </p>
+                    </div>
 
-              <div className="bg-blue-50 p-4 rounded-lg">
-                <h4 className="font-medium text-blue-900 mb-2">💡 Pricing Tips</h4>
-                <ul className="text-sm text-blue-700 space-y-1">
-                  <li>• Set competitive daily rates for short stays (1-6 days)</li>
-                  <li>• Offer weekly discounts to attract longer bookings</li>
-                  <li>• Monthly rates should be significantly lower per day</li>
-                  <li>• Caution fee covers potential damages or cleaning</li>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
+                    <div>
+                      <Label htmlFor="sa_monthly_rate">Monthly Rate (₦)</Label>
+                      <Input
+                        id="sa_monthly_rate"
+                        type="number"
+                        value={formData.service_apartment_details?.monthly_rate || 0}
+                        onChange={(e) => 
+                          handleInputChange('service_apartment_details', {
+                            ...formData.service_apartment_details,
+                            daily_rate: formData.service_apartment_details?.daily_rate || 0,
+                            monthly_rate: Number(e.target.value) || undefined,
+                            caution_fee: formData.service_apartment_details?.caution_fee || 0
+                          })
+                        }
+                        placeholder="e.g., 350000"
+                        min="0"
+                      />
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Optional: Best rates for 30+ day stays
+                      </p>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="sa_min_stay">Minimum Stay (days)</Label>
+                      <Input
+                        id="sa_min_stay"
+                        type="number"
+                        value={formData.service_apartment_details?.min_stay_duration || 1}
+                        onChange={(e) => 
+                          handleInputChange('service_apartment_details', {
+                            ...formData.service_apartment_details,
+                            daily_rate: formData.service_apartment_details?.daily_rate || 0,
+                            caution_fee: formData.service_apartment_details?.caution_fee || 0,
+                            min_stay_duration: Number(e.target.value)
+                          })
+                        }
+                        placeholder="e.g., 1"
+                        min="1"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Dynamic Pricing (Optional)</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Set different rates for weekdays and weekends to optimize your earnings.
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="weekday_rate">Weekday Rate (Mon-Thu)</Label>
+                      <Input
+                        id="weekday_rate"
+                        type="number"
+                        value={formData.weekday_rate || 0}
+                        onChange={(e) => handleInputChange('weekday_rate', Number(e.target.value) || undefined)}
+                        placeholder="e.g., 12000"
+                        min="0"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Leave empty to use base daily rate for weekdays
+                      </p>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="weekend_rate">Weekend Rate (Fri-Sun)</Label>
+                      <Input
+                        id="weekend_rate"
+                        type="number"
+                        value={formData.weekend_rate || 0}
+                        onChange={(e) => handleInputChange('weekend_rate', Number(e.target.value) || undefined)}
+                        placeholder="e.g., 18000"
+                        min="0"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Leave empty to use base daily rate for weekends
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-blue-50 p-4 rounded-lg">
+                  <h4 className="font-medium text-blue-900 mb-2">💡 Pricing Tips</h4>
+                  <ul className="text-sm text-blue-700 space-y-1">
+                    <li>• Set competitive daily rates for short stays (1-6 days)</li>
+                    <li>• Offer weekly discounts to attract longer bookings</li>
+                    <li>• Monthly rates should be significantly lower per day</li>
+                    <li>• Use dynamic pricing: higher weekend rates, lower weekday rates</li>
+                    <li>• Caution fee covers potential damages or cleaning</li>
+                  </ul>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         )}
 
         {/* Submit Buttons */}
