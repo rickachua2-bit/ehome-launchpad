@@ -1,80 +1,436 @@
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Wrench, Sofa, Star, Hammer } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { 
+  Wrench, 
+  Sofa, 
+  Star, 
+  Hammer, 
+  Zap,
+  Paintbrush,
+  Droplets,
+  Shield,
+  Truck,
+  Users,
+  Clock,
+  CheckCircle,
+  Search,
+  Filter,
+  ArrowRight,
+  Phone,
+  Calendar,
+  MapPin,
+  Award,
+  TrendingUp
+} from 'lucide-react';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 const Services = () => {
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [location, setLocation] = useState('');
+
+  const serviceCategories = [
+    {
+      id: 'furniture',
+      name: 'Furniture & Furnishing',
+      icon: Sofa,
+      description: 'Complete home furniture solutions from beds to dining sets',
+      color: 'text-primary',
+      bgColor: 'bg-primary/10',
+      count: 150
+    },
+    {
+      id: 'appliances',
+      name: 'Home Appliances',
+      icon: Zap,
+      description: 'Quality appliances with installation and warranty',
+      color: 'text-accent',
+      bgColor: 'bg-accent/10',
+      count: 85
+    },
+    {
+      id: 'handyman',
+      name: 'Handyman Services',
+      icon: Hammer,
+      description: 'Professional repairs, installations, and maintenance',
+      color: 'text-warning',
+      bgColor: 'bg-warning/10',
+      count: 200
+    },
+    {
+      id: 'electrical',
+      name: 'Electrical Services',
+      icon: Zap,
+      description: 'Licensed electricians for all electrical needs',
+      color: 'text-info',
+      bgColor: 'bg-info/10',
+      count: 75
+    },
+    {
+      id: 'plumbing',
+      name: 'Plumbing Services',
+      icon: Droplets,
+      description: 'Expert plumbers for installations and repairs',
+      color: 'text-primary',
+      bgColor: 'bg-primary/10',
+      count: 90
+    },
+    {
+      id: 'painting',
+      name: 'Painting & Decoration',
+      icon: Paintbrush,
+      description: 'Interior and exterior painting by professionals',
+      color: 'text-accent',
+      bgColor: 'bg-accent/10',
+      count: 65
+    },
+    {
+      id: 'cleaning',
+      name: 'Cleaning Services',
+      icon: Shield,
+      description: 'Deep cleaning and regular maintenance services',
+      color: 'text-success',
+      bgColor: 'bg-success/10',
+      count: 120
+    },
+    {
+      id: 'moving',
+      name: 'Moving & Logistics',
+      icon: Truck,
+      description: 'Professional moving and delivery services',
+      color: 'text-warning',
+      bgColor: 'bg-warning/10',
+      count: 45
+    }
+  ];
+
+  const featuredServices = [
+    {
+      id: 1,
+      name: 'Premium Sofa Set Installation',
+      provider: 'Comfort Home Solutions',
+      rating: 4.9,
+      reviews: 156,
+      price: '₦25,000',
+      duration: '2-3 hours',
+      isVerified: true,
+      category: 'furniture',
+      image: '/api/placeholder/300/200'
+    },
+    {
+      id: 2,
+      name: 'Complete Kitchen Plumbing',
+      provider: 'AquaFix Professionals',
+      rating: 4.8,
+      reviews: 203,
+      price: '₦45,000',
+      duration: '4-6 hours',
+      isVerified: true,
+      category: 'plumbing',
+      image: '/api/placeholder/300/200'
+    },
+    {
+      id: 3,
+      name: 'House Painting (3 Bedroom)',
+      provider: 'ColorCraft Painters',
+      rating: 4.7,
+      reviews: 89,
+      price: '₦180,000',
+      duration: '3-5 days',
+      isVerified: true,
+      category: 'painting',
+      image: '/api/placeholder/300/200'
+    }
+  ];
+
+  const whyChooseUs = [
+    {
+      icon: CheckCircle,
+      title: 'Verified Professionals',
+      description: 'All service providers are background-checked and verified'
+    },
+    {
+      icon: Star,
+      title: 'Quality Guarantee',
+      description: '100% satisfaction guarantee on all services with warranty'
+    },
+    {
+      icon: Clock,
+      title: 'Quick Response',
+      description: 'Same-day booking available for most services'
+    },
+    {
+      icon: Shield,
+      title: 'Secure Payments',
+      description: 'Safe and secure payments through eHomes wallet'
+    }
+  ];
+
+  const stats = [
+    { label: 'Happy Customers', value: '15,000+', icon: Users },
+    { label: 'Service Providers', value: '500+', icon: Award },
+    { label: 'Services Completed', value: '25,000+', icon: TrendingUp },
+    { label: 'Cities Covered', value: '12', icon: MapPin }
+  ];
+
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-12">
-          <div className="w-20 h-20 bg-purple-600/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-            <Wrench className="w-10 h-10 text-purple-600" />
+      <Header />
+
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-primary-dark">
+        <div className="absolute inset-0 bg-[url('/api/placeholder/1920/800')] bg-cover bg-center opacity-10" />
+        <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+          <div className="text-center text-white">
+            <Badge className="mb-6 bg-accent/20 text-accent-foreground border-accent/30">
+              Home Services
+            </Badge>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 animate-fade-in">
+              Transform Your House
+              <span className="block text-accent">Into a Home</span>
+            </h1>
+            <p className="text-xl sm:text-2xl mb-12 max-w-3xl mx-auto opacity-90">
+              Professional home services from furniture to handyman work - all verified, insured, and guaranteed
+            </p>
+
+            {/* Search Bar */}
+            <div className="max-w-4xl mx-auto bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow-2xl animate-scale-in">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Service Type</label>
+                  <div className="relative">
+                    <Wrench className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
+                    <Input
+                      type="text"
+                      placeholder="Plumber, Painter, Furniture..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10 h-12 border-0 bg-muted"
+                    />
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Location</label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
+                    <Input
+                      type="text"
+                      placeholder="Lagos, Abuja, Port Harcourt..."
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      className="pl-10 h-12 border-0 bg-muted"
+                    />
+                  </div>
+                </div>
+                
+                <Button className="btn-hero h-12 bg-primary hover:bg-primary-dark">
+                  <Search className="w-5 h-5 mr-2" />
+                  Find Services
+                </Button>
+              </div>
+            </div>
           </div>
-          <h1 className="text-4xl lg:text-5xl font-bold mb-4">Home Services & Furnishing</h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Complete home solutions from furniture to handyman services with verified reviews
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="py-12 bg-secondary/30">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {stats.map((stat, index) => {
+              const Icon = stat.icon;
+              return (
+                <div key={index} className="text-center">
+                  <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <Icon className="w-8 h-8 text-primary" />
+                  </div>
+                  <div className="text-3xl font-bold text-foreground mb-1">{stat.value}</div>
+                  <div className="text-sm text-muted-foreground">{stat.label}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Service Categories */}
+      <section className="section-padding">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl lg:text-4xl font-bold mb-4">
+              All Home Services in One App
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              From furniture installation to emergency repairs - we've got you covered
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+            {serviceCategories.map((category) => {
+              const Icon = category.icon;
+              return (
+                <Card key={category.id} className="card-elevated group cursor-pointer hover:scale-105 transition-all duration-300">
+                  <CardHeader className="text-center pb-2">
+                    <div className={`w-16 h-16 ${category.bgColor} rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform`}>
+                      <Icon className={`w-8 h-8 ${category.color}`} />
+                    </div>
+                    <CardTitle className="text-lg">{category.name}</CardTitle>
+                    <Badge variant="secondary" className="w-fit mx-auto">
+                      {category.count} providers
+                    </Badge>
+                  </CardHeader>
+                  <CardContent className="text-center">
+                    <p className="text-muted-foreground text-sm mb-4">
+                      {category.description}
+                    </p>
+                    <Button variant="ghost" size="sm" className="text-primary hover:text-primary-dark">
+                      View Services
+                      <ArrowRight className="w-4 h-4 ml-1" />
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Services */}
+      <section className="section-padding bg-secondary/30">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center mb-12">
+            <div>
+              <h2 className="text-3xl lg:text-4xl font-bold mb-4">
+                Popular Services
+              </h2>
+              <p className="text-xl text-muted-foreground">
+                Most booked services this month
+              </p>
+            </div>
+            <Button variant="outline" className="hidden md:flex">
+              <Filter className="w-4 h-4 mr-2" />
+              Filter Services
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {featuredServices.map((service) => (
+              <Card key={service.id} className="card-property group">
+                <div className="relative h-48 overflow-hidden">
+                  <img 
+                    src={service.image} 
+                    alt={service.name}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                  
+                  {service.isVerified && (
+                    <Badge className="absolute top-4 left-4 bg-success text-success-foreground">
+                      <CheckCircle className="w-3 h-3 mr-1" />
+                      Verified
+                    </Badge>
+                  )}
+
+                  <div className="absolute bottom-4 left-4">
+                    <div className="text-2xl font-bold text-white">{service.price}</div>
+                    <div className="text-sm text-white/80">{service.duration}</div>
+                  </div>
+                </div>
+
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="flex items-center">
+                      {[...Array(5)].map((_, i) => (
+                        <Star 
+                          key={i} 
+                          className={`w-4 h-4 ${i < Math.floor(service.rating) ? 'text-accent fill-current' : 'text-muted-foreground'}`} 
+                        />
+                      ))}
+                      <span className="text-sm text-muted-foreground ml-1">({service.reviews})</span>
+                    </div>
+                  </div>
+
+                  <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
+                    {service.name}
+                  </h3>
+                  
+                  <p className="text-muted-foreground mb-4">
+                    by {service.provider}
+                  </p>
+
+                  <div className="flex gap-2">
+                    <Button size="sm" className="btn-primary flex-1">
+                      <Calendar className="w-4 h-4 mr-2" />
+                      Book Now
+                    </Button>
+                    <Button size="sm" variant="outline">
+                      <Phone className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose Us */}
+      <section className="section-padding">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl lg:text-4xl font-bold mb-4">
+              Why Choose eHomes Services?
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              We're committed to providing the best home service experience in Nigeria
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {whyChooseUs.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <div key={index} className="text-center">
+                  <div className="w-16 h-16 bg-gradient-to-r from-primary to-accent rounded-2xl flex items-center justify-center mx-auto mb-6">
+                    <Icon className="w-8 h-8 text-white" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-3">{item.title}</h3>
+                  <p className="text-muted-foreground">{item.description}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-20 bg-gradient-to-r from-primary to-primary-dark text-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl lg:text-4xl font-bold mb-6">
+            Ready to Transform Your Home?
+          </h2>
+          <p className="text-xl mb-8 max-w-2xl mx-auto opacity-90">
+            Join thousands of satisfied customers who trust eHomes for all their home service needs
           </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button size="lg" className="bg-white text-primary hover:bg-white/90">
+              Get Started Now
+              <ArrowRight className="w-5 h-5 ml-2" />
+            </Button>
+            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              Become a Provider
+            </Button>
+          </div>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-          <Card className="card-elevated">
-            <CardHeader className="text-center">
-              <Sofa className="w-12 h-12 text-primary mx-auto mb-4" />
-              <CardTitle>Furniture</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground text-center">
-                Quality furniture from trusted brands and local craftsmen
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="card-elevated">
-            <CardHeader className="text-center">
-              <Wrench className="w-12 h-12 text-accent mx-auto mb-4" />
-              <CardTitle>Appliances</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground text-center">
-                Home appliances with installation and warranty services
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="card-elevated">
-            <CardHeader className="text-center">
-              <Hammer className="w-12 h-12 text-blue-600 mx-auto mb-4" />
-              <CardTitle>Handyman</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground text-center">
-                Professional handyman services for repairs and maintenance
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="card-elevated">
-            <CardHeader className="text-center">
-              <Star className="w-12 h-12 text-green-600 mx-auto mb-4" />
-              <CardTitle>Reviews</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground text-center">
-                Verified customer reviews and ratings for all services
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="text-center">
-          <Button className="btn-primary mr-4">
-            Browse Services
-          </Button>
-          <Button variant="outline" className="btn-outline-primary">
-            Book Handyman
-          </Button>
-        </div>
-      </div>
+      <Footer />
     </div>
   );
 };
