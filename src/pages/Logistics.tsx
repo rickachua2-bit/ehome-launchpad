@@ -624,12 +624,20 @@ const Logistics = () => {
             Get instant quotes from verified movers and start planning your move today
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/logistics-marketplace">
-              <Button size="lg" variant="secondary" className="min-w-[200px]">
-                <Search className="mr-2 w-5 h-5" />
-                Find Movers
-              </Button>
-            </Link>
+            <Button 
+              size="lg" 
+              variant="secondary" 
+              className="min-w-[200px]"
+              onClick={() => {
+                const providersSection = document.querySelector('#featured-providers');
+                if (providersSection) {
+                  providersSection.scrollIntoView({ behavior: 'smooth' });
+                }
+              }}
+            >
+              <Search className="mr-2 w-5 h-5" />
+              Find Movers
+            </Button>
             <Link to="/contact">
               <Button size="lg" variant="outline" className="min-w-[200px] border-white text-white hover:bg-white hover:text-primary">
                 <Phone className="mr-2 w-5 h-5" />
