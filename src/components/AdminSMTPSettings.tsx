@@ -367,7 +367,12 @@ export function AdminSMTPSettings() {
                   />
                   <Button
                     onClick={handleTestConnection}
-                    disabled={testing || !settings.smtp_host || !settings.smtp_username || !settings.smtp_password}
+                    disabled={
+                      testing ||
+                      !settings.smtp_host ||
+                      !settings.smtp_username ||
+                      (!settings.smtp_password && !settings.id)
+                    }
                     variant="outline"
                   >
                     {testing ? (
