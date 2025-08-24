@@ -117,6 +117,7 @@ import AdminAuditCompliance from "./pages/admin/AdminAuditCompliance";
 import LegalServices from "./pages/LegalServices";
 import { AdminLegalServicesManagement } from "./components/AdminLegalServicesManagement";
 import { AdminFraudAlertsDashboard } from "./components/AdminFraudAlertsDashboard";
+import AdminProducts from "./pages/admin/AdminProducts";
 
 const queryClient = new QueryClient();
 

@@ -112,10 +112,11 @@ export const useHomeServices = () => {
       setLoading(true);
       setError(null);
 
-      let query = supabase
-        .from('products')
+      let query = (supabase
+        .from('products') as any)
         .select('*')
         .eq('is_available', true)
+        .eq('admin_approved', true)
         .order('created_at', { ascending: false });
 
       if (categoryId) {
