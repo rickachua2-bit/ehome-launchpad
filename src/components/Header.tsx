@@ -15,6 +15,9 @@ const Header = () => {
 
   const navigationLinks = [
     { label: 'Home', href: '/' },
+    { label: 'Marketplace', href: '/marketplace' },
+    { label: 'Cart', href: '/cart' },
+    { label: 'Orders', href: '/orders' },
     { label: 'Properties', href: '/properties' },
     { label: 'Utilities', href: '/utilities' },
     { label: 'Logistics', href: '/logistics' },

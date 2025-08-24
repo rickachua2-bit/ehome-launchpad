@@ -27,6 +27,10 @@ import SuperDashboard from "./pages/SuperDashboard";
 import Homepage from "./pages/Homepage";
 import Marketplace from "./pages/Marketplace";
 import MarketplaceListings from "./pages/MarketplaceListings";
+import MarketplaceShop from "./pages/MarketplaceShop";
+import ProductDetailPage from "./pages/ProductDetail";
+import CartPage from "./pages/Cart";
+import OrdersPage from "./pages/Orders";
 import { AgentPropertyListings } from "./pages/AgentPropertyListings";
 import UserFavorites from "./pages/UserFavorites";
 import Payments from "./pages/Payments";
@@ -125,6 +129,10 @@ const App = () => (
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<Homepage />} />
+          <Route path="/marketplace" element={<MarketplaceShop />} />
+          <Route path="/product/:id" element={<ProductDetailPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/agent-signup" element={<AgentSignup />} />

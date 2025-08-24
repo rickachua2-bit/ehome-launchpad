@@ -37,15 +37,16 @@ export const ProductCard = ({ product, onViewDetails }: ProductCardProps) => {
     <Card className="group overflow-hidden hover:shadow-lg transition-shadow duration-300">
       <div className="relative">
         {/* Product Image */}
-        <div className="aspect-square overflow-hidden bg-gray-100">
+        <div className="aspect-square overflow-hidden bg-muted">
           {product.images && product.images.length > 0 ? (
             <img
               src={product.images[0]}
-              alt={product.name}
+              alt={`${product.name} by ${product.vendor?.business_name ?? 'vendor'} in ${product.category?.name ?? 'Home & Living'}`}
+              loading="lazy"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gray-100">
+            <div className="w-full h-full flex items-center justify-center bg-muted">
               <div className="text-4xl">🏠</div>
             </div>
           )}
@@ -64,7 +65,7 @@ export const ProductCard = ({ product, onViewDetails }: ProductCardProps) => {
             </Badge>
           )}
           {product.stock_quantity < 5 && product.stock_quantity > 0 && (
-            <Badge variant="outline" className="text-xs px-2 py-1 bg-yellow-50 text-yellow-700 border-yellow-200">
+            <Badge variant="outline" className="text-xs px-2 py-1">
               Only {product.stock_quantity} left
             </Badge>
           )}
@@ -96,7 +97,7 @@ export const ProductCard = ({ product, onViewDetails }: ProductCardProps) => {
 
         {/* Out of Stock Overlay */}
         {product.stock_quantity === 0 && (
-          <div className="absolute inset-0 bg-gray-900/50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-background/60 flex items-center justify-center">
             <Badge variant="secondary" className="text-sm px-4 py-2">
               Out of Stock
             </Badge>
