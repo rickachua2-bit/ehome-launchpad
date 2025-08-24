@@ -109,6 +109,7 @@ import AdminSettingsCommission from "./pages/admin/AdminSettingsCommission";
 import AdminSettingsNotifications from "./pages/admin/AdminSettingsNotifications";
 import AdminAuditTrail from "./pages/admin/AdminAuditTrail";
 import AdminAuditActivity from "./pages/admin/AdminAuditActivity";
+import AdminAuditCompliance from "./pages/admin/AdminAuditCompliance";
 import AdminPricing from "./pages/admin/AdminPricing";
 
 const queryClient = new QueryClient();
@@ -882,6 +883,22 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <AdminAuditActivity />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/audit/compliance" element={
+            <ProtectedRoute allowedRoles={['super_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminAuditCompliance />
                     </main>
                   </div>
                 </div>
