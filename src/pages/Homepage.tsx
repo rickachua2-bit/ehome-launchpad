@@ -932,7 +932,7 @@ const Homepage = () => {
             </Link>
             <Link to="/agent-signup">
               <Button variant="secondary" className="bg-white text-primary border-2 border-primary hover:bg-primary hover:text-white text-lg px-10 py-4 h-auto font-bold shadow-soft hover:shadow-medium transition-all duration-300">
-                List a Property (Agents)
+                List Property
               </Button>
             </Link>
           </div>
