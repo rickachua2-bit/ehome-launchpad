@@ -1,4 +1,4 @@
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
 import { Dashboard } from '@/pages/Dashboard';
 import BuyerDashboard from '@/pages/BuyerDashboard';
 import AgentDashboard from '@/pages/AgentDashboard';
@@ -8,7 +8,7 @@ import VendorDashboard from '@/pages/VendorDashboard';
 import { Loader2 } from 'lucide-react';
 
 export const SuperDashboard = () => {
-  const { profile, loading } = useAuth();
+  const { profile, loading } = useAuthWithOTP();
 
   if (loading) {
     return (
