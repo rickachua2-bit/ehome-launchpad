@@ -453,9 +453,10 @@ export function AdminLogisticsManagement() {
                         </Button>
                       </div>
                     </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
+                   </TableRow>
+                 ))
+                )}
+               </TableBody>
             </Table>
           </div>
         </CardContent>
