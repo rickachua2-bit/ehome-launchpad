@@ -34,7 +34,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
 import { toast } from 'sonner';
 
 const Signup = () => {
@@ -49,7 +49,7 @@ const Signup = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  const { signUp, signInWithGoogle, user, profile } = useAuth();
+  const { signUp, signInWithGoogle, user, profile } = useAuthWithOTP();
   const navigate = useNavigate();
 
   useEffect(() => {
