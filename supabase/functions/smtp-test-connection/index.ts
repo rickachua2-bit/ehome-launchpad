@@ -35,10 +35,26 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
     console.log(`Username: ${config.smtp_username}`);
     console.log(`Encryption: ${config.encryption_type}`);
     
-    if (!config.smtp_host || !config.smtp_username || !config.smtp_password) {
+    // Enhanced validation
+    const requiredFields = {
+      'SMTP Host': config.smtp_host,
+      'Port': config.smtp_port,
+      'Username': config.smtp_username,
+      'Password': config.smtp_password,
+      'From Email': config.from_email
+    };
+
+    const missingFields = [];
+    for (const [fieldName, fieldValue] of Object.entries(requiredFields)) {
+      if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === '')) {
+        missingFields.push(fieldName);
+      }
+    }
+
+    if (missingFields.length > 0) {
       return {
         success: false,
-        message: 'Missing required SMTP configuration fields'
+        message: `Missing required SMTP configuration: ${missingFields.join(', ')}`
       };
     }
 
@@ -268,15 +284,47 @@ serve(async (req) => {
   try {
     const payload: TestConnectionRequest = await req.json();
     
-    if (!payload.smtp_host || !payload.smtp_username || !payload.smtp_password || !payload.test_email) {
+    // Enhanced field validation with specific messages
+    const requiredFields = {
+      'SMTP Host': payload.smtp_host,
+      'Port': payload.smtp_port,
+      'Encryption Type': payload.encryption_type,
+      'Username': payload.smtp_username,
+      'Password': payload.smtp_password,
+      'From Email': payload.from_email
+    };
+
+    const missingFields = [];
+    for (const [fieldName, fieldValue] of Object.entries(requiredFields)) {
+      if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === '')) {
+        missingFields.push(fieldName);
+      }
+    }
+
+    if (missingFields.length > 0) {
+      console.error(`Missing required fields: ${missingFields.join(', ')}`);
       return new Response(
         JSON.stringify({ 
           success: false,
-          message: 'Missing required fields for SMTP test' 
+          message: `Missing required fields: ${missingFields.join(', ')}. Please fill in all fields before testing.`
         }),
-        { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+        { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
       );
     }
+
+    if (!payload.test_email) {
+      return new Response(
+        JSON.stringify({ 
+          success: false,
+          message: 'Test email address is required to send validation email'
+        }),
+        { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+      );
+    }
+
+    console.log(`Testing SMTP connection to ${payload.smtp_host}:${payload.smtp_port}`);
+    console.log(`Encryption: ${payload.encryption_type}`);
+    console.log(`Username: ${payload.smtp_username}`);
 
     // Test the SMTP connection (measure response time)
     const startedAt = Date.now();

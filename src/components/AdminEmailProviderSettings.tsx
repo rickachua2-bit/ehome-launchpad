@@ -187,6 +187,17 @@ export function AdminEmailProviderSettings() {
     try {
       // Auto-validate SMTP before saving when SMTP is selected as primary
       if (settings.primary_provider === 'smtp') {
+        // Validate all required SMTP fields before saving
+        const missingFields = validateSMTPFields();
+        if (missingFields.length > 0) {
+          toast({
+            title: "Cannot Save - Missing Required Fields",
+            description: `Please fill in: ${missingFields.join(", ")}`,
+            variant: "destructive",
+          });
+          return;
+        }
+
         const { data: userData } = await supabase.auth.getUser();
         const recipient = userData?.user?.email || testEmail || settings.smtp_username || settings.from_email;
 
@@ -272,7 +283,34 @@ export function AdminEmailProviderSettings() {
     }
   };
 
+  // Validate SMTP required fields
+  const validateSMTPFields = () => {
+    const missingFields = [];
+    
+    if (!settings.smtp_host.trim()) missingFields.push("SMTP Host");
+    if (!settings.smtp_port) missingFields.push("Port");
+    if (!settings.encryption_type) missingFields.push("Encryption Type");
+    if (!settings.smtp_username.trim()) missingFields.push("Username");
+    if (!settings.smtp_password.trim() && !settings.id) missingFields.push("Password");
+    if (!settings.from_email.trim()) missingFields.push("From Email");
+    
+    return missingFields;
+  };
+
   const handleTestProvider = async (provider: 'smtp' | 'resend') => {
+    if (provider === 'smtp') {
+      // Validate all required SMTP fields before test
+      const missingFields = validateSMTPFields();
+      if (missingFields.length > 0) {
+        toast({
+          title: "Missing Required Fields",
+          description: `Please fill in: ${missingFields.join(", ")}`,
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
     if (provider === 'resend' && !testEmail) {
       toast({
         title: "Test Email Required",
@@ -302,9 +340,12 @@ export function AdminEmailProviderSettings() {
         });
 
         if (testError || !testData?.success) {
+          const errorMsg = testError?.message || testData?.message || 'SMTP validation failed';
+          setErrorDetails(errorMsg);
+          setErrorOpen(true);
           toast({
             title: `SMTP Test Failed`,
-            description: testError?.message || testData?.message || 'SMTP validation failed',
+            description: errorMsg,
             variant: 'destructive',
           });
         } else {
@@ -577,7 +618,7 @@ export function AdminEmailProviderSettings() {
           <div className="flex gap-2">
             <Button
               onClick={() => handleTestProvider('smtp')}
-              disabled={testing.smtp || !settings.smtp_host || !settings.smtp_username}
+              disabled={testing.smtp || validateSMTPFields().length > 0}
               variant="outline"
             >
               {testing.smtp ? (
@@ -592,6 +633,11 @@ export function AdminEmailProviderSettings() {
                 </>
               )}
             </Button>
+            {validateSMTPFields().length > 0 && (
+              <div className="text-sm text-red-600">
+                Missing: {validateSMTPFields().join(", ")}
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
