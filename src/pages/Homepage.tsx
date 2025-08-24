@@ -353,7 +353,7 @@ const Homepage = () => {
                         value={searchLocation}
                         onChange={(e) => setSearchLocation(e.target.value)}
                         onKeyPress={handleSearchKeyPress}
-                        className="pl-10 h-12 border-gray-200 focus:border-primary focus:ring-primary/20 transition-all duration-300"
+                        className="pl-10 h-12 border-2 border-muted-foreground/30 bg-background text-foreground focus:border-primary focus:ring-primary/20 transition-all duration-300 shadow-sm"
                         list="nigerian-locations"
                       />
                       <datalist id="nigerian-locations">
@@ -463,7 +463,7 @@ const Homepage = () => {
                   {/* Property Type */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Property Type</label>
-                    <select className="w-full h-12 border border-gray-200 rounded-lg px-3 focus:border-primary focus:ring-primary/20 transition-all duration-300">
+                    <select className="w-full h-12 border-2 border-muted-foreground/30 bg-background text-foreground rounded-lg px-3 focus:border-primary focus:ring-primary/20 transition-all duration-300 shadow-sm">
                       <option>Any Type</option>
                       <option>Apartment</option>
                       <option>House</option>
@@ -476,7 +476,7 @@ const Homepage = () => {
                   {/* Budget Range */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Budget</label>
-                    <select className="w-full h-12 border border-gray-200 rounded-lg px-3 focus:border-primary focus:ring-primary/20 transition-all duration-300">
+                    <select className="w-full h-12 border-2 border-muted-foreground/30 bg-background text-foreground rounded-lg px-3 focus:border-primary focus:ring-primary/20 transition-all duration-300 shadow-sm">
                       <option>Any Budget</option>
                       <option>₦500k - ₦2M</option>
                       <option>₦2M - ₦10M</option>
@@ -490,7 +490,7 @@ const Homepage = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Bedrooms</label>
-                    <select className="w-full h-10 border border-gray-200 rounded-lg px-3 text-sm focus:border-primary">
+                    <select className="w-full h-10 border-2 border-muted-foreground/30 bg-background text-foreground rounded-lg px-3 text-sm focus:border-primary focus:ring-primary/20 transition-all duration-300 shadow-sm">
                       <option>Any</option>
                       <option>1+</option>
                       <option>2+</option>
@@ -500,7 +500,7 @@ const Homepage = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Bathrooms</label>
-                    <select className="w-full h-10 border border-gray-200 rounded-lg px-3 text-sm focus:border-primary">
+                    <select className="w-full h-10 border-2 border-muted-foreground/30 bg-background text-foreground rounded-lg px-3 text-sm focus:border-primary focus:ring-primary/20 transition-all duration-300 shadow-sm">
                       <option>Any</option>
                       <option>1+</option>
                       <option>2+</option>
@@ -510,7 +510,7 @@ const Homepage = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Purpose</label>
-                    <select className="w-full h-10 border border-gray-200 rounded-lg px-3 text-sm focus:border-primary">
+                    <select className="w-full h-10 border-2 border-muted-foreground/30 bg-background text-foreground rounded-lg px-3 text-sm focus:border-primary focus:ring-primary/20 transition-all duration-300 shadow-sm">
                       <option>Buy/Rent</option>
                       <option>For Sale</option>
                       <option>For Rent</option>
