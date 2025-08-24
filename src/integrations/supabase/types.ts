@@ -3616,7 +3616,8 @@ export type Database = {
           otp_code: string
           purpose: string
           updated_at: string
-          user_id: string
+          used: boolean | null
+          user_id: string | null
         }
         Insert: {
           attempts?: number
@@ -3629,7 +3630,8 @@ export type Database = {
           otp_code: string
           purpose: string
           updated_at?: string
-          user_id: string
+          used?: boolean | null
+          user_id?: string | null
         }
         Update: {
           attempts?: number
@@ -3642,7 +3644,8 @@ export type Database = {
           otp_code?: string
           purpose?: string
           updated_at?: string
-          user_id?: string
+          used?: boolean | null
+          user_id?: string | null
         }
         Relationships: []
       }
