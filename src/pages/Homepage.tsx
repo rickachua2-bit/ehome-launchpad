@@ -346,15 +346,117 @@ const Homepage = () => {
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">Location</label>
                     <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                      <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 z-10" />
                       <Input
                         type="text"
-                        placeholder="Enter city, area, or landmark..."
+                        placeholder="Enter city, state, or landmark..."
                         value={searchLocation}
                         onChange={(e) => setSearchLocation(e.target.value)}
                         onKeyPress={handleSearchKeyPress}
                         className="pl-10 h-12 border-gray-200 focus:border-primary focus:ring-primary/20 transition-all duration-300"
+                        list="nigerian-locations"
                       />
+                      <datalist id="nigerian-locations">
+                        {/* FCT */}
+                        <option value="Abuja (FCT)">Abuja - Federal Capital Territory</option>
+                        
+                        {/* Major Cities */}
+                        <option value="Lagos, Lagos State">Lagos - Commercial Capital</option>
+                        <option value="Kano, Kano State">Kano - Northern Commercial Hub</option>
+                        <option value="Ibadan, Oyo State">Ibadan - Oyo State Capital</option>
+                        <option value="Port Harcourt, Rivers State">Port Harcourt - Oil City</option>
+                        <option value="Kaduna, Kaduna State">Kaduna - Northern Nigeria</option>
+                        <option value="Benin City, Edo State">Benin City - Edo State</option>
+                        <option value="Ilorin, Kwara State">Ilorin - Kwara State</option>
+                        <option value="Jos, Plateau State">Jos - Plateau State</option>
+                        <option value="Warri, Delta State">Warri - Delta State</option>
+                        <option value="Calabar, Cross River State">Calabar - Cross River</option>
+                        
+                        {/* Lagos Areas */}
+                        <option value="Lekki, Lagos">Lekki - Lagos</option>
+                        <option value="Victoria Island, Lagos">Victoria Island - Lagos</option>
+                        <option value="Ikoyi, Lagos">Ikoyi - Lagos</option>
+                        <option value="Surulere, Lagos">Surulere - Lagos</option>
+                        <option value="Ikeja, Lagos">Ikeja - Lagos</option>
+                        <option value="Yaba, Lagos">Yaba - Lagos</option>
+                        <option value="Ajah, Lagos">Ajah - Lagos</option>
+                        
+                        {/* Abuja Areas */}
+                        <option value="Maitama, Abuja">Maitama - Abuja</option>
+                        <option value="Asokoro, Abuja">Asokoro - Abuja</option>
+                        <option value="Wuse, Abuja">Wuse - Abuja</option>
+                        <option value="Garki, Abuja">Garki - Abuja</option>
+                        <option value="Gwarinpa, Abuja">Gwarinpa - Abuja</option>
+                        
+                        {/* All 36 States */}
+                        <option value="Abia State">Abia State (Umuahia)</option>
+                        <option value="Adamawa State">Adamawa State (Yola)</option>
+                        <option value="Akwa Ibom State">Akwa Ibom State (Uyo)</option>
+                        <option value="Anambra State">Anambra State (Awka)</option>
+                        <option value="Bauchi State">Bauchi State (Bauchi)</option>
+                        <option value="Bayelsa State">Bayelsa State (Yenagoa)</option>
+                        <option value="Benue State">Benue State (Makurdi)</option>
+                        <option value="Borno State">Borno State (Maiduguri)</option>
+                        <option value="Cross River State">Cross River State (Calabar)</option>
+                        <option value="Delta State">Delta State (Asaba)</option>
+                        <option value="Ebonyi State">Ebonyi State (Abakaliki)</option>
+                        <option value="Edo State">Edo State (Benin City)</option>
+                        <option value="Ekiti State">Ekiti State (Ado Ekiti)</option>
+                        <option value="Enugu State">Enugu State (Enugu)</option>
+                        <option value="Gombe State">Gombe State (Gombe)</option>
+                        <option value="Imo State">Imo State (Owerri)</option>
+                        <option value="Jigawa State">Jigawa State (Dutse)</option>
+                        <option value="Kaduna State">Kaduna State (Kaduna)</option>
+                        <option value="Kano State">Kano State (Kano)</option>
+                        <option value="Katsina State">Katsina State (Katsina)</option>
+                        <option value="Kebbi State">Kebbi State (Birnin Kebbi)</option>
+                        <option value="Kogi State">Kogi State (Lokoja)</option>
+                        <option value="Kwara State">Kwara State (Ilorin)</option>
+                        <option value="Lagos State">Lagos State (Ikeja)</option>
+                        <option value="Nasarawa State">Nasarawa State (Lafia)</option>
+                        <option value="Niger State">Niger State (Minna)</option>
+                        <option value="Ogun State">Ogun State (Abeokuta)</option>
+                        <option value="Ondo State">Ondo State (Akure)</option>
+                        <option value="Osun State">Osun State (Osogbo)</option>
+                        <option value="Oyo State">Oyo State (Ibadan)</option>
+                        <option value="Plateau State">Plateau State (Jos)</option>
+                        <option value="Rivers State">Rivers State (Port Harcourt)</option>
+                        <option value="Sokoto State">Sokoto State (Sokoto)</option>
+                        <option value="Taraba State">Taraba State (Jalingo)</option>
+                        <option value="Yobe State">Yobe State (Damaturu)</option>
+                        <option value="Zamfara State">Zamfara State (Gusau)</option>
+                        
+                        {/* Other Major Cities */}
+                        <option value="Aba, Abia State">Aba - Commercial Hub</option>
+                        <option value="Umuahia, Abia State">Umuahia - Abia Capital</option>
+                        <option value="Yola, Adamawa State">Yola - Adamawa Capital</option>
+                        <option value="Uyo, Akwa Ibom State">Uyo - Akwa Ibom Capital</option>
+                        <option value="Awka, Anambra State">Awka - Anambra Capital</option>
+                        <option value="Onitsha, Anambra State">Onitsha - Commercial City</option>
+                        <option value="Bauchi, Bauchi State">Bauchi - State Capital</option>
+                        <option value="Yenagoa, Bayelsa State">Yenagoa - Bayelsa Capital</option>
+                        <option value="Makurdi, Benue State">Makurdi - Benue Capital</option>
+                        <option value="Maiduguri, Borno State">Maiduguri - Borno Capital</option>
+                        <option value="Asaba, Delta State">Asaba - Delta Capital</option>
+                        <option value="Abakaliki, Ebonyi State">Abakaliki - Ebonyi Capital</option>
+                        <option value="Ado Ekiti, Ekiti State">Ado Ekiti - Ekiti Capital</option>
+                        <option value="Enugu, Enugu State">Enugu - Coal City</option>
+                        <option value="Gombe, Gombe State">Gombe - State Capital</option>
+                        <option value="Owerri, Imo State">Owerri - Imo Capital</option>
+                        <option value="Dutse, Jigawa State">Dutse - Jigawa Capital</option>
+                        <option value="Katsina, Katsina State">Katsina - State Capital</option>
+                        <option value="Birnin Kebbi, Kebbi State">Birnin Kebbi - Kebbi Capital</option>
+                        <option value="Lokoja, Kogi State">Lokoja - Confluence City</option>
+                        <option value="Lafia, Nasarawa State">Lafia - Nasarawa Capital</option>
+                        <option value="Minna, Niger State">Minna - Niger Capital</option>
+                        <option value="Abeokuta, Ogun State">Abeokuta - Ogun Capital</option>
+                        <option value="Akure, Ondo State">Akure - Ondo Capital</option>
+                        <option value="Osogbo, Osun State">Osogbo - Osun Capital</option>
+                        <option value="Sokoto, Sokoto State">Sokoto - Sokoto Capital</option>
+                        <option value="Jalingo, Taraba State">Jalingo - Taraba Capital</option>
+                        <option value="Damaturu, Yobe State">Damaturu - Yobe Capital</option>
+                        <option value="Gusau, Zamfara State">Gusau - Zamfara Capital</option>
+                      </datalist>
                     </div>
                   </div>
                   
