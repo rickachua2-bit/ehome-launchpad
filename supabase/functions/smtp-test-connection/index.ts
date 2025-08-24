@@ -315,6 +315,31 @@ serve(async (req) => {
           .from('smtp_settings')
           .insert(configData);
       }
+
+      // Log success to email_delivery_logs
+      await supabase.from('email_delivery_logs').insert({
+        recipient_email: payload.test_email,
+        sender_email: payload.from_email,
+        subject: 'SMTP Validation Test',
+        template_type: 'smtp_validation',
+        delivery_status: 'sent',
+        provider_used: 'smtp',
+        sent_via: 'smtp',
+        fallback_used: false,
+        sent_at: new Date().toISOString(),
+        error_message: null,
+        smtp_response: testResult.message,
+        attempt_details: {
+          action: 'smtp_auto_validation',
+          result: 'success'
+        },
+        metadata: {
+          host: payload.smtp_host,
+          port: payload.smtp_port,
+          encryption: payload.encryption_type,
+          username: payload.smtp_username
+        }
+      });
     } else {
       // Update test status as failed if config exists
       const { data: existingConfig } = await supabase
@@ -332,6 +357,31 @@ serve(async (req) => {
           })
           .eq('id', existingConfig.id);
       }
+
+      // Log failure to email_delivery_logs
+      await supabase.from('email_delivery_logs').insert({
+        recipient_email: payload.test_email,
+        sender_email: payload.from_email,
+        subject: 'SMTP Validation Test',
+        template_type: 'smtp_validation',
+        delivery_status: 'failed',
+        provider_used: 'smtp',
+        sent_via: 'smtp',
+        fallback_used: false,
+        failed_at: new Date().toISOString(),
+        error_message: testResult.message,
+        smtp_response: testResult.message,
+        attempt_details: {
+          action: 'smtp_auto_validation',
+          result: 'failed'
+        },
+        metadata: {
+          host: payload.smtp_host,
+          port: payload.smtp_port,
+          encryption: payload.encryption_type,
+          username: payload.smtp_username
+        }
+      });
     }
 
     return new Response(
