@@ -37,7 +37,8 @@ import {
   Flag,
   MoreHorizontal,
   Loader2,
-  ShieldCheck
+  ShieldCheck,
+  Star
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -51,6 +52,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useProperties } from "@/hooks/useProperties";
+
+import { useProviderSubscriptions } from "@/hooks/useProviderSubscriptions";
+import { ProviderUpgradePrompt } from "@/components/ProviderUpgradePrompt";
+import { FeaturedListingButton } from "@/components/FeaturedListingButton";
 
 export function AdminPropertyManagement() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -288,6 +293,7 @@ export function AdminPropertyManagement() {
                     <TableHead>Price</TableHead>
                     <TableHead>Agent</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Featured</TableHead>
                     <TableHead>Verified</TableHead>
                     <TableHead>Submitted</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -296,7 +302,7 @@ export function AdminPropertyManagement() {
                 <TableBody>
                   {filteredProperties.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                         No properties found
                       </TableCell>
                     </TableRow>
@@ -321,6 +327,22 @@ export function AdminPropertyManagement() {
                           {property.agents?.name || 'No Agent'}
                         </TableCell>
                         <TableCell>{getStatusBadge((property as any).property_status || property.availability)}</TableCell>
+                        <TableCell>
+                          {property.is_featured ? (
+                            <Badge className="bg-accent/10 text-accent border-accent/20">
+                              <Star className="h-3 w-3 mr-1" />
+                              Featured
+                            </Badge>
+                          ) : (
+                            <FeaturedListingButton
+                              listingId={property.id}
+                              listingType="property"
+                              providerId={property.agent_id || property.agents?.id}
+                              providerType="agent"
+                              size="sm"
+                            />
+                          )}
+                        </TableCell>
                         <TableCell>
                           {property.is_verified ? (
                             <Badge className="bg-success/10 text-success border-success/20">

@@ -493,9 +493,11 @@ export type Database = {
           bio: string | null
           completed_transactions: number | null
           created_at: string
+          current_upload_count: number | null
           email: string
           id: string
           is_verified: boolean | null
+          last_upload_reset: string | null
           name: string
           performance_score: number | null
           phone: string | null
@@ -511,9 +513,11 @@ export type Database = {
           bio?: string | null
           completed_transactions?: number | null
           created_at?: string
+          current_upload_count?: number | null
           email: string
           id?: string
           is_verified?: boolean | null
+          last_upload_reset?: string | null
           name: string
           performance_score?: number | null
           phone?: string | null
@@ -529,9 +533,11 @@ export type Database = {
           bio?: string | null
           completed_transactions?: number | null
           created_at?: string
+          current_upload_count?: number | null
           email?: string
           id?: string
           is_verified?: boolean | null
+          last_upload_reset?: string | null
           name?: string
           performance_score?: number | null
           phone?: string | null
@@ -1224,11 +1230,13 @@ export type Database = {
           completed_projects: number | null
           contact_person: string | null
           created_at: string | null
+          current_upload_count: number | null
           description: string | null
           email: string
           id: string
           is_active: boolean | null
           is_verified: boolean | null
+          last_upload_reset: string | null
           logo_url: string | null
           performance_score: number | null
           phone: string | null
@@ -1247,11 +1255,13 @@ export type Database = {
           completed_projects?: number | null
           contact_person?: string | null
           created_at?: string | null
+          current_upload_count?: number | null
           description?: string | null
           email: string
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
+          last_upload_reset?: string | null
           logo_url?: string | null
           performance_score?: number | null
           phone?: string | null
@@ -1270,11 +1280,13 @@ export type Database = {
           completed_projects?: number | null
           contact_person?: string | null
           created_at?: string | null
+          current_upload_count?: number | null
           description?: string | null
           email?: string
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
+          last_upload_reset?: string | null
           logo_url?: string | null
           performance_score?: number | null
           phone?: string | null
@@ -1446,6 +1458,90 @@ export type Database = {
           terms_conditions?: string | null
           transaction_reference?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      featured_listings: {
+        Row: {
+          created_at: string
+          expires_at: string
+          featured_duration: string
+          id: string
+          is_active: boolean | null
+          listing_id: string
+          listing_type: string
+          payment_reference: string | null
+          price_paid: number
+          provider_id: string
+          provider_type: string
+          started_at: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          featured_duration: string
+          id?: string
+          is_active?: boolean | null
+          listing_id: string
+          listing_type: string
+          payment_reference?: string | null
+          price_paid?: number
+          provider_id: string
+          provider_type: string
+          started_at?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          featured_duration?: string
+          id?: string
+          is_active?: boolean | null
+          listing_id?: string
+          listing_type?: string
+          payment_reference?: string | null
+          price_paid?: number
+          provider_id?: string
+          provider_type?: string
+          started_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      featured_pricing: {
+        Row: {
+          created_at: string
+          currency: string
+          duration_type: string
+          id: string
+          is_active: boolean | null
+          listing_type: string
+          price: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          duration_type: string
+          id?: string
+          is_active?: boolean | null
+          listing_type: string
+          price?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          duration_type?: string
+          id?: string
+          is_active?: boolean | null
+          listing_type?: string
+          price?: number
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -2335,6 +2431,7 @@ export type Database = {
           created_at: string
           current_lat: number | null
           current_lng: number | null
+          current_upload_count: number | null
           description: string | null
           dispute_count: number | null
           email: string
@@ -2345,6 +2442,7 @@ export type Database = {
           is_verified: boolean | null
           last_ranking_update: string | null
           last_seen: string | null
+          last_upload_reset: string | null
           logo_url: string | null
           main_region: string | null
           on_time_deliveries: number | null
@@ -2376,6 +2474,7 @@ export type Database = {
           created_at?: string
           current_lat?: number | null
           current_lng?: number | null
+          current_upload_count?: number | null
           description?: string | null
           dispute_count?: number | null
           email: string
@@ -2386,6 +2485,7 @@ export type Database = {
           is_verified?: boolean | null
           last_ranking_update?: string | null
           last_seen?: string | null
+          last_upload_reset?: string | null
           logo_url?: string | null
           main_region?: string | null
           on_time_deliveries?: number | null
@@ -2417,6 +2517,7 @@ export type Database = {
           created_at?: string
           current_lat?: number | null
           current_lng?: number | null
+          current_upload_count?: number | null
           description?: string | null
           dispute_count?: number | null
           email?: string
@@ -2427,6 +2528,7 @@ export type Database = {
           is_verified?: boolean | null
           last_ranking_update?: string | null
           last_seen?: string | null
+          last_upload_reset?: string | null
           logo_url?: string | null
           main_region?: string | null
           on_time_deliveries?: number | null
@@ -3525,6 +3627,7 @@ export type Database = {
           description: string | null
           dimensions_cm: string | null
           discount_price: number | null
+          featured_until: string | null
           id: string
           images: string[] | null
           is_available: boolean | null
@@ -3551,6 +3654,7 @@ export type Database = {
           description?: string | null
           dimensions_cm?: string | null
           discount_price?: number | null
+          featured_until?: string | null
           id?: string
           images?: string[] | null
           is_available?: boolean | null
@@ -3577,6 +3681,7 @@ export type Database = {
           description?: string | null
           dimensions_cm?: string | null
           discount_price?: number | null
+          featured_until?: string | null
           id?: string
           images?: string[] | null
           is_available?: boolean | null
@@ -3654,8 +3759,10 @@ export type Database = {
           bedrooms: number | null
           created_at: string
           description: string | null
+          featured_until: string | null
           id: string
           images: string[] | null
+          is_featured: boolean | null
           is_verified: boolean | null
           last_inspection_date: string | null
           last_verified_at: string | null
@@ -3686,8 +3793,10 @@ export type Database = {
           bedrooms?: number | null
           created_at?: string
           description?: string | null
+          featured_until?: string | null
           id?: string
           images?: string[] | null
+          is_featured?: boolean | null
           is_verified?: boolean | null
           last_inspection_date?: string | null
           last_verified_at?: string | null
@@ -3718,8 +3827,10 @@ export type Database = {
           bedrooms?: number | null
           created_at?: string
           description?: string | null
+          featured_until?: string | null
           id?: string
           images?: string[] | null
+          is_featured?: boolean | null
           is_verified?: boolean | null
           last_inspection_date?: string | null
           last_verified_at?: string | null
@@ -4009,6 +4120,39 @@ export type Database = {
           },
         ]
       }
+      provider_limits: {
+        Row: {
+          created_at: string
+          expansion_bonus_uploads: number
+          free_upload_limit: number
+          id: string
+          is_active: boolean | null
+          provider_type: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          expansion_bonus_uploads?: number
+          free_upload_limit?: number
+          id?: string
+          is_active?: boolean | null
+          provider_type: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          expansion_bonus_uploads?: number
+          free_upload_limit?: number
+          id?: string
+          is_active?: boolean | null
+          provider_type?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       provider_location_history: {
         Row: {
           accuracy: number | null
@@ -4112,6 +4256,59 @@ export type Database = {
             columns: ["provider_id"]
             isOneToOne: false
             referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      provider_subscriptions: {
+        Row: {
+          amount_paid: number
+          auto_renew: boolean | null
+          created_at: string
+          expires_at: string
+          id: string
+          payment_reference: string | null
+          plan_id: string | null
+          provider_id: string
+          provider_type: string
+          started_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_paid?: number
+          auto_renew?: boolean | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          payment_reference?: string | null
+          plan_id?: string | null
+          provider_id: string
+          provider_type: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_paid?: number
+          auto_renew?: boolean | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          payment_reference?: string | null
+          plan_id?: string | null
+          provider_id?: string
+          provider_type?: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
             referencedColumns: ["id"]
           },
         ]
@@ -4933,15 +5130,19 @@ export type Database = {
           category_id: string
           completed_transactions: number | null
           created_at: string
+          current_upload_count: number | null
           daily_rate: number | null
           description: string | null
           duration_hours: number | null
           experience_years: number | null
+          featured_until: string | null
           hourly_rate: number | null
           id: string
           images: string[] | null
           is_available: boolean | null
+          is_featured: boolean | null
           is_verified: boolean | null
+          last_upload_reset: string | null
           name: string
           performance_score: number | null
           provider_email: string | null
@@ -4964,15 +5165,19 @@ export type Database = {
           category_id: string
           completed_transactions?: number | null
           created_at?: string
+          current_upload_count?: number | null
           daily_rate?: number | null
           description?: string | null
           duration_hours?: number | null
           experience_years?: number | null
+          featured_until?: string | null
           hourly_rate?: number | null
           id?: string
           images?: string[] | null
           is_available?: boolean | null
+          is_featured?: boolean | null
           is_verified?: boolean | null
+          last_upload_reset?: string | null
           name: string
           performance_score?: number | null
           provider_email?: string | null
@@ -4995,15 +5200,19 @@ export type Database = {
           category_id?: string
           completed_transactions?: number | null
           created_at?: string
+          current_upload_count?: number | null
           daily_rate?: number | null
           description?: string | null
           duration_hours?: number | null
           experience_years?: number | null
+          featured_until?: string | null
           hourly_rate?: number | null
           id?: string
           images?: string[] | null
           is_available?: boolean | null
+          is_featured?: boolean | null
           is_verified?: boolean | null
+          last_upload_reset?: string | null
           name?: string
           performance_score?: number | null
           provider_email?: string | null
@@ -5222,6 +5431,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      subscription_plans: {
+        Row: {
+          created_at: string
+          currency: string
+          duration_days: number
+          extra_uploads: number | null
+          features: Json | null
+          id: string
+          is_active: boolean | null
+          plan_name: string
+          plan_type: string
+          price: number
+          provider_type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          duration_days?: number
+          extra_uploads?: number | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          plan_name: string
+          plan_type: string
+          price?: number
+          provider_type: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          duration_days?: number
+          extra_uploads?: number | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          plan_name?: string
+          plan_type?: string
+          price?: number
+          provider_type?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       subscription_tiers: {
         Row: {
@@ -6187,11 +6441,13 @@ export type Database = {
           completed_transactions: number | null
           contact_person: string
           created_at: string
+          current_upload_count: number | null
           description: string | null
           email: string
           id: string
           is_active: boolean | null
           is_verified: boolean | null
+          last_upload_reset: string | null
           logo_url: string | null
           performance_score: number | null
           phone: string
@@ -6212,11 +6468,13 @@ export type Database = {
           completed_transactions?: number | null
           contact_person: string
           created_at?: string
+          current_upload_count?: number | null
           description?: string | null
           email: string
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
+          last_upload_reset?: string | null
           logo_url?: string | null
           performance_score?: number | null
           phone: string
@@ -6237,11 +6495,13 @@ export type Database = {
           completed_transactions?: number | null
           contact_person?: string
           created_at?: string
+          current_upload_count?: number | null
           description?: string | null
           email?: string
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
+          last_upload_reset?: string | null
           logo_url?: string | null
           performance_score?: number | null
           phone?: string
@@ -6564,6 +6824,10 @@ export type Database = {
         Args: { total_points: number }
         Returns: Database["public"]["Enums"]["loyalty_tier"]
       }
+      can_provider_upload: {
+        Args: { provider_id_param: string; provider_type_param: string }
+        Returns: boolean
+      }
       create_fraud_alert: {
         Args: {
           _description: string
@@ -6619,6 +6883,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_provider_upload_limit: {
+        Args: { provider_id_param: string; provider_type_param: string }
+        Returns: number
+      }
       get_user_permissions: {
         Args: { _user_id: string }
         Returns: {
@@ -6640,6 +6908,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      increment_provider_upload_count: {
+        Args: { provider_id_param: string; provider_type_param: string }
+        Returns: undefined
       }
       is_super_admin: {
         Args: Record<PropertyKey, never>
