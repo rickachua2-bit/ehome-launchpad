@@ -408,6 +408,29 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
             .eq('id', userData.id);
 
           userData.is_verified = true;
+          
+          // Trigger automated verification for business roles
+          if (['agent', 'developer', 'vendor', 'logistics_provider'].includes(userData.role)) {
+            try {
+              console.log(`Triggering automated verification for user ${userData.id}`);
+              const { error: verificationError } = await supabase.functions.invoke('automated-document-verification', {
+                body: { 
+                  userId: userData.id,
+                  triggerAutoVerification: true
+                }
+              });
+              
+              if (verificationError) {
+                console.error('Failed to trigger automated verification:', verificationError);
+                // Don't fail the OTP process if verification fails
+              } else {
+                console.log('Automated verification triggered successfully');
+              }
+            } catch (verificationError) {
+              console.error('Exception during automated verification:', verificationError);
+              // Don't fail the OTP process if verification fails
+            }
+          }
         }
 
         // Create session

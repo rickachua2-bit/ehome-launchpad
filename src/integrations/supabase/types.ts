@@ -6346,8 +6346,10 @@ export type Database = {
       }
       user_documents: {
         Row: {
+          api_verification_status: string | null
           created_at: string
           document_type: string
+          extracted_data: Json | null
           file_name: string
           file_path: string
           file_size: number
@@ -6361,8 +6363,10 @@ export type Database = {
           verified_by: string | null
         }
         Insert: {
+          api_verification_status?: string | null
           created_at?: string
           document_type: string
+          extracted_data?: Json | null
           file_name: string
           file_path: string
           file_size: number
@@ -6376,8 +6380,10 @@ export type Database = {
           verified_by?: string | null
         }
         Update: {
+          api_verification_status?: string | null
           created_at?: string
           document_type?: string
+          extracted_data?: Json | null
           file_name?: string
           file_path?: string
           file_size?: number
@@ -6803,9 +6809,16 @@ export type Database = {
       user_verification_status: {
         Row: {
           admin_notes: string | null
+          api_verification_attempts: number | null
+          auto_verification_enabled: boolean | null
+          cac_verification_result: Json | null
+          cac_verification_status: string | null
           created_at: string
           documents_submitted_at: string | null
           id: string
+          id_verification_result: Json | null
+          id_verification_status: string | null
+          last_api_verification_at: string | null
           notification_sent: boolean | null
           rejection_reason: string | null
           reviewed_at: string | null
@@ -6816,9 +6829,16 @@ export type Database = {
         }
         Insert: {
           admin_notes?: string | null
+          api_verification_attempts?: number | null
+          auto_verification_enabled?: boolean | null
+          cac_verification_result?: Json | null
+          cac_verification_status?: string | null
           created_at?: string
           documents_submitted_at?: string | null
           id?: string
+          id_verification_result?: Json | null
+          id_verification_status?: string | null
+          last_api_verification_at?: string | null
           notification_sent?: boolean | null
           rejection_reason?: string | null
           reviewed_at?: string | null
@@ -6829,9 +6849,16 @@ export type Database = {
         }
         Update: {
           admin_notes?: string | null
+          api_verification_attempts?: number | null
+          auto_verification_enabled?: boolean | null
+          cac_verification_result?: Json | null
+          cac_verification_status?: string | null
           created_at?: string
           documents_submitted_at?: string | null
           id?: string
+          id_verification_result?: Json | null
+          id_verification_status?: string | null
+          last_api_verification_at?: string | null
           notification_sent?: boolean | null
           rejection_reason?: string | null
           reviewed_at?: string | null
@@ -7525,6 +7552,48 @@ export type Database = {
         }
         Relationships: []
       }
+      verification_logs: {
+        Row: {
+          api_provider: string
+          created_at: string
+          document_type: string | null
+          error_message: string | null
+          id: string
+          request_payload: Json | null
+          response_payload: Json | null
+          user_id: string
+          verification_score: number | null
+          verification_status: string
+          verification_type: string
+        }
+        Insert: {
+          api_provider: string
+          created_at?: string
+          document_type?: string | null
+          error_message?: string | null
+          id?: string
+          request_payload?: Json | null
+          response_payload?: Json | null
+          user_id: string
+          verification_score?: number | null
+          verification_status: string
+          verification_type: string
+        }
+        Update: {
+          api_provider?: string
+          created_at?: string
+          document_type?: string | null
+          error_message?: string | null
+          id?: string
+          request_payload?: Json | null
+          response_payload?: Json | null
+          user_id?: string
+          verification_score?: number | null
+          verification_status?: string
+          verification_type?: string
+        }
+        Relationships: []
+      }
       video_calls: {
         Row: {
           call_metadata: Json | null
@@ -8039,6 +8108,10 @@ export type Database = {
       update_provider_rankings: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      user_has_required_documents: {
+        Args: { user_id_param: string; user_role: string }
+        Returns: boolean
       }
     }
     Enums: {
