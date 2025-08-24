@@ -291,7 +291,28 @@ export function AdminEmailProviderSettings() {
     if (!settings.smtp_port) missingFields.push("Port");
     if (!settings.encryption_type) missingFields.push("Encryption Type");
     if (!settings.smtp_username.trim()) missingFields.push("Username");
+    // Password is only required for new configurations or when explicitly changing it
     if (!settings.smtp_password.trim() && !settings.id) missingFields.push("Password");
+    if (!settings.from_email.trim()) missingFields.push("From Email");
+    
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (settings.from_email.trim() && !emailRegex.test(settings.from_email.trim())) {
+      missingFields.push("Valid From Email");
+    }
+    
+    return missingFields;
+  };
+
+  // Validate SMTP fields specifically for testing (requires password)
+  const validateSMTPForTest = () => {
+    const missingFields = [];
+    
+    if (!settings.smtp_host.trim()) missingFields.push("SMTP Host");
+    if (!settings.smtp_port) missingFields.push("Port");
+    if (!settings.encryption_type) missingFields.push("Encryption Type");
+    if (!settings.smtp_username.trim()) missingFields.push("Username");
+    if (!settings.smtp_password.trim()) missingFields.push("Password");
     if (!settings.from_email.trim()) missingFields.push("From Email");
     
     return missingFields;
@@ -299,12 +320,12 @@ export function AdminEmailProviderSettings() {
 
   const handleTestProvider = async (provider: 'smtp' | 'resend') => {
     if (provider === 'smtp') {
-      // Validate all required SMTP fields before test
-      const missingFields = validateSMTPFields();
+      // For testing, we need all fields including password
+      const missingFields = validateSMTPForTest();
       if (missingFields.length > 0) {
         toast({
-          title: "Missing Required Fields",
-          description: `Please fill in: ${missingFields.join(", ")}`,
+          title: "Missing Required Fields for Test",
+          description: `Please fill in: ${missingFields.join(", ")}. Password is required to test SMTP connection.`,
           variant: "destructive",
         });
         return;
@@ -587,10 +608,13 @@ export function AdminEmailProviderSettings() {
               <Input
                 id="smtp_password"
                 type="password"
-                placeholder={settings.id ? "Leave blank to keep existing" : "Enter password"}
+                placeholder={settings.id ? "Enter password to test or update" : "Enter password"}
                 value={settings.smtp_password}
                 onChange={(e) => setSettings(prev => ({ ...prev, smtp_password: e.target.value }))}
               />
+              <p className="text-xs text-muted-foreground">
+                {settings.id ? "Password is required for testing. Leave blank when saving to keep existing password." : "Password is required for SMTP authentication."}
+              </p>
             </div>
           </div>
           
@@ -618,7 +642,7 @@ export function AdminEmailProviderSettings() {
           <div className="flex gap-2">
             <Button
               onClick={() => handleTestProvider('smtp')}
-              disabled={testing.smtp || validateSMTPFields().length > 0}
+              disabled={testing.smtp || validateSMTPForTest().length > 0}
               variant="outline"
             >
               {testing.smtp ? (
@@ -633,9 +657,11 @@ export function AdminEmailProviderSettings() {
                 </>
               )}
             </Button>
-            {validateSMTPFields().length > 0 && (
+            {validateSMTPForTest().length > 0 && (
               <div className="text-sm text-red-600">
-                Missing: {validateSMTPFields().join(", ")}
+                {validateSMTPForTest().map(field => (
+                  <div key={field}>• {field}</div>
+                ))}
               </div>
             )}
           </div>

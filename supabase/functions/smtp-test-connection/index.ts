@@ -35,7 +35,7 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
     console.log(`Username: ${config.smtp_username}`);
     console.log(`Encryption: ${config.encryption_type}`);
     
-    // Enhanced validation
+    // Enhanced validation with detailed error messages
     const requiredFields = {
       'SMTP Host': config.smtp_host,
       'Port': config.smtp_port,
@@ -45,16 +45,31 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
     };
 
     const missingFields = [];
+    const fieldErrors = [];
+    
     for (const [fieldName, fieldValue] of Object.entries(requiredFields)) {
       if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === '')) {
         missingFields.push(fieldName);
+        fieldErrors.push(`${fieldName} cannot be empty`);
       }
     }
 
-    if (missingFields.length > 0) {
+    // Additional validation
+    if (config.smtp_port && (isNaN(config.smtp_port) || config.smtp_port < 1 || config.smtp_port > 65535)) {
+      fieldErrors.push('Port must be a number between 1 and 65535');
+    }
+
+    if (config.from_email && config.from_email.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(config.from_email.trim())) {
+        fieldErrors.push('From Email must be a valid email address');
+      }
+    }
+
+    if (fieldErrors.length > 0) {
       return {
         success: false,
-        message: `Missing required SMTP configuration: ${missingFields.join(', ')}`
+        message: fieldErrors.join('. ')
       };
     }
 
@@ -295,18 +310,34 @@ serve(async (req) => {
     };
 
     const missingFields = [];
+    const fieldErrors = [];
+    
     for (const [fieldName, fieldValue] of Object.entries(requiredFields)) {
       if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === '')) {
         missingFields.push(fieldName);
+        fieldErrors.push(`${fieldName} is required`);
       }
     }
 
-    if (missingFields.length > 0) {
-      console.error(`Missing required fields: ${missingFields.join(', ')}`);
+    // Validate email format
+    if (payload.from_email && payload.from_email.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(payload.from_email.trim())) {
+        fieldErrors.push('From Email must be a valid email address');
+      }
+    }
+
+    // Validate port is numeric and in valid range
+    if (payload.smtp_port && (isNaN(payload.smtp_port) || payload.smtp_port < 1 || payload.smtp_port > 65535)) {
+      fieldErrors.push('Port must be a valid number between 1 and 65535');
+    }
+
+    if (fieldErrors.length > 0) {
+      console.error(`Validation errors: ${fieldErrors.join(', ')}`);
       return new Response(
         JSON.stringify({ 
           success: false,
-          message: `Missing required fields: ${missingFields.join(', ')}. Please fill in all fields before testing.`
+          message: fieldErrors.join('. ')
         }),
         { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
       );
