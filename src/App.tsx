@@ -104,6 +104,7 @@ import AdminAnalyticsUsers from "./pages/admin/AdminAnalyticsUsers";
 import AdminAnalyticsPerformance from "./pages/admin/AdminAnalyticsPerformance";
 import AdminAnalyticsHeatmaps from "./pages/admin/AdminAnalyticsHeatmaps";
 import AdminSettingsGeneral from "./pages/admin/AdminSettingsGeneral";
+import AdminSettingsSecurity from "./pages/admin/AdminSettingsSecurity";
 import AdminPricing from "./pages/admin/AdminPricing";
 
 const queryClient = new QueryClient();
@@ -797,6 +798,22 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <AdminSettingsGeneral />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/settings/security" element={
+            <ProtectedRoute allowedRoles={['super_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminSettingsSecurity />
                     </main>
                   </div>
                 </div>
