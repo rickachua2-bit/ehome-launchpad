@@ -267,8 +267,8 @@ export const ProviderSubscriptionManagement = ({
         <ProviderUpgradePrompt
           providerType={providerType}
           providerId={providerId}
-          uploadLimit={uploadLimit || 20}
-          onClose={() => setShowUpgradePrompt(false)}
+          currentUploadCount={currentUploads}
+          onUpgrade={() => setShowUpgradePrompt(false)}
         />
       )}
     </div>

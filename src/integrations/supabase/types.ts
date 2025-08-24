@@ -6979,6 +6979,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      update_expired_featured_listings: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       update_property_status_with_log: {
         Args: {
           new_status: string

@@ -76,5 +76,14 @@ verify_jwt = true
 [functions.admin-property-actions]
 verify_jwt = true
 
+[functions.subscription-expiry-notifications]
+verify_jwt = false
+
+[functions.subscription-payment]
+verify_jwt = true
+
+[functions.featured-listing-payment]
+verify_jwt = true
+
 [functions.admin-escrow-actions]
 verify_jwt = true
