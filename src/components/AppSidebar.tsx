@@ -55,7 +55,8 @@ import {
   Receipt,
   Star,
   Handshake,
-  Target
+  Target,
+  Scale
 } from "lucide-react";
 
 // Super Admin navigation groups
@@ -144,7 +145,7 @@ const getSuperAdminNavigation = () => [
       { title: "Insurance & Security", url: "/admin/services/insurance", icon: Shield },
       { title: "Home Services", url: "/admin/services/home", icon: Wrench },
       { title: "Logistics Providers", url: "/admin/services/logistics", icon: Truck },
-      { title: "API Integrations", url: "/admin/integrations", icon: Plug }
+      { title: "Legal Services", url: "/admin/services/legal", icon: Scale }
     ]
   },
   {
@@ -376,9 +377,16 @@ const getNavigationItems = (role: string | undefined) => {
         },
         {
           title: "Services",
-          url: "/services",
+          url: "/services", 
           icon: Wrench,
-          badge: null
+          badge: null,
+          subItems: [
+            { title: "Home Services", url: "/services", icon: Wrench },
+            { title: "Utilities", url: "/utilities", icon: Zap },
+            { title: "Insurance & Security", url: "/insurance", icon: Shield },
+            { title: "Logistics", url: "/logistics", icon: Truck },
+            { title: "Legal Services", url: "/legal-services", icon: Scale }
+          ]
         }
       ];
   }

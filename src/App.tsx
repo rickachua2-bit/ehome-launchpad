@@ -110,7 +110,8 @@ import AdminSettingsNotifications from "./pages/admin/AdminSettingsNotifications
 import AdminAuditTrail from "./pages/admin/AdminAuditTrail";
 import AdminAuditActivity from "./pages/admin/AdminAuditActivity";
 import AdminAuditCompliance from "./pages/admin/AdminAuditCompliance";
-import AdminPricing from "./pages/admin/AdminPricing";
+import LegalServices from "./pages/LegalServices";
+import { AdminLegalServicesManagement } from "./components/AdminLegalServicesManagement";
 
 const queryClient = new QueryClient();
 
@@ -947,13 +948,31 @@ const App = () => (
                   <div className="flex-1 flex flex-col">
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
-                      <AdminPricing />
+                      <AdminServices />
                     </main>
                   </div>
                 </div>
               </SidebarProvider>
             </ProtectedRoute>
           } />
+          
+          <Route path="/admin/services/legal" element={
+            <ProtectedRoute allowedRoles={['super_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminLegalServicesManagement />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/legal-services" element={<LegalServices />} />
           
           <Route path="/admin/refunds" element={
             <ProtectedRoute allowedRoles={['super_admin', 'finance_admin']}>

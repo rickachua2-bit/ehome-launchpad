@@ -1668,6 +1668,93 @@ export type Database = {
         }
         Relationships: []
       }
+      legal_services_requests: {
+        Row: {
+          admin_remarks: string | null
+          completed_document_url: string | null
+          created_at: string
+          document_type: string
+          documents_uploaded: string[]
+          id: string
+          payment_reference: string | null
+          payment_status: string
+          pricing_amount: number
+          pricing_tier: string
+          processed_by: string | null
+          request_reference: string
+          service_type: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_remarks?: string | null
+          completed_document_url?: string | null
+          created_at?: string
+          document_type: string
+          documents_uploaded?: string[]
+          id?: string
+          payment_reference?: string | null
+          payment_status?: string
+          pricing_amount: number
+          pricing_tier: string
+          processed_by?: string | null
+          request_reference?: string
+          service_type: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_remarks?: string | null
+          completed_document_url?: string | null
+          created_at?: string
+          document_type?: string
+          documents_uploaded?: string[]
+          id?: string
+          payment_reference?: string | null
+          payment_status?: string
+          pricing_amount?: number
+          pricing_tier?: string
+          processed_by?: string | null
+          request_reference?: string
+          service_type?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      legal_services_settings: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          setting_key: string
+          setting_value: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          setting_key: string
+          setting_value: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          setting_key?: string
+          setting_value?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       login_history: {
         Row: {
           id: string

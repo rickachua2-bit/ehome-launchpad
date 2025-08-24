@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminUtilitiesManagement } from "@/components/AdminUtilitiesManagement";
 import { AdminInsuranceManagement } from "@/components/AdminInsuranceManagement";
 import { AdminVendorManagement } from "@/components/AdminVendorManagement";
 import { AdminLogisticsManagement } from "@/components/AdminLogisticsManagement";
-import { useLocation } from "react-router-dom";
+import { AdminLegalServicesManagement } from "@/components/AdminLegalServicesManagement";
 
 export default function AdminServices() {
   const location = useLocation();
@@ -33,6 +34,7 @@ export default function AdminServices() {
           <TabsTrigger value="insurance">Insurance</TabsTrigger>
           <TabsTrigger value="vendors">Home Services</TabsTrigger>
           <TabsTrigger value="logistics">Logistics</TabsTrigger>
+          <TabsTrigger value="legal">Legal Services</TabsTrigger>
         </TabsList>
         
         <TabsContent value="utilities">
@@ -49,6 +51,10 @@ export default function AdminServices() {
         
         <TabsContent value="logistics">
           <AdminLogisticsManagement />
+        </TabsContent>
+        
+        <TabsContent value="legal">
+          <AdminLegalServicesManagement />
         </TabsContent>
       </Tabs>
     </div>
