@@ -211,6 +211,13 @@ export function AdminEmailProviderSettings() {
           title: "SMTP validated successfully",
           description: "Settings saved.",
         });
+        
+        // Update provider status to active after successful validation
+        setProviderStatus(prev => ({
+          ...prev,
+          smtp: { ...prev.smtp, status: 'active' }
+        }));
+        
         await loadSettings();
         return;
       }
