@@ -1,9 +1,20 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { 
   Home,
   Menu,
-  X
+  X,
+  ChevronDown,
+  ShoppingCart,
+  Building2,
+  Wrench,
+  Info
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
@@ -13,19 +24,50 @@ const Header = () => {
   const location = useLocation();
   const { user, profile, userRole, signOut } = useAuth();
 
-  const navigationLinks = [
-    { label: 'Home', href: '/' },
-    { label: 'Marketplace', href: '/marketplace' },
-    { label: 'Cart', href: '/cart' },
-    { label: 'Orders', href: '/orders' },
-    { label: 'Properties', href: '/properties' },
-    { label: 'Utilities', href: '/utilities' },
-    { label: 'Logistics', href: '/logistics' },
-    { label: 'Services', href: '/services' },
-    { label: 'Legal', href: '/legal-services' },
-    { label: 'Insurance', href: '/insurance' },
-    { label: 'About', href: '/about' },
-    { label: 'Contact', href: '/contact' }
+  const mainMenuItems = [
+    {
+      label: 'Home',
+      href: '/',
+      icon: Home,
+      submenu: null
+    },
+    {
+      label: 'Marketplace',
+      href: '/marketplace',
+      icon: ShoppingCart,
+      submenu: [
+        { label: 'Browse Products', href: '/marketplace' },
+        { label: 'Shopping Cart', href: '/cart' },
+        { label: 'My Orders', href: '/orders' }
+      ]
+    },
+    {
+      label: 'Properties',
+      href: '/properties',
+      icon: Building2,
+      submenu: null
+    },
+    {
+      label: 'Services',
+      href: '/services',
+      icon: Wrench,
+      submenu: [
+        { label: 'Home Services', href: '/services' },
+        { label: 'Logistics', href: '/logistics' },
+        { label: 'Legal Services', href: '/legal-services' },
+        { label: 'Insurance', href: '/insurance' },
+        { label: 'Utilities', href: '/utilities' }
+      ]
+    },
+    {
+      label: 'About',
+      href: '/about',
+      icon: Info,
+      submenu: [
+        { label: 'About Us', href: '/about' },
+        { label: 'Contact', href: '/contact' }
+      ]
+    }
   ];
 
   const isActiveLink = (href: string) => {
@@ -33,6 +75,13 @@ const Header = () => {
       return location.pathname === '/';
     }
     return location.pathname.startsWith(href);
+  };
+
+  const isActiveMenuItem = (menuItem: any) => {
+    if (menuItem.submenu) {
+      return menuItem.submenu.some((sub: any) => isActiveLink(sub.href));
+    }
+    return isActiveLink(menuItem.href);
   };
 
   const handleSignOut = async () => {
@@ -69,18 +118,55 @@ const Header = () => {
           
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            {navigationLinks.map((link) => (
-              <Link 
-                key={link.href}
-                to={link.href} 
-                className={`transition-colors ${
-                  isActiveLink(link.href)
-                    ? 'text-primary font-medium'
-                    : 'text-muted-foreground hover:text-primary'
-                }`}
-              >
-                {link.label}
-              </Link>
+            {mainMenuItems.map((item) => (
+              item.submenu ? (
+                <DropdownMenu key={item.label}>
+                  <DropdownMenuTrigger asChild>
+                    <Button 
+                      variant="ghost" 
+                      className={`transition-colors flex items-center space-x-1 ${
+                        isActiveMenuItem(item)
+                          ? 'text-primary font-medium'
+                          : 'text-muted-foreground hover:text-primary'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronDown className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent 
+                    align="start" 
+                    className="z-50 bg-background border shadow-lg min-w-[200px]"
+                  >
+                    {item.submenu.map((subItem) => (
+                      <DropdownMenuItem key={subItem.href} asChild>
+                        <Link 
+                          to={subItem.href}
+                          className={`w-full px-3 py-2 text-sm transition-colors cursor-pointer ${
+                            isActiveLink(subItem.href)
+                              ? 'text-primary font-medium bg-accent'
+                              : 'text-muted-foreground hover:text-primary hover:bg-accent'
+                          }`}
+                        >
+                          {subItem.label}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Link 
+                  key={item.href}
+                  to={item.href} 
+                  className={`transition-colors ${
+                    isActiveLink(item.href)
+                      ? 'text-primary font-medium'
+                      : 'text-muted-foreground hover:text-primary'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              )
             ))}
             {(!user || userRole === 'super_admin') && (
               <Link
@@ -144,19 +230,50 @@ const Header = () => {
         {isMobileMenuOpen && (
           <div className="md:hidden border-t border-border/50 py-4">
             <nav className="flex flex-col space-y-4">
-              {navigationLinks.map((link) => (
-                <Link 
-                  key={link.href}
-                  to={link.href}
-                  className={`transition-colors ${
-                    isActiveLink(link.href)
-                      ? 'text-primary font-medium'
-                      : 'text-muted-foreground hover:text-primary'
-                  }`}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  {link.label}
-                </Link>
+              {mainMenuItems.map((item) => (
+                <div key={item.label}>
+                  {item.submenu ? (
+                    <div className="space-y-2">
+                      <div className={`font-medium flex items-center space-x-2 ${
+                        isActiveMenuItem(item)
+                          ? 'text-primary'
+                          : 'text-muted-foreground'
+                      }`}>
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.label}</span>
+                      </div>
+                      <div className="ml-6 space-y-2">
+                        {item.submenu.map((subItem) => (
+                          <Link 
+                            key={subItem.href}
+                            to={subItem.href}
+                            className={`block text-sm transition-colors ${
+                              isActiveLink(subItem.href)
+                                ? 'text-primary font-medium'
+                                : 'text-muted-foreground hover:text-primary'
+                            }`}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                          >
+                            {subItem.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <Link 
+                      to={item.href}
+                      className={`flex items-center space-x-2 transition-colors ${
+                        isActiveLink(item.href)
+                          ? 'text-primary font-medium'
+                          : 'text-muted-foreground hover:text-primary'
+                      }`}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      <item.icon className="h-4 w-4" />
+                      <span>{item.label}</span>
+                    </Link>
+                  )}
+                </div>
               ))}
               
               {/* Mobile Auth/User Menu */}
