@@ -130,6 +130,7 @@ const Marketplace = () => {
       title: 'Luxury 4-Bedroom Duplex',
       location: 'Lekki Phase 1, Lagos',
       type: 'House',
+      transactionType: 'sale',
       beds: 4,
       baths: 3,
       sqft: '350 sqm',
@@ -141,17 +142,18 @@ const Marketplace = () => {
     {
       id: 2,
       image: property2,
-      price: '₦28,000,000',
-      title: 'Modern 2-Bedroom Apartment',
+      price: '₦2,500,000/year',
+      title: 'Modern 2-Bedroom Service Apartment',
       location: 'Victoria Island, Lagos',
-      type: 'Apartment',
+      type: 'Service Apartment',
+      transactionType: 'rent',
       beds: 2,
       baths: 2,
       sqft: '120 sqm',
       isVerified: true,
       rating: 4.6,
       agent: 'Elite Properties',
-      features: ['Gym', 'Elevator', 'Parking']
+      features: ['Gym', 'Elevator', 'Parking', 'Housekeeping', '24/7 Security']
     },
     {
       id: 3,
@@ -160,6 +162,7 @@ const Marketplace = () => {
       title: 'Oceanview 5-Bedroom Villa',
       location: 'Banana Island, Lagos',
       type: 'Villa',
+      transactionType: 'rent-to-own',
       beds: 5,
       baths: 4,
       sqft: '500 sqm',
@@ -171,10 +174,11 @@ const Marketplace = () => {
     {
       id: 4,
       image: property1,
-      price: '₦45,000,000',
+      price: '₦450,000/month',
       title: 'Contemporary 3-Bedroom Flat',
       location: 'Ikoyi, Lagos',
       type: 'Apartment',
+      transactionType: 'pay-to-own',
       beds: 3,
       baths: 2,
       sqft: '180 sqm',
@@ -190,6 +194,7 @@ const Marketplace = () => {
       title: 'Family House with BQ',
       location: 'Gbagada, Lagos',
       type: 'House',
+      transactionType: 'sale',
       beds: 4,
       baths: 3,
       sqft: '280 sqm',
@@ -201,17 +206,18 @@ const Marketplace = () => {
     {
       id: 6,
       image: property3,
-      price: '₦22,000,000',
-      title: 'Affordable 2-Bedroom Duplex',
+      price: '₦1,800,000/year',
+      title: 'Premium Service Apartment',
       location: 'Surulere, Lagos',
-      type: 'House',
+      type: 'Service Apartment',
+      transactionType: 'rent-to-own',
       beds: 2,
       baths: 2,
       sqft: '150 sqm',
       isVerified: true,
       rating: 4.3,
       agent: 'Value Homes',
-      features: ['Terrace', 'Parking', 'Security']
+      features: ['Terrace', 'Parking', 'Security', 'Furnished', 'WiFi']
     }
   ];
 
@@ -311,6 +317,18 @@ const Marketplace = () => {
                           <span>For Sale</span>
                         </div>
                       </SelectItem>
+                      <SelectItem value="rent-to-own" className="hover:bg-primary/10 focus:bg-primary/10">
+                        <div className="flex items-center gap-2">
+                          <TrendingUp className="w-4 h-4 text-success" />
+                          <span>Rent-to-Own</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="pay-to-own" className="hover:bg-primary/10 focus:bg-primary/10">
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-warning" />
+                          <span>Pay-to-Own</span>
+                        </div>
+                      </SelectItem>
                       <SelectItem value="co-own" className="hover:bg-primary/10 focus:bg-primary/10">
                         <div className="flex items-center gap-2">
                           <Users className="w-4 h-4 text-success" />
@@ -328,13 +346,21 @@ const Marketplace = () => {
                       <SelectValue placeholder="Any Price" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border border-primary/20 shadow-xl z-50">
-                      {transactionType === 'rent' ? (
+                      {transactionType === 'rent' || transactionType === 'rent-to-own' ? (
                         <>
                           <SelectItem value="0-500k">₦0 - ₦500K/year</SelectItem>
                           <SelectItem value="500k-1m">₦500K - ₦1M/year</SelectItem>
                           <SelectItem value="1m-3m">₦1M - ₦3M/year</SelectItem>
                           <SelectItem value="3m-5m">₦3M - ₦5M/year</SelectItem>
                           <SelectItem value="5m+">₦5M+/year</SelectItem>
+                        </>
+                      ) : transactionType === 'pay-to-own' ? (
+                        <>
+                          <SelectItem value="500k-2m">₦500K - ₦2M (monthly plan)</SelectItem>
+                          <SelectItem value="2m-5m">₦2M - ₦5M (monthly plan)</SelectItem>
+                          <SelectItem value="5m-10m">₦5M - ₦10M (monthly plan)</SelectItem>
+                          <SelectItem value="10m-25m">₦10M - ₦25M (monthly plan)</SelectItem>
+                          <SelectItem value="25m+">₦25M+ (monthly plan)</SelectItem>
                         </>
                       ) : transactionType === 'co-own' ? (
                         <>
@@ -366,8 +392,12 @@ const Marketplace = () => {
                     <SelectContent className="bg-white border border-primary/20 shadow-xl z-50">
                       <SelectItem value="apartment" className="hover:bg-primary/10">Apartment</SelectItem>
                       <SelectItem value="house" className="hover:bg-primary/10">House</SelectItem>
-                      <SelectItem value="villa" className="hover:bg-primary/10">Villa</SelectItem>
                       <SelectItem value="duplex" className="hover:bg-primary/10">Duplex</SelectItem>
+                      <SelectItem value="villa" className="hover:bg-primary/10">Villa</SelectItem>
+                      <SelectItem value="penthouse" className="hover:bg-primary/10">Penthouse</SelectItem>
+                      <SelectItem value="bungalow" className="hover:bg-primary/10">Bungalow</SelectItem>
+                      <SelectItem value="studio" className="hover:bg-primary/10">Studio</SelectItem>
+                      <SelectItem value="service-apartment" className="hover:bg-primary/10">Service Apartment</SelectItem>
                       <SelectItem value="land" className="hover:bg-primary/10">Land</SelectItem>
                       <SelectItem value="commercial" className="hover:bg-primary/10">Commercial</SelectItem>
                     </SelectContent>
