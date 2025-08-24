@@ -35,7 +35,10 @@ import {
   Building,
   UserCheck,
   Clock,
-  Phone
+  Phone,
+  Settings,
+  Eye,
+  FileText
 } from 'lucide-react';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
@@ -234,9 +237,14 @@ const Homepage = () => {
     }
   ];
 
-  // Partners
+  // Partners with icons
   const partners = [
-    'Paystack', 'VTPass', 'VerifyMe', 'Leadway Assurance', 'Kwik Delivery', 'AIICO Insurance'
+    { name: 'Paystack', icon: CreditCard },
+    { name: 'VTPass', icon: Settings }, 
+    { name: 'VerifyMe', icon: Eye },
+    { name: 'Leadway Assurance', icon: Shield },
+    { name: 'Kwik Delivery', icon: Truck },
+    { name: 'AIICO Insurance', icon: FileText }
   ];
 
   return (
@@ -861,8 +869,9 @@ const Homepage = () => {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 items-center opacity-60">
             {partners.map((partner, index) => (
               <div key={index} className="text-center">
-                <div className="bg-muted/50 rounded-lg px-4 py-6 font-semibold text-sm">
-                  {partner}
+                <div className="bg-muted/50 rounded-lg px-4 py-6 flex flex-col items-center space-y-2">
+                  <partner.icon className="h-8 w-8 text-primary" />
+                  <span className="font-semibold text-sm">{partner.name}</span>
                 </div>
               </div>
             ))}
