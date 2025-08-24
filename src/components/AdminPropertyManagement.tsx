@@ -37,7 +37,7 @@ import {
   Flag,
   MoreHorizontal,
   Loader2,
-  Shield
+  ShieldCheck
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -324,7 +324,7 @@ export function AdminPropertyManagement() {
                         <TableCell>
                           {property.is_verified ? (
                             <Badge className="bg-success/10 text-success border-success/20">
-                              <Shield className="h-3 w-3 mr-1" />
+                              <ShieldCheck className="h-3 w-3 mr-1" />
                               Verified
                             </Badge>
                           ) : (
