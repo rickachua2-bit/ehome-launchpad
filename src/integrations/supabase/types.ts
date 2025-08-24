@@ -1363,6 +1363,111 @@ export type Database = {
         }
         Relationships: []
       }
+      email_delivery_logs: {
+        Row: {
+          created_at: string
+          delivery_status: string
+          error_message: string | null
+          failed_at: string | null
+          id: string
+          max_retries: number
+          metadata: Json
+          recipient_email: string
+          retry_count: number
+          scheduled_at: string
+          sender_email: string
+          sent_at: string | null
+          sent_via: string
+          smtp_response: string | null
+          subject: string
+          template_type: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          delivery_status?: string
+          error_message?: string | null
+          failed_at?: string | null
+          id?: string
+          max_retries?: number
+          metadata?: Json
+          recipient_email: string
+          retry_count?: number
+          scheduled_at?: string
+          sender_email: string
+          sent_at?: string | null
+          sent_via?: string
+          smtp_response?: string | null
+          subject: string
+          template_type: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          delivery_status?: string
+          error_message?: string | null
+          failed_at?: string | null
+          id?: string
+          max_retries?: number
+          metadata?: Json
+          recipient_email?: string
+          retry_count?: number
+          scheduled_at?: string
+          sender_email?: string
+          sent_at?: string | null
+          sent_via?: string
+          smtp_response?: string | null
+          subject?: string
+          template_type?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      email_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          html_template: string
+          id: string
+          is_active: boolean
+          subject_template: string
+          template_name: string
+          template_type: string
+          text_template: string | null
+          updated_at: string
+          variables: Json
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          html_template: string
+          id?: string
+          is_active?: boolean
+          subject_template: string
+          template_name: string
+          template_type: string
+          text_template?: string | null
+          updated_at?: string
+          variables?: Json
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          html_template?: string
+          id?: string
+          is_active?: boolean
+          subject_template?: string
+          template_name?: string
+          template_type?: string
+          text_template?: string | null
+          updated_at?: string
+          variables?: Json
+        }
+        Relationships: []
+      }
       escrow_events: {
         Row: {
           actor_id: string | null
@@ -5513,6 +5618,60 @@ export type Database = {
           updated_at?: string
           user_id?: string | null
           vendor_id?: string
+        }
+        Relationships: []
+      }
+      smtp_settings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          encryption_type: string
+          from_email: string
+          from_name: string
+          id: string
+          is_enabled: boolean
+          smtp_host: string
+          smtp_password_encrypted: string
+          smtp_port: number
+          smtp_username: string
+          test_email_sent_at: string | null
+          test_email_status: string | null
+          updated_at: string
+          use_default_supabase: boolean
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          encryption_type?: string
+          from_email?: string
+          from_name?: string
+          id?: string
+          is_enabled?: boolean
+          smtp_host: string
+          smtp_password_encrypted: string
+          smtp_port?: number
+          smtp_username: string
+          test_email_sent_at?: string | null
+          test_email_status?: string | null
+          updated_at?: string
+          use_default_supabase?: boolean
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          encryption_type?: string
+          from_email?: string
+          from_name?: string
+          id?: string
+          is_enabled?: boolean
+          smtp_host?: string
+          smtp_password_encrypted?: string
+          smtp_port?: number
+          smtp_username?: string
+          test_email_sent_at?: string | null
+          test_email_status?: string | null
+          updated_at?: string
+          use_default_supabase?: boolean
         }
         Relationships: []
       }
