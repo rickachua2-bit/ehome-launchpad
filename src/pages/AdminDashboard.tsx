@@ -20,7 +20,8 @@ import {
   Zap,
   ShieldCheck,
   Receipt,
-  Flag
+  Flag,
+  Scale
 } from "lucide-react";
 import { AdminMetricsCards } from "@/components/AdminMetricsCards";
 import { AdminAnalyticsCharts } from "@/components/AdminAnalyticsCharts";
@@ -39,6 +40,7 @@ import { AdminPropertyReportsDashboard } from "@/components/AdminPropertyReports
 import { AdminTrustManagement } from "@/components/AdminTrustManagement";
 import { AdminContractsManagement } from "@/components/AdminContractsManagement";
 import { AdminRevenueManagement } from "@/components/AdminRevenueManagement";
+import { AdminLegalServicesReports } from "@/components/AdminLegalServicesReports";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -77,7 +79,7 @@ export default function AdminDashboard() {
       {/* Main Content */}
       <div className="p-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid grid-cols-6 lg:grid-cols-12 gap-1">
+          <TabsList className="grid grid-cols-6 lg:grid-cols-13 gap-1">
             <TabsTrigger value="overview" className="text-xs">
               <TrendingUp className="h-3 w-3" />
               <span className="hidden sm:inline ml-1">Overview</span>
@@ -129,6 +131,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="insurance" className="text-xs">
               <ShieldCheck className="h-3 w-3" />
               <span className="hidden sm:inline ml-1">Insurance</span>
+            </TabsTrigger>
+            <TabsTrigger value="legal-reports" className="text-xs">
+              <Scale className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Legal Reports</span>
             </TabsTrigger>
             <TabsTrigger value="disputes" className="text-xs">
               <AlertTriangle className="h-3 w-3" />
@@ -195,6 +201,10 @@ export default function AdminDashboard() {
 
           <TabsContent value="disputes" className="space-y-6">
             <AdminDisputeCenter />
+          </TabsContent>
+
+          <TabsContent value="legal-reports" className="space-y-6">
+            <AdminLegalServicesReports />
           </TabsContent>
 
           <TabsContent value="trust" className="space-y-6">
