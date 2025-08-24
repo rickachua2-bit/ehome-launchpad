@@ -1365,13 +1365,16 @@ export type Database = {
       }
       email_delivery_logs: {
         Row: {
+          attempt_details: Json | null
           created_at: string
           delivery_status: string
           error_message: string | null
           failed_at: string | null
+          fallback_used: boolean
           id: string
           max_retries: number
           metadata: Json
+          provider_used: string
           recipient_email: string
           retry_count: number
           scheduled_at: string
@@ -1385,13 +1388,16 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          attempt_details?: Json | null
           created_at?: string
           delivery_status?: string
           error_message?: string | null
           failed_at?: string | null
+          fallback_used?: boolean
           id?: string
           max_retries?: number
           metadata?: Json
+          provider_used?: string
           recipient_email: string
           retry_count?: number
           scheduled_at?: string
@@ -1405,13 +1411,16 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          attempt_details?: Json | null
           created_at?: string
           delivery_status?: string
           error_message?: string | null
           failed_at?: string | null
+          fallback_used?: boolean
           id?: string
           max_retries?: number
           metadata?: Json
+          provider_used?: string
           recipient_email?: string
           retry_count?: number
           scheduled_at?: string
@@ -1423,6 +1432,90 @@ export type Database = {
           template_type?: string
           updated_at?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      email_provider_settings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          enable_fallback: boolean
+          fallback_delay_seconds: number
+          id: string
+          max_retry_attempts: number
+          primary_provider: string
+          priority_order: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          enable_fallback?: boolean
+          fallback_delay_seconds?: number
+          id?: string
+          max_retry_attempts?: number
+          primary_provider?: string
+          priority_order?: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          enable_fallback?: boolean
+          fallback_delay_seconds?: number
+          id?: string
+          max_retry_attempts?: number
+          primary_provider?: string
+          priority_order?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      email_provider_status: {
+        Row: {
+          average_response_time_ms: number | null
+          configuration_valid: boolean | null
+          created_at: string
+          failure_count: number
+          id: string
+          last_error_message: string | null
+          last_failure_at: string | null
+          last_success_at: string | null
+          provider_name: string
+          status: string
+          success_count: number
+          total_sent: number
+          updated_at: string
+        }
+        Insert: {
+          average_response_time_ms?: number | null
+          configuration_valid?: boolean | null
+          created_at?: string
+          failure_count?: number
+          id?: string
+          last_error_message?: string | null
+          last_failure_at?: string | null
+          last_success_at?: string | null
+          provider_name: string
+          status?: string
+          success_count?: number
+          total_sent?: number
+          updated_at?: string
+        }
+        Update: {
+          average_response_time_ms?: number | null
+          configuration_valid?: boolean | null
+          created_at?: string
+          failure_count?: number
+          id?: string
+          last_error_message?: string | null
+          last_failure_at?: string | null
+          last_success_at?: string | null
+          provider_name?: string
+          status?: string
+          success_count?: number
+          total_sent?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -5720,9 +5813,13 @@ export type Database = {
           from_name: string
           id: string
           is_enabled: boolean
+          primary_provider: string
+          resend_api_key_encrypted: string | null
+          resend_status: string | null
           smtp_host: string
           smtp_password_encrypted: string
           smtp_port: number
+          smtp_status: string | null
           smtp_username: string
           test_email_sent_at: string | null
           test_email_status: string | null
@@ -5737,9 +5834,13 @@ export type Database = {
           from_name?: string
           id?: string
           is_enabled?: boolean
+          primary_provider?: string
+          resend_api_key_encrypted?: string | null
+          resend_status?: string | null
           smtp_host: string
           smtp_password_encrypted: string
           smtp_port?: number
+          smtp_status?: string | null
           smtp_username: string
           test_email_sent_at?: string | null
           test_email_status?: string | null
@@ -5754,9 +5855,13 @@ export type Database = {
           from_name?: string
           id?: string
           is_enabled?: boolean
+          primary_provider?: string
+          resend_api_key_encrypted?: string | null
+          resend_status?: string | null
           smtp_host?: string
           smtp_password_encrypted?: string
           smtp_port?: number
+          smtp_status?: string | null
           smtp_username?: string
           test_email_sent_at?: string | null
           test_email_status?: string | null
@@ -7514,6 +7619,15 @@ export type Database = {
       }
       update_cross_provider_leaderboard: {
         Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      update_email_provider_status: {
+        Args: {
+          p_error_message?: string
+          p_provider_name: string
+          p_response_time_ms?: number
+          p_success: boolean
+        }
         Returns: undefined
       }
       update_expired_featured_listings: {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AdminSMTPSettings } from "@/components/AdminSMTPSettings";
+import { AdminEmailProviderSettings } from "@/components/AdminEmailProviderSettings";
 import { AdminEmailDeliveryLogs } from "@/components/AdminEmailDeliveryLogs";
 import { AdminOTPSettings } from "@/components/AdminOTPSettings";
 import { AdminEmailTemplateManager } from "@/components/AdminEmailTemplateManager";
@@ -27,7 +27,7 @@ export default function AdminEmailSettings() {
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="settings" className="flex items-center gap-2">
             <Settings className="w-4 h-4" />
-            SMTP Settings
+            Email Providers
           </TabsTrigger>
           <TabsTrigger value="otp" className="flex items-center gap-2">
             <Shield className="w-4 h-4" />
@@ -44,7 +44,7 @@ export default function AdminEmailSettings() {
         </TabsList>
 
         <TabsContent value="settings" className="space-y-6">
-          <AdminSMTPSettings />
+          <AdminEmailProviderSettings />
         </TabsContent>
 
         <TabsContent value="otp" className="space-y-6">

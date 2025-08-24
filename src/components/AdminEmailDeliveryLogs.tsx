@@ -29,6 +29,9 @@ interface EmailLog {
   error_message?: string;
   retry_count: number;
   sent_via: string;
+  provider_used?: string;
+  fallback_used?: boolean;
+  attempt_details?: any;
   created_at: string;
   sent_at?: string;
   failed_at?: string;
@@ -40,6 +43,7 @@ export function AdminEmailDeliveryLogs() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [templateFilter, setTemplateFilter] = useState<string>("all");
+  const [providerFilter, setProviderFilter] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const { toast } = useToast();
@@ -61,6 +65,10 @@ export function AdminEmailDeliveryLogs() {
 
       if (templateFilter !== 'all') {
         query = query.eq('template_type', templateFilter);
+      }
+
+      if (providerFilter !== 'all') {
+        query = query.eq('provider_used', providerFilter);
       }
 
       if (searchTerm) {
@@ -94,7 +102,7 @@ export function AdminEmailDeliveryLogs() {
 
   useEffect(() => {
     loadLogs();
-  }, [currentPage, statusFilter, templateFilter, searchTerm]);
+  }, [currentPage, statusFilter, templateFilter, providerFilter, searchTerm]);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -131,11 +139,21 @@ export function AdminEmailDeliveryLogs() {
     }
   };
 
-  const getSentViaBadge = (sentVia: string) => {
+  const getSentViaBadge = (sentVia: string, fallbackUsed?: boolean) => {
+    const baseClasses = sentVia === 'smtp' ? 'border-blue-200 text-blue-700' : 'border-purple-200 text-purple-700';
+    const fallbackClasses = fallbackUsed ? 'border-orange-200 text-orange-700 bg-orange-50' : '';
+    
     return (
-      <Badge variant="outline" className={sentVia === 'smtp' ? 'border-blue-200 text-blue-700' : 'border-purple-200 text-purple-700'}>
-        {sentVia.toUpperCase()}
-      </Badge>
+      <div className="flex items-center gap-1">
+        <Badge variant="outline" className={`${baseClasses} ${fallbackClasses}`}>
+          {sentVia.toUpperCase()}
+        </Badge>
+        {fallbackUsed && (
+          <Badge variant="outline" className="border-orange-200 text-orange-700 text-xs">
+            Fallback
+          </Badge>
+        )}
+      </div>
     );
   };
 
@@ -221,6 +239,17 @@ export function AdminEmailDeliveryLogs() {
                 <SelectItem value="general_notification">General Notification</SelectItem>
               </SelectContent>
             </Select>
+
+            <Select value={providerFilter} onValueChange={setProviderFilter}>
+              <SelectTrigger className="w-[150px]">
+                <SelectValue placeholder="Provider" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Providers</SelectItem>
+                <SelectItem value="smtp">SMTP</SelectItem>
+                <SelectItem value="resend">Resend</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Email Logs Table */}
@@ -266,7 +295,7 @@ export function AdminEmailDeliveryLogs() {
                         </Badge>
                       </TableCell>
                       <TableCell>{getStatusBadge(log.delivery_status)}</TableCell>
-                      <TableCell>{getSentViaBadge(log.sent_via)}</TableCell>
+                      <TableCell>{getSentViaBadge(log.provider_used || log.sent_via, log.fallback_used)}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {formatDateTime(log.created_at)}
                       </TableCell>
