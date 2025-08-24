@@ -1,6 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.56.0";
-import { Resend } from "npm:resend@4.0.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,10 +9,8 @@ const corsHeaders = {
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") as string;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") as string;
 const SMTP_ENCRYPTION_KEY = Deno.env.get("SMTP_ENCRYPTION_KEY") as string;
-const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") as string;
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-const resend = new Resend(RESEND_API_KEY);
 
 function decrypt(encryptedText: string): string {
   try {
@@ -135,7 +132,7 @@ async function logEmailDelivery(
   templateType: string,
   status: string,
   errorMessage?: string,
-  sentVia: string = 'resend',
+  sentVia: string = 'smtp',
   metadata?: any
 ) {
   try {
@@ -158,98 +155,6 @@ async function logEmailDelivery(
   }
 }
 
-async function sendEmailViaResend(
-  template: EmailTemplate,
-  recipientEmail: string, 
-  variables: Record<string, string>,
-  fromEmail: string = "eHomes <noreply@ehomes.com>"
-): Promise<{ success: boolean; message: string }> {
-  
-  try {
-    // Process the subject and content templates
-    const subject = processTemplate(template.subject_template, variables);
-    const htmlContent = processTemplate(template.html_template, variables);
-    const textContent = template.text_template ? processTemplate(template.text_template, variables) : null;
-
-    console.log(`Sending ${template.template_type} email via Resend to ${recipientEmail}`);
-    console.log(`Subject: ${subject}`);
-    
-    const emailData: any = {
-      from: fromEmail,
-      to: [recipientEmail],
-      subject: subject,
-      html: htmlContent,
-    };
-
-    if (textContent) {
-      emailData.text = textContent;
-    }
-
-    const { data, error } = await resend.emails.send(emailData);
-    
-    if (error) {
-      await logEmailDelivery(
-        recipientEmail, 
-        fromEmail, 
-        subject, 
-        template.template_type, 
-        'failed', 
-        error.message,
-        'resend',
-        { template_name: template.template_name, variables }
-      );
-
-      return {
-        success: false,
-        message: `Resend error: ${error.message}`
-      };
-    }
-
-    await logEmailDelivery(
-      recipientEmail, 
-      fromEmail, 
-      subject, 
-      template.template_type, 
-      'sent',
-      undefined,
-      'resend',
-      { 
-        template_name: template.template_name, 
-        variables,
-        resend_id: data?.id
-      }
-    );
-
-    return {
-      success: true,
-      message: `Email sent successfully to ${recipientEmail} via Resend`
-    };
-    
-  } catch (error) {
-    console.error('Resend email error:', error);
-    
-    await logEmailDelivery(
-      recipientEmail, 
-      fromEmail, 
-      processTemplate(template.subject_template, variables), 
-      template.template_type, 
-      'failed', 
-      error.message,
-      'resend',
-      { 
-        template_name: template.template_name, 
-        variables,
-        error_details: error.stack
-      }
-    );
-
-    return {
-      success: false,
-      message: `Resend email error: ${error.message}`
-    };
-  }
-}
-
 async function sendEmailViaSMTP(
   smtpConfig: SMTPConfig, 
   template: EmailTemplate,
@@ -267,11 +172,173 @@ async function sendEmailViaSMTP(
     console.log(`SMTP Host: ${smtpConfig.smtp_host}:${smtpConfig.smtp_port}`);
     console.log(`Subject: ${subject}`);
     
-    // For now, we'll use Resend as the SMTP fallback since actual SMTP implementation
-    // requires more complex setup. In production, you would implement real SMTP here.
-    const fromEmail = `${smtpConfig.from_name} <${smtpConfig.from_email}>`;
+    // Decrypt the SMTP password
+    const smtpPassword = decrypt(smtpConfig.smtp_password_encrypted);
     
-    return await sendEmailViaResend(template, recipientEmail, variables, fromEmail);
+    // Create the raw SMTP message
+    const fromEmail = `${smtpConfig.from_name} <${smtpConfig.from_email}>`;
+    const boundary = `boundary_${Date.now()}_${Math.random().toString(36)}`;
+    
+    const rawMessage = [
+      `From: ${fromEmail}`,
+      `To: ${recipientEmail}`,
+      `Subject: ${subject}`,
+      `MIME-Version: 1.0`,
+      `Content-Type: multipart/alternative; boundary="${boundary}"`,
+      ``,
+      `--${boundary}`,
+      `Content-Type: text/plain; charset=UTF-8`,
+      `Content-Transfer-Encoding: 7bit`,
+      ``,
+      textContent || subject,
+      ``,
+      `--${boundary}`,
+      `Content-Type: text/html; charset=UTF-8`,
+      `Content-Transfer-Encoding: 7bit`,
+      ``,
+      htmlContent,
+      ``,
+      `--${boundary}--`
+    ].join('\r\n');
+
+    // Connect to SMTP server
+    let conn;
+    try {
+      const port = smtpConfig.smtp_port;
+      const useTLS = smtpConfig.encryption_type === 'TLS' || port === 587;
+      const useSSL = smtpConfig.encryption_type === 'SSL' || port === 465;
+      
+      console.log(`Connecting to ${smtpConfig.smtp_host}:${port} with ${smtpConfig.encryption_type}`);
+      
+      if (useSSL) {
+        conn = await Deno.connectTls({
+          hostname: smtpConfig.smtp_host,
+          port: port,
+        });
+      } else {
+        conn = await Deno.connect({
+          hostname: smtpConfig.smtp_host,
+          port: port,
+        });
+      }
+
+      // Read server greeting
+      const decoder = new TextDecoder();
+      const encoder = new TextEncoder();
+      
+      let response = await readResponse(conn);
+      console.log('Server greeting:', response);
+      
+      if (!response.startsWith('220')) {
+        throw new Error(`Server not ready: ${response}`);
+      }
+
+      // Send EHLO
+      await writeCommand(conn, `EHLO ${smtpConfig.smtp_host}`);
+      response = await readResponse(conn);
+      console.log('EHLO response:', response);
+
+      // Start TLS if needed
+      if (useTLS && !useSSL) {
+        await writeCommand(conn, 'STARTTLS');
+        response = await readResponse(conn);
+        if (!response.startsWith('220')) {
+          throw new Error(`STARTTLS failed: ${response}`);
+        }
+        
+        // Upgrade connection to TLS
+        conn.close();
+        conn = await Deno.connectTls({
+          hostname: smtpConfig.smtp_host,
+          port: port,
+        });
+        
+        // Re-send EHLO after TLS
+        await writeCommand(conn, `EHLO ${smtpConfig.smtp_host}`);
+        response = await readResponse(conn);
+      }
+
+      // Authenticate
+      await writeCommand(conn, 'AUTH LOGIN');
+      response = await readResponse(conn);
+      if (!response.startsWith('334')) {
+        throw new Error(`AUTH LOGIN failed: ${response}`);
+      }
+
+      // Send username (base64 encoded)
+      await writeCommand(conn, btoa(smtpConfig.smtp_username));
+      response = await readResponse(conn);
+      if (!response.startsWith('334')) {
+        throw new Error(`Username authentication failed: ${response}`);
+      }
+
+      // Send password (base64 encoded)
+      await writeCommand(conn, btoa(smtpPassword));
+      response = await readResponse(conn);
+      if (!response.startsWith('235')) {
+        throw new Error(`Password authentication failed: ${response}`);
+      }
+
+      // Send MAIL FROM
+      await writeCommand(conn, `MAIL FROM:<${smtpConfig.from_email}>`);
+      response = await readResponse(conn);
+      if (!response.startsWith('250')) {
+        throw new Error(`MAIL FROM failed: ${response}`);
+      }
+
+      // Send RCPT TO
+      await writeCommand(conn, `RCPT TO:<${recipientEmail}>`);
+      response = await readResponse(conn);
+      if (!response.startsWith('250')) {
+        throw new Error(`RCPT TO failed: ${response}`);
+      }
+
+      // Send DATA
+      await writeCommand(conn, 'DATA');
+      response = await readResponse(conn);
+      if (!response.startsWith('354')) {
+        throw new Error(`DATA failed: ${response}`);
+      }
+
+      // Send message content
+      await writeCommand(conn, rawMessage + '\r\n.');
+      response = await readResponse(conn);
+      if (!response.startsWith('250')) {
+        throw new Error(`Message sending failed: ${response}`);
+      }
+
+      // Send QUIT
+      await writeCommand(conn, 'QUIT');
+      conn.close();
+
+    } catch (smtpError) {
+      console.error('SMTP connection error:', smtpError);
+      if (conn) {
+        try { conn.close(); } catch {}
+      }
+      throw smtpError;
+    }
+
+    await logEmailDelivery(
+      recipientEmail, 
+      smtpConfig.from_email, 
+      subject, 
+      template.template_type, 
+      'sent',
+      undefined,
+      'smtp',
+      { 
+        template_name: template.template_name, 
+        variables,
+        smtp_host: smtpConfig.smtp_host,
+        smtp_port: smtpConfig.smtp_port
+      }
+    );
+
+    return {
+      success: true,
+      message: `Email sent successfully to ${recipientEmail} via SMTP`
+    };
     
   } catch (error) {
     console.error('SMTP sending error:', error);
@@ -298,6 +365,21 @@ async function sendEmailViaSMTP(
       message: `SMTP error: ${error.message}`
     };
   }
+}
+
+async function writeCommand(conn: Deno.Conn, command: string) {
+  const encoder = new TextEncoder();
+  await conn.write(encoder.encode(command + '\r\n'));
+}
+
+async function readResponse(conn: Deno.Conn): Promise<string> {
+  const decoder = new TextDecoder();
+  const buffer = new Uint8Array(1024);
+  const bytesRead = await conn.read(buffer);
+  if (bytesRead === null) {
+    throw new Error('Connection closed');
+  }
+  return decoder.decode(buffer.subarray(0, bytesRead)).trim();
 }
 
 serve(async (req) => {
@@ -327,15 +409,18 @@ serve(async (req) => {
     // Get SMTP configuration
     const smtpConfig = await getSMTPConfig();
     
-    let result: { success: boolean; message: string };
-
-    if (smtpConfig && smtpConfig.is_enabled && !smtpConfig.use_default_supabase) {
-      // Use custom SMTP (via Resend for now)
-      result = await sendEmailViaSMTP(smtpConfig, template, payload.recipient_email, payload.variables);
-    } else {
-      // Use Resend as default email provider
-      result = await sendEmailViaResend(template, payload.recipient_email, payload.variables);
+    if (!smtpConfig || !smtpConfig.is_enabled) {
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'SMTP is not configured or disabled. Please configure SMTP settings.' 
+        }),
+        { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+      );
     }
+
+    // Send email via SMTP
+    const result = await sendEmailViaSMTP(smtpConfig, template, payload.recipient_email, payload.variables);
 
     return new Response(
       JSON.stringify(result),

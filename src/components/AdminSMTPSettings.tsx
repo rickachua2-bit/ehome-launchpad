@@ -243,86 +243,90 @@ export function AdminSMTPSettings() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* Email System Selection */}
-          <div className="space-y-2">
-            <Label>Email Delivery System</Label>
-            <div className="flex items-center space-x-2">
-              <Switch
-                checked={!settings.use_default_supabase}
-                onCheckedChange={(checked) => 
-                  setSettings(prev => ({ ...prev, use_default_supabase: !checked }))
-                }
+          {/* SMTP Configuration Always Available */}
+          <div className="space-y-4">
+            {/* SMTP Host */}
+            <div className="space-y-2">
+              <Label htmlFor="smtp_host">SMTP Host</Label>
+              <Input
+                id="smtp_host"
+                placeholder="smtp.hostinger.com, smtp.gmail.com, smtp-mail.outlook.com"
+                value={settings.smtp_host}
+                onChange={(e) => setSettings(prev => ({ ...prev, smtp_host: e.target.value }))}
               />
-              <span className="text-sm">
-                {settings.use_default_supabase ? "Use Supabase Default" : "Use Custom SMTP"}
-              </span>
+              <p className="text-xs text-muted-foreground">
+                Examples: smtp.hostinger.com, smtp.gmail.com, smtp.zoho.com, smtp-mail.outlook.com
+              </p>
             </div>
-          </div>
 
-          {!settings.use_default_supabase && (
-            <>
-              {/* SMTP Host */}
+            {/* SMTP Port and Encryption */}
+            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="smtp_host">SMTP Host</Label>
+                <Label htmlFor="smtp_port">SMTP Port</Label>
+                <Select
+                  value={settings.smtp_port.toString()}
+                  onValueChange={(value) => setSettings(prev => ({ ...prev, smtp_port: parseInt(value) }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="25">25 (Unencrypted)</SelectItem>
+                    <SelectItem value="465">465 (SSL)</SelectItem>
+                    <SelectItem value="587">587 (TLS - Recommended)</SelectItem>
+                    <SelectItem value="2525">2525 (Alternative TLS)</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  587 (TLS) is recommended for most providers
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="encryption_type">Encryption</Label>
+                <Select
+                  value={settings.encryption_type}
+                  onValueChange={(value) => setSettings(prev => ({ ...prev, encryption_type: value }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="TLS">TLS (Recommended)</SelectItem>
+                    <SelectItem value="SSL">SSL</SelectItem>
+                    <SelectItem value="NONE">None</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* SMTP Username and Password */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="smtp_username">SMTP Username</Label>
                 <Input
-                  id="smtp_host"
-                  placeholder="smtp.gmail.com"
-                  value={settings.smtp_host}
-                  onChange={(e) => setSettings(prev => ({ ...prev, smtp_host: e.target.value }))}
+                  id="smtp_username"
+                  placeholder="your.email@domain.com"
+                  value={settings.smtp_username}
+                  onChange={(e) => setSettings(prev => ({ ...prev, smtp_username: e.target.value }))}
                 />
+                <p className="text-xs text-muted-foreground">
+                  Usually your full email address
+                </p>
               </div>
-
-              {/* SMTP Port and Encryption */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="smtp_port">SMTP Port</Label>
-                  <Input
-                    id="smtp_port"
-                    type="number"
-                    value={settings.smtp_port}
-                    onChange={(e) => setSettings(prev => ({ ...prev, smtp_port: parseInt(e.target.value) || 587 }))}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="encryption_type">Encryption</Label>
-                  <Select
-                    value={settings.encryption_type}
-                    onValueChange={(value) => setSettings(prev => ({ ...prev, encryption_type: value }))}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="TLS">TLS</SelectItem>
-                      <SelectItem value="SSL">SSL</SelectItem>
-                      <SelectItem value="NONE">None</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="smtp_password">SMTP Password</Label>
+                <Input
+                  id="smtp_password"
+                  type="password"
+                  placeholder="Enter SMTP password or app password"
+                  value={settings.smtp_password}
+                  onChange={(e) => setSettings(prev => ({ ...prev, smtp_password: e.target.value }))}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Use App Password for Gmail/Outlook
+                </p>
               </div>
-
-              {/* SMTP Username and Password */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="smtp_username">SMTP Username</Label>
-                  <Input
-                    id="smtp_username"
-                    placeholder="your.email@gmail.com"
-                    value={settings.smtp_username}
-                    onChange={(e) => setSettings(prev => ({ ...prev, smtp_username: e.target.value }))}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="smtp_password">SMTP Password</Label>
-                  <Input
-                    id="smtp_password"
-                    type="password"
-                    placeholder="Enter SMTP password"
-                    value={settings.smtp_password}
-                    onChange={(e) => setSettings(prev => ({ ...prev, smtp_password: e.target.value }))}
-                  />
-                </div>
-              </div>
+            </div>
 
               {/* From Email and Name */}
               <div className="grid grid-cols-2 gap-4">
@@ -389,8 +393,7 @@ export function AdminSMTPSettings() {
                   </Alert>
                 )}
               </div>
-            </>
-          )}
+          </div>
 
           {/* Enable SMTP */}
           <div className="space-y-2">
@@ -401,13 +404,10 @@ export function AdminSMTPSettings() {
                   setSettings(prev => ({ ...prev, is_enabled: checked }))
                 }
               />
-              <Label>Enable Email System</Label>
+              <Label>Enable SMTP Email System</Label>
             </div>
             <p className="text-sm text-muted-foreground">
-              {settings.use_default_supabase 
-                ? "Enable to use Supabase's default email system"
-                : "Enable to use your custom SMTP configuration for all outgoing emails"
-              }
+              Enable to use your custom SMTP configuration for all outgoing emails (OTP, notifications, receipts)
             </p>
           </div>
 

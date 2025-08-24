@@ -18,17 +18,6 @@ function encrypt(text: string): string {
   ).join(''));
 }
 
-function decrypt(encryptedText: string): string {
-  try {
-    const decoded = atob(encryptedText);
-    return decoded.split('').map((char, i) => 
-      String.fromCharCode(char.charCodeAt(0) ^ SMTP_ENCRYPTION_KEY.charCodeAt(i % SMTP_ENCRYPTION_KEY.length))
-    ).join('');
-  } catch (error) {
-    throw new Error('Failed to decrypt password');
-  }
-}
-
 interface TestConnectionRequest {
   smtp_host: string;
   smtp_port: number;
@@ -36,24 +25,102 @@ interface TestConnectionRequest {
   smtp_username: string;
   smtp_password: string;
   from_email: string;
+  from_name: string;
   test_email: string;
 }
 
 async function testSMTPConnection(config: TestConnectionRequest): Promise<{ success: boolean; message: string }> {
   try {
-    // In a real implementation, you would:
-    // 1. Create an actual SMTP connection
-    // 2. Authenticate with the SMTP server
-    // 3. Send a test email
-    // 4. Return the result
-    
     console.log(`Testing SMTP connection to ${config.smtp_host}:${config.smtp_port}`);
     console.log(`Username: ${config.smtp_username}`);
     console.log(`Encryption: ${config.encryption_type}`);
     
-    // Simulate connection test
-    if (config.smtp_host && config.smtp_username && config.smtp_password) {
+    if (!config.smtp_host || !config.smtp_username || !config.smtp_password) {
+      return {
+        success: false,
+        message: 'Missing required SMTP configuration fields'
+      };
+    }
+
+    // Test actual SMTP connection
+    let conn;
+    try {
+      const port = config.smtp_port;
+      const useTLS = config.encryption_type === 'TLS' || port === 587;
+      const useSSL = config.encryption_type === 'SSL' || port === 465;
+      
+      console.log(`Connecting to ${config.smtp_host}:${port} with ${config.encryption_type}`);
+      
+      if (useSSL) {
+        conn = await Deno.connectTls({
+          hostname: config.smtp_host,
+          port: port,
+        });
+      } else {
+        conn = await Deno.connect({
+          hostname: config.smtp_host,
+          port: port,
+        });
+      }
+
+      // Read server greeting
+      let response = await readResponse(conn);
+      console.log('Server greeting:', response);
+      
+      if (!response.startsWith('220')) {
+        throw new Error(`Server not ready: ${response}`);
+      }
+
+      // Send EHLO
+      await writeCommand(conn, `EHLO ${config.smtp_host}`);
+      response = await readResponse(conn);
+      console.log('EHLO response:', response);
+
+      // Start TLS if needed
+      if (useTLS && !useSSL) {
+        await writeCommand(conn, 'STARTTLS');
+        response = await readResponse(conn);
+        if (!response.startsWith('220')) {
+          throw new Error(`STARTTLS failed: ${response}`);
+        }
+        
+        // Upgrade connection to TLS
+        conn.close();
+        conn = await Deno.connectTls({
+          hostname: config.smtp_host,
+          port: port,
+        });
+        
+        // Re-send EHLO after TLS
+        await writeCommand(conn, `EHLO ${config.smtp_host}`);
+        response = await readResponse(conn);
+      }
+
+      // Test authentication
+      await writeCommand(conn, 'AUTH LOGIN');
+      response = await readResponse(conn);
+      if (!response.startsWith('334')) {
+        throw new Error(`AUTH LOGIN not supported or failed: ${response}`);
+      }
+
+      // Send username (base64 encoded)
+      await writeCommand(conn, btoa(config.smtp_username));
+      response = await readResponse(conn);
+      if (!response.startsWith('334')) {
+        throw new Error(`Username authentication failed: ${response}`);
+      }
+
+      // Send password (base64 encoded)
+      await writeCommand(conn, btoa(config.smtp_password));
+      response = await readResponse(conn);
+      if (!response.startsWith('235')) {
+        throw new Error(`Password authentication failed: ${response}`);
+      }
+
+      console.log('SMTP authentication successful');
+
       // Send test email
+      const subject = "eHomes SMTP Test - Success";
       const testEmailContent = `
         <!DOCTYPE html>
         <html>
@@ -63,43 +130,132 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
         </head>
         <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="background: linear-gradient(135deg, #10b981, #059669); padding: 20px; text-align: center; border-radius: 8px;">
-                <h1 style="color: white; margin: 0;">SMTP Test Successful!</h1>
+                <h1 style="color: white; margin: 0;">✅ SMTP Test Successful!</h1>
             </div>
             <div style="padding: 20px; background: #f8f9fa; border-radius: 0 0 8px 8px;">
                 <h2 style="color: #10b981;">eHomes SMTP Configuration Test</h2>
-                <p>This is a test email to verify your SMTP configuration is working correctly.</p>
+                <p>Congratulations! Your SMTP configuration is working correctly.</p>
                 <p><strong>SMTP Server:</strong> ${config.smtp_host}:${config.smtp_port}</p>
                 <p><strong>Encryption:</strong> ${config.encryption_type}</p>
                 <p><strong>Username:</strong> ${config.smtp_username}</p>
+                <p><strong>From Email:</strong> ${config.from_email}</p>
                 <p><strong>Test Time:</strong> ${new Date().toLocaleString()}</p>
-                <p>If you received this email, your SMTP configuration is working properly!</p>
+                <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+                <p style="color: #666;">This means your eHomes Super App can now send all emails (OTP, notifications, receipts) through your SMTP provider.</p>
+                <p style="color: #666;"><strong>Next steps:</strong> Enable the SMTP system in your admin settings to start using it for all outgoing emails.</p>
             </div>
             <div style="text-align: center; padding: 15px; font-size: 12px; color: #888;">
-                <p>© 2024 eHomes. All rights reserved.</p>
+                <p>© 2024 eHomes Super App. All rights reserved.</p>
             </div>
         </body>
         </html>
       `;
-      
-      console.log(`Would send test email to: ${config.test_email}`);
-      
+
+      const boundary = `boundary_${Date.now()}_${Math.random().toString(36)}`;
+      const rawMessage = [
+        `From: ${config.from_name} <${config.from_email}>`,
+        `To: ${config.test_email}`,
+        `Subject: ${subject}`,
+        `MIME-Version: 1.0`,
+        `Content-Type: multipart/alternative; boundary="${boundary}"`,
+        ``,
+        `--${boundary}`,
+        `Content-Type: text/plain; charset=UTF-8`,
+        `Content-Transfer-Encoding: 7bit`,
+        ``,
+        `SMTP Test Successful! Your eHomes SMTP configuration is working correctly.`,
+        ``,
+        `--${boundary}`,
+        `Content-Type: text/html; charset=UTF-8`,
+        `Content-Transfer-Encoding: 7bit`,
+        ``,
+        testEmailContent,
+        ``,
+        `--${boundary}--`
+      ].join('\r\n');
+
+      // Send MAIL FROM
+      await writeCommand(conn, `MAIL FROM:<${config.from_email}>`);
+      response = await readResponse(conn);
+      if (!response.startsWith('250')) {
+        throw new Error(`MAIL FROM failed: ${response}`);
+      }
+
+      // Send RCPT TO
+      await writeCommand(conn, `RCPT TO:<${config.test_email}>`);
+      response = await readResponse(conn);
+      if (!response.startsWith('250')) {
+        throw new Error(`RCPT TO failed: ${response}`);
+      }
+
+      // Send DATA
+      await writeCommand(conn, 'DATA');
+      response = await readResponse(conn);
+      if (!response.startsWith('354')) {
+        throw new Error(`DATA failed: ${response}`);
+      }
+
+      // Send message content
+      await writeCommand(conn, rawMessage + '\r\n.');
+      response = await readResponse(conn);
+      if (!response.startsWith('250')) {
+        throw new Error(`Message sending failed: ${response}`);
+      }
+
+      // Send QUIT
+      await writeCommand(conn, 'QUIT');
+      conn.close();
+
       return {
         success: true,
-        message: `SMTP connection successful! Test email sent to ${config.test_email}`
+        message: `✅ SMTP connection successful! Test email sent to ${config.test_email}. Check your inbox to confirm delivery.`
       };
-    } else {
+
+    } catch (smtpError) {
+      console.error('SMTP connection error:', smtpError);
+      if (conn) {
+        try { conn.close(); } catch {}
+      }
+      
+      let errorMessage = smtpError.message;
+      
+      // Provide helpful error messages
+      if (errorMessage.includes('connection refused') || errorMessage.includes('ECONNREFUSED')) {
+        errorMessage = `Connection refused. Check if SMTP host ${config.smtp_host} and port ${config.smtp_port} are correct.`;
+      } else if (errorMessage.includes('authentication failed')) {
+        errorMessage = `Authentication failed. Check your SMTP username and password. For Gmail/Outlook, use App Passwords.`;
+      } else if (errorMessage.includes('STARTTLS')) {
+        errorMessage = `TLS connection failed. Try using SSL (port 465) instead of TLS (port 587).`;
+      }
+      
       return {
         success: false,
-        message: 'Missing required SMTP configuration fields'
+        message: `SMTP test failed: ${errorMessage}`
       };
     }
+    
   } catch (error) {
-    console.error('SMTP connection test failed:', error);
+    console.error('SMTP connection test error:', error);
     return {
       success: false,
-      message: `SMTP connection failed: ${error.message}`
+      message: `SMTP connection test failed: ${error.message}`
     };
   }
+}
+
+async function writeCommand(conn: Deno.Conn, command: string) {
+  const encoder = new TextEncoder();
+  await conn.write(encoder.encode(command + '\r\n'));
+}
+
+async function readResponse(conn: Deno.Conn): Promise<string> {
+  const decoder = new TextDecoder();
+  const buffer = new Uint8Array(1024);
+  const bytesRead = await conn.read(buffer);
+  if (bytesRead === null) {
+    throw new Error('Connection closed');
+  }
+  return decoder.decode(buffer.subarray(0, bytesRead)).trim();
 }
 
 serve(async (req) => {
@@ -112,7 +268,10 @@ serve(async (req) => {
     
     if (!payload.smtp_host || !payload.smtp_username || !payload.smtp_password || !payload.test_email) {
       return new Response(
-        JSON.stringify({ error: 'Missing required fields for SMTP test' }),
+        JSON.stringify({ 
+          success: false,
+          message: 'Missing required fields for SMTP test' 
+        }),
         { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
       );
     }
@@ -128,7 +287,7 @@ serve(async (req) => {
         .from('smtp_settings')
         .select('id')
         .limit(1)
-        .single();
+        .maybeSingle();
 
       const configData = {
         smtp_host: payload.smtp_host,
@@ -137,6 +296,7 @@ serve(async (req) => {
         smtp_username: payload.smtp_username,
         smtp_password_encrypted: encryptedPassword,
         from_email: payload.from_email,
+        from_name: payload.from_name,
         test_email_sent_at: new Date().toISOString(),
         test_email_status: 'success',
         is_enabled: true,
@@ -156,12 +316,12 @@ serve(async (req) => {
           .insert(configData);
       }
     } else {
-      // Update test status as failed
+      // Update test status as failed if config exists
       const { data: existingConfig } = await supabase
         .from('smtp_settings')
         .select('id')
         .limit(1)
-        .single();
+        .maybeSingle();
 
       if (existingConfig) {
         await supabase
@@ -188,7 +348,10 @@ serve(async (req) => {
   } catch (error: any) {
     console.error('SMTP test error:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ 
+        success: false,
+        message: `SMTP test error: ${error.message}` 
+      }),
       { 
         status: 500, 
         headers: { 'Content-Type': 'application/json', ...corsHeaders } 
