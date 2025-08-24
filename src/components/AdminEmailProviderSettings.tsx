@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription as AlertDialogDesc, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -89,6 +90,8 @@ export function AdminEmailProviderSettings() {
   const [testEmail, setTestEmail] = useState("");
   const [saveLoading, setSaveLoading] = useState(false);
   const { toast } = useToast();
+  const [errorOpen, setErrorOpen] = useState(false);
+  const [errorDetails, setErrorDetails] = useState<string | null>(null);
 
   const loadSettings = async () => {
     setLoading(true);
@@ -161,6 +164,58 @@ export function AdminEmailProviderSettings() {
   const handleSaveSettings = async () => {
     setSaveLoading(true);
     try {
+      // Auto-validate SMTP before saving when SMTP is selected as primary
+      if (settings.primary_provider === 'smtp') {
+        const { data: userData } = await supabase.auth.getUser();
+        const recipient = userData?.user?.email || testEmail || settings.smtp_username || settings.from_email;
+
+        const { data: testData, error: testError } = await supabase.functions.invoke('smtp-test-connection', {
+          body: {
+            smtp_host: settings.smtp_host,
+            smtp_port: settings.smtp_port,
+            encryption_type: settings.encryption_type,
+            smtp_username: settings.smtp_username,
+            smtp_password: settings.smtp_password,
+            from_email: settings.from_email,
+            from_name: settings.from_name,
+            test_email: recipient,
+          }
+        });
+
+        if (testError || !testData?.success) {
+          const message = testError?.message || testData?.message || "SMTP validation failed — not saved.";
+          setErrorDetails(message);
+          setErrorOpen(true);
+          toast({
+            title: "SMTP Validation Failed",
+            description: message,
+            variant: "destructive",
+          });
+          return; // Do not save when validation fails
+        }
+
+        // Persist provider selection / fallback flags after validation success
+        const savePayload = { ...settings, smtp_password: "" };
+        const { data, error } = await supabase.functions.invoke('dual-mode-email-config', {
+          body: {
+            action: 'save_settings',
+            settings: savePayload
+          }
+        });
+
+        if (error || !data?.success) {
+          throw new Error(error?.message || data?.message || "Failed to save settings after validation.");
+        }
+
+        toast({
+          title: "SMTP validated successfully",
+          description: "Settings saved.",
+        });
+        await loadSettings();
+        return;
+      }
+
+      // For non-SMTP primary (e.g., Resend), keep original save flow
       const { data, error } = await supabase.functions.invoke('dual-mode-email-config', {
         body: {
           action: 'save_settings',
@@ -168,17 +223,15 @@ export function AdminEmailProviderSettings() {
         }
       });
 
-      if (error) throw error;
-
-      if (data?.success) {
-        toast({
-          title: "Settings Saved",
-          description: "Email provider settings saved successfully.",
-        });
-        await loadSettings(); // Reload to get updated data
-      } else {
-        throw new Error(data?.message || "Failed to save settings");
+      if (error || !data?.success) {
+        throw new Error(error?.message || data?.message || "Failed to save settings");
       }
+
+      toast({
+        title: "Settings Saved",
+        description: "Email provider settings saved successfully.",
+      });
+      await loadSettings();
     } catch (error: any) {
       console.error('Error saving settings:', error);
       toast({
@@ -565,6 +618,21 @@ export function AdminEmailProviderSettings() {
           )}
         </Button>
       </div>
+
+      <AlertDialog open={errorOpen} onOpenChange={setErrorOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>SMTP validation failed — not saved</AlertDialogTitle>
+            <AlertDialogDesc>{errorDetails}</AlertDialogDesc>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Close</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setErrorOpen(false); handleSaveSettings(); }}>
+              Retry
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
