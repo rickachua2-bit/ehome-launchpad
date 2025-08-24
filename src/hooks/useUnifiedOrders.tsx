@@ -16,20 +16,8 @@ export interface UnifiedOrder {
   order_status: 'pending' | 'confirmed' | 'ready_for_pickup' | 'in_transit' | 'delivered' | 'cancelled';
   escrow_transaction_id?: string;
   escrow_status: 'none' | 'created' | 'funded' | 'released' | 'disputed';
-  delivery_address: {
-    street: string;
-    city: string;
-    state: string;
-    postal_code: string;
-    phone: string;
-    recipient_name: string;
-    coordinates?: { lat: number; lng: number };
-  };
-  tracking_info?: {
-    current_location?: { lat: number; lng: number };
-    estimated_delivery?: string;
-    last_updated?: string;
-  };
+  delivery_address: any;
+  tracking_info?: any;
   created_at: string;
   updated_at: string;
   vendor?: {
@@ -105,7 +93,7 @@ export const useUnifiedOrders = () => {
             .from('vendors')
             .select('id')
             .eq('user_id', user.id)
-            .single();
+            .maybeSingle();
           
           if (vendorData) {
             query = query.eq('vendor_id', vendorData.id);
@@ -117,7 +105,7 @@ export const useUnifiedOrders = () => {
             .from('logistics_providers')
             .select('id')
             .eq('user_id', user.id)
-            .single();
+            .maybeSingle();
           
           if (providerData) {
             query = query.eq('logistics_provider_id', providerData.id);
@@ -134,7 +122,32 @@ export const useUnifiedOrders = () => {
       const { data, error } = await query;
       if (error) throw error;
 
-      setOrders(data || []);
+      // Map and validate the data to match our interface
+      const ordersData: UnifiedOrder[] = (data || []).map((order: any) => ({
+        ...order,
+        payment_status: order.payment_status as UnifiedOrder['payment_status'],
+        order_status: order.order_status as UnifiedOrder['order_status'],
+        escrow_status: order.escrow_status || 'none' as UnifiedOrder['escrow_status'],
+        delivery_address: order.delivery_address || {},
+        tracking_info: order.tracking_info || {},
+        vendor: order.vendors ? {
+          business_name: order.vendors.business_name,
+          email: order.vendors.email,
+          phone: order.vendors.phone
+        } : undefined,
+        logistics_provider: order.logistics_providers ? {
+          company_name: order.logistics_providers.company_name,
+          driver_name: order.logistics_providers.contact_person,
+          phone: order.logistics_providers.phone
+        } : undefined,
+        buyer: order.profiles ? {
+          full_name: order.profiles.full_name,
+          phone: order.profiles.phone,
+          email: order.profiles.email || ''
+        } : undefined
+      }));
+
+      setOrders(ordersData);
     } catch (error: any) {
       console.error('Error fetching orders:', error);
       setError(error.message);

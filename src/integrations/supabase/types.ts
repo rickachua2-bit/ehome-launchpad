@@ -3128,6 +3128,47 @@ export type Database = {
         }
         Relationships: []
       }
+      order_disputes: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          order_id: string
+          raised_by: string
+          reason: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          order_id: string
+          raised_by: string
+          reason: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          order_id?: string
+          raised_by?: string
+          reason?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_disputes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           created_at: string
@@ -3167,6 +3208,41 @@ export type Database = {
         }
         Relationships: []
       }
+      order_status_logs: {
+        Row: {
+          created_at: string
+          id: string
+          order_id: string
+          reason: string | null
+          status: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          order_id: string
+          reason?: string | null
+          status: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_id?: string
+          reason?: string | null
+          status?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_status_logs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           created_at: string
@@ -3175,20 +3251,28 @@ export type Database = {
           delivery_fee: number | null
           delivery_time_slot: string | null
           discount_amount: number | null
+          escrow_status:
+            | Database["public"]["Enums"]["escrow_status_type"]
+            | null
+          escrow_transaction_id: string | null
           final_amount: number
           id: string
           logistics_booking_id: string | null
+          logistics_provider_id: string | null
           order_number: string
           order_status: string
           payment_method: string | null
           payment_reference: string | null
           payment_status: string
           special_instructions: string | null
+          status_reason: string | null
           tax_amount: number | null
           total_amount: number
+          tracking_info: Json | null
           tracking_number: string | null
           updated_at: string
           user_id: string
+          vendor_id: string | null
         }
         Insert: {
           created_at?: string
@@ -3197,20 +3281,28 @@ export type Database = {
           delivery_fee?: number | null
           delivery_time_slot?: string | null
           discount_amount?: number | null
+          escrow_status?:
+            | Database["public"]["Enums"]["escrow_status_type"]
+            | null
+          escrow_transaction_id?: string | null
           final_amount: number
           id?: string
           logistics_booking_id?: string | null
+          logistics_provider_id?: string | null
           order_number: string
           order_status?: string
           payment_method?: string | null
           payment_reference?: string | null
           payment_status?: string
           special_instructions?: string | null
+          status_reason?: string | null
           tax_amount?: number | null
           total_amount: number
+          tracking_info?: Json | null
           tracking_number?: string | null
           updated_at?: string
           user_id: string
+          vendor_id?: string | null
         }
         Update: {
           created_at?: string
@@ -3219,22 +3311,52 @@ export type Database = {
           delivery_fee?: number | null
           delivery_time_slot?: string | null
           discount_amount?: number | null
+          escrow_status?:
+            | Database["public"]["Enums"]["escrow_status_type"]
+            | null
+          escrow_transaction_id?: string | null
           final_amount?: number
           id?: string
           logistics_booking_id?: string | null
+          logistics_provider_id?: string | null
           order_number?: string
           order_status?: string
           payment_method?: string | null
           payment_reference?: string | null
           payment_status?: string
           special_instructions?: string | null
+          status_reason?: string | null
           tax_amount?: number | null
           total_amount?: number
+          tracking_info?: Json | null
           tracking_number?: string | null
           updated_at?: string
           user_id?: string
+          vendor_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "orders_escrow_transaction_id_fkey"
+            columns: ["escrow_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "escrow_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_logistics_provider_id_fkey"
+            columns: ["logistics_provider_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pay_to_own_contracts: {
         Row: {
@@ -7178,6 +7300,12 @@ export type Database = {
         | "property_admin"
         | "support_admin"
         | "content_admin"
+      escrow_status_type:
+        | "none"
+        | "created"
+        | "funded"
+        | "released"
+        | "disputed"
       loyalty_source:
         | "service_apartment_booking"
         | "rent_payment"
@@ -7358,6 +7486,7 @@ export const Constants = {
         "support_admin",
         "content_admin",
       ],
+      escrow_status_type: ["none", "created", "funded", "released", "disputed"],
       loyalty_source: [
         "service_apartment_booking",
         "rent_payment",
