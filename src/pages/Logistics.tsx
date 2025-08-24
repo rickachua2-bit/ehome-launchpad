@@ -29,10 +29,12 @@ import {
   Zap,
   Heart,
   Eye,
-  FileText
+  FileText,
+  Trophy
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { LogisticsLeaderboard } from '@/components/LogisticsLeaderboard';
 
 const Logistics = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -382,6 +384,23 @@ const Logistics = () => {
               </Card>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Top Logistics Providers Leaderboard */}
+      <section className="py-16 bg-gradient-to-br from-primary/5 via-background to-secondary/5">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <Trophy className="w-8 h-8 text-primary" />
+              <h2 className="text-3xl lg:text-4xl font-bold">Top Logistics Providers</h2>
+            </div>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Discover the most trusted and highest-rated logistics providers in your area
+            </p>
+          </div>
+          
+          <LogisticsLeaderboard viewMode="user" />
         </div>
       </section>
 

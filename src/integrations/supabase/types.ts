@@ -2072,81 +2072,126 @@ export type Database = {
       logistics_providers: {
         Row: {
           address: string
+          avg_rating: number | null
           business_registration: string | null
           company_name: string
+          completed_deliveries: number | null
           contact_person: string
           created_at: string
           current_lat: number | null
           current_lng: number | null
           description: string | null
+          dispute_count: number | null
           email: string
           id: string
           is_active: boolean | null
+          is_featured: boolean | null
           is_online: boolean | null
           is_verified: boolean | null
+          last_ranking_update: string | null
           last_seen: string | null
           logo_url: string | null
+          main_region: string | null
+          on_time_deliveries: number | null
+          performance_score: number | null
           phone: string
+          ranking_position: number | null
           rating: number | null
+          regional_ranking: number | null
+          resolved_disputes: number | null
           service_areas: string[] | null
+          status: string | null
           subscription_expires_at: string | null
           subscription_tier: string | null
+          total_bookings: number | null
           total_completed_jobs: number | null
           total_reviews: number | null
+          trust_score: number | null
           updated_at: string
           user_id: string
+          weighted_score: number | null
         }
         Insert: {
           address: string
+          avg_rating?: number | null
           business_registration?: string | null
           company_name: string
+          completed_deliveries?: number | null
           contact_person: string
           created_at?: string
           current_lat?: number | null
           current_lng?: number | null
           description?: string | null
+          dispute_count?: number | null
           email: string
           id?: string
           is_active?: boolean | null
+          is_featured?: boolean | null
           is_online?: boolean | null
           is_verified?: boolean | null
+          last_ranking_update?: string | null
           last_seen?: string | null
           logo_url?: string | null
+          main_region?: string | null
+          on_time_deliveries?: number | null
+          performance_score?: number | null
           phone: string
+          ranking_position?: number | null
           rating?: number | null
+          regional_ranking?: number | null
+          resolved_disputes?: number | null
           service_areas?: string[] | null
+          status?: string | null
           subscription_expires_at?: string | null
           subscription_tier?: string | null
+          total_bookings?: number | null
           total_completed_jobs?: number | null
           total_reviews?: number | null
+          trust_score?: number | null
           updated_at?: string
           user_id: string
+          weighted_score?: number | null
         }
         Update: {
           address?: string
+          avg_rating?: number | null
           business_registration?: string | null
           company_name?: string
+          completed_deliveries?: number | null
           contact_person?: string
           created_at?: string
           current_lat?: number | null
           current_lng?: number | null
           description?: string | null
+          dispute_count?: number | null
           email?: string
           id?: string
           is_active?: boolean | null
+          is_featured?: boolean | null
           is_online?: boolean | null
           is_verified?: boolean | null
+          last_ranking_update?: string | null
           last_seen?: string | null
           logo_url?: string | null
+          main_region?: string | null
+          on_time_deliveries?: number | null
+          performance_score?: number | null
           phone?: string
+          ranking_position?: number | null
           rating?: number | null
+          regional_ranking?: number | null
+          resolved_disputes?: number | null
           service_areas?: string[] | null
+          status?: string | null
           subscription_expires_at?: string | null
           subscription_tier?: string | null
+          total_bookings?: number | null
           total_completed_jobs?: number | null
           total_reviews?: number | null
+          trust_score?: number | null
           updated_at?: string
           user_id?: string
+          weighted_score?: number | null
         }
         Relationships: []
       }
@@ -3753,6 +3798,106 @@ export type Database = {
           },
           {
             foreignKeyName: "provider_location_history_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      provider_rankings: {
+        Row: {
+          avg_rating: number | null
+          completed_deliveries: number | null
+          created_at: string | null
+          global_position: number | null
+          id: string
+          main_region: string | null
+          performance_score: number | null
+          provider_id: string | null
+          ranking_date: string
+          regional_position: number | null
+          total_bookings: number | null
+          trust_score: number | null
+          weighted_score: number | null
+        }
+        Insert: {
+          avg_rating?: number | null
+          completed_deliveries?: number | null
+          created_at?: string | null
+          global_position?: number | null
+          id?: string
+          main_region?: string | null
+          performance_score?: number | null
+          provider_id?: string | null
+          ranking_date?: string
+          regional_position?: number | null
+          total_bookings?: number | null
+          trust_score?: number | null
+          weighted_score?: number | null
+        }
+        Update: {
+          avg_rating?: number | null
+          completed_deliveries?: number | null
+          created_at?: string | null
+          global_position?: number | null
+          id?: string
+          main_region?: string | null
+          performance_score?: number | null
+          provider_id?: string | null
+          ranking_date?: string
+          regional_position?: number | null
+          total_bookings?: number | null
+          trust_score?: number | null
+          weighted_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_rankings_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ranking_notifications: {
+        Row: {
+          created_at: string | null
+          current_position: number | null
+          id: string
+          is_read: boolean | null
+          message: string
+          notification_type: string
+          previous_position: number | null
+          provider_id: string | null
+          region: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          current_position?: number | null
+          id?: string
+          is_read?: boolean | null
+          message: string
+          notification_type: string
+          previous_position?: number | null
+          provider_id?: string | null
+          region?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          current_position?: number | null
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          notification_type?: string
+          previous_position?: number | null
+          provider_id?: string | null
+          region?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ranking_notifications_provider_id_fkey"
             columns: ["provider_id"]
             isOneToOne: false
             referencedRelation: "logistics_providers"
@@ -6084,6 +6229,16 @@ export type Database = {
         Args: { current_total: number }
         Returns: number
       }
+      calculate_provider_ranking_score: {
+        Args: {
+          avg_rating_param: number
+          completed_deliveries_param: number
+          on_time_deliveries_param: number
+          total_bookings_param: number
+          trust_score_param: number
+        }
+        Returns: number
+      }
       calculate_service_apartment_totals: {
         Args: {
           caution_fee_param: number
@@ -6251,6 +6406,10 @@ export type Database = {
           updated_by_user?: string
         }
         Returns: boolean
+      }
+      update_provider_rankings: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
     }
     Enums: {

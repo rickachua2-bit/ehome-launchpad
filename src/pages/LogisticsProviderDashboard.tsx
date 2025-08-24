@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { ProviderRankingDashboard } from '@/components/ProviderRankingDashboard';
 import { 
   Truck, 
   Plus, 
@@ -24,7 +25,8 @@ import {
   CheckCircle,
   AlertCircle,
   Edit,
-  Trash2
+  Trash2,
+  Trophy
 } from 'lucide-react';
 
 interface Provider {
@@ -400,9 +402,10 @@ export default function LogisticsProviderDashboard() {
 
         {/* Main Content */}
         <Tabs defaultValue="bookings" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="bookings">Bookings</TabsTrigger>
             <TabsTrigger value="vehicles">Fleet</TabsTrigger>
+            <TabsTrigger value="ranking">My Ranking</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
@@ -675,6 +678,12 @@ export default function LogisticsProviderDashboard() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="ranking">
+            {provider && (
+              <ProviderRankingDashboard providerId={provider.id} />
+            )}
           </TabsContent>
 
           <TabsContent value="settings">
