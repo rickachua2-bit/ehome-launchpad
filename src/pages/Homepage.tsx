@@ -683,7 +683,7 @@ const Homepage = () => {
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-12 gap-6">
             <div>
               <h2 className="text-4xl lg:text-5xl font-bold mb-4">
-                Sample Properties
+                Properties Lock
               </h2>
               <p className="text-xl text-muted-foreground max-w-2xl">
                 Discover verified properties across Nigeria with our <span className="text-primary font-semibold">AI recommendation engine</span>
