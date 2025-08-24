@@ -639,29 +639,60 @@ export function AdminEmailProviderSettings() {
             </div>
           </div>
 
-          <div className="flex gap-2">
-            <Button
-              onClick={() => handleTestProvider('smtp')}
-              disabled={testing.smtp || validateSMTPForTest().length > 0}
-              variant="outline"
-            >
-              {testing.smtp ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Testing SMTP...
-                </>
-              ) : (
-                <>
-                  <TestTube className="w-4 h-4 mr-2" />
-                  Test SMTP
-                </>
-              )}
-            </Button>
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <Button
+                onClick={() => handleTestProvider('smtp')}
+                disabled={testing.smtp || validateSMTPForTest().length > 0}
+                variant="outline"
+              >
+                {testing.smtp ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Testing SMTP...
+                  </>
+                ) : (
+                  <>
+                    <TestTube className="w-4 h-4 mr-2" />
+                    Test SMTP Connection
+                  </>
+                )}
+              </Button>
+            </div>
+            
             {validateSMTPForTest().length > 0 && (
-              <div className="text-sm text-red-600">
-                {validateSMTPForTest().map(field => (
-                  <div key={field}>• {field}</div>
-                ))}
+              <Alert className="border-amber-200 bg-amber-50">
+                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                <AlertDescription className="text-amber-800">
+                  <strong>Complete these fields to test SMTP:</strong>
+                  <ul className="mt-1 ml-4 list-disc">
+                    {validateSMTPForTest().map(field => (
+                      <li key={field}>{field}</li>
+                    ))}
+                  </ul>
+                </AlertDescription>
+              </Alert>
+            )}
+            
+            {settings.test_email_status && (
+              <div className="text-sm">
+                <div className={`flex items-center gap-2 ${
+                  settings.test_email_status === 'success' ? 'text-green-600' : 'text-red-600'
+                }`}>
+                  {settings.test_email_status === 'success' ? (
+                    <CheckCircle className="w-4 h-4" />
+                  ) : (
+                    <XCircle className="w-4 h-4" />
+                  )}
+                  <span>
+                    Last test: {settings.test_email_status === 'success' ? 'Successful' : 'Failed'}
+                    {settings.test_email_sent_at && (
+                      <span className="text-gray-500 ml-1">
+                        ({new Date(settings.test_email_sent_at).toLocaleString()})
+                      </span>
+                    )}
+                  </span>
+                </div>
               </div>
             )}
           </div>
@@ -694,24 +725,39 @@ export function AdminEmailProviderSettings() {
             </p>
           </div>
 
-          <div className="flex gap-2">
-            <Button
-              onClick={() => handleTestProvider('resend')}
-              disabled={testing.resend || !settings.resend_api_key}
-              variant="outline"
-            >
-              {testing.resend ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Testing Resend...
-                </>
-              ) : (
-                <>
-                  <TestTube className="w-4 h-4 mr-2" />
-                  Test Resend
-                </>
-              )}
-            </Button>
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <Button
+                onClick={() => handleTestProvider('resend')}
+                disabled={testing.resend || !settings.resend_api_key || !testEmail}
+                variant="outline"
+              >
+                {testing.resend ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Testing Resend...
+                  </>
+                ) : (
+                  <>
+                    <TestTube className="w-4 h-4 mr-2" />
+                    Test Resend Connection
+                  </>
+                )}
+              </Button>
+            </div>
+            
+            {(!settings.resend_api_key || !testEmail) && (
+              <Alert className="border-amber-200 bg-amber-50">
+                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                <AlertDescription className="text-amber-800">
+                  <strong>Required for Resend test:</strong>
+                  <ul className="mt-1 ml-4 list-disc">
+                    {!settings.resend_api_key && <li>Resend API Key</li>}
+                    {!testEmail && <li>Test Email Address (enter below)</li>}
+                  </ul>
+                </AlertDescription>
+              </Alert>
+            )}
           </div>
         </CardContent>
       </Card>
