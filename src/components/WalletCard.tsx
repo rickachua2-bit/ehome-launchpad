@@ -134,6 +134,26 @@ export const WalletCard = ({ onAddFunds, onWithdraw }: WalletCardProps) => {
           </p>
         </div>
 
+        {/* Transaction Limit Information */}
+        <div className="bg-muted/30 p-3 rounded-lg space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Your Tier Limits:</span>
+            <KycTierBadge tier={userTier} size="sm" />
+          </div>
+          {tierLimits && (
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="text-muted-foreground">Max Balance:</span>
+                <div className="font-mono">₦{tierLimits.wallet_cap.toLocaleString()}</div>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Per Transaction:</span>
+                <div className="font-mono">₦{tierLimits.daily_limit.toLocaleString()}</div>
+              </div>
+            </div>
+          )}
+        </div>
+
         {transactions && transactions.length > 0 && (
           <div className="space-y-3">
             <h4 className="font-medium text-sm">Recent Transactions</h4>

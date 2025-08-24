@@ -127,7 +127,11 @@ export const useWallet = () => {
     }
   };
 
-  const checkTransactionLimits = async (amount: number, transactionType: 'credit' | 'debit') => {
+  const checkTransactionLimits = async (
+    amount: number, 
+    transactionType: 'credit' | 'debit',
+    specificType?: 'wallet_funding' | 'withdrawal' | 'escrow_payment' | 'rent_to_own' | 'property_payment'
+  ) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return { allowed: false, reason: 'authentication_error', message: 'User not authenticated' };
@@ -150,10 +154,43 @@ export const useWallet = () => {
         current_balance?: number;
       };
       
+      // Enhanced messaging based on transaction type
+      if (!result.allowed && result.reason) {
+        const upgradeMessage = getUpgradeMessage(result.reason, result.user_tier, specificType, amount);
+        result.message = upgradeMessage;
+      }
+      
       return result;
     } catch (err) {
       console.error('Error checking transaction limits:', err);
       return { allowed: false, reason: 'system_error', message: 'System error occurred' };
+    }
+  };
+
+  const getUpgradeMessage = (reason: string, currentTier?: string, transactionType?: string, amount?: number) => {
+    const nextTier = getNextTierRecommendation(currentTier);
+    const formatAmount = (amt: number) => `₦${amt.toLocaleString()}`;
+    
+    switch (reason) {
+      case 'wallet_cap_exceeded':
+        return `Your ${currentTier} wallet limit has been reached. Upgrade to ${nextTier} to increase your wallet capacity and continue funding.`;
+      case 'transaction_limit_exceeded':
+        return `This ${formatAmount(amount || 0)} transaction exceeds your ${currentTier} limit. Upgrade to ${nextTier} for higher transaction limits.`;
+      case 'daily_limit_exceeded':
+        return `You've reached your daily transaction limit for ${currentTier}. Upgrade to ${nextTier} or try again tomorrow.`;
+      case 'escrow_limit_exceeded':
+        return `This escrow payment exceeds your ${currentTier} limits. Upgrade to ${nextTier} for higher escrow capabilities.`;
+      default:
+        return `Transaction blocked due to ${currentTier} limits. Upgrade to ${nextTier} for higher limits.`;
+    }
+  };
+
+  const getNextTierRecommendation = (currentTier?: string) => {
+    switch (currentTier) {
+      case 'tier_1_basic': return 'Tier 2 (Business Lite)';
+      case 'tier_2_business_lite': return 'Tier 3 (Verified Business)';
+      case 'tier_3_verified_business': return 'Tier 4 (Enterprise)';
+      default: return 'a higher tier';
     }
   };
 
@@ -337,14 +374,22 @@ export const useWallet = () => {
     }
   };
 
-  const sendTierUpgradeNotification = async (reason: string, currentTier: string) => {
+  const sendTierUpgradeNotification = async (
+    reason: string, 
+    currentTier: string,
+    transactionType?: string,
+    amount?: number
+  ) => {
     try {
-      await supabase.functions.invoke('kyc-tier-notifications', {
+      await supabase.functions.invoke('wallet-limit-notifications', {
         body: {
           user_id: (await supabase.auth.getUser()).data.user?.id,
-          notification_type: 'upgrade_required',
+          notification_type: 'transaction_blocked',
           current_tier: currentTier,
-          reason: `Transaction blocked due to ${reason}. Upgrade your KYC tier for higher limits.`
+          transaction_type: transactionType || 'general',
+          attempted_amount: amount || 0,
+          block_reason: reason,
+          upgrade_required: true
         }
       });
     } catch (error) {
