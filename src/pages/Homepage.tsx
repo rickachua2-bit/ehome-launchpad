@@ -762,7 +762,7 @@ const Homepage = () => {
             </p>
             <Link to="/signup">
               <Button className="btn-hero">
-                Start Your Journey → Sign Up to Access Full Listings
+                Start Your Journey
               </Button>
             </Link>
           </div>
