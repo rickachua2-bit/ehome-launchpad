@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
 import { supabase } from '@/integrations/supabase/client';
 
 export type ModuleType = 
@@ -16,7 +16,7 @@ interface Permission {
 }
 
 export const usePermissions = () => {
-  const { user, userRole } = useAuth();
+  const { user, userRole } = useAuthWithOTP();
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [loading, setLoading] = useState(true);
 

@@ -1,4 +1,4 @@
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 
 const Auth = () => {
-  const { user, userRole, signIn, signUp, resetPassword, signInWithGoogle, loading } = useAuth();
+  const { user, userRole, signIn, signUp, resetPassword, signInWithGoogle, loading } = useAuthWithOTP();
   const [activeTab, setActiveTab] = useState('signin');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);

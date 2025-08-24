@@ -7,7 +7,7 @@ import { NotificationPanel } from '@/components/NotificationPanel';
 import { WalletDashboardCard } from '@/components/WalletDashboardCard';
 import { AIRecommendationsCard } from '@/components/AIRecommendationsCard';
 import { CrossProviderLeaderboard } from '@/components/CrossProviderLeaderboard';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
 import { useWallet } from '@/hooks/useWallet';
 import { useProperties } from '@/hooks/useProperties';
 import { useInsurance } from '@/hooks/useInsurance';
@@ -31,7 +31,7 @@ import { useNavigate } from 'react-router-dom';
 
 export const Dashboard = () => {
   const navigate = useNavigate();
-  const { profile } = useAuth();
+  const { profile } = useAuthWithOTP();
   const { wallet } = useWallet();
   const { properties } = useProperties();
   const { userPolicies } = useInsurance();
