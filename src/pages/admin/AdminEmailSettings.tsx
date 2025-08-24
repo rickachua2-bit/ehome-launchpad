@@ -3,6 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminSMTPSettings } from "@/components/AdminSMTPSettings";
 import { AdminEmailDeliveryLogs } from "@/components/AdminEmailDeliveryLogs";
 import { AdminOTPSettings } from "@/components/AdminOTPSettings";
+import { AdminEmailTemplateManager } from "@/components/AdminEmailTemplateManager";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Mail, Settings, FileText, Activity, Shield } from "lucide-react";
@@ -55,68 +56,7 @@ export default function AdminEmailSettings() {
         </TabsContent>
 
         <TabsContent value="templates" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="w-5 h-5" />
-                Email Templates Management
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-4">
-                <div className="flex justify-between items-center p-4 border rounded-lg">
-                  <div>
-                    <h3 className="font-medium">Signup Verification</h3>
-                    <p className="text-sm text-muted-foreground">Welcome email with verification link</p>
-                  </div>
-                  <Badge variant="default">Active</Badge>
-                </div>
-                
-                <div className="flex justify-between items-center p-4 border rounded-lg">
-                  <div>
-                    <h3 className="font-medium">Password Reset</h3>
-                    <p className="text-sm text-muted-foreground">Password reset instructions</p>
-                  </div>
-                  <Badge variant="default">Active</Badge>
-                </div>
-                
-                <div className="flex justify-between items-center p-4 border rounded-lg">
-                  <div>
-                    <h3 className="font-medium">Transaction Confirmation</h3>
-                    <p className="text-sm text-muted-foreground">Payment and transaction receipts</p>
-                  </div>
-                  <Badge variant="default">Active</Badge>
-                </div>
-                
-                <div className="flex justify-between items-center p-4 border rounded-lg">
-                  <div>
-                    <h3 className="font-medium">OTP Verification</h3>
-                    <p className="text-sm text-muted-foreground">One-time password emails</p>
-                  </div>
-                  <Badge variant="secondary">Template Ready</Badge>
-                </div>
-                
-                <div className="flex justify-between items-center p-4 border rounded-lg">
-                  <div>
-                    <h3 className="font-medium">General Notifications</h3>
-                    <p className="text-sm text-muted-foreground">System notifications and alerts</p>
-                  </div>
-                  <Badge variant="default">Active</Badge>
-                </div>
-              </div>
-              
-              <div className="mt-6 p-4 bg-muted/50 rounded-lg">
-                <h4 className="font-medium text-sm mb-2">Template Features:</h4>
-                <ul className="text-sm text-muted-foreground space-y-1">
-                  <li>• eHomes branding with emerald green theme</li>
-                  <li>• Responsive HTML design for all devices</li>
-                  <li>• Variable substitution (user_name, verification_link etc.)</li>
-                  <li>• Fallback text versions included</li>
-                  <li>• Company logo and contact information</li>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
+          <AdminEmailTemplateManager />
         </TabsContent>
       </Tabs>
     </div>
