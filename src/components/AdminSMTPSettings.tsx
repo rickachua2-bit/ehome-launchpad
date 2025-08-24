@@ -373,17 +373,25 @@ export function AdminSMTPSettings() {
                       !settings.smtp_username ||
                       (!settings.smtp_password && !settings.id)
                     }
+                    className={`
+                      min-w-[140px] font-medium transition-all duration-200
+                      ${testing 
+                        ? 'bg-blue-50 border-blue-200 text-blue-700 cursor-wait' 
+                        : 'bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200 text-emerald-700 hover:from-emerald-100 hover:to-teal-100 hover:border-emerald-300 hover:shadow-md active:scale-95'
+                      }
+                      disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none
+                    `}
                     variant="outline"
                   >
                     {testing ? (
                       <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Testing...
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin text-blue-600" />
+                        <span className="animate-pulse">Testing Connection...</span>
                       </>
                     ) : (
                       <>
-                        <TestTube className="w-4 h-4 mr-2" />
-                        Test Connection
+                        <TestTube className="w-4 h-4 mr-2 text-emerald-600" />
+                        Test SMTP Connection
                       </>
                     )}
                   </Button>
