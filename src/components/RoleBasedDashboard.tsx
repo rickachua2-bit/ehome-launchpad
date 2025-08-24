@@ -1,4 +1,4 @@
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
 import { usePermissions } from '@/hooks/usePermissions';
 import AdminDashboard from '@/pages/AdminDashboard';
 import { FinanceAdminDashboard } from '@/components/FinanceAdminDashboard';
@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { ShieldAlert } from 'lucide-react';
 
 export const RoleBasedDashboard = () => {
-  const { userRole } = useAuth();
+  const { userRole } = useAuthWithOTP();
   const { loading } = usePermissions();
 
   if (loading) {

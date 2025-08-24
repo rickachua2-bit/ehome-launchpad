@@ -13,7 +13,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuthWithOTP } from "@/hooks/useAuthWithOTP";
 import { useNotifications } from "@/hooks/useNotifications";
 import {
   Home,
@@ -426,7 +426,7 @@ export function AppSidebar() {
   const [collapsedGroups, setCollapsedGroups] = useState<{ [key: string]: boolean }>({});
   const location = useLocation();
   const currentPath = location.pathname;
-  const { profile } = useAuth();
+  const { profile } = useAuthWithOTP();
   const { unreadCount } = useNotifications();
 
   const navigationItems = getNavigationItems(profile?.primary_role);

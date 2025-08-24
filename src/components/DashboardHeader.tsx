@@ -11,14 +11,14 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { useWallet } from '@/hooks/useWallet';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
 import { useNotifications } from '@/hooks/useNotifications';
 import { Bell, Plus, Wallet, ChevronDown, LogOut, Settings, User } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 
 export const DashboardHeader = () => {
   const { wallet } = useWallet();
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, signOut } = useAuthWithOTP();
   const { unreadCount } = useNotifications();
   const navigate = useNavigate();
 
