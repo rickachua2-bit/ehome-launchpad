@@ -137,6 +137,22 @@ const App = () => (
           } />
           
           {/* Dashboard routes */}
+          <Route path="/dashboard" element={
+            <ProtectedRoute>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <SuperDashboard />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
           <Route path="/dashboard/messages" element={
             <ProtectedRoute>
               <SidebarProvider>
