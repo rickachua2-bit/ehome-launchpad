@@ -1,8 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
 import { useWallet } from '@/hooks/useWallet';
-import { Wallet, Plus, Minus, RefreshCw, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
+import { KycTierBadge } from './KycTierBadge';
+import { Wallet, Plus, Minus, RefreshCw, ArrowUpRight, ArrowDownLeft, Shield, TrendingUp } from 'lucide-react';
 import { format } from 'date-fns';
 
 interface WalletCardProps {
@@ -11,7 +13,7 @@ interface WalletCardProps {
 }
 
 export const WalletCard = ({ onAddFunds, onWithdraw }: WalletCardProps) => {
-  const { wallet, transactions, loading } = useWallet();
+  const { wallet, transactions, dailyUsage, loading, userTier, tierLimits } = useWallet();
 
   if (loading) {
     return (
@@ -57,6 +59,7 @@ export const WalletCard = ({ onAddFunds, onWithdraw }: WalletCardProps) => {
           <div className="flex items-center gap-2">
             <Wallet className="w-5 h-5" />
             Wallet Balance
+            <KycTierBadge tier={userTier} size="sm" />
           </div>
           <Button variant="ghost" size="sm">
             <RefreshCw className="w-4 h-4" />
@@ -66,20 +69,69 @@ export const WalletCard = ({ onAddFunds, onWithdraw }: WalletCardProps) => {
       <CardContent className="space-y-6">
         <div className="text-center">
           <div className="text-3xl font-bold">
-            {wallet.currency} {wallet.balance.toFixed(2)}
+            ₦{wallet.balance.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
           </div>
           <p className="text-sm text-muted-foreground">Available Balance</p>
+          
+          {tierLimits && (
+            <div className="mt-3 space-y-2">
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>Wallet Limit</span>
+                <span>₦{tierLimits.walletBalanceCap.toLocaleString()}</span>
+              </div>
+              <Progress 
+                value={(wallet.balance / tierLimits.walletBalanceCap) * 100} 
+                className="h-1"
+              />
+              
+              {dailyUsage && (
+                <>
+                  <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>Today's Usage</span>
+                    <span>₦{dailyUsage.total_debited_today.toLocaleString()} / ₦{tierLimits.dailyTransactionLimit.toLocaleString()}</span>
+                  </div>
+                  <Progress 
+                    value={(dailyUsage.total_debited_today / tierLimits.dailyTransactionLimit) * 100} 
+                    className="h-1"
+                  />
+                </>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="flex gap-2">
-          <Button className="flex-1" onClick={onAddFunds}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add Funds
-          </Button>
-          <Button variant="outline" className="flex-1" onClick={onWithdraw}>
-            <Minus className="w-4 h-4 mr-2" />
-            Withdraw
-          </Button>
+        <div className="space-y-2">
+          <div className="flex gap-2">
+            <Button className="flex-1" onClick={onAddFunds}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Funds
+              <Shield className="w-3 h-3 ml-1 text-primary/70" />
+            </Button>
+            <Button variant="outline" className="flex-1" onClick={onWithdraw}>
+              <Minus className="w-4 h-4 mr-2" />
+              Withdraw
+              <Shield className="w-3 h-3 ml-1 text-primary/70" />
+            </Button>
+          </div>
+          
+          {userTier && (userTier === 'tier_1_basic' || userTier === 'tier_2_business_lite') && (
+            <div className="bg-gradient-to-r from-primary/10 to-accent/10 p-3 rounded-lg border border-primary/20">
+              <div className="flex items-start gap-2">
+                <TrendingUp className="w-4 h-4 text-primary mt-0.5" />
+                <div className="flex-1">
+                  <p className="text-xs font-medium text-primary">Increase Your Limits</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Upgrade to Tier {userTier === 'tier_1_basic' ? '2' : '3'} for higher wallet and transaction limits
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+          
+          <p className="text-xs text-center text-muted-foreground flex items-center justify-center gap-1">
+            <Shield className="w-3 h-3" />
+            All transactions require OTP verification
+          </p>
         </div>
 
         {transactions && transactions.length > 0 && (

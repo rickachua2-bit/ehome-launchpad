@@ -7814,6 +7814,39 @@ export type Database = {
           },
         ]
       }
+      wallet_daily_usage: {
+        Row: {
+          created_at: string
+          id: string
+          total_credited_today: number
+          total_debited_today: number
+          transaction_count: number
+          transaction_date: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          total_credited_today?: number
+          total_debited_today?: number
+          transaction_count?: number
+          transaction_date?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          total_credited_today?: number
+          total_debited_today?: number
+          transaction_count?: number
+          transaction_date?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       wallet_transactions: {
         Row: {
           amount: number
@@ -8074,6 +8107,14 @@ export type Database = {
       can_provider_upload: {
         Args: { provider_id_param: string; provider_type_param: string }
         Returns: boolean
+      }
+      check_wallet_transaction_limits: {
+        Args: {
+          p_amount: number
+          p_transaction_type: string
+          p_user_id: string
+        }
+        Returns: Json
       }
       cleanup_expired_otp_codes: {
         Args: Record<PropertyKey, never>

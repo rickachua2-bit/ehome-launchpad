@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useKycTiers } from './useKycTiers';
+import { useOTPTransaction } from './useOTPTransaction';
 
 export interface Wallet {
   id: string;
@@ -29,11 +31,16 @@ export const useWallet = () => {
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [dailyUsage, setDailyUsage] = useState<any>(null);
   const { toast } = useToast();
+  const { currentTier: userTier, tierLimits, fetchUserTier } = useKycTiers();
+  const { requireOTPForTransaction } = useOTPTransaction();
 
   useEffect(() => {
     fetchWallet();
     fetchTransactions();
+    fetchDailyUsage();
+    fetchUserTier();
   }, []);
 
   const fetchWallet = async () => {
@@ -98,6 +105,59 @@ export const useWallet = () => {
     }
   };
 
+  const fetchDailyUsage = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from('wallet_daily_usage')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('transaction_date', new Date().toISOString().split('T')[0])
+        .single();
+
+      if (error && error.code !== 'PGRST116') {
+        console.error('Error fetching daily usage:', error);
+        return;
+      }
+
+      setDailyUsage(data);
+    } catch (err) {
+      console.error('Error fetching daily usage:', err);
+    }
+  };
+
+  const checkTransactionLimits = async (amount: number, transactionType: 'credit' | 'debit') => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return { allowed: false, reason: 'authentication_error', message: 'User not authenticated' };
+
+      const { data, error } = await supabase.rpc('check_wallet_transaction_limits', {
+        p_user_id: user.id,
+        p_amount: amount,
+        p_transaction_type: transactionType
+      });
+
+      if (error) throw error;
+      
+      // Type assertion for the RPC response
+      const result = data as {
+        allowed: boolean;
+        reason?: string;
+        message?: string;
+        user_tier?: string;
+        current_limit?: number;
+        current_balance?: number;
+      };
+      
+      return result;
+    } catch (err) {
+      console.error('Error checking transaction limits:', err);
+      return { allowed: false, reason: 'system_error', message: 'System error occurred' };
+    }
+  };
+
   const addFunds = async (amount: number, paymentMethod: string) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -110,8 +170,49 @@ export const useWallet = () => {
         return false;
       }
 
+      // Check transaction limits
+      const limitCheck = await checkTransactionLimits(amount, 'credit');
+      if (!limitCheck.allowed) {
+        let errorMessage = limitCheck.message;
+        
+        if (limitCheck.reason === 'wallet_cap_exceeded') {
+          errorMessage += ` Upgrade to a higher KYC tier to increase your wallet limit.`;
+        } else if (limitCheck.reason === 'transaction_limit_exceeded') {
+          errorMessage += ` Upgrade to a higher KYC tier for higher transaction limits.`;
+        }
+
+        toast({
+          title: "Transaction Blocked",
+          description: errorMessage,
+          variant: "destructive",
+        });
+        
+        // Send notification about tier upgrade
+        await sendTierUpgradeNotification(limitCheck.reason, limitCheck.user_tier);
+        return false;
+      }
+
+      // Initiate OTP verification for wallet funding
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
+      if (!currentUser?.email) {
+        toast({
+          title: "Error",
+          description: "User email not found",
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      await new Promise<void>((resolve, reject) => {
+        requireOTPForTransaction(currentUser.email!, {
+          amount,
+          transactionType: 'wallet_funding',
+          description: `Add ₦${amount.toLocaleString()} to wallet via ${paymentMethod}`,
+          metadata: { paymentMethod }
+        }, () => resolve());
+      });
+
       // This would integrate with actual payment gateway (Paystack, etc.)
-      // For now, we'll simulate a successful payment
       const reference = `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
       // Add transaction record
@@ -146,6 +247,7 @@ export const useWallet = () => {
       // Refresh data
       await fetchWallet();
       await fetchTransactions();
+      await fetchDailyUsage();
       return true;
     } catch (err) {
       toast({
@@ -169,14 +271,46 @@ export const useWallet = () => {
         return false;
       }
 
-      if (amount > wallet.balance) {
+      // Check transaction limits
+      const limitCheck = await checkTransactionLimits(amount, 'debit');
+      if (!limitCheck.allowed) {
+        let errorMessage = limitCheck.message;
+        
+        if (limitCheck.reason === 'daily_limit_exceeded') {
+          errorMessage += ` You can try again tomorrow or upgrade your KYC tier.`;
+        } else if (limitCheck.reason === 'transaction_limit_exceeded') {
+          errorMessage += ` Upgrade to a higher KYC tier for higher transaction limits.`;
+        }
+
         toast({
-          title: "Insufficient Funds",
-          description: "You don't have enough balance for this withdrawal",
+          title: "Withdrawal Blocked",
+          description: errorMessage,
+          variant: "destructive",
+        });
+        
+        await sendTierUpgradeNotification(limitCheck.reason, limitCheck.user_tier);
+        return false;
+      }
+
+      // Initiate OTP verification for withdrawal
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
+      if (!currentUser?.email) {
+        toast({
+          title: "Error",
+          description: "User email not found",
           variant: "destructive",
         });
         return false;
       }
+
+      await new Promise<void>((resolve, reject) => {
+        requireOTPForTransaction(currentUser.email!, {
+          amount,
+          transactionType: 'wallet_withdrawal',
+          description: `Withdraw ₦${amount.toLocaleString()} from wallet`,
+          metadata: { bankDetails }
+        }, () => resolve());
+      });
 
       const { error } = await supabase
         .from('withdrawal_requests')
@@ -206,6 +340,21 @@ export const useWallet = () => {
     }
   };
 
+  const sendTierUpgradeNotification = async (reason: string, currentTier: string) => {
+    try {
+      await supabase.functions.invoke('kyc-tier-notifications', {
+        body: {
+          user_id: (await supabase.auth.getUser()).data.user?.id,
+          notification_type: 'upgrade_required',
+          current_tier: currentTier,
+          reason: `Transaction blocked due to ${reason}. Upgrade your KYC tier for higher limits.`
+        }
+      });
+    } catch (error) {
+      console.error('Failed to send tier upgrade notification:', error);
+    }
+  };
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-NG', {
       style: 'currency',
@@ -217,14 +366,20 @@ export const useWallet = () => {
   return {
     wallet,
     transactions,
+    dailyUsage,
     loading,
     error,
+    userTier,
+    tierLimits,
     addFunds,
     requestWithdrawal,
+    checkTransactionLimits,
     formatCurrency,
     refetch: () => {
       fetchWallet();
       fetchTransactions();
+      fetchDailyUsage();
+      fetchUserTier();
     },
   };
 };
