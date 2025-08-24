@@ -43,96 +43,42 @@ export const useLogisticsBookings = () => {
   });
   const { toast } = useToast();
 
-  // Mock data for demonstration - in production this would come from Supabase
-  const mockBookings: LogisticsBooking[] = [
-    {
-      id: 'LOG-2024-001',
-      service_type: 'Residential Moving',
-      provider: {
-        name: 'SwiftMove Nigeria',
-        rating: 4.9,
-        phone: '+234 801 234 5678',
-        avatar: '/api/placeholder/40/40'
-      },
-      route: {
-        from: 'Victoria Island, Lagos',
-        to: 'Lekki Phase 1, Lagos'
-      },
-      scheduled_date: '2024-01-15',
-      scheduled_time: '09:00',
-      status: 'in_transit',
-      progress: 75,
-      price: 45000,
-      items: ['3-Bedroom Apartment', 'Furniture', 'Electronics'],
-      estimated_arrival: '2:30 PM Today',
-      created_at: '2024-01-10T10:00:00Z',
-      updated_at: '2024-01-15T14:30:00Z',
-      user_id: 'user-1'
-    },
-    {
-      id: 'LOG-2024-002',
-      service_type: 'Office Relocation',
-      provider: {
-        name: 'Elite Logistics',
-        rating: 4.7,
-        phone: '+234 802 345 6789',
-        avatar: '/api/placeholder/40/40'
-      },
-      route: {
-        from: 'Ikeja GRA, Lagos',
-        to: 'Abuja CBD, FCT'
-      },
-      scheduled_date: '2024-01-18',
-      scheduled_time: '07:00',
-      status: 'scheduled',
-      progress: 0,
-      price: 120000,
-      items: ['Office Equipment', 'Documents', 'IT Infrastructure'],
-      estimated_arrival: 'Jan 19, 5:00 PM',
-      created_at: '2024-01-12T09:00:00Z',
-      updated_at: '2024-01-12T09:00:00Z',
-      user_id: 'user-1'
-    },
-    {
-      id: 'LOG-2024-003',
-      service_type: 'Same Day Delivery',
-      provider: {
-        name: 'Lagos Express',
-        rating: 4.8,
-        phone: '+234 803 456 7890',
-        avatar: '/api/placeholder/40/40'
-      },
-      route: {
-        from: 'Surulere, Lagos',
-        to: 'Ajah, Lagos'
-      },
-      scheduled_date: '2024-01-12',
-      scheduled_time: '11:00',
-      status: 'completed',
-      progress: 100,
-      price: 8500,
-      items: ['Documents Package'],
-      estimated_arrival: 'Delivered',
-      created_at: '2024-01-12T08:00:00Z',
-      updated_at: '2024-01-12T15:30:00Z',
-      user_id: 'user-1'
-    }
-  ];
+  // Removed mock data; using live data from Supabase
+
 
   const fetchBookings = async () => {
     try {
       setLoading(true);
-      
-      // For now, use mock data. In production, replace with:
-      // const { data, error } = await supabase
-      //   .from('logistics_bookings')
-      //   .select('*')
-      //   .order('created_at', { ascending: false });
-      
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      setBookings(mockBookings);
+
+      const { data, error } = await supabase
+        .from('logistics_bookings')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      const mapped: LogisticsBooking[] = (data || []).map((b: any) => ({
+        id: b.id,
+        service_type: b.service_type || 'delivery',
+        provider: {
+          name: '',
+          rating: 0,
+          phone: '',
+        },
+        route: { from: b.pickup_address, to: b.delivery_address },
+        scheduled_date: b.pickup_date,
+        scheduled_time: b.pickup_time,
+        status: (b.status || 'scheduled'),
+        progress: ['delivered','completed'].includes((b.status||'').toLowerCase()) ? 100 : 0,
+        price: b.total_amount || 0,
+        items: b.items_description ? [b.items_description] : [],
+        estimated_arrival: undefined,
+        created_at: b.created_at,
+        updated_at: b.updated_at,
+        user_id: b.customer_id,
+      }));
+
+      setBookings(mapped);
     } catch (error) {
       console.error('Error fetching bookings:', error);
       toast({

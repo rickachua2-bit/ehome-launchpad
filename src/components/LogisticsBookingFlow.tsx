@@ -169,24 +169,41 @@ export const LogisticsBookingFlow = ({ selectedProvider, onClose }: LogisticsBoo
   const submitBooking = async () => {
     try {
       setLoading(true);
-      
-      const bookingPayload = {
-        ...bookingData,
-        distance_km: distance,
-        estimated_duration: duration,
-        price_estimate: priceEstimate,
-        provider_id: selectedProvider?.id,
-      };
 
+      const mappedVehicleType = (() => {
+        switch (bookingData.vehicleType) {
+          case 'small_van':
+            return 'van';
+          case 'medium_truck':
+          case 'large_truck':
+          case 'container_truck':
+            return 'truck';
+          default:
+            return 'pickup';
+        }
+      })();
+      
       const { data, error } = await supabase.functions.invoke('logistics-booking', {
-        body: bookingPayload
+        body: {
+          pickup_address: bookingData.pickupAddress,
+          delivery_address: bookingData.deliveryAddress,
+          pickup_date: bookingData.pickupDate,
+          pickup_time: bookingData.pickupTime,
+          service_type: 'delivery',
+          vehicle_type: mappedVehicleType,
+          items_description: bookingData.loadDescription,
+          estimated_weight: parseInt(bookingData.estimatedWeight) || undefined,
+          contact_name: bookingData.pickupContactName || 'Customer',
+          contact_phone: bookingData.pickupContactPhone || '',
+          special_instructions: bookingData.specialInstructions,
+        }
       });
 
       if (error) throw error;
 
       toast({
         title: 'Booking Successful!',
-        description: `Your booking reference is ${data.bookingReference}`
+        description: `Your booking reference is ${data.booking_reference}`
       });
 
       onClose();

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +19,8 @@ import {
   Package,
   AlertTriangle
 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 interface LogisticsProvider {
   id: string;
@@ -39,86 +41,82 @@ interface LogisticsProvider {
   licenseValid: boolean;
 }
 
-const mockProviders: LogisticsProvider[] = [
-  {
-    id: '1',
-    companyName: 'Kwik Delivery Lagos',
-    contactPerson: 'Tunde Bakare',
-    email: 'tunde@kwikdelivery.ng',
-    phone: '+234 803 123 4567',
-    category: 'kwik',
-    status: 'approved',
-    monthlyEarnings: 1850000, // ₦18.5k in kobo
-    totalTrips: 234,
-    activeBookings: 12,
-    rating: 4.8,
-    joinDate: '2024-01-10',
-    serviceAreas: ['Lagos Island', 'Victoria Island', 'Ikoyi', 'Lekki'],
-    vehicleCount: 15,
-    verificationStatus: 'verified',
-    licenseValid: true
-  },
-  {
-    id: '2',
-    companyName: 'GIG Logistics Abuja',
-    contactPerson: 'Amina Suleiman',
-    email: 'amina@giglogistics.ng',
-    phone: '+234 806 987 6543',
-    category: 'gig',
-    status: 'approved',
-    monthlyEarnings: 2100000, // ₦21k in kobo
-    totalTrips: 189,
-    activeBookings: 8,
-    rating: 4.6,
-    joinDate: '2024-02-15',
-    serviceAreas: ['Wuse', 'Maitama', 'Garki', 'Asokoro'],
-    vehicleCount: 22,
-    verificationStatus: 'verified',
-    licenseValid: true
-  },
-  {
-    id: '3',
-    companyName: 'Kobo360 Port Harcourt',
-    contactPerson: 'Emeka Okonkwo',
-    email: 'emeka@kobo360.ng',
-    phone: '+234 701 456 7890',
-    category: 'kobo360',
-    status: 'approved',
-    monthlyEarnings: 1620000, // ₦16.2k in kobo
-    totalTrips: 156,
-    activeBookings: 6,
-    rating: 4.5,
-    joinDate: '2024-03-20',
-    serviceAreas: ['Port Harcourt', 'Eleme', 'Obio-Akpor'],
-    vehicleCount: 18,
-    verificationStatus: 'verified',
-    licenseValid: true
-  },
-  {
-    id: '4',
-    companyName: 'SwiftMove Independent',
-    contactPerson: 'Chioma Nwankwo',
-    email: 'chioma@swiftmove.ng',
-    phone: '+234 809 321 6549',
-    category: 'independent',
-    status: 'pending',
-    monthlyEarnings: 85000, // ₦850 in kobo
-    totalTrips: 23,
-    activeBookings: 2,
-    rating: 4.1,
-    joinDate: '2024-12-28',
-    serviceAreas: ['Ikeja', 'Surulere'],
-    vehicleCount: 3,
-    verificationStatus: 'pending',
-    licenseValid: false
-  }
-];
+// Removed mock providers; data will be loaded from Supabase dynamically.
 
 export function AdminLogisticsManagement() {
-  const [providers, setProviders] = useState<LogisticsProvider[]>(mockProviders);
+  const [providers, setProviders] = useState<LogisticsProvider[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const { toast } = useToast();
+
+  useEffect(() => {
+    loadProviders();
+  }, []);
+
+  async function loadProviders() {
+    try {
+      const { data: providersData, error: providersError } = await supabase
+        .from('logistics_providers')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (providersError) throw providersError;
+
+      const { data: vehiclesData } = await supabase
+        .from('vehicles')
+        .select('provider_id');
+
+      const monthStart = new Date();
+      monthStart.setDate(1);
+      monthStart.setHours(0,0,0,0);
+
+      const { data: bookingsData } = await supabase
+        .from('logistics_bookings')
+        .select('provider_id,status,total_amount,created_at');
+
+      const providersMapped: LogisticsProvider[] = (providersData || []).map((p: any) => {
+        const providerVehicles = (vehiclesData || []).filter((v: any) => v.provider_id === p.id);
+        const providerBookings = (bookingsData || []).filter((b: any) => b.provider_id === p.id);
+
+        const monthlyEarnings = providerBookings
+          .filter((b: any) => b.created_at && new Date(b.created_at) >= monthStart)
+          .reduce((sum: number, b: any) => sum + (b.total_amount || 0), 0);
+
+        const activeBookings = providerBookings
+          .filter((b: any) => !['delivered', 'cancelled'].includes((b.status || '').toLowerCase()))
+          .length;
+
+        return {
+          id: p.id,
+          companyName: p.company_name ?? '',
+          contactPerson: p.contact_person ?? '',
+          email: p.email ?? '',
+          phone: p.phone ?? '',
+          category: (p.provider_type && p.provider_type !== 'local' ? (p.provider_type as any) : 'independent'),
+          status: p.is_verified ? 'approved' : 'pending',
+          monthlyEarnings,
+          totalTrips: p.total_completed_jobs ?? 0,
+          activeBookings,
+          rating: p.rating ?? 0,
+          joinDate: p.created_at ?? new Date().toISOString(),
+          serviceAreas: p.service_areas ?? [],
+          vehicleCount: providerVehicles.length,
+          verificationStatus: p.is_verified ? 'verified' : 'unverified',
+          licenseValid: true
+        } as LogisticsProvider;
+      });
+
+      setProviders(providersMapped);
+    } catch (err) {
+      console.error('Failed loading providers', err);
+      toast({
+        title: 'Error',
+        description: 'Failed to load providers',
+        variant: 'destructive'
+      });
+    }
+  }
 
   const filteredProviders = providers.filter(provider => {
     const matchesSearch = provider.companyName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -309,34 +307,41 @@ export function AdminLogisticsManagement() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredProviders.map((provider) => (
-                  <TableRow key={provider.id}>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{provider.companyName}</p>
-                        <p className="text-sm text-muted-foreground">{provider.email}</p>
-                        <div className="flex items-center gap-2 mt-1">
-                          <Badge 
-                            variant="outline" 
-                            className={`text-xs ${
-                              provider.verificationStatus === 'verified' 
-                                ? 'border-success text-success' 
-                                : provider.verificationStatus === 'pending'
-                                ? 'border-accent text-accent'
-                                : 'border-destructive text-destructive'
-                            }`}
-                          >
-                            {provider.verificationStatus}
-                          </Badge>
-                          {!provider.licenseValid && (
-                            <Badge variant="destructive" className="text-xs">
-                              <AlertTriangle className="w-3 h-3 mr-1" />
-                              Invalid License
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
+                {filteredProviders.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={8} className="text-center text-muted-foreground">
+                      No records available at this time.
                     </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredProviders.map((provider) => (
+                    <TableRow key={provider.id}>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">{provider.companyName}</p>
+                          <p className="text-sm text-muted-foreground">{provider.email}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge 
+                              variant="outline" 
+                              className={`text-xs ${
+                                provider.verificationStatus === 'verified' 
+                                  ? 'border-success text-success' 
+                                  : provider.verificationStatus === 'pending'
+                                  ? 'border-accent text-accent'
+                                  : 'border-destructive text-destructive'
+                              }`}
+                            >
+                              {provider.verificationStatus}
+                            </Badge>
+                            {!provider.licenseValid && (
+                              <Badge variant="destructive" className="text-xs">
+                                <AlertTriangle className="w-3 h-3 mr-1" />
+                                Invalid License
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      </TableCell>
                     <TableCell>
                       <div>
                         <p className="font-medium">{provider.contactPerson}</p>

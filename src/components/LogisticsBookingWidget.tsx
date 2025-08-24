@@ -84,34 +84,48 @@ export const LogisticsBookingWidget = () => {
     try {
       setLoading(true);
       
+      const mappedVehicleType = (() => {
+        switch (bookingData.vehicleType) {
+          case 'van':
+            return 'van';
+          case 'pickup':
+            return 'pickup';
+          case 'truck':
+            return 'truck';
+          case 'motorcycle':
+            return 'pickup';
+          default:
+            return 'van';
+        }
+      })();
+      
       const { data, error } = await supabase.functions.invoke('logistics-booking', {
         body: {
-          pickupAddress: bookingData.pickupAddress,
-          deliveryAddress: bookingData.deliveryAddress,
-          pickupDate: bookingData.pickupDate,
-          pickupTime: bookingData.pickupTime,
-          vehicleType: bookingData.vehicleType,
-          loadDescription: bookingData.loadDescription,
-          estimatedWeightKg: parseInt(bookingData.estimatedWeight) || 0,
-          pickupContactName: bookingData.pickupContactName,
-          pickupContactPhone: bookingData.pickupContactPhone,
-          deliveryContactName: bookingData.deliveryContactName,
-          deliveryContactPhone: bookingData.deliveryContactPhone,
-          specialInstructions: bookingData.specialInstructions,
+          pickup_address: bookingData.pickupAddress,
+          delivery_address: bookingData.deliveryAddress,
+          pickup_date: bookingData.pickupDate,
+          pickup_time: bookingData.pickupTime,
+          service_type: 'delivery',
+          vehicle_type: mappedVehicleType,
+          items_description: bookingData.loadDescription,
+          estimated_weight: parseInt(bookingData.estimatedWeight) || undefined,
+          contact_name: bookingData.pickupContactName || 'Customer',
+          contact_phone: bookingData.pickupContactPhone || '',
+          special_instructions: bookingData.specialInstructions,
         }
       });
 
       if (error) throw error;
 
-      if (data.success) {
+      if (data?.success) {
         setBookingSuccess(true);
-        setEstimatedCost(data.totalAmount);
+        setEstimatedCost(data.pricing?.total_amount ?? null);
         toast({
           title: "Booking Successful",
-          description: `Your booking reference is ${data.bookingReference}`,
+          description: `Your booking reference is ${data.booking_reference}`,
         });
       } else {
-        throw new Error(data.message || 'Booking failed');
+        throw new Error(data?.error || 'Booking failed');
       }
 
     } catch (error) {

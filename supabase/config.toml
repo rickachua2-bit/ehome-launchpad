@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.legal-fraud-alerts]
 verify_jwt = false
+
+[functions.logistics-search]
+verify_jwt = false
