@@ -28,6 +28,7 @@ import { AgentPropertyStatusManager } from '@/components/AgentPropertyStatusMana
 import { AgentTrustBadge } from '@/components/AgentTrustBadge';
 import { useAgentTrust } from '@/hooks/useAgentTrust';
 import { useProperties } from '@/hooks/useProperties';
+import { ProviderSubscriptionManagement } from '@/components/ProviderSubscriptionManagement';
 import { supabase } from '@/integrations/supabase/client';
 
 const AgentDashboard = () => {
@@ -186,41 +187,12 @@ const AgentDashboard = () => {
         })}
       </div>
 
-      {/* Subscription Status */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Crown className="h-5 w-5 text-yellow-500" />
-            Subscription Status - {subscriptionStatus.plan} Plan
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex justify-between items-center">
-            <span>Listings Used</span>
-            <span className="font-medium">
-              {subscriptionStatus.listingsUsed} / {subscriptionStatus.listingsLimit}
-            </span>
-          </div>
-          <Progress 
-            value={(subscriptionStatus.listingsUsed / subscriptionStatus.listingsLimit) * 100} 
-            className="w-full"
-          />
-          <div className="flex justify-between text-sm text-muted-foreground">
-            <span>Renews on {subscriptionStatus.renewalDate}</span>
-            <Button variant="outline" size="sm">
-              Upgrade Plan
-            </Button>
-          </div>
-          <div className="grid grid-cols-2 gap-2 pt-2">
-            {subscriptionStatus.features.map((feature, index) => (
-              <div key={index} className="flex items-center gap-2 text-sm">
-                <CheckCircle className="h-4 w-4 text-green-500" />
-                {feature}
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      {/* Subscription Management */}
+      <ProviderSubscriptionManagement
+        providerType="agent"
+        providerId={profile?.user_id || ''}
+        currentUploads={myListings.length}
+      />
 
       {/* Quick Actions */}
       <div className="grid gap-4 md:grid-cols-3">

@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import { FeaturedSection } from '@/components/FeaturedSection';
 import heroImage from '@/assets/hero-real-estate.jpg';
 import property1 from '@/assets/property-1.jpg';
 import property2 from '@/assets/property-2.jpg';
@@ -363,13 +364,16 @@ const Homepage = () => {
         </div>
       </section>
 
+      {/* Featured Section */}
+      <FeaturedSection />
+
       {/* Featured Properties Section */}
       <section className="section-padding bg-muted/30">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-12 gap-6">
             <div>
               <h2 className="text-4xl lg:text-5xl font-bold mb-4">
-                Featured Properties
+                Sample Properties
               </h2>
               <p className="text-xl text-muted-foreground max-w-2xl">
                 Discover verified properties across Nigeria with our <span className="text-primary font-semibold">AI recommendation engine</span>
