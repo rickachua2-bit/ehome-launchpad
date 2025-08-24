@@ -2459,6 +2459,150 @@ export type Database = {
         }
         Relationships: []
       }
+      kyc_tier_history: {
+        Row: {
+          change_reason: string
+          changed_by: string | null
+          created_at: string
+          id: string
+          new_tier: Database["public"]["Enums"]["kyc_tier"]
+          previous_tier: Database["public"]["Enums"]["kyc_tier"] | null
+          user_id: string
+        }
+        Insert: {
+          change_reason: string
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          new_tier: Database["public"]["Enums"]["kyc_tier"]
+          previous_tier?: Database["public"]["Enums"]["kyc_tier"] | null
+          user_id: string
+        }
+        Update: {
+          change_reason?: string
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          new_tier?: Database["public"]["Enums"]["kyc_tier"]
+          previous_tier?: Database["public"]["Enums"]["kyc_tier"] | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kyc_tier_history_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kyc_tier_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kyc_tier_limits: {
+        Row: {
+          can_run_featured_ads: boolean
+          can_use_escrow: boolean
+          can_use_rent_to_own: boolean
+          created_at: string
+          daily_transaction_limit: number
+          id: string
+          property_listing_limit: number | null
+          requires_manual_approval: boolean
+          tier: Database["public"]["Enums"]["kyc_tier"]
+          updated_at: string
+          wallet_balance_cap: number
+        }
+        Insert: {
+          can_run_featured_ads?: boolean
+          can_use_escrow?: boolean
+          can_use_rent_to_own?: boolean
+          created_at?: string
+          daily_transaction_limit?: number
+          id?: string
+          property_listing_limit?: number | null
+          requires_manual_approval?: boolean
+          tier: Database["public"]["Enums"]["kyc_tier"]
+          updated_at?: string
+          wallet_balance_cap?: number
+        }
+        Update: {
+          can_run_featured_ads?: boolean
+          can_use_escrow?: boolean
+          can_use_rent_to_own?: boolean
+          created_at?: string
+          daily_transaction_limit?: number
+          id?: string
+          property_listing_limit?: number | null
+          requires_manual_approval?: boolean
+          tier?: Database["public"]["Enums"]["kyc_tier"]
+          updated_at?: string
+          wallet_balance_cap?: number
+        }
+        Relationships: []
+      }
+      kyc_tier_upgrade_requests: {
+        Row: {
+          created_at: string
+          current_tier: Database["public"]["Enums"]["kyc_tier"]
+          id: string
+          rejection_reason: string | null
+          request_status: string
+          requested_tier: Database["public"]["Enums"]["kyc_tier"]
+          reviewed_at: string | null
+          reviewed_by: string | null
+          updated_at: string
+          uploaded_documents: Json | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_tier: Database["public"]["Enums"]["kyc_tier"]
+          id?: string
+          rejection_reason?: string | null
+          request_status?: string
+          requested_tier: Database["public"]["Enums"]["kyc_tier"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          uploaded_documents?: Json | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_tier?: Database["public"]["Enums"]["kyc_tier"]
+          id?: string
+          rejection_reason?: string | null
+          request_status?: string
+          requested_tier?: Database["public"]["Enums"]["kyc_tier"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          uploaded_documents?: Json | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kyc_tier_upgrade_requests_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kyc_tier_upgrade_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       legal_services_requests: {
         Row: {
           admin_remarks: string | null
@@ -6924,6 +7068,10 @@ export type Database = {
           is_active: boolean | null
           is_company_verified: boolean | null
           is_verified: boolean | null
+          kyc_tier: Database["public"]["Enums"]["kyc_tier"]
+          kyc_tier_change_reason: string | null
+          kyc_tier_updated_at: string | null
+          kyc_tier_updated_by: string | null
           name: string
           password_hash: string
           phone: string | null
@@ -6947,6 +7095,10 @@ export type Database = {
           is_active?: boolean | null
           is_company_verified?: boolean | null
           is_verified?: boolean | null
+          kyc_tier?: Database["public"]["Enums"]["kyc_tier"]
+          kyc_tier_change_reason?: string | null
+          kyc_tier_updated_at?: string | null
+          kyc_tier_updated_by?: string | null
           name: string
           password_hash: string
           phone?: string | null
@@ -6970,6 +7122,10 @@ export type Database = {
           is_active?: boolean | null
           is_company_verified?: boolean | null
           is_verified?: boolean | null
+          kyc_tier?: Database["public"]["Enums"]["kyc_tier"]
+          kyc_tier_change_reason?: string | null
+          kyc_tier_updated_at?: string | null
+          kyc_tier_updated_by?: string | null
           name?: string
           password_hash?: string
           phone?: string | null
@@ -6981,7 +7137,15 @@ export type Database = {
           vehicle_types?: string[] | null
           verification_status?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "users_kyc_tier_updated_by_fkey"
+            columns: ["kyc_tier_updated_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       utility_accounts: {
         Row: {
@@ -7964,6 +8128,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      get_default_kyc_tier_for_role: {
+        Args: { user_role: string }
+        Returns: Database["public"]["Enums"]["kyc_tier"]
+      }
       get_due_payments_for_auto_debit: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -7976,6 +8144,18 @@ export type Database = {
           payment_mode: string
           paystack_authorization_code: string
           user_id: string
+        }[]
+      }
+      get_kyc_tier_limits: {
+        Args: { user_tier: Database["public"]["Enums"]["kyc_tier"] }
+        Returns: {
+          daily_limit: number
+          escrow_allowed: boolean
+          featured_ads: boolean
+          listing_limit: number
+          manual_approval_required: boolean
+          rent_to_own_allowed: boolean
+          wallet_cap: number
         }[]
       }
       get_provider_upload_limit: {
@@ -8134,6 +8314,11 @@ export type Database = {
         | "funded"
         | "released"
         | "disputed"
+      kyc_tier:
+        | "tier_1_basic"
+        | "tier_2_business_lite"
+        | "tier_3_verified_business"
+        | "tier_4_enterprise"
       loyalty_source:
         | "service_apartment_booking"
         | "rent_payment"
@@ -8315,6 +8500,12 @@ export const Constants = {
         "content_admin",
       ],
       escrow_status_type: ["none", "created", "funded", "released", "disputed"],
+      kyc_tier: [
+        "tier_1_basic",
+        "tier_2_business_lite",
+        "tier_3_verified_business",
+        "tier_4_enterprise",
+      ],
       loyalty_source: [
         "service_apartment_booking",
         "rent_payment",

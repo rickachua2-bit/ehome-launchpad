@@ -435,6 +435,23 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
 
         // Create session
         await createUserSession(userData);
+
+        // Send tier notification for successful signup
+        if (purpose === 'signup') {
+          try {
+            await supabase.functions.invoke('kyc-tier-notifications', {
+              body: {
+                user_id: userData.id,
+                notification_type: 'upgrade_pending',
+                new_tier: userData.role === 'end_user' ? 'tier_1_basic' : 
+                         userData.role === 'vendor' ? 'tier_2_business_lite' : 'tier_3_verified_business'
+              }
+            });
+          } catch (notificationError) {
+            console.error('Failed to send tier notification:', notificationError);
+            // Don't fail the process if notification fails
+          }
+        }
         
         return { success: true, user: userData };
       }

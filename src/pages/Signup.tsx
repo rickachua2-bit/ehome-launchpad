@@ -401,6 +401,34 @@ const Signup = () => {
                     handleInputChange={handleInputChange}
                   />
 
+                  {/* KYC Tier Information */}
+                  {formData.role && (
+                    <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Shield className="w-4 h-4 text-blue-600" />
+                        <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                          KYC Tier Assignment
+                        </span>
+                      </div>
+                      <div className="text-sm text-blue-600 dark:text-blue-400">
+                        {(() => {
+                          const tierInfo = {
+                            end_user: 'Tier 1 - Basic (₦100k wallet, ₦50k daily)',
+                            vendor: 'Tier 2 - Business Lite (₦500k wallet, ₦200k daily)',
+                            agent: 'Tier 3 - Verified Business (₦5M wallet, ₦2M daily)',
+                            developer: 'Tier 3 - Verified Business (₦5M wallet, ₦2M daily)',
+                            logistics_provider: 'Tier 3 - Verified Business (₦5M wallet, ₦2M daily)',
+                            admin: 'Tier 4 - Enterprise (₦50M wallet, ₦10M daily)'
+                          };
+                          return tierInfo[formData.role as keyof typeof tierInfo] || 'Basic tier assigned';
+                        })()}
+                      </div>
+                      <div className="text-xs text-blue-500 dark:text-blue-500 mt-1">
+                        You can upgrade your tier after signup with additional verification.
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex items-start gap-3 text-sm p-3 bg-muted/30 rounded-lg">
                     <input type="checkbox" required className="mt-1 rounded border-2 border-primary text-primary focus:ring-primary" />
                     <span className="text-muted-foreground">
