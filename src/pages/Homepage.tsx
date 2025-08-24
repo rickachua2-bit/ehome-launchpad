@@ -333,47 +333,144 @@ const Homepage = () => {
             </div>
 
             {/* Quick Search */}
-            <div className="max-w-2xl mx-auto bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
-              <h3 className="text-white text-lg font-semibold mb-4">🏠 Start Your Property Search</h3>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1">
-                  <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/70 h-5 w-5" />
-                    <Input
-                      type="text"
-                      placeholder="Enter location (e.g., Lekki, Victoria Island...)"
-                      value={searchLocation}
-                      onChange={(e) => setSearchLocation(e.target.value)}
-                      onKeyPress={handleSearchKeyPress}
-                      className="pl-10 h-12 bg-white/10 border-white/30 text-white placeholder:text-white/70 focus:bg-white/20 focus:border-white/50 transition-all duration-300"
-                    />
-                  </div>
-                </div>
-                <Button 
-                  onClick={handleSearch}
-                  className="bg-accent hover:bg-accent/90 text-accent-foreground h-12 px-8 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
-                >
-                  <Search className="w-5 h-5 mr-2" />
-                  Find Properties
-                </Button>
+            <div className="max-w-4xl mx-auto bg-white/5 backdrop-blur-xl rounded-3xl p-8 border border-white/10 shadow-2xl">
+              <div className="text-center mb-6">
+                <h3 className="text-white text-2xl font-bold mb-2">🏠 Find Your Dream Property</h3>
+                <p className="text-white/80 text-sm">Over 25,000 verified properties across Nigeria</p>
               </div>
               
-              {/* Popular Locations */}
-              <div className="mt-4">
-                <p className="text-white/70 text-sm mb-2">Popular locations:</p>
-                <div className="flex flex-wrap gap-2">
-                  {['Lekki', 'Victoria Island', 'Ikoyi', 'Abuja GRA', 'Port Harcourt'].map((city) => (
+              {/* Modern Search Form */}
+              <div className="bg-white rounded-2xl p-6 shadow-xl">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                  {/* Location Search */}
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                    <div className="relative">
+                      <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                      <Input
+                        type="text"
+                        placeholder="Enter city, area, or landmark..."
+                        value={searchLocation}
+                        onChange={(e) => setSearchLocation(e.target.value)}
+                        onKeyPress={handleSearchKeyPress}
+                        className="pl-10 h-12 border-gray-200 focus:border-primary focus:ring-primary/20 transition-all duration-300"
+                      />
+                    </div>
+                  </div>
+                  
+                  {/* Property Type */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Property Type</label>
+                    <select className="w-full h-12 border border-gray-200 rounded-lg px-3 focus:border-primary focus:ring-primary/20 transition-all duration-300">
+                      <option>Any Type</option>
+                      <option>Apartment</option>
+                      <option>House</option>
+                      <option>Duplex</option>
+                      <option>Villa</option>
+                      <option>Land</option>
+                    </select>
+                  </div>
+                  
+                  {/* Budget Range */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Budget</label>
+                    <select className="w-full h-12 border border-gray-200 rounded-lg px-3 focus:border-primary focus:ring-primary/20 transition-all duration-300">
+                      <option>Any Budget</option>
+                      <option>₦500k - ₦2M</option>
+                      <option>₦2M - ₦10M</option>
+                      <option>₦10M - ₦50M</option>
+                      <option>₦50M+</option>
+                    </select>
+                  </div>
+                </div>
+                
+                {/* Advanced Filters */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Bedrooms</label>
+                    <select className="w-full h-10 border border-gray-200 rounded-lg px-3 text-sm focus:border-primary">
+                      <option>Any</option>
+                      <option>1+</option>
+                      <option>2+</option>
+                      <option>3+</option>
+                      <option>4+</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Bathrooms</label>
+                    <select className="w-full h-10 border border-gray-200 rounded-lg px-3 text-sm focus:border-primary">
+                      <option>Any</option>
+                      <option>1+</option>
+                      <option>2+</option>
+                      <option>3+</option>
+                      <option>4+</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Purpose</label>
+                    <select className="w-full h-10 border border-gray-200 rounded-lg px-3 text-sm focus:border-primary">
+                      <option>Buy/Rent</option>
+                      <option>For Sale</option>
+                      <option>For Rent</option>
+                      <option>Rent-to-Own</option>
+                    </select>
+                  </div>
+                  <div className="flex items-end">
                     <Button
-                      key={city}
+                      variant="ghost"
+                      className="h-10 text-primary hover:text-primary hover:bg-primary/5 text-sm"
+                    >
+                      <Shield className="w-4 h-4 mr-2" />
+                      Verified Only
+                    </Button>
+                  </div>
+                </div>
+                
+                {/* Search Button */}
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <Button 
+                    onClick={handleSearch}
+                    className="flex-1 h-14 bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 group"
+                  >
+                    <Search className="w-5 h-5 mr-3" />
+                    Search Properties
+                    <ArrowRight className="w-5 h-5 ml-3 group-hover:translate-x-1 transition-transform" />
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    className="h-14 px-6 border-2 border-primary text-primary hover:bg-primary hover:text-white transition-all duration-300"
+                  >
+                    <MapPin className="w-5 h-5 mr-2" />
+                    Map View
+                  </Button>
+                </div>
+              </div>
+              
+              {/* Popular Searches */}
+              <div className="mt-6 text-center">
+                <p className="text-white/70 text-sm mb-3">🔥 Popular searches:</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {[
+                    { city: 'Lekki Apartments', count: '2,400+' },
+                    { city: 'Victoria Island', count: '1,200+' },
+                    { city: 'Ikoyi Luxury', count: '800+' },
+                    { city: 'Abuja Houses', count: '3,100+' },
+                    { city: 'Port Harcourt', count: '900+' }
+                  ].map((item) => (
+                    <Button
+                      key={item.city}
                       variant="ghost"
                       size="sm"
                       onClick={() => {
-                        setSearchLocation(city);
-                        navigate(`/properties?location=${encodeURIComponent(city)}`);
+                        setSearchLocation(item.city);
+                        navigate(`/properties?location=${encodeURIComponent(item.city)}`);
                       }}
-                      className="text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200 text-sm px-3 py-1"
+                      className="bg-white/10 text-white hover:bg-white/20 border border-white/20 rounded-full px-4 py-2 text-sm transition-all duration-200 hover:scale-105"
                     >
-                      {city}
+                      {item.city}
+                      <Badge variant="secondary" className="ml-2 bg-accent text-xs">
+                        {item.count}
+                      </Badge>
                     </Button>
                   ))}
                 </div>
