@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, Mail, Lock, User, ArrowLeft } from 'lucide-react';
+import { Loader2, Mail, Lock, User, ArrowLeft, Building, Package, Truck, UserCheck } from 'lucide-react';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { CustomOTPVerification } from '@/components/CustomOTPVerification';
 import { useToast } from '@/hooks/use-toast';
@@ -16,6 +17,7 @@ interface FormData {
   email: string;
   password: string;
   confirmPassword: string;
+  role: string;
 }
 
 interface OTPState {
@@ -30,7 +32,8 @@ export default function CustomAuth() {
     name: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    role: ''
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -50,19 +53,18 @@ export default function CustomAuth() {
       switch (user.role) {
         case 'super_admin':
         case 'admin':
-          navigate('/admin');
+          navigate('/dashboard/admin');
           break;
         case 'agent':
-          navigate('/agent');
-          break;
         case 'developer':
-          navigate('/developer');
+          navigate('/dashboard/agent');
           break;
         case 'vendor':
-          navigate('/vendor');
+          navigate('/dashboard/vendor');
           break;
         case 'logistics':
-          navigate('/logistics');
+        case 'logistics_provider':
+          navigate('/dashboard/logistics');
           break;
         default:
           navigate('/dashboard');
@@ -126,12 +128,14 @@ export default function CustomAuth() {
       setError('Passwords do not match');
       return;
     }
-
-    setLoading(true);
-    setError('');
+    
+    if (!formData.role) {
+      setError('Please select your role');
+      return;
+    }
 
     try {
-      const result = await signUp(formData.name, formData.email, formData.password);
+      const result = await signUp(formData.name, formData.email, formData.password, formData.role);
       
       if (result.success && result.requiresOTP) {
         setOtpState({
@@ -353,7 +357,42 @@ export default function CustomAuth() {
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full" disabled={loading}>
+                 <div className="space-y-2">
+                   <Label htmlFor="signup-role">Role</Label>
+                   <Select value={formData.role} onValueChange={(value) => updateFormData('role', value)}>
+                     <SelectTrigger>
+                       <SelectValue placeholder="Select your role" />
+                     </SelectTrigger>
+                     <SelectContent>
+                       <SelectItem value="end_user">
+                         <div className="flex items-center gap-2">
+                           <UserCheck className="h-4 w-4" />
+                           <span>End User (Buy/Rent)</span>
+                         </div>
+                       </SelectItem>
+                       <SelectItem value="agent">
+                         <div className="flex items-center gap-2">
+                           <Building className="h-4 w-4" />
+                           <span>Agent/Developer</span>
+                         </div>
+                       </SelectItem>
+                       <SelectItem value="vendor">
+                         <div className="flex items-center gap-2">
+                           <Package className="h-4 w-4" />
+                           <span>Vendor</span>
+                         </div>
+                       </SelectItem>
+                       <SelectItem value="logistics_provider">
+                         <div className="flex items-center gap-2">
+                           <Truck className="h-4 w-4" />
+                           <span>Logistics Provider</span>
+                         </div>
+                       </SelectItem>
+                     </SelectContent>
+                   </Select>
+                 </div>
+
+                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />

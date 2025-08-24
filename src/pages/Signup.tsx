@@ -34,7 +34,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { toast } from 'sonner';
 
 const Signup = () => {
@@ -49,22 +49,25 @@ const Signup = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  const { signUp, signInWithGoogle, user, profile } = useAuthWithOTP();
+  const { signUp, user } = useCustomAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (user && profile) {
-      // Redirect authenticated users to their dashboard
-      switch (profile.primary_role) {
+    if (user) {
+      // Redirect authenticated users to their dashboard based on role
+      switch (user.role) {
+        case 'super_admin':
         case 'admin':
           navigate('/dashboard/admin', { replace: true });
           break;
         case 'agent':
+        case 'developer':
           navigate('/dashboard/agent', { replace: true });
           break;
         case 'vendor':
           navigate('/dashboard/vendor', { replace: true });
           break;
+        case 'logistics':
         case 'logistics_provider':
           navigate('/dashboard/logistics', { replace: true });
           break;
@@ -72,7 +75,7 @@ const Signup = () => {
           navigate('/dashboard', { replace: true });
       }
     }
-  }, [user, profile, navigate]);
+  }, [user, navigate]);
 
   // Slideshow effect
   useEffect(() => {
@@ -94,12 +97,15 @@ const Signup = () => {
       if (!formData.role) {
         throw new Error('Please select your role');
       }
-      const { error } = await signUp(formData.email, formData.password, {
-        full_name: formData.fullName,
-        phone: formData.phone,
-        role: formData.role
-      });
-      toast.success('Welcome to the eHomes revolution!');
+      const result = await signUp(formData.fullName, formData.email, formData.password, formData.role);
+      
+      if (result.success) {
+        toast.success('Account created! Please verify your email with the OTP sent.');
+        // Navigate to OTP verification or login page
+        navigate('/auth');
+      } else {
+        throw new Error(result.error);
+      }
     } catch (error: any) {
       toast.error(error.message || 'Signup failed');
     } finally {
@@ -110,8 +116,8 @@ const Signup = () => {
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     try {
-      await signInWithGoogle();
-      toast.success('Welcome to eHomes!');
+      // Google sign-in not implemented in custom auth yet
+      toast.error('Google sign-in not available yet. Please use email signup.');
     } catch (error: any) {
       toast.error(error.message || 'Google sign up failed');
     } finally {

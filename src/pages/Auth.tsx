@@ -1,4 +1,4 @@
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 
 const Auth = () => {
-  const { user, userRole, signIn, signUp, resetPassword, signInWithGoogle, loading } = useAuthWithOTP();
+  const { user, signIn, signUp, resetPassword, loading } = useCustomAuth();
   const [activeTab, setActiveTab] = useState('signin');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -27,11 +27,9 @@ const Auth = () => {
   const [error, setError] = useState('');
 
   // Redirect if already authenticated
-  if (user && userRole && !loading) {
-    switch (userRole) {
+  if (user && !loading) {
+    switch (user.role) {
       case 'super_admin':
-      case 'sub_admin':
-        return <Navigate to="/dashboard/admin" replace />;
       case 'admin':
         return <Navigate to="/dashboard/admin" replace />;
       case 'agent':
@@ -53,9 +51,9 @@ const Auth = () => {
     setIsSubmitting(true);
 
     try {
-      const { error } = await signIn(formData.email, formData.password);
-      if (error) {
-        setError(error.message);
+      const result = await signIn(formData.email, formData.password);
+      if (result && !result.success) {
+        setError(result.error || 'Sign in failed');
       }
     } catch (err) {
       setError('An unexpected error occurred');
@@ -81,14 +79,10 @@ const Auth = () => {
     setIsSubmitting(true);
 
     try {
-      const { error } = await signUp(formData.email, formData.password, {
-        full_name: formData.fullName,
-        phone: formData.phone,
-        role: formData.role
-      });
+      const result = await signUp(formData.fullName, formData.email, formData.password, formData.role);
       
-      if (error) {
-        setError(error.message);
+      if (result && !result.success) {
+        setError(result.error || 'Sign up failed');
       }
     } catch (err) {
       setError('An unexpected error occurred');
@@ -109,9 +103,9 @@ const Auth = () => {
     setIsSubmitting(true);
 
     try {
-      const { error } = await resetPassword(formData.email);
-      if (error) {
-        setError(error.message);
+      const result = await resetPassword(formData.email);
+      if (result && !result.success) {
+        setError(result.error || 'Password reset failed');
       }
     } catch (err) {
       setError('An unexpected error occurred');
@@ -416,7 +410,7 @@ const Auth = () => {
           <Button 
             variant="outline" 
             className="w-full mt-4" 
-            onClick={signInWithGoogle}
+            onClick={() => setError('Google sign-in not available yet')}
             disabled={isSubmitting}
           >
             <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24">

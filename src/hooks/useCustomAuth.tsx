@@ -17,7 +17,7 @@ interface CustomAuthContextType {
   user: User | null;
   session: string | null;
   loading: boolean;
-  signUp: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean }>;
+  signUp: (name: string, email: string, password: string, role?: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean }>;
   signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean }>;
@@ -102,7 +102,7 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       .join('');
   };
 
-  const signUp = async (name: string, email: string, password: string) => {
+  const signUp = async (name: string, email: string, password: string, role: string = 'end_user') => {
     try {
       // Check if user already exists
       const { data: existingUser } = await supabase
@@ -125,7 +125,9 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
           name,
           email: email.toLowerCase(),
           password_hash: passwordHash,
-          role: 'user'
+          role: role,
+          is_verified: false,
+          is_active: true
         })
         .select()
         .single();

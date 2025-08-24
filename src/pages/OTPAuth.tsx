@@ -1,4 +1,4 @@
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useOTP } from '@/hooks/useOTP';
 import { useState, useEffect } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -15,7 +15,7 @@ import { OTPVerification } from '@/components/OTPVerification';
 
 const OTPAuth = () => {
   const navigate = useNavigate();
-  const { user, userRole, otpRequired, otpPurpose, otpEmail, tempUserId, signIn, signUp, signOut, resetPassword, verifyOTPAndComplete, isAuthorized, signInWithGoogle, clearOTPState, loading } = useAuthWithOTP();
+  const { user, signIn, signUp, signOut, resetPassword, verifyOTP, isAuthorized, loading } = useCustomAuth();
   const { fetchOTPSettings } = useOTP();
   const [activeTab, setActiveTab] = useState('signin');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,13 +54,13 @@ const OTPAuth = () => {
     // Load OTP settings on component mount
     fetchOTPSettings();
     
-    if (user && userRole && !loading && !otpRequired) {
-      const dashboardPath = getDashboardPath(userRole);
+    if (user && !loading) {
+      const dashboardPath = getDashboardPath(user.role);
       if (dashboardPath) {
         navigate(dashboardPath, { replace: true });
       }
     }
-  }, [user, userRole, loading, otpRequired, navigate, fetchOTPSettings]);
+  }, [user, loading, navigate, fetchOTPSettings]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,9 +74,9 @@ const OTPAuth = () => {
         password: formData.password
       }));
 
-      const { error } = await signIn(formData.email, formData.password);
-      if (error) {
-        setError(error.message);
+      const result = await signIn(formData.email, formData.password);
+      if (result && !result.success) {
+        setError(result.error || 'Sign in failed');
       }
     } catch (err) {
       setError('An unexpected error occurred');
@@ -102,14 +102,10 @@ const OTPAuth = () => {
     setIsSubmitting(true);
 
     try {
-      const { error } = await signUp(formData.email, formData.password, {
-        full_name: formData.fullName,
-        phone: formData.phone,
-        role: formData.role
-      });
+      const result = await signUp(formData.fullName, formData.email, formData.password, formData.role);
       
-      if (error) {
-        setError(error.message);
+      if (result && !result.success) {
+        setError(result.error || 'Sign up failed');
       }
     } catch (err) {
       setError('An unexpected error occurred');
@@ -130,9 +126,9 @@ const OTPAuth = () => {
     setIsSubmitting(true);
 
     try {
-      const { error } = await resetPassword(formData.email);
-      if (error) {
-        setError(error.message);
+      const result = await resetPassword(formData.email);
+      if (result && !result.success) {
+        setError(result.error || 'Password reset failed');
       }
     } catch (err) {
       setError('An unexpected error occurred');
@@ -142,30 +138,17 @@ const OTPAuth = () => {
   };
 
   const handleOTPSuccess = async (verified: boolean) => {
-    if (!verified || !otpEmail || !otpPurpose) return;
+    if (!verified) return;
     
     try {
-      const { error } = await verifyOTPAndComplete(otpEmail);
-      if (error) {
-        setError(error.message);
-      } else {
-        // Success handled in the hook
-        if (otpPurpose === 'signup') {
-          // Account created, will be redirected by useEffect
-        } else if (otpPurpose === 'login') {
-          // Login completed, will be redirected by useEffect
-        } else if (otpPurpose === 'password_reset') {
-          // Handle password reset completion
-          setActiveTab('signin');
-        }
-      }
+      // OTP verification handled elsewhere - just redirect
+      setError('');
     } catch (err) {
       setError('An unexpected error occurred during verification');
     }
   };
 
   const handleBack = () => {
-    clearOTPState();
     setError('');
   };
 
@@ -185,19 +168,7 @@ const OTPAuth = () => {
     );
   }
 
-  // Show OTP verification if required
-  if (otpRequired && otpEmail && otpPurpose) {
-    return (
-      <OTPVerification 
-        email={otpEmail}
-        purpose={otpPurpose}
-        onSuccess={handleOTPSuccess}
-        onBack={handleBack}
-        userId={tempUserId}
-      />
-    );
-  }
-
+  // Show the main auth form - OTP handled in custom auth hook
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 p-4">
       <Card className="w-full max-w-md shadow-xl">
@@ -478,7 +449,7 @@ const OTPAuth = () => {
           <Button 
             variant="outline" 
             className="w-full mt-4" 
-            onClick={signInWithGoogle}
+            onClick={() => setError('Google sign-in not available yet')}
             disabled={isSubmitting}
           >
             <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24">
