@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminEmailProviderSettings } from "@/components/AdminEmailProviderSettings";
 import { AdminEmailDeliveryLogs } from "@/components/AdminEmailDeliveryLogs";
-import { AdminOTPSettings } from "@/components/AdminOTPSettings";
+import AdminOTPSettingsManagement from "@/components/AdminOTPSettingsManagement";
 import { AdminEmailTemplateManager } from "@/components/AdminEmailTemplateManager";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -48,7 +48,7 @@ export default function AdminEmailSettings() {
         </TabsContent>
 
         <TabsContent value="otp" className="space-y-6">
-          <AdminOTPSettings />
+          <AdminOTPSettingsManagement />
         </TabsContent>
 
         <TabsContent value="logs" className="space-y-6">

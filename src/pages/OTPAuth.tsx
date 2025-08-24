@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { OTPVerification } from '@/components/OTPVerification';
 import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useOTP } from '@/hooks/useOTP';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, Eye, EyeOff, Loader2, Mail, Shield } from 'lucide-react';

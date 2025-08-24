@@ -6,8 +6,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { DashboardHeader } from "@/components/DashboardHeader";
-import { AuthProvider } from "@/hooks/useAuth";
-import Auth from "./pages/Auth";
+import { AuthWithOTPProvider } from "@/hooks/useAuthWithOTP";
+import OTPAuth from "./pages/OTPAuth";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import AgentSignup from "./pages/AgentSignup";
@@ -124,7 +124,7 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
+    <AuthWithOTPProvider>
       <TooltipProvider>
         <Toaster />
         <BrowserRouter>
@@ -138,7 +138,7 @@ const App = () => (
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/agent-signup" element={<AgentSignup />} />
-          <Route path="/auth" element={<Auth />} />
+          <Route path="/auth" element={<OTPAuth />} />
           <Route path="/super-admin-login" element={<SuperAdminLogin />} />
           <Route path="/create-super-admin" element={
             <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -1126,7 +1126,7 @@ const App = () => (
         </Routes>
         </BrowserRouter>
       </TooltipProvider>
-    </AuthProvider>
+    </AuthWithOTPProvider>
   </QueryClientProvider>
 );
 
