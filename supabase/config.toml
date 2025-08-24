@@ -99,3 +99,9 @@ verify_jwt = false
 
 [functions.smtp-test-connection]
 verify_jwt = true
+
+[functions.otp-generate]
+verify_jwt = false
+
+[functions.otp-verify]
+verify_jwt = false

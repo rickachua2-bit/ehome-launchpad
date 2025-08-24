@@ -3463,6 +3463,96 @@ export type Database = {
           },
         ]
       }
+      otp_settings: {
+        Row: {
+          created_at: string
+          fund_transfer_enabled: boolean
+          id: string
+          login_enabled: boolean
+          max_attempts: number
+          otp_expiry_minutes: number
+          password_reset_enabled: boolean
+          property_transactions_enabled: boolean
+          resend_cooldown_seconds: number
+          signup_enabled: boolean
+          updated_at: string
+          wallet_funding_enabled: boolean
+          withdrawals_enabled: boolean
+        }
+        Insert: {
+          created_at?: string
+          fund_transfer_enabled?: boolean
+          id?: string
+          login_enabled?: boolean
+          max_attempts?: number
+          otp_expiry_minutes?: number
+          password_reset_enabled?: boolean
+          property_transactions_enabled?: boolean
+          resend_cooldown_seconds?: number
+          signup_enabled?: boolean
+          updated_at?: string
+          wallet_funding_enabled?: boolean
+          withdrawals_enabled?: boolean
+        }
+        Update: {
+          created_at?: string
+          fund_transfer_enabled?: boolean
+          id?: string
+          login_enabled?: boolean
+          max_attempts?: number
+          otp_expiry_minutes?: number
+          password_reset_enabled?: boolean
+          property_transactions_enabled?: boolean
+          resend_cooldown_seconds?: number
+          signup_enabled?: boolean
+          updated_at?: string
+          wallet_funding_enabled?: boolean
+          withdrawals_enabled?: boolean
+        }
+        Relationships: []
+      }
+      otp_verifications: {
+        Row: {
+          attempts: number
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          is_used: boolean
+          max_attempts: number
+          otp_code: string
+          purpose: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          is_used?: boolean
+          max_attempts?: number
+          otp_code: string
+          purpose: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          is_used?: boolean
+          max_attempts?: number
+          otp_code?: string
+          purpose?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       pay_to_own_contracts: {
         Row: {
           auto_debit_enabled: boolean | null

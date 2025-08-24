@@ -1,0 +1,281 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, Clock, Mail, Shield } from 'lucide-react';
+
+interface OTPVerificationProps {
+  email: string;
+  purpose: string;
+  onSuccess: (verified: boolean) => void;
+  onBack?: () => void;
+  userId?: string;
+}
+
+export const OTPVerification = ({
+  email,
+  purpose,
+  onSuccess,
+  onBack,
+  userId
+}: OTPVerificationProps) => {
+  const [otpCode, setOtpCode] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [timeLeft, setTimeLeft] = useState(600); // 10 minutes in seconds
+  const [canResend, setCanResend] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [remainingAttempts, setRemainingAttempts] = useState(5);
+  const { toast } = useToast();
+
+  // Timer countdown
+  useEffect(() => {
+    if (timeLeft <= 0) {
+      setCanResend(true);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setTimeLeft(timeLeft - 1);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [timeLeft]);
+
+  // Auto-verify when OTP is complete
+  useEffect(() => {
+    if (otpCode.length === 6) {
+      verifyOTP();
+    }
+  }, [otpCode]);
+
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
+
+  const getPurposeDisplayName = (purpose: string) => {
+    switch (purpose) {
+      case 'signup': return 'account verification';
+      case 'login': return 'login verification';
+      case 'password_reset': return 'password reset';
+      case 'wallet_funding': return 'wallet funding';
+      case 'fund_transfer': return 'fund transfer';
+      case 'withdrawals': return 'withdrawal';
+      case 'property_transactions': return 'property transaction';
+      default: return purpose.replace('_', ' ');
+    }
+  };
+
+  const verifyOTP = async () => {
+    if (!otpCode || otpCode.length !== 6) {
+      setError('Please enter a valid 6-digit code');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+
+    try {
+      const { data, error: verifyError } = await supabase.functions.invoke('otp-verify', {
+        body: {
+          email,
+          otp_code: otpCode,
+          purpose
+        }
+      });
+
+      if (verifyError || !data.valid) {
+        const errorMessage = data?.error || verifyError?.message || 'Verification failed';
+        setError(errorMessage);
+        
+        if (data?.remaining_attempts !== undefined) {
+          setRemainingAttempts(data.remaining_attempts);
+        }
+
+        if (data?.max_attempts_exceeded) {
+          toast({
+            title: "Too Many Attempts",
+            description: "Please request a new OTP code.",
+            variant: "destructive",
+          });
+        }
+
+        if (data?.expired) {
+          setCanResend(true);
+          setTimeLeft(0);
+        }
+
+        // Clear OTP for retry
+        setOtpCode('');
+        return;
+      }
+
+      // Success
+      toast({
+        title: "Verification Successful",
+        description: `Your ${getPurposeDisplayName(purpose)} has been verified.`,
+      });
+
+      onSuccess(true);
+    } catch (error) {
+      console.error('OTP verification error:', error);
+      setError('An unexpected error occurred. Please try again.');
+      setOtpCode('');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resendOTP = async () => {
+    setResendLoading(true);
+    setError('');
+
+    try {
+      const { data, error: resendError } = await supabase.functions.invoke('otp-generate', {
+        body: {
+          email,
+          purpose,
+          user_id: userId
+        }
+      });
+
+      if (resendError || !data.success) {
+        const errorMessage = data?.error || resendError?.message || 'Failed to resend OTP';
+        setError(errorMessage);
+        return;
+      }
+
+      toast({
+        title: "OTP Resent",
+        description: "A new verification code has been sent to your email.",
+      });
+
+      // Reset timer
+      setTimeLeft(data.expires_in_minutes * 60);
+      setCanResend(false);
+      setOtpCode('');
+      setRemainingAttempts(5);
+    } catch (error) {
+      console.error('OTP resend error:', error);
+      setError('Failed to resend OTP. Please try again.');
+    } finally {
+      setResendLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-secondary/20 p-4">
+      <Card className="w-full max-w-md mx-auto">
+        <CardHeader className="text-center space-y-4">
+          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-primary to-primary-glow rounded-full flex items-center justify-center">
+            <Shield className="w-8 h-8 text-primary-foreground" />
+          </div>
+          <div>
+            <CardTitle className="text-2xl font-bold">Verify Your Identity</CardTitle>
+            <CardDescription className="text-center mt-2">
+              We've sent a 6-digit verification code to
+            </CardDescription>
+            <div className="flex items-center justify-center gap-2 mt-2 p-2 bg-secondary/50 rounded-lg">
+              <Mail className="w-4 h-4 text-muted-foreground" />
+              <span className="font-medium text-sm">{email}</span>
+            </div>
+          </div>
+        </CardHeader>
+        
+        <CardContent className="space-y-6">
+          <div className="space-y-4">
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground mb-4">
+                Enter the code to complete your {getPurposeDisplayName(purpose)}
+              </p>
+              
+              <InputOTP
+                maxLength={6}
+                value={otpCode}
+                onChange={(value) => setOtpCode(value)}
+                disabled={loading}
+              >
+                <InputOTPGroup>
+                  <InputOTPSlot index={0} />
+                  <InputOTPSlot index={1} />
+                  <InputOTPSlot index={2} />
+                  <InputOTPSlot index={3} />
+                  <InputOTPSlot index={4} />
+                  <InputOTPSlot index={5} />
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+
+            {error && (
+              <Alert variant="destructive">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
+            {remainingAttempts < 5 && remainingAttempts > 0 && (
+              <Alert>
+                <AlertDescription>
+                  {remainingAttempts} attempt{remainingAttempts !== 1 ? 's' : ''} remaining
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Clock className="w-4 h-4" />
+              <span>
+                {timeLeft > 0 ? (
+                  `Code expires in ${formatTime(timeLeft)}`
+                ) : (
+                  'Code has expired'
+                )}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={resendOTP}
+                disabled={!canResend || resendLoading || timeLeft > 540} // Allow resend after 1 minute
+                className="w-full"
+              >
+                {resendLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  'Resend Code'
+                )}
+              </Button>
+
+              {onBack && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={onBack}
+                  className="w-full"
+                  disabled={loading}
+                >
+                  Go Back
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className="text-xs text-muted-foreground text-center space-y-1">
+            <p>🔒 Never share your verification code with anyone</p>
+            <p>eHomes will never ask for your OTP via phone or email</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};

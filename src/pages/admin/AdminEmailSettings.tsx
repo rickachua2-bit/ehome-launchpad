@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminSMTPSettings } from "@/components/AdminSMTPSettings";
 import { AdminEmailDeliveryLogs } from "@/components/AdminEmailDeliveryLogs";
+import { AdminOTPSettings } from "@/components/AdminOTPSettings";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Mail, Settings, FileText, Activity } from "lucide-react";
+import { Mail, Settings, FileText, Activity, Shield } from "lucide-react";
 
 export default function AdminEmailSettings() {
   return (
@@ -14,18 +15,22 @@ export default function AdminEmailSettings() {
           <Mail className="w-6 h-6 text-primary" />
         </div>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Email Management</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Email & Security Management</h1>
           <p className="text-muted-foreground">
-            Configure SMTP settings and monitor email delivery
+            Configure SMTP, OTP security, and monitor email delivery
           </p>
         </div>
       </div>
 
       <Tabs defaultValue="settings" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="settings" className="flex items-center gap-2">
             <Settings className="w-4 h-4" />
-            SMTP Configuration
+            SMTP Settings
+          </TabsTrigger>
+          <TabsTrigger value="otp" className="flex items-center gap-2">
+            <Shield className="w-4 h-4" />
+            OTP Security
           </TabsTrigger>
           <TabsTrigger value="logs" className="flex items-center gap-2">
             <Activity className="w-4 h-4" />
@@ -33,12 +38,16 @@ export default function AdminEmailSettings() {
           </TabsTrigger>
           <TabsTrigger value="templates" className="flex items-center gap-2">
             <FileText className="w-4 h-4" />
-            Email Templates
+            Templates
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="settings" className="space-y-6">
           <AdminSMTPSettings />
+        </TabsContent>
+
+        <TabsContent value="otp" className="space-y-6">
+          <AdminOTPSettings />
         </TabsContent>
 
         <TabsContent value="logs" className="space-y-6">
