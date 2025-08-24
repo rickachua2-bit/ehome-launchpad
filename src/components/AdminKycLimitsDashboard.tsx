@@ -428,7 +428,7 @@ export const AdminKycLimitsDashboard = () => {
 
               <div>
                 <Label>Upgrade To</Label>
-                <Select onValueChange={(value) => updateUserTier(selectedUser.id, value)}>
+                <Select onValueChange={(value) => updateUserTier(selectedUser.id, value as KycTier)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select new tier" />
                   </SelectTrigger>

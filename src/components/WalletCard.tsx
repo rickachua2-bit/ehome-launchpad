@@ -77,10 +77,10 @@ export const WalletCard = ({ onAddFunds, onWithdraw }: WalletCardProps) => {
             <div className="mt-3 space-y-2">
               <div className="flex justify-between text-xs text-muted-foreground">
                 <span>Wallet Limit</span>
-                <span>₦{tierLimits.walletBalanceCap.toLocaleString()}</span>
+                <span>₦{tierLimits.wallet_cap.toLocaleString()}</span>
               </div>
               <Progress 
-                value={(wallet.balance / tierLimits.walletBalanceCap) * 100} 
+                value={(wallet.balance / tierLimits.wallet_cap) * 100} 
                 className="h-1"
               />
               
@@ -88,10 +88,10 @@ export const WalletCard = ({ onAddFunds, onWithdraw }: WalletCardProps) => {
                 <>
                   <div className="flex justify-between text-xs text-muted-foreground">
                     <span>Today's Usage</span>
-                    <span>₦{dailyUsage.total_debited_today.toLocaleString()} / ₦{tierLimits.dailyTransactionLimit.toLocaleString()}</span>
+                    <span>₦{dailyUsage.total_debited_today.toLocaleString()} / ₦{tierLimits.daily_limit.toLocaleString()}</span>
                   </div>
                   <Progress 
-                    value={(dailyUsage.total_debited_today / tierLimits.dailyTransactionLimit) * 100} 
+                    value={(dailyUsage.total_debited_today / tierLimits.daily_limit) * 100} 
                     className="h-1"
                   />
                 </>

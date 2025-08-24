@@ -33,14 +33,13 @@ export const useWallet = () => {
   const [error, setError] = useState<string | null>(null);
   const [dailyUsage, setDailyUsage] = useState<any>(null);
   const { toast } = useToast();
-  const { currentTier: userTier, tierLimits, fetchUserTier } = useKycTiers();
+  const { currentTier: userTier, tierLimits } = useKycTiers();
   const { requireOTPForTransaction } = useOTPTransaction();
 
   useEffect(() => {
     fetchWallet();
     fetchTransactions();
     fetchDailyUsage();
-    fetchUserTier();
   }, []);
 
   const fetchWallet = async () => {
@@ -207,8 +206,7 @@ export const useWallet = () => {
         requireOTPForTransaction(currentUser.email!, {
           amount,
           transactionType: 'wallet_funding',
-          description: `Add ₦${amount.toLocaleString()} to wallet via ${paymentMethod}`,
-          metadata: { paymentMethod }
+          description: `Add ₦${amount.toLocaleString()} to wallet via ${paymentMethod}`
         }, () => resolve());
       });
 
@@ -306,9 +304,8 @@ export const useWallet = () => {
       await new Promise<void>((resolve, reject) => {
         requireOTPForTransaction(currentUser.email!, {
           amount,
-          transactionType: 'wallet_withdrawal',
-          description: `Withdraw ₦${amount.toLocaleString()} from wallet`,
-          metadata: { bankDetails }
+          transactionType: 'withdrawal',
+          description: `Withdraw ₦${amount.toLocaleString()} from wallet`
         }, () => resolve());
       });
 
@@ -379,7 +376,6 @@ export const useWallet = () => {
       fetchWallet();
       fetchTransactions();
       fetchDailyUsage();
-      fetchUserTier();
     },
   };
 };
