@@ -1004,6 +1004,11 @@ const App = () => (
           } />
 
           <Route path="/logout" element={<Logout />} />
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </BrowserRouter>
