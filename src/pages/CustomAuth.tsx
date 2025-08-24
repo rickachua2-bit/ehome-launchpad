@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, Mail, Lock, User, ArrowLeft, Building, Package, Truck, UserCheck, Shield } from 'lucide-react';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { CustomOTPVerification } from '@/components/CustomOTPVerification';
+import { RoleSpecificSignupFields } from '@/components/RoleSpecificSignupFields';
 import { useToast } from '@/hooks/use-toast';
 
 interface FormData {
