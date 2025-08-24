@@ -469,7 +469,28 @@ const Homepage = () => {
                       <option>House</option>
                       <option>Duplex</option>
                       <option>Villa</option>
-                      <option>Land</option>
+                      <option>Mansion</option>
+                      <option>Penthouse</option>
+                      <option>Bungalow</option>
+                      <option>Flat</option>
+                      <option>Studio</option>
+                      <option>Mini Flat</option>
+                      <option>Self Contain</option>
+                      <option>Room & Parlour</option>
+                      <option>Terrace</option>
+                      <option>Townhouse</option>
+                      <option>Detached House</option>
+                      <option>Semi-Detached</option>
+                      <option>Service Apartment</option>
+                      <option>Serviced Plot</option>
+                      <option>Commercial Land</option>
+                      <option>Residential Land</option>
+                      <option>Office Space</option>
+                      <option>Shop/Store</option>
+                      <option>Warehouse</option>
+                      <option>Factory</option>
+                      <option>Plaza/Mall</option>
+                      <option>Hotel/Lodge</option>
                     </select>
                   </div>
                   
