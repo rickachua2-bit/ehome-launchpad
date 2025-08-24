@@ -1,378 +1,325 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { useAuth } from '@/hooks/useAuth';
-import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
-import { LegalServicesHub } from '@/components/LegalServicesHub';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import { 
   Scale, 
   FileText, 
   Shield, 
-  Eye, 
-  Download, 
-  Clock,
   CheckCircle,
-  XCircle,
-  AlertCircle,
-  Calendar,
-  DollarSign
+  AlertTriangle,
+  Users,
+  Clock,
+  Award,
+  ArrowRight,
+  Search,
+  Lock,
+  Eye
 } from 'lucide-react';
-
-interface UserLegalRequest {
-  id: string;
-  service_type: string;
-  pricing_tier: string;
-  pricing_amount: number;
-  document_type: string;
-  documents_uploaded: string[];
-  status: string;
-  admin_remarks?: string;
-  completed_document_url?: string;
-  payment_status: string;
-  request_reference: string;
-  created_at: string;
-  updated_at: string;
-}
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 const LegalServices = () => {
-  const [userRequests, setUserRequests] = useState<UserLegalRequest[]>([]);
-  const [loading, setLoading] = useState(false);
-  const { user } = useAuth();
-  const { toast } = useToast();
-
-  useEffect(() => {
-    if (user) {
-      fetchUserRequests();
+  const verificationTiers = [
+    {
+      title: 'Basic Verification',
+      price: '₦25,000',
+      duration: '3-5 business days',
+      features: [
+        'Property title verification',
+        'Land ownership confirmation',
+        'Basic fraud check',
+        'Government registry search',
+        'Digital certificate'
+      ],
+      popular: false
+    },
+    {
+      title: 'Standard Verification',
+      price: '₦50,000',
+      duration: '5-7 business days',
+      features: [
+        'Everything in Basic',
+        'Survey plan verification',
+        'Planning permit check',
+        'Encumbrance certificate',
+        'Site inspection report',
+        'Legal compliance review'
+      ],
+      popular: true
+    },
+    {
+      title: 'Premium Verification',
+      price: '₦100,000',
+      duration: '7-10 business days',
+      features: [
+        'Everything in Standard',
+        'Environmental impact assessment',
+        'Structural integrity check',
+        'Market valuation report',
+        'Investment risk analysis',
+        'Insurance recommendations',
+        '12-month guarantee'
+      ],
+      popular: false
     }
-  }, [user]);
+  ];
 
-  const fetchUserRequests = async () => {
-    if (!user) return;
-    
-    setLoading(true);
-    try {
-      const { data, error } = await supabase
-        .from('legal_services_requests')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setUserRequests(data || []);
-    } catch (error: any) {
-      console.error('Error fetching user requests:', error);
-      toast({
-        title: "Fetch Error",
-        description: "Failed to load your legal service requests",
-        variant: "destructive"
-      });
-    } finally {
-      setLoading(false);
+  const documentServices = [
+    {
+      icon: FileText,
+      title: 'Property Deeds',
+      description: 'Certificate of Occupancy, Deed of Assignment',
+      price: 'From ₦15,000'
+    },
+    {
+      icon: Users,
+      title: 'Tenancy Agreements',
+      description: 'Residential and commercial lease agreements',
+      price: 'From ₦8,000'
+    },
+    {
+      icon: Scale,
+      title: 'Purchase Agreements',
+      description: 'Property sale and purchase contracts',
+      price: 'From ₦12,000'
+    },
+    {
+      icon: Shield,
+      title: 'Power of Attorney',
+      description: 'Legal authorization documents',
+      price: 'From ₦10,000'
     }
-  };
+  ];
 
-  const getStatusBadge = (status: string) => {
-    const variants = {
-      pending: 'secondary',
-      in_review: 'warning', 
-      completed: 'success',
-      rejected: 'destructive'
-    };
-    
-    const icons = {
-      pending: Clock,
-      in_review: Eye,
-      completed: CheckCircle,
-      rejected: XCircle
-    };
+  const fraudProtectionFeatures = [
+    {
+      icon: Eye,
+      title: 'Due Diligence Investigation',
+      description: 'Comprehensive background checks on properties and sellers'
+    },
+    {
+      icon: Lock,
+      title: 'Escrow Protection',
+      description: 'Funds held securely until all verifications are complete'
+    },
+    {
+      icon: Award,
+      title: 'Legal Guarantee',
+      description: 'Full legal backing and compensation for verified fraud cases'
+    }
+  ];
 
-    const Icon = icons[status as keyof typeof icons];
-    
-    return (
-      <Badge variant={variants[status as keyof typeof variants] as any}>
-        <Icon className="w-3 h-3 mr-1" />
-        {status.replace('_', ' ').toUpperCase()}
-      </Badge>
-    );
-  };
-
-  const getStatusColor = (status: string) => {
-    const colors = {
-      pending: 'border-l-yellow-500',
-      in_review: 'border-l-blue-500',
-      completed: 'border-l-green-500', 
-      rejected: 'border-l-red-500'
-    };
-    return colors[status as keyof typeof colors] || 'border-l-gray-500';
-  };
+  const whyChooseUs = [
+    {
+      icon: Users,
+      title: 'Licensed Lawyers',
+      description: 'All services handled by qualified legal practitioners'
+    },
+    {
+      icon: Clock,
+      title: 'Fast Turnaround',
+      description: 'Quick processing with regular status updates'
+    },
+    {
+      icon: Shield,
+      title: 'Fraud Protection',
+      description: 'Comprehensive protection against property fraud'
+    },
+    {
+      icon: CheckCircle,
+      title: '99% Success Rate',
+      description: 'Proven track record of successful verifications'
+    }
+  ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
+      <title>Legal Services - Property Verification & Document Preparation | eHomes</title>
+      <meta name="description" content="Professional legal services for property verification, document preparation, and fraud protection. Licensed lawyers with fraud guarantee." />
+      
       <Header />
       
-      <div className="container mx-auto px-4 py-8">
-        <Tabs defaultValue="new-request" className="space-y-6">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <Scale className="w-8 h-8 text-primary" />
-              <div>
-                <h1 className="text-3xl font-bold">Legal Services</h1>
-                <p className="text-muted-foreground">Professional document preparation and verification</p>
-              </div>
-            </div>
+      {/* Hero Section */}
+      <section className="relative pt-20 pb-16 bg-gradient-to-br from-purple-600/20 via-background to-blue-600/10">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl mx-auto text-center">
+            <Badge className="mb-6 bg-purple-600/20 text-purple-700">
+              <Scale className="w-4 h-4 mr-2" />
+              Licensed Legal Practitioners
+            </Badge>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 animate-fade-in">
+              Legal Services & Fraud Protection
+            </h1>
+            <p className="text-xl lg:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto">
+              Professional document verification, legal drafting, and comprehensive fraud protection for all your property transactions
+            </p>
             
-            {user && (
-              <TabsList>
-                <TabsTrigger value="new-request">New Request</TabsTrigger>
-                <TabsTrigger value="my-requests">My Requests</TabsTrigger>
-              </TabsList>
-            )}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link to="/legal-services/verification">
+                <Button className="btn-hero bg-purple-600 hover:bg-purple-700">
+                  <Shield className="w-5 h-5 mr-2" />
+                  Verify Property Now
+                </Button>
+              </Link>
+              <Link to="/legal-services/documents">
+                <Button variant="outline" className="border-2 border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white">
+                  <FileText className="w-5 h-5 mr-2" />
+                  Prepare Documents
+                </Button>
+              </Link>
+            </div>
           </div>
+        </div>
+      </section>
 
-          <TabsContent value="new-request">
-            <LegalServicesHub />
-          </TabsContent>
-
-          {user && (
-            <TabsContent value="my-requests" className="space-y-6">
-              {/* Stats Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Card>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">Total Requests</p>
-                        <p className="text-2xl font-bold">{userRequests.length}</p>
-                      </div>
-                      <FileText className="w-8 h-8 text-primary" />
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">Completed</p>
-                        <p className="text-2xl font-bold text-success">
-                          {userRequests.filter(r => r.status === 'completed').length}
-                        </p>
-                      </div>
-                      <CheckCircle className="w-8 h-8 text-success" />
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">Pending</p>
-                        <p className="text-2xl font-bold text-warning">
-                          {userRequests.filter(r => r.status === 'pending' || r.status === 'in_review').length}
-                        </p>
-                      </div>
-                      <Clock className="w-8 h-8 text-warning" />
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">Total Spent</p>
-                        <p className="text-2xl font-bold text-primary">
-                          ₦{userRequests
-                            .filter(r => r.payment_status === 'paid')
-                            .reduce((sum, r) => sum + r.pricing_amount, 0)
-                            .toLocaleString()}
-                        </p>
-                      </div>
-                      <DollarSign className="w-8 h-8 text-primary" />
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Requests List */}
-              <div className="space-y-4">
-                {loading ? (
-                  <Card>
-                    <CardContent className="p-8 text-center">
-                      <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-                      <p className="text-muted-foreground">Loading your requests...</p>
-                    </CardContent>
-                  </Card>
-                ) : userRequests.length === 0 ? (
-                  <Card>
-                    <CardContent className="p-8 text-center">
-                      <Scale className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                      <h3 className="text-lg font-semibold mb-2">No Legal Requests Yet</h3>
-                      <p className="text-muted-foreground mb-4">
-                        You haven't submitted any legal service requests yet.
-                      </p>
-                      <Button onClick={() => window.location.hash = '#new-request'}>
-                        Create Your First Request
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  userRequests.map((request) => (
-                    <Card key={request.id} className={`border-l-4 ${getStatusColor(request.status)} hover:shadow-md transition-shadow`}>
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between mb-4">
-                          <div className="flex items-center gap-3">
-                            <div>
-                              <h3 className="font-semibold text-lg">#{request.request_reference}</h3>
-                              <p className="text-sm text-muted-foreground">
-                                {new Date(request.created_at).toLocaleDateString('en-US', {
-                                  year: 'numeric',
-                                  month: 'long', 
-                                  day: 'numeric'
-                                })}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            {getStatusBadge(request.status)}
-                            <Badge variant="outline">
-                              ₦{request.pricing_amount.toLocaleString()}
-                            </Badge>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                          <div>
-                            <p className="text-xs text-muted-foreground uppercase tracking-wide">Service Type</p>
-                            <p className="font-medium capitalize">
-                              {request.service_type.replace('_', ' ')}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-muted-foreground uppercase tracking-wide">Document Type</p>
-                            <p className="font-medium">{request.document_type}</p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-muted-foreground uppercase tracking-wide">Tier</p>
-                            <p className="font-medium capitalize">{request.pricing_tier}</p>
-                          </div>
-                        </div>
-
-                        {request.admin_remarks && (
-                          <div className="mb-4 p-3 bg-muted rounded-lg">
-                            <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Admin Remarks</p>
-                            <p className="text-sm">{request.admin_remarks}</p>
-                          </div>
-                        )}
-
-                        <div className="flex gap-2">
-                          <Dialog>
-                            <DialogTrigger asChild>
-                              <Button variant="outline" size="sm">
-                                <Eye className="w-4 h-4 mr-1" />
-                                View Details
-                              </Button>
-                            </DialogTrigger>
-                            <DialogContent className="max-w-2xl">
-                              <DialogHeader>
-                                <DialogTitle>Request Details - #{request.request_reference}</DialogTitle>
-                              </DialogHeader>
-                              
-                              <div className="space-y-4">
-                                <div className="grid grid-cols-2 gap-4">
-                                  <div>
-                                    <p className="text-sm text-muted-foreground">Service Type</p>
-                                    <p className="font-medium capitalize">{request.service_type.replace('_', ' ')}</p>
-                                  </div>
-                                  <div>
-                                    <p className="text-sm text-muted-foreground">Status</p>
-                                    {getStatusBadge(request.status)}
-                                  </div>
-                                  <div>
-                                    <p className="text-sm text-muted-foreground">Document Type</p>
-                                    <p className="font-medium">{request.document_type}</p>
-                                  </div>
-                                  <div>
-                                    <p className="text-sm text-muted-foreground">Pricing Tier</p>
-                                    <p className="font-medium capitalize">{request.pricing_tier}</p>
-                                  </div>
-                                </div>
-
-                                <div>
-                                  <p className="text-sm text-muted-foreground mb-2">Uploaded Documents</p>
-                                  <div className="space-y-2">
-                                    {request.documents_uploaded.map((doc, index) => (
-                                      <Button
-                                        key={index}
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => {
-                                          const { data } = supabase.storage
-                                            .from('documents')
-                                            .getPublicUrl(doc);
-                                          window.open(data.publicUrl, '_blank');
-                                        }}
-                                      >
-                                        <Download className="w-4 h-4 mr-1" />
-                                        Document {index + 1}
-                                      </Button>
-                                    ))}
-                                  </div>
-                                </div>
-
-                                {request.completed_document_url && (
-                                  <div>
-                                    <p className="text-sm text-muted-foreground mb-2">Completed Document</p>
-                                    <Button
-                                      onClick={() => {
-                                        const { data } = supabase.storage
-                                          .from('documents')
-                                          .getPublicUrl(request.completed_document_url!);
-                                        window.open(data.publicUrl, '_blank');
-                                      }}
-                                      className="bg-success text-success-foreground"
-                                    >
-                                      <Download className="w-4 h-4 mr-1" />
-                                      Download Completed Document
-                                    </Button>
-                                  </div>
-                                )}
-                              </div>
-                            </DialogContent>
-                          </Dialog>
-
-                          {request.completed_document_url && (
-                            <Button
-                              size="sm"
-                              onClick={() => {
-                                const { data } = supabase.storage
-                                  .from('documents')
-                                  .getPublicUrl(request.completed_document_url!);
-                                window.open(data.publicUrl, '_blank');
-                              }}
-                              className="bg-success text-success-foreground"
-                            >
-                              <Download className="w-4 h-4 mr-1" />
-                              Download Result
-                            </Button>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
+      {/* Document Verification Tiers */}
+      <section className="section-padding">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">
+              Document Verification Tiers
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              Choose the level of verification that matches your needs and budget
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {verificationTiers.map((tier, index) => (
+              <Card key={index} className={`card-property relative h-full ${tier.popular ? 'ring-2 ring-primary' : ''}`}>
+                {tier.popular && (
+                  <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-primary">
+                    Most Popular
+                  </Badge>
                 )}
+                <CardHeader className="text-center">
+                  <CardTitle className="text-2xl">{tier.title}</CardTitle>
+                  <div className="text-3xl font-bold text-primary">{tier.price}</div>
+                  <CardDescription>{tier.duration}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <ul className="space-y-3">
+                    {tier.features.map((feature, idx) => (
+                      <li key={idx} className="flex items-start text-sm">
+                        <CheckCircle className="w-4 h-4 text-primary mr-2 flex-shrink-0 mt-0.5" />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                  <Button className={`w-full ${tier.popular ? 'bg-primary' : ''}`}>
+                    Choose {tier.title}
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Document Preparation Services */}
+      <section className="section-padding bg-muted/30">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">
+              Document Preparation Services
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              Professional legal document drafting and preparation by licensed lawyers
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {documentServices.map((service, index) => (
+              <Card key={index} className="card-property group cursor-pointer h-full">
+                <CardHeader className="text-center">
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-purple-500/10 to-blue-500/20 flex items-center justify-center group-hover:from-purple-500/20 group-hover:to-blue-500/30 transition-all duration-300">
+                    <service.icon className="w-8 h-8 text-purple-600" />
+                  </div>
+                  <CardTitle className="text-lg group-hover:text-primary transition-colors">
+                    {service.title}
+                  </CardTitle>
+                  <CardDescription>{service.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="text-center">
+                  <div className="text-lg font-bold text-primary mb-4">{service.price}</div>
+                  <Button className="w-full group-hover:bg-primary group-hover:text-white transition-all">
+                    Order Document
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Fraud Protection Features */}
+      <section className="section-padding">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">
+              Fraud Protection Guarantee
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              Comprehensive protection against property fraud with legal backing
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {fraudProtectionFeatures.map((feature, index) => (
+              <div key={index} className="text-center">
+                <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-red-500/10 to-orange-500/20 flex items-center justify-center">
+                  <feature.icon className="w-10 h-10 text-red-600" />
+                </div>
+                <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
+                <p className="text-muted-foreground">{feature.description}</p>
               </div>
-            </TabsContent>
-          )}
-        </Tabs>
-      </div>
+            ))}
+          </div>
+          
+          <div className="text-center mt-12">
+            <div className="bg-gradient-to-r from-red-500/5 to-orange-500/5 rounded-2xl p-8">
+              <div className="flex items-center justify-center mb-4">
+                <AlertTriangle className="w-8 h-8 text-red-600 mr-3" />
+                <h3 className="text-2xl font-bold">100% Fraud Protection</h3>
+              </div>
+              <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+                If fraud is detected after our verification process, we provide full legal support and compensation coverage up to ₦50 million
+              </p>
+              <Link to="/legal-services/fraud-protection">
+                <Button className="bg-red-600 hover:bg-red-700">
+                  Learn More About Protection
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose Us */}
+      <section className="section-padding bg-muted/30">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">
+              Why Choose eHomes Legal Services?
+            </h2>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {whyChooseUs.map((reason, index) => (
+              <div key={index} className="text-center">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center">
+                  <reason.icon className="w-8 h-8 text-primary" />
+                </div>
+                <h3 className="text-lg font-bold mb-2">{reason.title}</h3>
+                <p className="text-muted-foreground text-sm">{reason.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <Footer />
     </div>

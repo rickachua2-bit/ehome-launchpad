@@ -15,12 +15,13 @@ const Header = () => {
 
   const navigationLinks = [
     { label: 'Home', href: '/' },
-    { label: 'Properties', href: '/marketplace' },
-    { label: 'Services', href: '/services' },
-    { label: 'My Financing', href: '/my-financing' },
+    { label: 'Properties', href: '/properties' },
     { label: 'Utilities', href: '/utilities' },
-    { label: 'Insurance', href: '/insurance' },
     { label: 'Logistics', href: '/logistics' },
+    { label: 'Services', href: '/services' },
+    { label: 'Legal', href: '/legal-services' },
+    { label: 'Insurance', href: '/insurance' },
+    { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' }
   ];
 

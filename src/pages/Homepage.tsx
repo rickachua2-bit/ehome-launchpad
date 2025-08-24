@@ -135,43 +135,49 @@ const Homepage = () => {
     }
   ];
 
-  // Super App Services
-  const superAppServices = [
+  // Quick Navigation Tiles
+  const navigationTiles = [
     {
       icon: Home,
-      title: 'Properties Marketplace',
-      description: 'Verified listings across Nigeria',
-      href: '/marketplace'
+      title: 'Properties',
+      description: 'Rent, Buy, Rent-to-Own, Pay-to-Own, Service Apartments',
+      href: '/properties',
+      gradient: 'from-primary to-primary/80'
     },
     {
       icon: Zap,
       title: 'Utilities & Bills',
-      description: 'Pay NEPA, cable, airtime bills',
-      href: '/utilities'
-    },
-    {
-      icon: Shield,
-      title: 'Insurance & Security',
-      description: 'Protect your investment',
-      href: '/insurance'
-    },
-    {
-      icon: Wrench,
-      title: 'Home Services & Furnishing',
-      description: 'Everything to make it home',
-      href: '/services'
+      description: 'Electricity, Airtime, Internet, TV, Betting',
+      href: '/utilities',
+      gradient: 'from-accent to-accent/80'
     },
     {
       icon: Truck,
-      title: 'Logistics & Movers',
-      description: 'Professional moving services',
-      href: '/movers'
+      title: 'Logistics & Moving',
+      description: 'Book trucks, vans, bikes with real-time tracking',
+      href: '/logistics',
+      gradient: 'from-blue-500 to-blue-600'
     },
     {
-      icon: Wallet,
-      title: 'eHomes Wallet',
-      description: 'Secure payments in Naira',
-      href: '/wallet'
+      icon: Wrench,
+      title: 'Home Services',
+      description: 'Handymen, plumbers, electricians, furnishing',
+      href: '/services',
+      gradient: 'from-orange-500 to-orange-600'
+    },
+    {
+      icon: Shield,
+      title: 'Legal Services',
+      description: 'Document verification & preparation, fraud protection',
+      href: '/legal-services',
+      gradient: 'from-purple-500 to-purple-600'
+    },
+    {
+      icon: Lock,
+      title: 'Insurance & Security',
+      description: 'Home insurance, rentals insurance, smart security',
+      href: '/insurance',
+      gradient: 'from-green-500 to-green-600'
     }
   ];
 
@@ -263,13 +269,13 @@ const Homepage = () => {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <div className="max-w-5xl mx-auto">
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-8 animate-fade-in leading-tight">
-              The Future of Real Estate in{' '}
+              Nigeria's No.1 Real Estate Super App — Search, Rent, Buy, Insure, Move & Verify,{' '}
               <span className="text-gradient bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">
-                Nigeria & Africa
+                All in One Place
               </span>
             </h1>
             <p className="text-xl sm:text-2xl lg:text-3xl mb-12 max-w-4xl mx-auto animate-slide-up opacity-95 leading-relaxed">
-              Discover, Rent, Buy, Move, Pay Bills, and Insure — all in one revolutionary super app
+              Nigeria's most comprehensive real estate super app — Properties, Utilities, Legal Services, Insurance, Logistics, and More
             </p>
             
             <div className="flex flex-col sm:flex-row gap-6 justify-center mb-16 animate-scale-in">
@@ -459,24 +465,24 @@ const Homepage = () => {
         </div>
       </section>
 
-      {/* Super App Services Showcase */}
+      {/* Quick Navigation Tiles */}
       <section className="section-padding">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-              One Super App for Everything
+              All Services in One Super App
             </h2>
             <p className="text-xl lg:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              From property discovery to bill payments — everything you need is integrated
+              From property discovery to bill payments, legal services to logistics — everything you need is integrated
             </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {superAppServices.map((service, index) => (
+            {navigationTiles.map((service, index) => (
               <Link key={index} to={service.href}>
                 <Card className="card-elevated group cursor-pointer h-full">
                   <CardHeader className="text-center pb-4">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center mx-auto mb-4 group-hover:from-primary/20 group-hover:to-accent/20 transition-all duration-300">
+                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${service.gradient}/10 flex items-center justify-center mx-auto mb-4 group-hover:${service.gradient}/20 transition-all duration-300`}>
                       <service.icon className="w-8 h-8 text-primary" />
                     </div>
                     <CardTitle className="text-xl group-hover:text-primary transition-colors">

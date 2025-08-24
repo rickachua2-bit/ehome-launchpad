@@ -13,8 +13,8 @@ const About = () => {
         <div className="text-center mb-16">
           <h1 className="text-4xl lg:text-5xl font-bold mb-4">About eHomes</h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            We're revolutionizing the real estate industry by bringing all essential services under one comprehensive platform, 
-            making property transactions safer, smarter, and more efficient.
+            We are redefining real estate in Nigeria with disruptive technology. Our comprehensive super app brings together properties, 
+            utilities, legal services, insurance, logistics, and more — making transactions safer, smarter, and more efficient.
           </p>
         </div>
 
