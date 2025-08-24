@@ -85,5 +85,11 @@ verify_jwt = true
 [functions.featured-listing-payment]
 verify_jwt = true
 
+[functions.auto-renewal-processor]
+verify_jwt = false
+
+[functions.paystack-webhook]
+verify_jwt = false
+
 [functions.admin-escrow-actions]
 verify_jwt = true

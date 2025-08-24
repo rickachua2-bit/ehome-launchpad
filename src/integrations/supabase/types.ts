@@ -632,6 +632,69 @@ export type Database = {
         }
         Relationships: []
       }
+      billing_history: {
+        Row: {
+          amount: number
+          authorization_code: string | null
+          billing_cycle: string | null
+          billing_type: string
+          created_at: string | null
+          currency: string | null
+          failure_reason: string | null
+          id: string
+          metadata: Json | null
+          next_billing_date: string | null
+          payment_provider: string
+          payment_reference: string
+          provider_id: string
+          provider_type: string
+          reference_id: string
+          status: string | null
+          transaction_date: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          authorization_code?: string | null
+          billing_cycle?: string | null
+          billing_type: string
+          created_at?: string | null
+          currency?: string | null
+          failure_reason?: string | null
+          id?: string
+          metadata?: Json | null
+          next_billing_date?: string | null
+          payment_provider: string
+          payment_reference: string
+          provider_id: string
+          provider_type: string
+          reference_id: string
+          status?: string | null
+          transaction_date?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          authorization_code?: string | null
+          billing_cycle?: string | null
+          billing_type?: string
+          created_at?: string | null
+          currency?: string | null
+          failure_reason?: string | null
+          id?: string
+          metadata?: Json | null
+          next_billing_date?: string | null
+          payment_provider?: string
+          payment_reference?: string
+          provider_id?: string
+          provider_type?: string
+          reference_id?: string
+          status?: string | null
+          transaction_date?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       booking_tracking_events: {
         Row: {
           booking_id: string
@@ -1463,47 +1526,68 @@ export type Database = {
       }
       featured_listings: {
         Row: {
+          auto_renew: boolean | null
+          billing_provider: string | null
           created_at: string
           expires_at: string
           featured_duration: string
           id: string
           is_active: boolean | null
+          last_renewal_attempt: string | null
           listing_id: string
           listing_type: string
+          next_billing_date: string | null
+          payment_method_token: string | null
           payment_reference: string | null
           price_paid: number
           provider_id: string
           provider_type: string
+          renewal_attempts: number | null
+          renewal_failure_reason: string | null
           started_at: string
           updated_at: string
         }
         Insert: {
+          auto_renew?: boolean | null
+          billing_provider?: string | null
           created_at?: string
           expires_at: string
           featured_duration: string
           id?: string
           is_active?: boolean | null
+          last_renewal_attempt?: string | null
           listing_id: string
           listing_type: string
+          next_billing_date?: string | null
+          payment_method_token?: string | null
           payment_reference?: string | null
           price_paid?: number
           provider_id: string
           provider_type: string
+          renewal_attempts?: number | null
+          renewal_failure_reason?: string | null
           started_at?: string
           updated_at?: string
         }
         Update: {
+          auto_renew?: boolean | null
+          billing_provider?: string | null
           created_at?: string
           expires_at?: string
           featured_duration?: string
           id?: string
           is_active?: boolean | null
+          last_renewal_attempt?: string | null
           listing_id?: string
           listing_type?: string
+          next_billing_date?: string | null
+          payment_method_token?: string | null
           payment_reference?: string | null
           price_paid?: number
           provider_id?: string
           provider_type?: string
+          renewal_attempts?: number | null
+          renewal_failure_reason?: string | null
           started_at?: string
           updated_at?: string
         }
@@ -3334,6 +3418,66 @@ export type Database = {
           },
         ]
       }
+      payment_methods: {
+        Row: {
+          account_name: string | null
+          authorization_code: string
+          bank_name: string | null
+          card_type: string | null
+          created_at: string | null
+          expiry_month: number | null
+          expiry_year: number | null
+          id: string
+          is_active: boolean | null
+          is_default: boolean | null
+          last_4_digits: string | null
+          metadata: Json | null
+          payment_provider: string
+          provider_id: string
+          provider_type: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          account_name?: string | null
+          authorization_code: string
+          bank_name?: string | null
+          card_type?: string | null
+          created_at?: string | null
+          expiry_month?: number | null
+          expiry_year?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          last_4_digits?: string | null
+          metadata?: Json | null
+          payment_provider?: string
+          provider_id: string
+          provider_type: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          account_name?: string | null
+          authorization_code?: string
+          bank_name?: string | null
+          card_type?: string | null
+          created_at?: string | null
+          expiry_month?: number | null
+          expiry_year?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          last_4_digits?: string | null
+          metadata?: Json | null
+          payment_provider?: string
+          provider_id?: string
+          provider_type?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       payment_notifications: {
         Row: {
           contract_id: string | null
@@ -4264,13 +4408,19 @@ export type Database = {
         Row: {
           amount_paid: number
           auto_renew: boolean | null
+          billing_provider: string | null
           created_at: string
           expires_at: string
           id: string
+          last_renewal_attempt: string | null
+          next_billing_date: string | null
+          payment_method_token: string | null
           payment_reference: string | null
           plan_id: string | null
           provider_id: string
           provider_type: string
+          renewal_attempts: number | null
+          renewal_failure_reason: string | null
           started_at: string
           status: string
           updated_at: string
@@ -4278,13 +4428,19 @@ export type Database = {
         Insert: {
           amount_paid?: number
           auto_renew?: boolean | null
+          billing_provider?: string | null
           created_at?: string
           expires_at: string
           id?: string
+          last_renewal_attempt?: string | null
+          next_billing_date?: string | null
+          payment_method_token?: string | null
           payment_reference?: string | null
           plan_id?: string | null
           provider_id: string
           provider_type: string
+          renewal_attempts?: number | null
+          renewal_failure_reason?: string | null
           started_at?: string
           status?: string
           updated_at?: string
@@ -4292,13 +4448,19 @@ export type Database = {
         Update: {
           amount_paid?: number
           auto_renew?: boolean | null
+          billing_provider?: string | null
           created_at?: string
           expires_at?: string
           id?: string
+          last_renewal_attempt?: string | null
+          next_billing_date?: string | null
+          payment_method_token?: string | null
           payment_reference?: string | null
           plan_id?: string | null
           provider_id?: string
           provider_type?: string
+          renewal_attempts?: number | null
+          renewal_failure_reason?: string | null
           started_at?: string
           status?: string
           updated_at?: string
@@ -6790,6 +6952,10 @@ export type Database = {
           fuel_surcharge: number
           total_amount: number
         }[]
+      }
+      calculate_next_billing_date: {
+        Args: { base_date?: string; billing_cycle: string }
+        Returns: string
       }
       calculate_next_tier_points: {
         Args: { current_total: number }
