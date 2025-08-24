@@ -263,28 +263,57 @@ export function AdminEmailProviderSettings() {
 
     setTesting(prev => ({ ...prev, [provider]: true }));
     try {
-      const { data, error } = await supabase.functions.invoke('dual-mode-email-config', {
-        body: {
-          action: 'test_provider',
-          provider: provider,
-          test_email: testEmail,
-          settings: settings
+      if (provider === 'smtp') {
+        const { data: userData } = await supabase.auth.getUser();
+        const recipient = testEmail || userData?.user?.email || settings.smtp_username || settings.from_email;
+
+        const { data: testData, error: testError } = await supabase.functions.invoke('smtp-test-connection', {
+          body: {
+            smtp_host: settings.smtp_host,
+            smtp_port: settings.smtp_port,
+            encryption_type: settings.encryption_type,
+            smtp_username: settings.smtp_username,
+            smtp_password: settings.smtp_password,
+            from_email: settings.from_email,
+            from_name: settings.from_name,
+            test_email: recipient,
+          }
+        });
+
+        if (testError || !testData?.success) {
+          toast({
+            title: `SMTP Test Failed`,
+            description: testError?.message || testData?.message || 'SMTP validation failed',
+            variant: 'destructive',
+          });
+        } else {
+          toast({ title: `SMTP Test Successful`, description: testData.message });
+          setProviderStatus(prev => ({ ...prev, smtp: { ...prev.smtp, status: 'active' } }));
         }
-      });
-
-      if (error) throw error;
-
-      if (data.success) {
-        toast({
-          title: `${provider.toUpperCase()} Test Successful`,
-          description: data.message,
-        });
       } else {
-        toast({
-          title: `${provider.toUpperCase()} Test Failed`,
-          description: data.message,
-          variant: "destructive",
+        const { data, error } = await supabase.functions.invoke('dual-mode-email-config', {
+          body: {
+            action: 'test_provider',
+            provider: provider,
+            test_email: testEmail,
+            settings: settings
+          }
         });
+
+        if (error) throw error;
+
+        if (data.success) {
+          toast({
+            title: `${provider.toUpperCase()} Test Successful`,
+            description: data.message,
+          });
+        } else {
+          toast({
+            title: `${provider.toUpperCase()} Test Failed`,
+            description: data.message,
+            variant: 'destructive',
+          });
+        }
       }
 
       await loadSettings(); // Reload to get updated status

@@ -222,10 +222,12 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
       // Provide helpful error messages
       if (errorMessage.includes('connection refused') || errorMessage.includes('ECONNREFUSED')) {
         errorMessage = `Connection refused. Check if SMTP host ${config.smtp_host} and port ${config.smtp_port} are correct.`;
-      } else if (errorMessage.includes('authentication failed')) {
+      } else if (errorMessage.toLowerCase().includes('authentication failed') || errorMessage.toLowerCase().includes('auth')) {
         errorMessage = `Authentication failed. Check your SMTP username and password. For Gmail/Outlook, use App Passwords.`;
       } else if (errorMessage.includes('STARTTLS')) {
         errorMessage = `TLS connection failed. Try using SSL (port 465) instead of TLS (port 587).`;
+      } else if (errorMessage.toLowerCase().includes('timed out') || errorMessage.includes('ETIMEDOUT') || errorMessage.toLowerCase().includes('timeout')) {
+        errorMessage = `Connection timeout. Check network/firewall and confirm ${config.smtp_host}:${config.smtp_port} is reachable.`;
       }
       
       return {
@@ -276,8 +278,10 @@ serve(async (req) => {
       );
     }
 
-    // Test the SMTP connection
+    // Test the SMTP connection (measure response time)
+    const startedAt = Date.now();
     const testResult = await testSMTPConnection(payload);
+    const responseTimeMs = Date.now() - startedAt;
 
     if (testResult.success) {
       // Save the configuration if test was successful
@@ -340,6 +344,14 @@ serve(async (req) => {
           username: payload.smtp_username
         }
       });
+
+      // Update provider status summary
+      await supabase.rpc('update_email_provider_status', {
+        p_provider_name: 'smtp',
+        p_success: true,
+        p_error_message: null,
+        p_response_time_ms: responseTimeMs
+      });
     } else {
       // Update test status as failed if config exists
       const { data: existingConfig } = await supabase
@@ -381,6 +393,14 @@ serve(async (req) => {
           encryption: payload.encryption_type,
           username: payload.smtp_username
         }
+      });
+
+      // Update provider status summary
+      await supabase.rpc('update_email_provider_status', {
+        p_provider_name: 'smtp',
+        p_success: false,
+        p_error_message: testResult.message,
+        p_response_time_ms: responseTimeMs
       });
     }
 
