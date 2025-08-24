@@ -299,24 +299,37 @@ serve(async (req) => {
   try {
     const payload: TestConnectionRequest = await req.json();
     
-    // Enhanced field validation with specific messages
-    const requiredFields = {
-      'SMTP Host': payload.smtp_host,
-      'Port': payload.smtp_port,
-      'Encryption Type': payload.encryption_type,
-      'Username': payload.smtp_username,
-      'Password': payload.smtp_password,
-      'From Email': payload.from_email
-    };
+    // Log received fields for debugging (without password)
+    console.log('Received payload fields:', {
+      smtp_host: payload.smtp_host ? 'PROVIDED' : 'MISSING',
+      smtp_port: payload.smtp_port ? 'PROVIDED' : 'MISSING', 
+      encryption_type: payload.encryption_type ? 'PROVIDED' : 'MISSING',
+      smtp_username: payload.smtp_username ? 'PROVIDED' : 'MISSING',
+      smtp_password: payload.smtp_password ? 'PROVIDED' : 'MISSING',
+      from_email: payload.from_email ? 'PROVIDED' : 'MISSING',
+      test_email: payload.test_email ? 'PROVIDED' : 'MISSING'
+    });
 
-    const missingFields = [];
+    // Enhanced field validation with specific messages
     const fieldErrors = [];
     
-    for (const [fieldName, fieldValue] of Object.entries(requiredFields)) {
-      if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === '')) {
-        missingFields.push(fieldName);
-        fieldErrors.push(`${fieldName} is required`);
-      }
+    if (!payload.smtp_host || payload.smtp_host.trim() === '') {
+      fieldErrors.push('SMTP Host is required');
+    }
+    if (!payload.smtp_port || isNaN(payload.smtp_port)) {
+      fieldErrors.push('SMTP Port is required and must be a number');
+    }
+    if (!payload.encryption_type || payload.encryption_type.trim() === '') {
+      fieldErrors.push('Encryption Type is required');
+    }
+    if (!payload.smtp_username || payload.smtp_username.trim() === '') {
+      fieldErrors.push('SMTP Username is required');
+    }
+    if (!payload.smtp_password || payload.smtp_password.trim() === '') {
+      fieldErrors.push('SMTP Password is required');
+    }
+    if (!payload.from_email || payload.from_email.trim() === '') {
+      fieldErrors.push('From Email is required');
     }
 
     // Validate email format

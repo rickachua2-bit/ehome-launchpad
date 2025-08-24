@@ -162,10 +162,32 @@ export function AdminSMTPSettings() {
   };
 
   const handleTestConnection = async () => {
-    if (!testEmail) {
+    // Validate required fields first
+    const validationErrors = [];
+    
+    if (!settings.smtp_host?.trim()) {
+      validationErrors.push("SMTP Host is required");
+    }
+    if (!settings.smtp_port) {
+      validationErrors.push("SMTP Port is required");
+    }
+    if (!settings.smtp_username?.trim()) {
+      validationErrors.push("SMTP Username is required");
+    }
+    if (!settings.smtp_password?.trim() && !settings.id) {
+      validationErrors.push("SMTP Password is required for first test");
+    }
+    if (!settings.from_email?.trim()) {
+      validationErrors.push("From Email is required");
+    }
+    if (!testEmail?.trim()) {
+      validationErrors.push("Test email address is required");
+    }
+
+    if (validationErrors.length > 0) {
       toast({
-        title: "Test Email Required",
-        description: "Please enter an email address to send the test email to.",
+        title: "Required Fields Missing",
+        description: validationErrors.join(". "),
         variant: "destructive",
       });
       return;
@@ -173,10 +195,18 @@ export function AdminSMTPSettings() {
 
     setTesting(true);
     try {
+      console.log('Sending SMTP test with password:', settings.smtp_password ? 'YES' : 'NO');
+      
       const { data, error } = await supabase.functions.invoke('smtp-test-connection', {
         body: {
-          ...settings,
-          test_email: testEmail
+          smtp_host: settings.smtp_host?.trim(),
+          smtp_port: settings.smtp_port,
+          encryption_type: settings.encryption_type,
+          smtp_username: settings.smtp_username?.trim(),
+          smtp_password: settings.smtp_password?.trim() || '', // Ensure string
+          from_email: settings.from_email?.trim(),
+          from_name: settings.from_name?.trim(),
+          test_email: testEmail?.trim()
         }
       });
 
@@ -381,9 +411,11 @@ export function AdminSMTPSettings() {
                     onClick={handleTestConnection}
                     disabled={
                       testing ||
-                      !settings.smtp_host ||
-                      !settings.smtp_username ||
-                      (!settings.smtp_password && !settings.id)
+                      !settings.smtp_host?.trim() ||
+                      !settings.smtp_username?.trim() ||
+                      !settings.from_email?.trim() ||
+                      (!settings.smtp_password?.trim() && !settings.id) ||
+                      !testEmail?.trim()
                     }
                     className={`
                       min-w-[140px] font-medium transition-all duration-200
