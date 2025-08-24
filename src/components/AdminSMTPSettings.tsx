@@ -83,68 +83,76 @@ export function AdminSMTPSettings() {
   }, []);
 
   const handleSaveSettings = async () => {
+    // Validate required fields first
+    const validationErrors = [];
+    
+    if (!settings.smtp_host?.trim()) {
+      validationErrors.push("SMTP Host is required");
+    }
+    if (!settings.smtp_port) {
+      validationErrors.push("SMTP Port is required");  
+    }
+    if (!settings.smtp_username?.trim()) {
+      validationErrors.push("SMTP Username is required");
+    }
+    if (!settings.from_email?.trim()) {
+      validationErrors.push("From Email is required");
+    }
+    
+    // Password required for new setup or if changing password
+    if (!settings.smtp_password?.trim() && !settings.id) {
+      validationErrors.push("SMTP Password is required for initial setup");
+    }
+
+    if (validationErrors.length > 0) {
+      toast({
+        title: "Required Fields Missing", 
+        description: validationErrors.join(". "),
+        variant: "destructive",
+      });
+      return;
+    }
+
     setSaveLoading(true);
     try {
-      if (settings.smtp_password && settings.smtp_password.trim().length > 0) {
-        // If password provided, validate and save via edge function (also encrypts password)
-        const { data, error } = await supabase.functions.invoke('smtp-test-connection', {
-          body: {
-            ...settings,
-            test_email: testEmail || settings.from_email || 'admin@ehomes.com'
-          }
-        });
-
-        if (error) throw error;
-
-        if (data?.success) {
-          toast({
-            title: "SMTP Settings Saved",
-            description: "Configuration saved and verified successfully.",
-          });
-        } else {
-          toast({
-            title: "Verification Failed",
-            description: data?.message || "SMTP verification failed.",
-            variant: "destructive",
-          });
+      // Always test connection before saving to ensure configuration is valid
+      const testResult = await supabase.functions.invoke('smtp-test-connection', {
+        body: {
+          smtp_host: settings.smtp_host?.trim(),
+          smtp_port: settings.smtp_port,
+          encryption_type: settings.encryption_type,
+          smtp_username: settings.smtp_username?.trim(), 
+          smtp_password: settings.smtp_password?.trim() || '', 
+          from_email: settings.from_email?.trim(),
+          from_name: settings.from_name?.trim(),
+          test_email: settings.from_email?.trim(), // Send test to configured from email
+          force_save: true // Force save configuration if test passes
         }
-      } else {
-        // No password provided: update non-sensitive fields only, don't touch encrypted password
-        const { data: existing } = await supabase
-          .from('smtp_settings')
-          .select('id')
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+      });
 
-        if (!existing?.id) {
-          toast({
-            title: "Password required for first-time setup",
-            description: "Enter SMTP password and use Test Connection to initialize.",
-            variant: "destructive",
-          });
-          return;
-        }
+      if (testResult.error) throw testResult.error;
 
-        const { error: updateError } = await supabase
-          .from('smtp_settings')
-          .update({
-            smtp_host: settings.smtp_host,
-            smtp_port: settings.smtp_port,
-            encryption_type: settings.encryption_type,
-            smtp_username: settings.smtp_username,
-            from_email: settings.from_email,
-            from_name: settings.from_name,
-            is_enabled: settings.is_enabled,
-            use_default_supabase: settings.use_default_supabase,
-          })
-          .eq('id', existing.id);
-
-        if (updateError) throw updateError;
-
+      if (testResult.data?.success) {
         toast({
-          title: "SMTP Settings Saved",
-          description: "Your SMTP configuration has been saved.",
+          title: "SMTP Settings Saved & Activated",
+          description: "Configuration validated and activated successfully. All emails will now use SMTP.",
+        });
+        
+        // Mark SMTP as active and disable any fallback systems
+        await supabase
+          .from('email_provider_settings')
+          .upsert({
+            primary_provider: 'smtp',
+            priority_order: ['smtp'],
+            enable_fallback: false,
+            created_by: (await supabase.auth.getUser()).data.user?.id
+          });
+          
+      } else {
+        toast({
+          title: "SMTP Configuration Failed",
+          description: testResult.data?.message || "SMTP validation failed. Configuration not saved.",
+          variant: "destructive",
         });
       }
 

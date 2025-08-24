@@ -150,33 +150,55 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
 
       console.log('SMTP authentication successful');
 
-      // Send test email
-      const subject = "eHomes SMTP Test - Success";
+      // Send test email with sample OTP
+      const sampleOTP = Math.floor(100000 + Math.random() * 900000).toString();
+      const subject = "eHomes Test OTP — SMTP Working";
       const testEmailContent = `
         <!DOCTYPE html>
         <html>
         <head>
             <meta charset="utf-8">
-            <title>SMTP Test Email</title>
+            <title>eHomes Test OTP</title>
         </head>
-        <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <div style="background: linear-gradient(135deg, #10b981, #059669); padding: 20px; text-align: center; border-radius: 8px;">
-                <h1 style="color: white; margin: 0;">✅ SMTP Test Successful!</h1>
+        <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f8fafc;">
+            <div style="background: linear-gradient(135deg, #10b981, #059669); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+                <h1 style="color: white; margin: 0; font-size: 28px;">eHomes Test OTP</h1>
+                <p style="color: #e6fffa; margin: 10px 0 0 0;">SMTP Configuration Successfully Verified</p>
             </div>
-            <div style="padding: 20px; background: #f8f9fa; border-radius: 0 0 8px 8px;">
-                <h2 style="color: #10b981;">eHomes SMTP Configuration Test</h2>
-                <p>Congratulations! Your SMTP configuration is working correctly.</p>
-                <p><strong>SMTP Server:</strong> ${config.smtp_host}:${config.smtp_port}</p>
-                <p><strong>Encryption:</strong> ${config.encryption_type}</p>
-                <p><strong>Username:</strong> ${config.smtp_username}</p>
-                <p><strong>From Email:</strong> ${config.from_email}</p>
-                <p><strong>Test Time:</strong> ${new Date().toLocaleString()}</p>
-                <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
-                <p style="color: #666;">This means your eHomes Super App can now send all emails (OTP, notifications, receipts) through your SMTP provider.</p>
-                <p style="color: #666;"><strong>Next steps:</strong> Enable the SMTP system in your admin settings to start using it for all outgoing emails.</p>
+            <div style="padding: 30px; background: white; border-radius: 0 0 12px 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                <h2 style="color: #10b981; margin-top: 0;">Test OTP Verification</h2>
+                <p>This is a test OTP email from eHomes to confirm that SMTP is configured successfully.</p>
+                
+                <div style="background: #f0fff4; border: 2px solid #10b981; border-radius: 8px; padding: 20px; text-align: center; margin: 20px 0;">
+                    <p style="margin: 0 0 10px 0; color: #065f46; font-weight: bold;">Your Test OTP Code:</p>
+                    <div style="font-size: 36px; font-weight: bold; color: #10b981; letter-spacing: 4px; font-family: monospace;">${sampleOTP}</div>
+                    <p style="margin: 10px 0 0 0; color: #065f46; font-size: 14px;">This code expires in 10 minutes</p>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; margin: 20px 0;">
+                    <h3 style="margin: 0 0 10px 0; color: #374151;">SMTP Configuration Details:</h3>
+                    <p style="margin: 5px 0; color: #6b7280;"><strong>Server:</strong> ${config.smtp_host}:${config.smtp_port}</p>
+                    <p style="margin: 5px 0; color: #6b7280;"><strong>Encryption:</strong> ${config.encryption_type}</p>
+                    <p style="margin: 5px 0; color: #6b7280;"><strong>Username:</strong> ${config.smtp_username}</p>
+                    <p style="margin: 5px 0; color: #6b7280;"><strong>From Email:</strong> ${config.from_email}</p>
+                    <p style="margin: 5px 0; color: #6b7280;"><strong>Test Time:</strong> ${new Date().toLocaleString()}</p>
+                </div>
+                
+                <div style="border-top: 1px solid #e5e7eb; padding-top: 20px; margin-top: 20px;">
+                    <p style="color: #10b981; font-weight: bold; margin-bottom: 10px;">✅ SMTP Test Successful!</p>
+                    <p style="color: #6b7280; font-size: 14px; margin: 5px 0;">Your eHomes Super App can now send all emails through your SMTP provider:</p>
+                    <ul style="color: #6b7280; font-size: 14px; margin: 10px 0; padding-left: 20px;">
+                        <li>OTP codes for login and transactions</li>
+                        <li>Password reset emails</li>
+                        <li>Transaction notifications</li>
+                        <li>Appointment confirmations</li>
+                        <li>Payment receipts and statements</li>
+                    </ul>
+                </div>
             </div>
-            <div style="text-align: center; padding: 15px; font-size: 12px; color: #888;">
+            <div style="text-align: center; padding: 15px; font-size: 12px; color: #9ca3af;">
                 <p>© 2024 eHomes Super App. All rights reserved.</p>
+                <p>This is an automated test message to verify SMTP configuration.</p>
             </div>
         </body>
         </html>
@@ -194,7 +216,7 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
         `Content-Type: text/plain; charset=UTF-8`,
         `Content-Transfer-Encoding: 7bit`,
         ``,
-        `SMTP Test Successful! Your eHomes SMTP configuration is working correctly.`,
+        `eHomes Test OTP: ${sampleOTP} - SMTP configuration is working correctly. This code expires in 10 minutes.`,
         ``,
         `--${boundary}`,
         `Content-Type: text/html; charset=UTF-8`,
@@ -239,7 +261,7 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
 
       return {
         success: true,
-        message: `✅ SMTP connection successful! Test email sent to ${config.test_email}. Check your inbox to confirm delivery.`
+        message: `✅ SMTP Test Successful. Check your inbox for a test OTP email at ${config.test_email}.`
       };
 
     } catch (smtpError) {
@@ -412,12 +434,12 @@ serve(async (req) => {
           .insert(configData);
       }
 
-      // Log success to email_delivery_logs
+      // Log success to email_delivery_logs  
       await supabase.from('email_delivery_logs').insert({
         recipient_email: payload.test_email,
         sender_email: payload.from_email,
-        subject: 'SMTP Validation Test',
-        template_type: 'smtp_validation',
+        subject: 'eHomes Test OTP — SMTP Working',
+        template_type: 'smtp_test_otp',
         delivery_status: 'sent',
         provider_used: 'smtp',
         sent_via: 'smtp',
@@ -426,14 +448,16 @@ serve(async (req) => {
         error_message: null,
         smtp_response: testResult.message,
         attempt_details: {
-          action: 'smtp_auto_validation',
-          result: 'success'
+          action: 'smtp_test_with_otp_sample',
+          result: 'success',
+          sample_otp: 'REDACTED'
         },
         metadata: {
           host: payload.smtp_host,
           port: payload.smtp_port,
           encryption: payload.encryption_type,
-          username: payload.smtp_username
+          username: payload.smtp_username,
+          force_save: payload.force_save || false
         }
       });
 
@@ -466,8 +490,8 @@ serve(async (req) => {
       await supabase.from('email_delivery_logs').insert({
         recipient_email: payload.test_email,
         sender_email: payload.from_email,
-        subject: 'SMTP Validation Test',
-        template_type: 'smtp_validation',
+        subject: 'eHomes Test OTP — SMTP Working',
+        template_type: 'smtp_test_otp',
         delivery_status: 'failed',
         provider_used: 'smtp',
         sent_via: 'smtp',
@@ -476,14 +500,15 @@ serve(async (req) => {
         error_message: testResult.message,
         smtp_response: testResult.message,
         attempt_details: {
-          action: 'smtp_auto_validation',
+          action: 'smtp_test_with_otp_sample',
           result: 'failed'
         },
         metadata: {
           host: payload.smtp_host,
           port: payload.smtp_port,
           encryption: payload.encryption_type,
-          username: payload.smtp_username
+          username: payload.smtp_username,
+          force_save: payload.force_save || false
         }
       });
 
