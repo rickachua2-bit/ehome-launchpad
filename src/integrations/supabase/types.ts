@@ -1911,6 +1911,8 @@ export type Database = {
           booking_reference: string
           confirmed_at: string | null
           created_at: string
+          current_lat: number | null
+          current_lng: number | null
           customer_id: string
           delivered_at: string | null
           delivery_address: string
@@ -1925,10 +1927,12 @@ export type Database = {
           driver_location_updated_at: string | null
           driver_name: string | null
           driver_phone: string | null
+          estimated_arrival: string | null
           estimated_volume_cbm: number | null
           estimated_weight_kg: number | null
           fuel_surcharge: number | null
           id: string
+          last_location_update: string | null
           load_description: string | null
           paid_at: string | null
           payment_method: string | null
@@ -1946,6 +1950,7 @@ export type Database = {
           started_at: string | null
           status: string
           total_amount: number
+          tracking_url: string | null
           updated_at: string
           vehicle_id: string
         }
@@ -1955,6 +1960,8 @@ export type Database = {
           booking_reference: string
           confirmed_at?: string | null
           created_at?: string
+          current_lat?: number | null
+          current_lng?: number | null
           customer_id: string
           delivered_at?: string | null
           delivery_address: string
@@ -1969,10 +1976,12 @@ export type Database = {
           driver_location_updated_at?: string | null
           driver_name?: string | null
           driver_phone?: string | null
+          estimated_arrival?: string | null
           estimated_volume_cbm?: number | null
           estimated_weight_kg?: number | null
           fuel_surcharge?: number | null
           id?: string
+          last_location_update?: string | null
           load_description?: string | null
           paid_at?: string | null
           payment_method?: string | null
@@ -1990,6 +1999,7 @@ export type Database = {
           started_at?: string | null
           status?: string
           total_amount: number
+          tracking_url?: string | null
           updated_at?: string
           vehicle_id: string
         }
@@ -1999,6 +2009,8 @@ export type Database = {
           booking_reference?: string
           confirmed_at?: string | null
           created_at?: string
+          current_lat?: number | null
+          current_lng?: number | null
           customer_id?: string
           delivered_at?: string | null
           delivery_address?: string
@@ -2013,10 +2025,12 @@ export type Database = {
           driver_location_updated_at?: string | null
           driver_name?: string | null
           driver_phone?: string | null
+          estimated_arrival?: string | null
           estimated_volume_cbm?: number | null
           estimated_weight_kg?: number | null
           fuel_surcharge?: number | null
           id?: string
+          last_location_update?: string | null
           load_description?: string | null
           paid_at?: string | null
           payment_method?: string | null
@@ -2034,6 +2048,7 @@ export type Database = {
           started_at?: string | null
           status?: string
           total_amount?: number
+          tracking_url?: string | null
           updated_at?: string
           vehicle_id?: string
         }
@@ -2061,11 +2076,15 @@ export type Database = {
           company_name: string
           contact_person: string
           created_at: string
+          current_lat: number | null
+          current_lng: number | null
           description: string | null
           email: string
           id: string
           is_active: boolean | null
+          is_online: boolean | null
           is_verified: boolean | null
+          last_seen: string | null
           logo_url: string | null
           phone: string
           rating: number | null
@@ -2083,11 +2102,15 @@ export type Database = {
           company_name: string
           contact_person: string
           created_at?: string
+          current_lat?: number | null
+          current_lng?: number | null
           description?: string | null
           email: string
           id?: string
           is_active?: boolean | null
+          is_online?: boolean | null
           is_verified?: boolean | null
+          last_seen?: string | null
           logo_url?: string | null
           phone: string
           rating?: number | null
@@ -2105,11 +2128,15 @@ export type Database = {
           company_name?: string
           contact_person?: string
           created_at?: string
+          current_lat?: number | null
+          current_lng?: number | null
           description?: string | null
           email?: string
           id?: string
           is_active?: boolean | null
+          is_online?: boolean | null
           is_verified?: boolean | null
+          last_seen?: string | null
           logo_url?: string | null
           phone?: string
           rating?: number | null
@@ -3675,6 +3702,57 @@ export type Database = {
           },
           {
             foreignKeyName: "provider_earnings_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      provider_location_history: {
+        Row: {
+          accuracy: number | null
+          booking_id: string | null
+          created_at: string | null
+          heading: number | null
+          id: string
+          latitude: number
+          longitude: number
+          provider_id: string | null
+          speed: number | null
+        }
+        Insert: {
+          accuracy?: number | null
+          booking_id?: string | null
+          created_at?: string | null
+          heading?: number | null
+          id?: string
+          latitude: number
+          longitude: number
+          provider_id?: string | null
+          speed?: number | null
+        }
+        Update: {
+          accuracy?: number | null
+          booking_id?: string | null
+          created_at?: string | null
+          heading?: number | null
+          id?: string
+          latitude?: number
+          longitude?: number
+          provider_id?: string | null
+          speed?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_location_history_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_location_history_provider_id_fkey"
             columns: ["provider_id"]
             isOneToOne: false
             referencedRelation: "logistics_providers"
