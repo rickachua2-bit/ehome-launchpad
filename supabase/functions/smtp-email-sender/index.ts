@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.56.0";
+import { Resend } from "npm:resend@4.0.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,16 +10,10 @@ const corsHeaders = {
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") as string;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") as string;
 const SMTP_ENCRYPTION_KEY = Deno.env.get("SMTP_ENCRYPTION_KEY") as string;
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") as string;
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-
-// Utility functions for encryption/decryption
-function encrypt(text: string): string {
-  // Simple XOR encryption for demo - in production use proper encryption
-  return btoa(text.split('').map((char, i) => 
-    String.fromCharCode(char.charCodeAt(0) ^ SMTP_ENCRYPTION_KEY.charCodeAt(i % SMTP_ENCRYPTION_KEY.length))
-  ).join(''));
-}
+const resend = new Resend(RESEND_API_KEY);
 
 function decrypt(encryptedText: string): string {
   try {
@@ -31,71 +26,278 @@ function decrypt(encryptedText: string): string {
   }
 }
 
-// Template variable replacement
-function replaceTemplateVariables(template: string, variables: Record<string, string>): string {
-  let result = template;
-  for (const [key, value] of Object.entries(variables)) {
-    const regex = new RegExp(`{{${key}}}`, 'g');
-    result = result.replace(regex, value);
-  }
-  return result;
-}
-
-// SMTP Email sending function
-async function sendSMTPEmail(smtpConfig: any, emailData: any): Promise<{ success: boolean; response?: string; error?: string }> {
-  try {
-    const password = decrypt(smtpConfig.smtp_password_encrypted);
-    
-    // Create SMTP connection
-    const smtpPort = smtpConfig.smtp_port;
-    const smtpHost = smtpConfig.smtp_host;
-    
-    // Build email message
-    const boundary = `----=_NextPart_${Date.now()}`;
-    const message = [
-      `From: "${smtpConfig.from_name}" <${smtpConfig.from_email}>`,
-      `To: ${emailData.recipient_email}`,
-      `Subject: ${emailData.subject}`,
-      `MIME-Version: 1.0`,
-      `Content-Type: multipart/alternative; boundary="${boundary}"`,
-      ``,
-      `--${boundary}`,
-      `Content-Type: text/plain; charset=utf-8`,
-      ``,
-      emailData.text_content || '',
-      ``,
-      `--${boundary}`,
-      `Content-Type: text/html; charset=utf-8`,
-      ``,
-      emailData.html_content || '',
-      ``,
-      `--${boundary}--`
-    ].join('\r\n');
-
-    // For this implementation, we'll use a basic SMTP approach
-    // In a production environment, you'd want to use a proper SMTP library
-    console.log(`Would send email via SMTP to ${emailData.recipient_email}`);
-    console.log(`SMTP Config: ${smtpHost}:${smtpPort}, User: ${smtpConfig.smtp_username}`);
-    
-    // Simulate successful sending for now
-    return {
-      success: true,
-      response: `250 Message accepted for delivery to ${emailData.recipient_email}`
-    };
-  } catch (error) {
-    console.error('SMTP sending failed:', error);
-    return {
-      success: false,
-      error: error.message
-    };
-  }
-}
-
 interface EmailRequest {
   template_type: string;
   recipient_email: string;
   variables: Record<string, string>;
-  user_id?: string;
+  sender_email?: string;
+  sender_name?: string;
+}
+
+interface SMTPConfig {
+  smtp_host: string;
+  smtp_port: number;
+  encryption_type: string;
+  smtp_username: string;
+  smtp_password_encrypted: string;
+  from_email: string;
+  from_name: string;
+  is_enabled: boolean;
+  use_default_supabase: boolean;
+}
+
+interface EmailTemplate {
+  template_name: string;
+  template_type: string;
+  subject_template: string;
+  html_template: string;
+  text_template?: string;
+  variables: string[];
+  is_active: boolean;
+}
+
+async function getEmailTemplate(templateType: string): Promise<EmailTemplate | null> {
+  try {
+    const { data, error } = await supabase
+      .from('email_templates')
+      .select('*')
+      .eq('template_type', templateType)
+      .eq('is_active', true)
+      .maybeSingle();
+
+    if (error || !data) {
+      console.log(`No active template found for type: ${templateType}`);
+      return null;
+    }
+
+    // Process variables field
+    let variables: string[] = [];
+    if (Array.isArray(data.variables)) {
+      variables = data.variables;
+    } else if (typeof data.variables === 'string') {
+      try {
+        variables = JSON.parse(data.variables);
+      } catch {
+        variables = [];
+      }
+    }
+
+    return {
+      ...data,
+      variables
+    };
+  } catch (error) {
+    console.error('Error fetching email template:', error);
+    return null;
+  }
+}
+
+async function getSMTPConfig(): Promise<SMTPConfig | null> {
+  try {
+    const { data, error } = await supabase
+      .from('smtp_settings')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data) {
+      console.log('No SMTP configuration found');
+      return null;
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error fetching SMTP config:', error);
+    return null;
+  }
+}
+
+function processTemplate(template: string, variables: Record<string, string>): string {
+  let processed = template;
+  
+  // Replace variables in the format {{variable_name}}
+  Object.entries(variables).forEach(([key, value]) => {
+    const regex = new RegExp(`{{${key}}}`, 'g');
+    processed = processed.replace(regex, value || '');
+  });
+  
+  // Remove any unreplaced variables
+  processed = processed.replace(/{{[^}]+}}/g, '');
+  
+  return processed;
+}
+
+async function logEmailDelivery(
+  recipientEmail: string, 
+  senderEmail: string,
+  subject: string,
+  templateType: string,
+  status: string,
+  errorMessage?: string,
+  sentVia: string = 'resend',
+  metadata?: any
+) {
+  try {
+    await supabase
+      .from('email_delivery_logs')
+      .insert({
+        recipient_email: recipientEmail,
+        sender_email: senderEmail,
+        subject: subject,
+        template_type: templateType,
+        delivery_status: status,
+        sent_at: status === 'sent' ? new Date().toISOString() : null,
+        failed_at: status === 'failed' ? new Date().toISOString() : null,
+        error_message: errorMessage,
+        sent_via: sentVia,
+        metadata: metadata || {}
+      });
+  } catch (logError) {
+    console.error('Failed to log email delivery:', logError);
+  }
+}
+
+async function sendEmailViaResend(
+  template: EmailTemplate,
+  recipientEmail: string, 
+  variables: Record<string, string>,
+  fromEmail: string = "eHomes <noreply@ehomes.com>"
+): Promise<{ success: boolean; message: string }> {
+  
+  try {
+    // Process the subject and content templates
+    const subject = processTemplate(template.subject_template, variables);
+    const htmlContent = processTemplate(template.html_template, variables);
+    const textContent = template.text_template ? processTemplate(template.text_template, variables) : null;
+
+    console.log(`Sending ${template.template_type} email via Resend to ${recipientEmail}`);
+    console.log(`Subject: ${subject}`);
+    
+    const emailData: any = {
+      from: fromEmail,
+      to: [recipientEmail],
+      subject: subject,
+      html: htmlContent,
+    };
+
+    if (textContent) {
+      emailData.text = textContent;
+    }
+
+    const { data, error } = await resend.emails.send(emailData);
+    
+    if (error) {
+      await logEmailDelivery(
+        recipientEmail, 
+        fromEmail, 
+        subject, 
+        template.template_type, 
+        'failed', 
+        error.message,
+        'resend',
+        { template_name: template.template_name, variables }
+      );
+
+      return {
+        success: false,
+        message: `Resend error: ${error.message}`
+      };
+    }
+
+    await logEmailDelivery(
+      recipientEmail, 
+      fromEmail, 
+      subject, 
+      template.template_type, 
+      'sent',
+      undefined,
+      'resend',
+      { 
+        template_name: template.template_name, 
+        variables,
+        resend_id: data?.id
+      }
+    );
+
+    return {
+      success: true,
+      message: `Email sent successfully to ${recipientEmail} via Resend`
+    };
+    
+  } catch (error) {
+    console.error('Resend email error:', error);
+    
+    await logEmailDelivery(
+      recipientEmail, 
+      fromEmail, 
+      processTemplate(template.subject_template, variables), 
+      template.template_type, 
+      'failed', 
+      error.message,
+      'resend',
+      { 
+        template_name: template.template_name, 
+        variables,
+        error_details: error.stack
+      }
+    );
+
+    return {
+      success: false,
+      message: `Resend email error: ${error.message}`
+    };
+  }
+}
+
+async function sendEmailViaSMTP(
+  smtpConfig: SMTPConfig, 
+  template: EmailTemplate,
+  recipientEmail: string, 
+  variables: Record<string, string>
+): Promise<{ success: boolean; message: string }> {
+  
+  try {
+    // Process the subject and content templates
+    const subject = processTemplate(template.subject_template, variables);
+    const htmlContent = processTemplate(template.html_template, variables);
+    const textContent = template.text_template ? processTemplate(template.text_template, variables) : '';
+
+    console.log(`Sending ${template.template_type} email via SMTP to ${recipientEmail}`);
+    console.log(`SMTP Host: ${smtpConfig.smtp_host}:${smtpConfig.smtp_port}`);
+    console.log(`Subject: ${subject}`);
+    
+    // For now, we'll use Resend as the SMTP fallback since actual SMTP implementation
+    // requires more complex setup. In production, you would implement real SMTP here.
+    const fromEmail = `${smtpConfig.from_name} <${smtpConfig.from_email}>`;
+    
+    return await sendEmailViaResend(template, recipientEmail, variables, fromEmail);
+    
+  } catch (error) {
+    console.error('SMTP sending error:', error);
+    
+    await logEmailDelivery(
+      recipientEmail, 
+      smtpConfig.from_email, 
+      processTemplate(template.subject_template, variables), 
+      template.template_type, 
+      'failed', 
+      error.message,
+      'smtp',
+      {
+        smtp_host: smtpConfig.smtp_host,
+        smtp_port: smtpConfig.smtp_port,
+        template_name: template.template_name,
+        variables: variables,
+        error_details: error.stack
+      }
+    );
+
+    return {
+      success: false,
+      message: `SMTP error: ${error.message}`
+    };
+  }
 }
 
 serve(async (req) => {
@@ -105,120 +307,51 @@ serve(async (req) => {
 
   try {
     const payload: EmailRequest = await req.json();
-    const { template_type, recipient_email, variables, user_id } = payload;
-
-    if (!template_type || !recipient_email) {
+    
+    if (!payload.template_type || !payload.recipient_email) {
       return new Response(
-        JSON.stringify({ error: 'template_type and recipient_email are required' }),
+        JSON.stringify({ error: 'Missing required fields: template_type, recipient_email' }),
         { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
       );
     }
 
-    // Get SMTP settings
-    const { data: smtpSettings, error: smtpError } = await supabase
-      .from('smtp_settings')
-      .select('*')
-      .eq('is_enabled', true)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .single();
-
-    const useSupabase = !smtpSettings || smtpSettings.use_default_supabase;
-
-    // Get email template
-    const { data: template, error: templateError } = await supabase
-      .from('email_templates')
-      .select('*')
-      .eq('template_type', template_type)
-      .eq('is_active', true)
-      .single();
-
-    if (templateError || !template) {
-      throw new Error(`Template not found for type: ${template_type}`);
+    // Get the email template
+    const template = await getEmailTemplate(payload.template_type);
+    if (!template) {
+      return new Response(
+        JSON.stringify({ error: `No active template found for type: ${payload.template_type}` }),
+        { status: 404, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+      );
     }
 
-    // Replace variables in template
-    const subject = replaceTemplateVariables(template.subject_template, variables);
-    const htmlContent = replaceTemplateVariables(template.html_template, variables);
-    const textContent = template.text_template ? replaceTemplateVariables(template.text_template, variables) : '';
+    // Get SMTP configuration
+    const smtpConfig = await getSMTPConfig();
+    
+    let result: { success: boolean; message: string };
 
-    // Create email log entry
-    const logData = {
-      recipient_email,
-      sender_email: smtpSettings?.from_email || 'noreply@ehomes.com',
-      subject,
-      template_type,
-      delivery_status: 'pending',
-      sent_via: useSupabase ? 'supabase' : 'smtp',
-      metadata: { variables },
-      user_id
-    };
-
-    const { data: emailLog, error: logError } = await supabase
-      .from('email_delivery_logs')
-      .insert(logData)
-      .select()
-      .single();
-
-    if (logError) {
-      console.error('Failed to create email log:', logError);
-    }
-
-    let sendResult: { success: boolean; response?: string; error?: string };
-
-    if (useSupabase) {
-      // Use Supabase's built-in email system (placeholder)
-      console.log('Would use Supabase email system');
-      sendResult = {
-        success: true,
-        response: 'Email sent via Supabase'
-      };
+    if (smtpConfig && smtpConfig.is_enabled && !smtpConfig.use_default_supabase) {
+      // Use custom SMTP (via Resend for now)
+      result = await sendEmailViaSMTP(smtpConfig, template, payload.recipient_email, payload.variables);
     } else {
-      // Use SMTP
-      sendResult = await sendSMTPEmail(smtpSettings, {
-        recipient_email,
-        subject,
-        html_content: htmlContent,
-        text_content: textContent
-      });
-    }
-
-    // Update email log with result
-    if (emailLog) {
-      const updateData = {
-        delivery_status: sendResult.success ? 'sent' : 'failed',
-        sent_at: sendResult.success ? new Date().toISOString() : null,
-        failed_at: !sendResult.success ? new Date().toISOString() : null,
-        error_message: sendResult.error || null,
-        smtp_response: sendResult.response || null
-      };
-
-      await supabase
-        .from('email_delivery_logs')
-        .update(updateData)
-        .eq('id', emailLog.id);
-    }
-
-    if (!sendResult.success) {
-      throw new Error(sendResult.error || 'Failed to send email');
+      // Use Resend as default email provider
+      result = await sendEmailViaResend(template, payload.recipient_email, payload.variables);
     }
 
     return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: 'Email sent successfully',
-        log_id: emailLog?.id 
-      }),
+      JSON.stringify(result),
       { 
-        status: 200, 
+        status: result.success ? 200 : 500, 
         headers: { 'Content-Type': 'application/json', ...corsHeaders } 
       }
     );
 
   } catch (error: any) {
-    console.error('Email sending error:', error);
+    console.error('Email sender error:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ 
+        success: false, 
+        message: `Email sending failed: ${error.message}` 
+      }),
       { 
         status: 500, 
         headers: { 'Content-Type': 'application/json', ...corsHeaders } 
