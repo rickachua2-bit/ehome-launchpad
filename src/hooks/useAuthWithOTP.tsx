@@ -2,7 +2,7 @@ import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { useOTP } from './useOTP';
+import { useOTP } from '@/hooks/useOTP';
 
 type UserRole = 'super_admin' | 'sub_admin' | 'admin' | 'finance_admin' | 'property_admin' | 'support_admin' | 'content_admin' | 'agent' | 'developer' | 'vendor' | 'logistics_provider' | 'end_user';
 
@@ -29,10 +29,10 @@ interface AuthWithOTPContextType {
   otpPurpose: string | null;
   otpEmail: string | null;
   tempUserId: string | null;
-  signIn: (email: string, password: string) => Promise<{ error: any; otpRequired?: boolean }>;
-  signUp: (email: string, password: string, userData?: any) => Promise<{ error: any; otpRequired?: boolean }>;
+  signIn: (email: string, password: string) => Promise<{ error: any }>;
+  signUp: (email: string, password: string, userData?: any) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
-  resetPassword: (email: string) => Promise<{ error: any; otpRequired?: boolean }>;
+  resetPassword: (email: string) => Promise<{ error: any }>;
   verifyOTPAndComplete: (otpCode: string) => Promise<{ error: any }>;
   isAuthorized: (allowedRoles: string[]) => boolean;
   signInWithGoogle: () => Promise<{ error: any }>;
@@ -51,8 +51,9 @@ export const AuthWithOTPProvider = ({ children }: { children: React.ReactNode })
   const [otpPurpose, setOtpPurpose] = useState<string | null>(null);
   const [otpEmail, setOtpEmail] = useState<string | null>(null);
   const [tempUserId, setTempUserId] = useState<string | null>(null);
+  
   const { toast } = useToast();
-  const { isOTPEnabled, generateOTP, verifyOTP } = useOTP();
+  const { generateOTP, verifyOTP, isOTPEnabled } = useOTP();
 
   const fetchUserProfile = async (userId: string) => {
     try {
@@ -119,30 +120,6 @@ export const AuthWithOTPProvider = ({ children }: { children: React.ReactNode })
                       description: "You are logged in as Sub-Admin with limited permissions.",
                     });
                     break;
-                  case 'finance_admin':
-                    toast({
-                      title: "Login Successful",
-                      description: "Login successful. You have Finance-level permissions.",
-                    });
-                    break;
-                  case 'property_admin':
-                    toast({
-                      title: "Login Successful",
-                      description: "Login successful. You have Property Management permissions.",
-                    });
-                    break;
-                  case 'support_admin':
-                    toast({
-                      title: "Login Successful",
-                      description: "Login successful. You have Support-level permissions.",
-                    });
-                    break;
-                  case 'content_admin':
-                    toast({
-                      title: "Login Successful",
-                      description: "Login successful. You have Content Management permissions.",
-                    });
-                    break;
                   default:
                     toast({
                       title: "Login Successful",
@@ -186,19 +163,44 @@ export const AuthWithOTPProvider = ({ children }: { children: React.ReactNode })
     return () => subscription.unsubscribe();
   }, []);
 
-  const clearOTPState = () => {
-    setOtpRequired(false);
-    setOtpPurpose(null);
-    setOtpEmail(null);
-    setTempUserId(null);
-  };
-
   const signIn = async (email: string, password: string) => {
     setLoading(true);
     try {
-      // Check if OTP is enabled for login
-      if (!isOTPEnabled('login')) {
-        // Standard login without OTP
+      // Check if login OTP is enabled
+      if (isOTPEnabled('login')) {
+        // First verify credentials without signing in
+        const { error: authError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (authError) {
+          toast({
+            title: "Login Failed",
+            description: authError.message,
+            variant: "destructive",
+          });
+          return { error: authError };
+        }
+
+        // Sign out immediately and generate OTP
+        await supabase.auth.signOut();
+        
+        const otpResult = await generateOTP({
+          email,
+          purpose: 'login'
+        });
+
+        if (otpResult.success) {
+          setOtpRequired(true);
+          setOtpPurpose('login');
+          setOtpEmail(email);
+          return { error: null };
+        } else {
+          return { error: { message: otpResult.error } };
+        }
+      } else {
+        // Normal login without OTP
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -214,47 +216,6 @@ export const AuthWithOTPProvider = ({ children }: { children: React.ReactNode })
         
         return { error };
       }
-
-      // First validate credentials without signing in
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        toast({
-          title: "Login Failed",
-          description: error.message,
-          variant: "destructive",
-        });
-        return { error };
-      }
-
-      // Credentials are valid, now sign out and require OTP
-      await supabase.auth.signOut();
-
-      // Generate OTP for login
-      const otpResult = await generateOTP({
-        email,
-        purpose: 'login'
-      });
-
-      if (!otpResult.success) {
-        return { error: { message: otpResult.error } };
-      }
-
-      // Set OTP required state
-      setOtpRequired(true);
-      setOtpPurpose('login');
-      setOtpEmail(email);
-      setTempUserId(null);
-
-      toast({
-        title: "Verification Required",
-        description: "Please check your email for the verification code to complete login.",
-      });
-
-      return { error: null, otpRequired: true };
     } finally {
       setLoading(false);
     }
@@ -263,9 +224,31 @@ export const AuthWithOTPProvider = ({ children }: { children: React.ReactNode })
   const signUp = async (email: string, password: string, userData: any = {}) => {
     setLoading(true);
     try {
-      // Check if OTP is enabled for signup
-      if (!isOTPEnabled('signup')) {
-        // Standard signup without OTP
+      // Check if signup OTP is enabled
+      if (isOTPEnabled('signup')) {
+        // Generate OTP for signup verification
+        const otpResult = await generateOTP({
+          email,
+          purpose: 'signup'
+        });
+
+        if (otpResult.success) {
+          setOtpRequired(true);
+          setOtpPurpose('signup');
+          setOtpEmail(email);
+          // Store signup data temporarily
+          sessionStorage.setItem('tempSignupData', JSON.stringify({ email, password, userData }));
+          
+          toast({
+            title: "Verification Required",
+            description: "Please check your email for the verification code.",
+          });
+          return { error: null };
+        } else {
+          return { error: { message: otpResult.error } };
+        }
+      } else {
+        // Normal signup without OTP (disabled by default)
         const redirectUrl = `${window.location.origin}/`;
         
         const { error } = await supabase.auth.signUp({
@@ -296,47 +279,6 @@ export const AuthWithOTPProvider = ({ children }: { children: React.ReactNode })
         
         return { error };
       }
-
-      // Create user with email confirmation disabled (we'll verify with OTP)
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: userData.full_name || '',
-            phone: userData.phone || '',
-            role: userData.role || 'end_user',
-          }
-        }
-      });
-
-      if (error) {
-        toast({
-          title: "Signup Failed",
-          description: error.message,
-          variant: "destructive",
-        });
-        return { error };
-      }
-
-      // Generate OTP for signup verification
-      const otpResult = await generateOTP({
-        email,
-        purpose: 'signup',
-        user_id: data.user?.id
-      });
-
-      if (!otpResult.success) {
-        return { error: { message: otpResult.error } };
-      }
-
-      // Set OTP required state
-      setOtpRequired(true);
-      setOtpPurpose('signup');
-      setOtpEmail(email);
-      setTempUserId(data.user?.id || null);
-
-      return { error: null, otpRequired: true };
     } finally {
       setLoading(false);
     }
@@ -344,9 +286,28 @@ export const AuthWithOTPProvider = ({ children }: { children: React.ReactNode })
 
   const resetPassword = async (email: string) => {
     try {
-      // Check if OTP is enabled for password reset
-      if (!isOTPEnabled('password_reset')) {
-        // Standard password reset
+      // Check if password reset OTP is enabled
+      if (isOTPEnabled('password_reset')) {
+        const otpResult = await generateOTP({
+          email,
+          purpose: 'password_reset'
+        });
+
+        if (otpResult.success) {
+          setOtpRequired(true);
+          setOtpPurpose('password_reset');
+          setOtpEmail(email);
+          
+          toast({
+            title: "Verification Code Sent",
+            description: "Please check your email for the verification code.",
+          });
+          return { error: null };
+        } else {
+          return { error: { message: otpResult.error } };
+        }
+      } else {
+        // Use default Supabase reset (this should be disabled in production)
         const redirectUrl = `${window.location.origin}/auth`;
         
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -368,82 +329,85 @@ export const AuthWithOTPProvider = ({ children }: { children: React.ReactNode })
         
         return { error };
       }
-
-      // Generate OTP for password reset
-      const otpResult = await generateOTP({
-        email,
-        purpose: 'password_reset'
-      });
-
-      if (!otpResult.success) {
-        return { error: { message: otpResult.error } };
-      }
-
-      // Set OTP required state
-      setOtpRequired(true);
-      setOtpPurpose('password_reset');
-      setOtpEmail(email);
-
-      toast({
-        title: "Verification Required",
-        description: "Please check your email for the verification code to reset your password.",
-      });
-
-      return { error: null, otpRequired: true };
     } catch (error: any) {
-      return { error };
+      return { error: { message: error.message } };
     }
   };
 
   const verifyOTPAndComplete = async (otpCode: string) => {
     if (!otpEmail || !otpPurpose) {
-      return { error: { message: 'OTP session expired' } };
+      return { error: { message: 'Invalid OTP session' } };
     }
 
     try {
-      // Verify OTP
-      const verifyResult = await verifyOTP({
+      const result = await verifyOTP({
         email: otpEmail,
         otp_code: otpCode,
         purpose: otpPurpose
       });
 
-      if (!verifyResult.success) {
-        return { error: { message: verifyResult.error } };
+      if (result.success) {
+        switch (otpPurpose) {
+          case 'signup':
+            // Complete signup process
+            const signupData = JSON.parse(sessionStorage.getItem('tempSignupData') || '{}');
+            if (signupData.email) {
+              const { error: signupError } = await supabase.auth.signUp({
+                email: signupData.email,
+                password: signupData.password,
+                options: {
+                  emailRedirectTo: `${window.location.origin}/`,
+                  data: signupData.userData || {}
+                }
+              });
+              
+              if (signupError) {
+                return { error: signupError };
+              }
+              
+              sessionStorage.removeItem('tempSignupData');
+              toast({
+                title: "Account Created Successfully",
+                description: "Welcome to eHomes!",
+              });
+            }
+            break;
+
+          case 'login':
+            // Complete login process  
+            const loginData = JSON.parse(sessionStorage.getItem('tempLoginData') || '{}');
+            if (loginData.email && loginData.password) {
+              const { error: loginError } = await supabase.auth.signInWithPassword({
+                email: loginData.email,
+                password: loginData.password,
+              });
+              
+              if (loginError) {
+                return { error: loginError };
+              }
+              
+              sessionStorage.removeItem('tempLoginData');
+            }
+            break;
+
+          case 'password_reset':
+            // Redirect to password reset form
+            toast({
+              title: "Verification Successful",
+              description: "You can now reset your password.",
+            });
+            // Here you would typically redirect to a password reset form
+            break;
+        }
+
+        // Clear OTP state
+        clearOTPState();
+        return { error: null };
+      } else {
+        return { error: { message: result.error } };
       }
-
-      // Handle different purposes
-      switch (otpPurpose) {
-        case 'signup':
-          // For signup, mark user as verified
-          if (tempUserId) {
-            await supabase
-              .from('profiles')
-              .update({ is_verified: true })
-              .eq('user_id', tempUserId);
-          }
-          
-          toast({
-            title: "Account Verified",
-            description: "Your account has been successfully verified. You can now sign in.",
-          });
-          break;
-
-        case 'login':
-          // Complete login by signing in again
-          // This will be handled by the calling component
-          break;
-
-        case 'password_reset':
-          // For password reset, redirect to reset form
-          // This will be handled by the calling component
-          break;
-      }
-
-      clearOTPState();
-      return { error: null };
     } catch (error: any) {
-      return { error };
+      return { error: { message: error.message } };
     }
   };
 
@@ -494,6 +458,13 @@ export const AuthWithOTPProvider = ({ children }: { children: React.ReactNode })
     } finally {
       setLoading(false);
     }
+  };
+
+  const clearOTPState = () => {
+    setOtpRequired(false);
+    setOtpPurpose(null);
+    setOtpEmail(null);
+    setTempUserId(null);
   };
 
   const isAuthorized = (allowedRoles: string[]): boolean => {

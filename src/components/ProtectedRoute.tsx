@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RoleBasedDashboard } from '@/components/RoleBasedDashboard';
 
@@ -10,7 +10,7 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute = ({ children, allowedRoles = [], requiresVerification = false }: ProtectedRouteProps) => {
-  const { user, userRole, profile, loading } = useAuth();
+  const { user, userRole, profile, loading } = useAuthWithOTP();
 
   if (loading) {
     return (
