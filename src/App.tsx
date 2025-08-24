@@ -73,6 +73,7 @@ import AdminPropertiesFlagged from "./pages/admin/AdminPropertiesFlagged";
 import AdminEscrow from "./pages/admin/AdminEscrow";
 import AdminPayments from "./pages/admin/AdminPayments";
 import AdminWallets from "./pages/admin/AdminWallets";
+import AdminCommissions from "./pages/admin/AdminCommissions";
 import AdminDisputes from "./pages/admin/AdminDisputes";
 import AdminSubscriptions from "./pages/admin/AdminSubscriptions";
 import AdminServices from "./pages/admin/AdminServices";
@@ -357,6 +358,22 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <AdminWallets />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/commissions" element={
+            <ProtectedRoute allowedRoles={['super_admin', 'finance_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminCommissions />
                     </main>
                   </div>
                 </div>
