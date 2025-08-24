@@ -1007,6 +1007,15 @@ const App = () => (
           
           <Route path="/legal-services" element={<LegalServices />} />
           
+          {/* Public pages with content */}
+          <Route path="/properties" element={<Marketplace />} />
+          <Route path="/utilities" element={<Utilities />} />
+          <Route path="/logistics" element={<Logistics />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/insurance" element={<Insurance />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          
           <Route path="/admin/refunds" element={
             <ProtectedRoute allowedRoles={['super_admin', 'finance_admin']}>
               <SidebarProvider>
