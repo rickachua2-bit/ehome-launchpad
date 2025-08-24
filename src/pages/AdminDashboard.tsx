@@ -21,7 +21,8 @@ import {
   ShieldCheck,
   Receipt,
   Flag,
-  Scale
+  Scale,
+  Trophy
 } from "lucide-react";
 import { AdminMetricsCards } from "@/components/AdminMetricsCards";
 import { AdminAnalyticsCharts } from "@/components/AdminAnalyticsCharts";
@@ -41,6 +42,7 @@ import { AdminTrustManagement } from "@/components/AdminTrustManagement";
 import { AdminContractsManagement } from "@/components/AdminContractsManagement";
 import { AdminRevenueManagement } from "@/components/AdminRevenueManagement";
 import { AdminLegalServicesReports } from "@/components/AdminLegalServicesReports";
+import { AdminCrossProviderLeaderboard } from "@/components/AdminCrossProviderLeaderboard";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -144,6 +146,10 @@ export default function AdminDashboard() {
               <Shield className="h-3 w-3" />
               <span className="hidden sm:inline ml-1">Trust</span>
             </TabsTrigger>
+            <TabsTrigger value="leaderboard" className="text-xs">
+              <Trophy className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Leaderboard</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
@@ -209,6 +215,10 @@ export default function AdminDashboard() {
 
           <TabsContent value="trust" className="space-y-6">
             <AdminTrustManagement />
+          </TabsContent>
+
+          <TabsContent value="leaderboard" className="space-y-6">
+            <AdminCrossProviderLeaderboard />
           </TabsContent>
         </Tabs>
       </div>

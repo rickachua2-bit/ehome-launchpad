@@ -491,42 +491,57 @@ export type Database = {
       agents: {
         Row: {
           bio: string | null
+          completed_transactions: number | null
           created_at: string
           email: string
           id: string
           is_verified: boolean | null
           name: string
+          performance_score: number | null
           phone: string | null
           profile_image: string | null
           rating: number | null
+          subscription_tier: string | null
           total_reviews: number | null
+          trust_score: number | null
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           bio?: string | null
+          completed_transactions?: number | null
           created_at?: string
           email: string
           id?: string
           is_verified?: boolean | null
           name: string
+          performance_score?: number | null
           phone?: string | null
           profile_image?: string | null
           rating?: number | null
+          subscription_tier?: string | null
           total_reviews?: number | null
+          trust_score?: number | null
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           bio?: string | null
+          completed_transactions?: number | null
           created_at?: string
           email?: string
           id?: string
           is_verified?: boolean | null
           name?: string
+          performance_score?: number | null
           phone?: string | null
           profile_image?: string | null
           rating?: number | null
+          subscription_tier?: string | null
           total_reviews?: number | null
+          trust_score?: number | null
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -940,6 +955,174 @@ export type Database = {
           },
         ]
       }
+      cross_provider_leaderboard: {
+        Row: {
+          avg_rating: number | null
+          category_ranking: number | null
+          completed_transactions: number | null
+          created_at: string | null
+          global_ranking: number | null
+          id: string
+          is_featured: boolean | null
+          last_updated: string | null
+          performance_score: number | null
+          provider_email: string | null
+          provider_id: string
+          provider_logo: string | null
+          provider_name: string
+          provider_type: string
+          region: string | null
+          regional_ranking: number | null
+          subscription_tier: string | null
+          trust_score: number | null
+          weighted_score: number | null
+        }
+        Insert: {
+          avg_rating?: number | null
+          category_ranking?: number | null
+          completed_transactions?: number | null
+          created_at?: string | null
+          global_ranking?: number | null
+          id?: string
+          is_featured?: boolean | null
+          last_updated?: string | null
+          performance_score?: number | null
+          provider_email?: string | null
+          provider_id: string
+          provider_logo?: string | null
+          provider_name: string
+          provider_type: string
+          region?: string | null
+          regional_ranking?: number | null
+          subscription_tier?: string | null
+          trust_score?: number | null
+          weighted_score?: number | null
+        }
+        Update: {
+          avg_rating?: number | null
+          category_ranking?: number | null
+          completed_transactions?: number | null
+          created_at?: string | null
+          global_ranking?: number | null
+          id?: string
+          is_featured?: boolean | null
+          last_updated?: string | null
+          performance_score?: number | null
+          provider_email?: string | null
+          provider_id?: string
+          provider_logo?: string | null
+          provider_name?: string
+          provider_type?: string
+          region?: string | null
+          regional_ranking?: number | null
+          subscription_tier?: string | null
+          trust_score?: number | null
+          weighted_score?: number | null
+        }
+        Relationships: []
+      }
+      cross_provider_notifications: {
+        Row: {
+          created_at: string | null
+          current_category_position: number | null
+          current_global_position: number | null
+          id: string
+          is_read: boolean | null
+          message: string
+          notification_type: string
+          previous_category_position: number | null
+          previous_global_position: number | null
+          provider_id: string
+          provider_type: string
+          region: string | null
+          title: string
+        }
+        Insert: {
+          created_at?: string | null
+          current_category_position?: number | null
+          current_global_position?: number | null
+          id?: string
+          is_read?: boolean | null
+          message: string
+          notification_type: string
+          previous_category_position?: number | null
+          previous_global_position?: number | null
+          provider_id: string
+          provider_type: string
+          region?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string | null
+          current_category_position?: number | null
+          current_global_position?: number | null
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          notification_type?: string
+          previous_category_position?: number | null
+          previous_global_position?: number | null
+          provider_id?: string
+          provider_type?: string
+          region?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      cross_provider_ranking_history: {
+        Row: {
+          avg_rating: number | null
+          category_position: number | null
+          completed_transactions: number | null
+          created_at: string | null
+          global_position: number | null
+          id: string
+          performance_score: number | null
+          provider_id: string
+          provider_type: string
+          ranking_date: string
+          region: string | null
+          regional_position: number | null
+          subscription_tier: string | null
+          trust_score: number | null
+          weighted_score: number | null
+        }
+        Insert: {
+          avg_rating?: number | null
+          category_position?: number | null
+          completed_transactions?: number | null
+          created_at?: string | null
+          global_position?: number | null
+          id?: string
+          performance_score?: number | null
+          provider_id: string
+          provider_type: string
+          ranking_date?: string
+          region?: string | null
+          regional_position?: number | null
+          subscription_tier?: string | null
+          trust_score?: number | null
+          weighted_score?: number | null
+        }
+        Update: {
+          avg_rating?: number | null
+          category_position?: number | null
+          completed_transactions?: number | null
+          created_at?: string | null
+          global_position?: number | null
+          id?: string
+          performance_score?: number | null
+          provider_id?: string
+          provider_type?: string
+          ranking_date?: string
+          region?: string | null
+          regional_position?: number | null
+          subscription_tier?: string | null
+          trust_score?: number | null
+          weighted_score?: number | null
+        }
+        Relationships: []
+      }
       developer_monthly_statements: {
         Row: {
           active_pay_to_own_contracts: number
@@ -1030,6 +1213,78 @@ export type Database = {
           updated_at?: string
           users_with_late_payments?: number
           users_with_missed_payments?: number
+        }
+        Relationships: []
+      }
+      developers: {
+        Row: {
+          address: string | null
+          business_registration: string | null
+          company_name: string
+          completed_projects: number | null
+          contact_person: string | null
+          created_at: string | null
+          description: string | null
+          email: string
+          id: string
+          is_active: boolean | null
+          is_verified: boolean | null
+          logo_url: string | null
+          performance_score: number | null
+          phone: string | null
+          rating: number | null
+          subscription_tier: string | null
+          total_projects: number | null
+          total_reviews: number | null
+          trust_score: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          business_registration?: string | null
+          company_name: string
+          completed_projects?: number | null
+          contact_person?: string | null
+          created_at?: string | null
+          description?: string | null
+          email: string
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          logo_url?: string | null
+          performance_score?: number | null
+          phone?: string | null
+          rating?: number | null
+          subscription_tier?: string | null
+          total_projects?: number | null
+          total_reviews?: number | null
+          trust_score?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          business_registration?: string | null
+          company_name?: string
+          completed_projects?: number | null
+          contact_person?: string | null
+          created_at?: string | null
+          description?: string | null
+          email?: string
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          logo_url?: string | null
+          performance_score?: number | null
+          phone?: string | null
+          rating?: number | null
+          subscription_tier?: string | null
+          total_projects?: number | null
+          total_reviews?: number | null
+          trust_score?: number | null
+          updated_at?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -4676,6 +4931,7 @@ export type Database = {
         Row: {
           base_price: number
           category_id: string
+          completed_transactions: number | null
           created_at: string
           daily_rate: number | null
           description: string | null
@@ -4685,18 +4941,28 @@ export type Database = {
           id: string
           images: string[] | null
           is_available: boolean | null
+          is_verified: boolean | null
           name: string
+          performance_score: number | null
+          provider_email: string | null
+          provider_logo: string | null
+          provider_phone: string | null
           qualifications: string[] | null
           rating: number | null
           service_areas: string[] | null
+          service_provider_name: string | null
+          subscription_tier: string | null
           total_bookings: number | null
           total_reviews: number | null
+          trust_score: number | null
           updated_at: string
+          user_id: string | null
           vendor_id: string
         }
         Insert: {
           base_price: number
           category_id: string
+          completed_transactions?: number | null
           created_at?: string
           daily_rate?: number | null
           description?: string | null
@@ -4706,18 +4972,28 @@ export type Database = {
           id?: string
           images?: string[] | null
           is_available?: boolean | null
+          is_verified?: boolean | null
           name: string
+          performance_score?: number | null
+          provider_email?: string | null
+          provider_logo?: string | null
+          provider_phone?: string | null
           qualifications?: string[] | null
           rating?: number | null
           service_areas?: string[] | null
+          service_provider_name?: string | null
+          subscription_tier?: string | null
           total_bookings?: number | null
           total_reviews?: number | null
+          trust_score?: number | null
           updated_at?: string
+          user_id?: string | null
           vendor_id: string
         }
         Update: {
           base_price?: number
           category_id?: string
+          completed_transactions?: number | null
           created_at?: string
           daily_rate?: number | null
           description?: string | null
@@ -4727,13 +5003,22 @@ export type Database = {
           id?: string
           images?: string[] | null
           is_available?: boolean | null
+          is_verified?: boolean | null
           name?: string
+          performance_score?: number | null
+          provider_email?: string | null
+          provider_logo?: string | null
+          provider_phone?: string | null
           qualifications?: string[] | null
           rating?: number | null
           service_areas?: string[] | null
+          service_provider_name?: string | null
+          subscription_tier?: string | null
           total_bookings?: number | null
           total_reviews?: number | null
+          trust_score?: number | null
           updated_at?: string
+          user_id?: string | null
           vendor_id?: string
         }
         Relationships: []
@@ -5899,6 +6184,7 @@ export type Database = {
           business_registration: string | null
           business_type: string
           commission_rate: number | null
+          completed_transactions: number | null
           contact_person: string
           created_at: string
           description: string | null
@@ -5907,10 +6193,13 @@ export type Database = {
           is_active: boolean | null
           is_verified: boolean | null
           logo_url: string | null
+          performance_score: number | null
           phone: string
           rating: number | null
+          subscription_tier: string | null
           total_reviews: number | null
           total_sales: number | null
+          trust_score: number | null
           updated_at: string
           user_id: string
         }
@@ -5920,6 +6209,7 @@ export type Database = {
           business_registration?: string | null
           business_type: string
           commission_rate?: number | null
+          completed_transactions?: number | null
           contact_person: string
           created_at?: string
           description?: string | null
@@ -5928,10 +6218,13 @@ export type Database = {
           is_active?: boolean | null
           is_verified?: boolean | null
           logo_url?: string | null
+          performance_score?: number | null
           phone: string
           rating?: number | null
+          subscription_tier?: string | null
           total_reviews?: number | null
           total_sales?: number | null
+          trust_score?: number | null
           updated_at?: string
           user_id: string
         }
@@ -5941,6 +6234,7 @@ export type Database = {
           business_registration?: string | null
           business_type?: string
           commission_rate?: number | null
+          completed_transactions?: number | null
           contact_person?: string
           created_at?: string
           description?: string | null
@@ -5949,10 +6243,13 @@ export type Database = {
           is_active?: boolean | null
           is_verified?: boolean | null
           logo_url?: string | null
+          performance_score?: number | null
           phone?: string
           rating?: number | null
+          subscription_tier?: string | null
           total_reviews?: number | null
           total_sales?: number | null
+          trust_score?: number | null
           updated_at?: string
           user_id?: string
         }
@@ -6162,6 +6459,15 @@ export type Database = {
           rental_portion: number
           total_amount: number
         }[]
+      }
+      calculate_cross_provider_score: {
+        Args: {
+          avg_rating_param: number
+          performance_score_param: number
+          subscription_tier_param: string
+          trust_score_param: number
+        }
+        Returns: number
       }
       calculate_dynamic_service_apartment_totals: {
         Args: {
@@ -6396,6 +6702,10 @@ export type Database = {
       update_agent_trust_badge_with_reviews: {
         Args: { target_agent_id: string }
         Returns: string
+      }
+      update_cross_provider_leaderboard: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       update_property_status_with_log: {
         Args: {

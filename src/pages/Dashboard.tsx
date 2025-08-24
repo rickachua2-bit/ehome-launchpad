@@ -6,6 +6,7 @@ import { QuickAccessCard } from '@/components/QuickAccessCard';
 import { NotificationPanel } from '@/components/NotificationPanel';
 import { WalletDashboardCard } from '@/components/WalletDashboardCard';
 import { AIRecommendationsCard } from '@/components/AIRecommendationsCard';
+import { CrossProviderLeaderboard } from '@/components/CrossProviderLeaderboard';
 import { useAuth } from '@/hooks/useAuth';
 import { useWallet } from '@/hooks/useWallet';
 import { useProperties } from '@/hooks/useProperties';
@@ -221,6 +222,9 @@ export const Dashboard = () => {
         <div className="lg:col-span-8 space-y-6">
           {/* AI Recommendations */}
           <AIRecommendationsCard />
+          
+          {/* Cross-Provider Leaderboard */}
+          <CrossProviderLeaderboard />
 
           {/* Quick Actions Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
