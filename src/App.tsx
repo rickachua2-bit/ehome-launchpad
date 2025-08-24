@@ -1006,7 +1006,17 @@ const App = () => (
           <Route path="/logout" element={<Logout />} />
           <Route path="/profile" element={
             <ProtectedRoute>
-              <Profile />
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <Profile />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
             </ProtectedRoute>
           } />
           <Route path="*" element={<NotFound />} />
