@@ -530,6 +530,51 @@ export type Database = {
         }
         Relationships: []
       }
+      betting_providers: {
+        Row: {
+          api_status: string | null
+          commission_rate: number | null
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          logo_url: string | null
+          max_deposit_amount: number | null
+          min_deposit_amount: number | null
+          provider_code: string
+          provider_name: string
+          service_areas: string[] | null
+          updated_at: string | null
+        }
+        Insert: {
+          api_status?: string | null
+          commission_rate?: number | null
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          max_deposit_amount?: number | null
+          min_deposit_amount?: number | null
+          provider_code: string
+          provider_name: string
+          service_areas?: string[] | null
+          updated_at?: string | null
+        }
+        Update: {
+          api_status?: string | null
+          commission_rate?: number | null
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          max_deposit_amount?: number | null
+          min_deposit_amount?: number | null
+          provider_code?: string
+          provider_name?: string
+          service_areas?: string[] | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       booking_tracking_events: {
         Row: {
           booking_id: string
@@ -2796,6 +2841,39 @@ export type Database = {
           setting_key?: string
           setting_value?: string
           updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      payscribe_settings: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          setting_key: string
+          setting_value: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          setting_key: string
+          setting_value: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          setting_key?: string
+          setting_value?: string
+          updated_at?: string | null
           updated_by?: string | null
         }
         Relationships: []
@@ -5096,6 +5174,7 @@ export type Database = {
           is_active: boolean | null
           logo_url: string | null
           name: string
+          service_category: string | null
           service_fee_percentage: number | null
           updated_at: string
         }
@@ -5108,6 +5187,7 @@ export type Database = {
           is_active?: boolean | null
           logo_url?: string | null
           name: string
+          service_category?: string | null
           service_fee_percentage?: number | null
           updated_at?: string
         }
@@ -5120,6 +5200,7 @@ export type Database = {
           is_active?: boolean | null
           logo_url?: string | null
           name?: string
+          service_category?: string | null
           service_fee_percentage?: number | null
           updated_at?: string
         }
@@ -5187,6 +5268,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      utility_service_categories: {
+        Row: {
+          category_code: string
+          category_name: string
+          created_at: string | null
+          description: string | null
+          icon_name: string | null
+          id: string
+          is_active: boolean | null
+          sort_order: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          category_code: string
+          category_name: string
+          created_at?: string | null
+          description?: string | null
+          icon_name?: string | null
+          id?: string
+          is_active?: boolean | null
+          sort_order?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          category_code?: string
+          category_name?: string
+          created_at?: string | null
+          description?: string | null
+          icon_name?: string | null
+          id?: string
+          is_active?: boolean | null
+          sort_order?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       utility_service_providers: {
         Row: {
@@ -5476,6 +5593,7 @@ export type Database = {
           id: string
           payment_method: string | null
           reference: string | null
+          service_category: string | null
           status: string
           transaction_type: string
           user_id: string
@@ -5488,6 +5606,7 @@ export type Database = {
           id?: string
           payment_method?: string | null
           reference?: string | null
+          service_category?: string | null
           status?: string
           transaction_type: string
           user_id: string
@@ -5500,6 +5619,7 @@ export type Database = {
           id?: string
           payment_method?: string | null
           reference?: string | null
+          service_category?: string | null
           status?: string
           transaction_type?: string
           user_id?: string

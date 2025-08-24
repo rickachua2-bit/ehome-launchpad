@@ -8,24 +8,51 @@ import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useWallet } from '@/hooks/useWallet';
-import { Zap, Droplets, Wifi, Phone, Loader2, CheckCircle } from 'lucide-react';
+import { Zap, Phone, Loader2, CheckCircle, TrendingUp, Tv, Wifi, GraduationCap } from 'lucide-react';
 
 interface UtilityService {
   id: string;
   name: string;
   type: string;
   icon: typeof Zap;
+  provider_code: string;
 }
 
 const utilityServices: UtilityService[] = [
-  { id: 'ikeja-electric', name: 'Ikeja Electric', type: 'electricity', icon: Zap },
-  { id: 'eko-electric', name: 'Eko Electricity', type: 'electricity', icon: Zap },
-  { id: 'abuja-electric', name: 'AEDC', type: 'electricity', icon: Zap },
-  { id: 'mtn', name: 'MTN', type: 'telecom', icon: Phone },
-  { id: 'airtel', name: 'Airtel', type: 'telecom', icon: Phone },
-  { id: 'glo', name: 'Glo', type: 'telecom', icon: Phone },
-  { id: '9mobile', name: '9mobile', type: 'telecom', icon: Phone },
+  // Electricity
+  { id: 'ikeja-electric', name: 'Ikeja Electric (IKEDC)', type: 'electricity', icon: Zap, provider_code: 'ikeja_electric' },
+  { id: 'eko-electric', name: 'Eko Electricity (EKEDC)', type: 'electricity', icon: Zap, provider_code: 'eko_electric' },
+  { id: 'abuja-electric', name: 'Abuja Electric (AEDC)', type: 'electricity', icon: Zap, provider_code: 'abuja_electric' },
+  { id: 'phed', name: 'Port Harcourt Electric', type: 'electricity', icon: Zap, provider_code: 'phed' },
+  
+  // Airtime & Data
+  { id: 'mtn-airtime', name: 'MTN Airtime', type: 'airtime', icon: Phone, provider_code: 'mtn_airtime' },
+  { id: 'airtel-airtime', name: 'Airtel Airtime', type: 'airtime', icon: Phone, provider_code: 'airtel_airtime' },
+  { id: 'glo-airtime', name: 'Glo Airtime', type: 'airtime', icon: Phone, provider_code: 'glo_airtime' },
+  { id: '9mobile-airtime', name: '9mobile Airtime', type: 'airtime', icon: Phone, provider_code: '9mobile_airtime' },
+  
+  { id: 'mtn-data', name: 'MTN Data', type: 'data', icon: Wifi, provider_code: 'mtn_data' },
+  { id: 'airtel-data', name: 'Airtel Data', type: 'data', icon: Wifi, provider_code: 'airtel_data' },
+  { id: 'glo-data', name: 'Glo Data', type: 'data', icon: Wifi, provider_code: 'glo_data' },
+  { id: '9mobile-data', name: '9mobile Data', type: 'data', icon: Wifi, provider_code: '9mobile_data' },
+
+  // Cable TV
+  { id: 'dstv', name: 'DSTV', type: 'cable_tv', icon: Tv, provider_code: 'dstv' },
+  { id: 'gotv', name: 'GOTV', type: 'cable_tv', icon: Tv, provider_code: 'gotv' },
+  { id: 'startimes', name: 'Startimes', type: 'cable_tv', icon: Tv, provider_code: 'startimes' },
+
+  // Internet
+  { id: 'smile', name: 'Smile Internet', type: 'internet', icon: Wifi, provider_code: 'smile' },
+  { id: 'spectranet', name: 'Spectranet', type: 'internet', icon: Wifi, provider_code: 'spectranet' },
 ];
+
+interface BettingProvider {
+  id: string;
+  provider_name: string;
+  provider_code: string;
+  min_deposit_amount: number;
+  max_deposit_amount: number;
+}
 
 interface UtilityPaymentHubProps {
   selectedCategory?: string | null;
@@ -34,29 +61,79 @@ interface UtilityPaymentHubProps {
 export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps = {}) => {
   const [selectedService, setSelectedService] = useState('');
   const [amount, setAmount] = useState('');
+  const [accountId, setAccountId] = useState('');
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [bettingProviders, setBettingProviders] = useState<BettingProvider[]>([]);
   
   const { toast } = useToast();
   const { wallet } = useWallet();
 
+  // Fetch betting providers
+  useEffect(() => {
+    const fetchBettingProviders = async () => {
+      const { data, error } = await supabase
+        .from('betting_providers')
+        .select('*')
+        .eq('is_active', true)
+        .order('provider_name');
+
+      if (!error && data) {
+        setBettingProviders(data);
+      }
+    };
+
+    fetchBettingProviders();
+  }, []);
+
   // Auto-select service based on category
-  React.useEffect(() => {
+  useEffect(() => {
     if (selectedCategory) {
-      const categoryServices = utilityServices.filter(service => 
-        (selectedCategory === 'airtime' && service.type === 'telecom') ||
-        (selectedCategory === 'electricity' && service.type === 'electricity') ||
-        (selectedCategory === 'internet' && service.type === 'telecom')
-      );
+      let categoryServices = [];
+      
+      if (selectedCategory === 'betting') {
+        // For betting, we'll use the first betting provider
+        if (bettingProviders.length > 0) {
+          setSelectedService(bettingProviders[0].provider_code);
+        }
+        return;
+      }
+
+      categoryServices = utilityServices.filter(service => {
+        switch (selectedCategory) {
+          case 'airtime':
+            return service.type === 'airtime';
+          case 'data':
+            return service.type === 'data';
+          case 'electricity':
+            return service.type === 'electricity';
+          case 'cable_tv':
+            return service.type === 'cable_tv';
+          case 'internet':
+            return service.type === 'internet';
+          default:
+            return false;
+        }
+      });
+
       if (categoryServices.length > 0) {
-        setSelectedService(categoryServices[0].id);
+        setSelectedService(categoryServices[0].provider_code);
       }
     }
-  }, [selectedCategory]);
+  }, [selectedCategory, bettingProviders]);
+
+  const getServiceType = (serviceCode: string) => {
+    if (selectedCategory === 'betting' || bettingProviders.some(bp => bp.provider_code === serviceCode)) {
+      return 'betting';
+    }
+    
+    const service = utilityServices.find(s => s.provider_code === serviceCode);
+    return service?.type || 'utilities';
+  };
 
   const handlePayment = async () => {
-    if (!selectedService || !amount || !phone) {
+    if (!selectedService || !amount) {
       toast({
         title: "Missing Information",
         description: "Please fill in all required fields",
@@ -65,7 +142,28 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
       return;
     }
 
+    const serviceType = getServiceType(selectedService);
     const paymentAmount = parseFloat(amount);
+
+    // Validate service-specific requirements
+    if (serviceType === 'betting' && !accountId) {
+      toast({
+        title: "Account ID Required",
+        description: "Please enter your betting account ID/username",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if ((serviceType === 'airtime' || serviceType === 'data') && !phone) {
+      toast({
+        title: "Phone Number Required", 
+        description: "Please enter your phone number",
+        variant: "destructive"
+      });
+      return;
+    }
+
     if (wallet && wallet.balance < paymentAmount) {
       toast({
         title: "Insufficient Balance",
@@ -75,14 +173,39 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
       return;
     }
 
+    // Check betting provider limits
+    if (serviceType === 'betting') {
+      const provider = bettingProviders.find(bp => bp.provider_code === selectedService);
+      if (provider) {
+        if (paymentAmount < provider.min_deposit_amount) {
+          toast({
+            title: "Amount Too Low",
+            description: `Minimum deposit amount for ${provider.provider_name} is ₦${provider.min_deposit_amount.toLocaleString()}`,
+            variant: "destructive"
+          });
+          return;
+        }
+        if (paymentAmount > provider.max_deposit_amount) {
+          toast({
+            title: "Amount Too High",
+            description: `Maximum deposit amount for ${provider.provider_name} is ₦${provider.max_deposit_amount.toLocaleString()}`,
+            variant: "destructive"
+          });
+          return;
+        }
+      }
+    }
+
     try {
       setLoading(true);
       
-      const { data, error } = await supabase.functions.invoke('vtpass-utilities', {
+      const { data, error } = await supabase.functions.invoke('payscribe-utilities', {
         body: {
-          serviceID: selectedService,
+          service_type: serviceType,
+          provider_code: selectedService,
+          account_id: accountId || undefined,
+          phone: phone || undefined,
           amount: paymentAmount,
-          phone: phone,
         }
       });
 
@@ -92,22 +215,23 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
         setPaymentSuccess(true);
         toast({
           title: "Payment Successful",
-          description: `Your ${selectedService} payment has been processed`,
+          description: data.message,
         });
         
         // Clear form
         setSelectedService('');
         setAmount('');
+        setAccountId('');
         setPhone('');
       } else {
-        throw new Error(data.message || 'Payment failed');
+        throw new Error(data.error || data.message || 'Payment failed');
       }
 
     } catch (error) {
       console.error('Payment error:', error);
       toast({
         title: "Payment Failed",
-        description: "Unable to process payment. Please try again.",
+        description: error.message || "Unable to process payment. Please try again.",
         variant: "destructive"
       });
     } finally {
@@ -119,10 +243,10 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
     return (
       <Card className="card-elevated max-w-md mx-auto">
         <CardContent className="text-center py-8">
-          <CheckCircle className="w-16 h-16 text-green-600 mx-auto mb-4" />
+          <CheckCircle className="w-16 h-16 text-success mx-auto mb-4" />
           <h3 className="text-lg font-semibold mb-2">Payment Successful!</h3>
           <p className="text-muted-foreground mb-4">
-            Your utility payment has been processed successfully
+            Your payment has been processed successfully
           </p>
           <Button onClick={() => setPaymentSuccess(false)}>
             Make Another Payment
@@ -132,30 +256,86 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
     );
   }
 
+  const getCurrentServices = () => {
+    if (selectedCategory === 'betting') {
+      return bettingProviders.map(bp => ({
+        id: bp.provider_code,
+        name: bp.provider_name,
+        type: 'betting',
+        icon: TrendingUp,
+        provider_code: bp.provider_code
+      }));
+    }
+
+    if (!selectedCategory) {
+      return [...utilityServices, ...bettingProviders.map(bp => ({
+        id: bp.provider_code,
+        name: bp.provider_name,
+        type: 'betting', 
+        icon: TrendingUp,
+        provider_code: bp.provider_code
+      }))];
+    }
+
+    return utilityServices.filter(service => {
+      switch (selectedCategory) {
+        case 'airtime':
+          return service.type === 'airtime';
+        case 'data':  
+          return service.type === 'data';
+        case 'electricity':
+          return service.type === 'electricity';
+        case 'cable_tv':
+          return service.type === 'cable_tv';
+        case 'internet':
+          return service.type === 'internet';
+        default:
+          return true;
+      }
+    });
+  };
+
+  const currentServices = getCurrentServices();
+  const serviceType = getServiceType(selectedService);
+  const selectedProvider = bettingProviders.find(bp => bp.provider_code === selectedService);
+
   return (
     <Card className="card-elevated max-w-md mx-auto">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Zap className="w-5 h-5" />
-          {selectedCategory ? 
-            `Pay ${selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1)} Bills` :
-            'Nigerian Utility Payments'
-          }
+          {selectedCategory === 'betting' ? (
+            <>
+              <TrendingUp className="w-5 h-5" />
+              Fund Betting Account
+            </>
+          ) : (
+            <>
+              <Zap className="w-5 h-5" />
+              {selectedCategory ? 
+                `Pay ${selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1)} Bills` :
+                'Nigerian Utility & Betting Payments'
+              }
+            </>
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex gap-2 mb-4">
+        <div className="flex gap-2 mb-4 flex-wrap">
           <Badge variant="secondary" className="flex items-center gap-1">
             <Zap className="w-3 h-3" />
             Electricity
           </Badge>
           <Badge variant="secondary" className="flex items-center gap-1">
             <Phone className="w-3 h-3" />
-            Telecom
+            Airtime
           </Badge>
           <Badge variant="secondary" className="flex items-center gap-1">
-            <Wifi className="w-3 h-3" />
-            Internet
+            <Tv className="w-3 h-3" />
+            Cable TV
+          </Badge>
+          <Badge variant="secondary" className="flex items-center gap-1">
+            <TrendingUp className="w-3 h-3" />
+            Betting
           </Badge>
         </div>
 
@@ -166,18 +346,10 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
               <SelectValue placeholder="Choose a service provider" />
             </SelectTrigger>
             <SelectContent>
-              {utilityServices
-                .filter(service => {
-                  if (!selectedCategory) return true;
-                  if (selectedCategory === 'airtime') return service.type === 'telecom';
-                  if (selectedCategory === 'electricity') return service.type === 'electricity';
-                  if (selectedCategory === 'internet') return service.type === 'telecom';
-                  return true;
-                })
-                .map((service) => {
+              {currentServices.map((service) => {
                 const Icon = service.icon;
                 return (
-                  <SelectItem key={service.id} value={service.id}>
+                  <SelectItem key={service.provider_code} value={service.provider_code}>
                     <div className="flex items-center gap-2">
                       <Icon className="w-4 h-4" />
                       {service.name}
@@ -189,16 +361,53 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="phone">{selectedCategory === 'airtime' ? 'Phone Number (for Airtime)' : 'Phone Number / Meter Number'}</Label>
-          <Input
-            id="phone"
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder={selectedCategory === 'airtime' ? '08012345678' : 'Account/Meter Number'}
-          />
-        </div>
+        {/* Service-specific input fields */}
+        {(serviceType === 'airtime' || serviceType === 'data') && (
+          <div className="space-y-2">
+            <Label htmlFor="phone">Phone Number</Label>
+            <Input
+              id="phone"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="08012345678"
+            />
+          </div>
+        )}
+
+        {serviceType === 'betting' && (
+          <div className="space-y-2">
+            <Label htmlFor="accountId">Betting Account ID/Username</Label>
+            <Input
+              id="accountId"
+              type="text"
+              value={accountId}
+              onChange={(e) => setAccountId(e.target.value)}
+              placeholder="Enter your betting account ID or username"
+            />
+          </div>
+        )}
+
+        {(serviceType === 'electricity' || serviceType === 'cable_tv' || serviceType === 'internet') && (
+          <div className="space-y-2">
+            <Label htmlFor="accountId">
+              {serviceType === 'electricity' ? 'Meter Number' : 
+               serviceType === 'cable_tv' ? 'Decoder/Smart Card Number' :
+               'Account Number'}
+            </Label>
+            <Input
+              id="accountId"
+              type="text"
+              value={accountId}
+              onChange={(e) => setAccountId(e.target.value)}
+              placeholder={
+                serviceType === 'electricity' ? 'Enter meter number' :
+                serviceType === 'cable_tv' ? 'Enter decoder number' :
+                'Enter account number'
+              }
+            />
+          </div>
+        )}
 
         <div className="space-y-2">
           <Label htmlFor="amount">Amount (₦)</Label>
@@ -207,22 +416,39 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
             type="number"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            placeholder={selectedCategory === 'airtime' ? 'Enter airtime amount (min ₦100)' : 'Enter amount'}
-            min="100"
+            placeholder={`Enter amount${selectedProvider ? ` (Min: ₦${selectedProvider.min_deposit_amount}, Max: ₦${selectedProvider.max_deposit_amount.toLocaleString()})` : ''}`}
+            min={selectedProvider?.min_deposit_amount || 100}
+            max={selectedProvider?.max_deposit_amount}
           />
-          {selectedCategory === 'airtime' && (
-            <div className="flex gap-2 mt-2">
-              {[100, 200, 500, 1000, 2000].map(preset => (
-                <Button
-                  key={preset}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setAmount(preset.toString())}
-                  className="text-xs"
-                >
-                  ₦{preset}
-                </Button>
-              ))}
+          
+          {/* Quick amount buttons for airtime and betting */}
+          {(serviceType === 'airtime' || serviceType === 'betting') && (
+            <div className="flex gap-2 mt-2 flex-wrap">
+              {serviceType === 'airtime' ? (
+                [100, 200, 500, 1000, 2000].map(preset => (
+                  <Button
+                    key={preset}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setAmount(preset.toString())}
+                    className="text-xs"
+                  >
+                    ₦{preset}
+                  </Button>
+                ))
+              ) : (
+                [500, 1000, 2000, 5000, 10000].map(preset => (
+                  <Button
+                    key={preset}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setAmount(preset.toString())}
+                    className="text-xs"
+                  >
+                    ₦{preset.toLocaleString()}
+                  </Button>
+                ))
+              )}
             </div>
           )}
         </div>
@@ -244,13 +470,13 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
           {loading ? (
             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
           ) : (
-            <Zap className="w-4 h-4 mr-2" />
+            <TrendingUp className="w-4 h-4 mr-2" />
           )}
-          Pay Bill
+          {serviceType === 'betting' ? 'Fund Betting Account' : 'Pay Bill'}
         </Button>
 
         <p className="text-xs text-muted-foreground text-center">
-          Powered by VTPass - Trusted utility payments in Nigeria
+          Powered by Payscribe - Trusted payments in Nigeria
         </p>
       </CardContent>
     </Card>

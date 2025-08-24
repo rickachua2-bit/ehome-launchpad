@@ -89,6 +89,17 @@ const Utilities = () => {
       providers: ['Smile', 'Spectranet', 'Swift'],
       avgAmount: '₦12,000',
       count: 45000
+    },
+    {
+      id: 'betting',
+      name: 'Betting Top-Up',
+      icon: TrendingUp,
+      color: 'text-success',
+      bgColor: 'bg-success/10',
+      description: 'Fund your betting accounts instantly',
+      providers: ['Bet9ja', 'SportyBet', 'NairaBet', '1xBet', 'BetKing'],
+      avgAmount: '₦5,000',
+      count: 75000
     }
   ];
 
@@ -126,7 +137,8 @@ const Utilities = () => {
     { label: 'Pay Electricity', icon: Zap, category: 'electricity' },
     { label: 'Buy Airtime', icon: Smartphone, category: 'airtime' },
     { label: 'Cable TV', icon: Tv, category: 'cable' },
-    { label: 'Internet', icon: Wifi, category: 'internet' }
+    { label: 'Internet', icon: Wifi, category: 'internet' },
+    { label: 'Fund Betting', icon: TrendingUp, category: 'betting' }
   ];
 
   const whyChooseUs = [
@@ -192,7 +204,7 @@ const Utilities = () => {
               <span className="block text-accent">Again</span>
             </h1>
             <p className="text-xl sm:text-2xl mb-12 max-w-3xl mx-auto opacity-90">
-              Pay all your utility bills in one app - Electricity, Airtime, Cable TV, Internet and more
+              Pay all your utility bills and fund betting accounts in one app - Electricity, Airtime, Cable TV, Internet, Betting and more
             </p>
 
             {/* Quick Search */}
@@ -204,7 +216,7 @@ const Utilities = () => {
                     <Zap className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
                     <Input
                       type="text"
-                      placeholder="Electricity, Airtime, Cable..."
+                      placeholder="Electricity, Airtime, Betting..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="pl-10 h-12 border-0 bg-muted"
@@ -217,7 +229,7 @@ const Utilities = () => {
                   <div className="relative">
                     <Input
                       type="text"
-                      placeholder="IKEDC, MTN, DSTV..."
+                      placeholder="IKEDC, MTN, Bet9ja..."
                       value={selectedProvider}
                       onChange={(e) => setSelectedProvider(e.target.value)}
                       className="h-12 border-0 bg-muted"
@@ -282,7 +294,7 @@ const Utilities = () => {
               All Your Bills in One Place
             </h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Pay electricity, buy airtime, subscribe to cable TV and internet - all with instant confirmation
+              Pay electricity, buy airtime, subscribe to cable TV, fund betting accounts and more - all with instant confirmation
             </p>
           </div>
 

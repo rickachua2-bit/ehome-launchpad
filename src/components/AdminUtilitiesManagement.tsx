@@ -1,31 +1,33 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { supabase } from '@/integrations/supabase/client';
 import { 
   Zap, 
   Search, 
   Wifi, 
-  Droplets, 
   Tv, 
   CheckCircle, 
   XCircle, 
-  Eye,
   DollarSign,
   TrendingUp,
   Users,
   AlertTriangle,
-  Settings
+  Settings,
+  Phone,
+  Activity
 } from 'lucide-react';
 
 interface UtilityProvider {
   id: string;
   providerName: string;
   utilityType: 'electricity' | 'water' | 'cable_tv' | 'internet' | 'waste_management';
-  apiIntegration: 'vtpass' | 'onepipe' | 'flutterwave' | 'paystack' | 'direct';
+  apiIntegration: 'payscribe' | 'onepipe' | 'flutterwave' | 'paystack' | 'direct';
   status: 'active' | 'inactive' | 'maintenance' | 'suspended';
   monthlyTransactions: number;
   totalRevenue: number;
@@ -37,89 +39,125 @@ interface UtilityProvider {
   apiStatus: 'connected' | 'disconnected' | 'error';
 }
 
-const mockProviders: UtilityProvider[] = [
+interface BettingProvider {
+  id: string;
+  provider_name: string;
+  provider_code: string;
+  min_deposit_amount: number;
+  max_deposit_amount: number;
+  is_active: boolean;
+  commission_rate: number;
+  api_status: string;
+  service_areas: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+interface PayscribeSettings {
+  id: string;
+  setting_key: string;
+  setting_value: string;
+  description: string;
+  is_active: boolean;
+}
+
+const mockUtilityProviders: UtilityProvider[] = [
   {
     id: '1',
-    providerName: 'PHCN (Port Harcourt Electricity)',
+    providerName: 'Ikeja Electric (IKEDC)',
     utilityType: 'electricity',
-    apiIntegration: 'vtpass',
+    apiIntegration: 'payscribe',
     status: 'active',
-    monthlyTransactions: 8945,
-    totalRevenue: 4250000000, // ₦42.5M in kobo
-    commissionRate: 2.5,
-    averageAmount: 1250000, // ₦12.5k in kobo
-    successRate: 94.2,
-    serviceAreas: ['Lagos', 'Ogun', 'Port Harcourt'],
-    lastSync: '2025-01-22T10:30:00Z',
+    monthlyTransactions: 12450,
+    totalRevenue: 5250000000, // ₦52.5M in kobo
+    commissionRate: 2.0,
+    averageAmount: 1350000, // ₦13.5k in kobo
+    successRate: 96.8,
+    serviceAreas: ['Lagos', 'Ogun'],
+    lastSync: '2025-01-24T10:30:00Z',
     apiStatus: 'connected'
   },
   {
     id: '2',
-    providerName: 'Lagos Water Corporation (LWC)',
-    utilityType: 'water',
-    apiIntegration: 'onepipe',
+    providerName: 'MTN Airtime',
+    utilityType: 'internet',
+    apiIntegration: 'payscribe',
     status: 'active',
-    monthlyTransactions: 3247,
-    totalRevenue: 890000000, // ₦8.9M in kobo
-    commissionRate: 3.0,
-    averageAmount: 850000, // ₦8.5k in kobo
-    successRate: 91.8,
-    serviceAreas: ['Lagos', 'Ogun'],
-    lastSync: '2025-01-22T09:45:00Z',
+    monthlyTransactions: 45670,
+    totalRevenue: 2800000000, // ₦28M in kobo
+    commissionRate: 1.5,
+    averageAmount: 250000, // ₦2.5k in kobo
+    successRate: 98.5,
+    serviceAreas: ['Nationwide'],
+    lastSync: '2025-01-24T11:15:00Z',
     apiStatus: 'connected'
   },
   {
     id: '3',
-    providerName: 'DStv Nigeria',
+    providerName: 'DSTV Nigeria',
     utilityType: 'cable_tv',
-    apiIntegration: 'vtpass',
+    apiIntegration: 'payscribe',
     status: 'active',
-    monthlyTransactions: 15678,
-    totalRevenue: 2100000000, // ₦21M in kobo
+    monthlyTransactions: 18900,
+    totalRevenue: 3200000000, // ₦32M in kobo
     commissionRate: 1.8,
-    averageAmount: 650000, // ₦6.5k in kobo
-    successRate: 97.5,
+    averageAmount: 750000, // ₦7.5k in kobo
+    successRate: 97.2,
     serviceAreas: ['Nationwide'],
-    lastSync: '2025-01-22T11:15:00Z',
+    lastSync: '2025-01-24T09:45:00Z',
     apiStatus: 'connected'
-  },
-  {
-    id: '4',
-    providerName: 'MTN Data Services',
-    utilityType: 'internet',
-    apiIntegration: 'flutterwave',
-    status: 'active',
-    monthlyTransactions: 23456,
-    totalRevenue: 1650000000, // ₦16.5M in kobo
-    commissionRate: 2.0,
-    averageAmount: 350000, // ₦3.5k in kobo
-    successRate: 95.8,
-    serviceAreas: ['Nationwide'],
-    lastSync: '2025-01-22T10:45:00Z',
-    apiStatus: 'connected'
-  },
-  {
-    id: '5',
-    providerName: 'LAWMA Waste Management',
-    utilityType: 'waste_management',
-    apiIntegration: 'direct',
-    status: 'maintenance',
-    monthlyTransactions: 1234,
-    totalRevenue: 125000000, // ₦1.25M in kobo
-    commissionRate: 4.0,
-    averageAmount: 450000, // ₦4.5k in kobo
-    successRate: 88.3,
-    serviceAreas: ['Lagos'],
-    lastSync: '2025-01-21T14:20:00Z',
-    apiStatus: 'error'
   }
 ];
 
 export function AdminUtilitiesManagement() {
-  const [providers, setProviders] = useState<UtilityProvider[]>(mockProviders);
+  const [providers, setProviders] = useState<UtilityProvider[]>(mockUtilityProviders);
+  const [bettingProviders, setBettingProviders] = useState<BettingProvider[]>([]);
+  const [payscribeSettings, setPayscribeSettings] = useState<PayscribeSettings[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [activeTab, setActiveTab] = useState('utilities');
+  const [loading, setLoading] = useState(false);
+
+  // Fetch betting providers from database
+  useEffect(() => {
+    const fetchBettingProviders = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('betting_providers')
+          .select('*')
+          .order('provider_name');
+
+        if (!error && data) {
+          setBettingProviders(data);
+        }
+      } catch (error) {
+        console.error('Error fetching betting providers:', error);
+      }
+    };
+
+    fetchBettingProviders();
+  }, []);
+
+  // Fetch Payscribe settings
+  useEffect(() => {
+    const fetchPayscribeSettings = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('payscribe_settings')
+          .select('*')
+          .order('setting_key');
+
+        if (!error && data) {
+          setPayscribeSettings(data);
+        }
+      } catch (error) {
+        console.error('Error fetching Payscribe settings:', error);
+      }
+    };
+
+    fetchPayscribeSettings();
+  }, []);
 
   const filteredProviders = providers.filter(provider => {
     const matchesSearch = provider.providerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -129,12 +167,59 @@ export function AdminUtilitiesManagement() {
     return matchesSearch && matchesStatus && matchesType;
   });
 
+  const filteredBettingProviders = bettingProviders.filter(provider => {
+    const matchesSearch = provider.provider_name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || 
+      (statusFilter === 'active' && provider.is_active) ||
+      (statusFilter === 'inactive' && !provider.is_active);
+    return matchesSearch && matchesStatus;
+  });
+
   const handleStatusChange = (providerId: string, newStatus: 'active' | 'inactive' | 'maintenance' | 'suspended') => {
     setProviders(prevProviders =>
       prevProviders.map(provider =>
         provider.id === providerId ? { ...provider, status: newStatus } : provider
       )
     );
+  };
+
+  const handleBettingProviderStatusChange = async (providerId: string, isActive: boolean) => {
+    try {
+      const { error } = await supabase
+        .from('betting_providers')
+        .update({ is_active: isActive, updated_at: new Date().toISOString() })
+        .eq('id', providerId);
+
+      if (!error) {
+        setBettingProviders(prev => 
+          prev.map(bp => bp.id === providerId ? { ...bp, is_active: isActive } : bp)
+        );
+      }
+    } catch (error) {
+      console.error('Error updating betting provider:', error);
+    }
+  };
+
+  const handleSettingUpdate = async (settingId: string, newValue: string) => {
+    try {
+      const { error } = await supabase
+        .from('payscribe_settings')
+        .update({ 
+          setting_value: newValue, 
+          updated_at: new Date().toISOString() 
+        })
+        .eq('id', settingId);
+
+      if (!error) {
+        setPayscribeSettings(prev => 
+          prev.map(setting => 
+            setting.id === settingId ? { ...setting, setting_value: newValue } : setting
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Error updating setting:', error);
+    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -151,10 +236,11 @@ export function AdminUtilitiesManagement() {
   const getUtilityIcon = (type: string) => {
     const icons = {
       electricity: Zap,
-      water: Droplets,
+      water: AlertTriangle,
       cable_tv: Tv,
       internet: Wifi,
-      waste_management: AlertTriangle
+      waste_management: AlertTriangle,
+      betting: TrendingUp
     };
     return icons[type as keyof typeof icons] || Zap;
   };
@@ -164,8 +250,9 @@ export function AdminUtilitiesManagement() {
       electricity: 'Electricity',
       water: 'Water',
       cable_tv: 'Cable TV',
-      internet: 'Internet/Data',
-      waste_management: 'Waste Management'
+      internet: 'Telecom/Data',
+      waste_management: 'Waste Management',
+      betting: 'Betting'
     };
     return labels[type as keyof typeof labels] || type;
   };
@@ -173,7 +260,10 @@ export function AdminUtilitiesManagement() {
   const getApiStatusBadge = (status: string) => {
     const statusConfig = {
       connected: { color: 'bg-success/10 text-success border-success/20', label: 'Connected' },
+      active: { color: 'bg-success/10 text-success border-success/20', label: 'Active' },
       disconnected: { color: 'bg-muted text-muted-foreground border-muted', label: 'Disconnected' },
+      inactive: { color: 'bg-muted text-muted-foreground border-muted', label: 'Inactive' },
+      maintenance: { color: 'bg-warning/10 text-warning border-warning/20', label: 'Maintenance' },
       error: { color: 'bg-destructive/10 text-destructive border-destructive/20', label: 'Error' }
     };
     
@@ -181,13 +271,19 @@ export function AdminUtilitiesManagement() {
   };
 
   // Summary stats
-  const stats = {
+  const utilityStats = {
     totalProviders: providers.length,
     activeProviders: providers.filter(p => p.status === 'active').length,
     monthlyTransactions: providers.reduce((sum, p) => sum + p.monthlyTransactions, 0),
     totalRevenue: providers.reduce((sum, p) => sum + p.totalRevenue, 0),
     averageSuccessRate: providers.reduce((sum, p) => sum + p.successRate, 0) / providers.length,
     commissionsEarned: providers.reduce((sum, p) => sum + (p.totalRevenue * p.commissionRate / 100), 0)
+  };
+
+  const bettingStats = {
+    totalProviders: bettingProviders.length,
+    activeProviders: bettingProviders.filter(bp => bp.is_active).length,
+    averageCommission: bettingProviders.reduce((sum, bp) => sum + bp.commission_rate, 0) / (bettingProviders.length || 1)
   };
 
   return (
@@ -199,9 +295,9 @@ export function AdminUtilitiesManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Total Providers</p>
-                <p className="text-2xl font-bold">{stats.totalProviders}</p>
+                <p className="text-2xl font-bold">{utilityStats.totalProviders + bettingStats.totalProviders}</p>
               </div>
-              <Zap className="w-8 h-8 text-primary" />
+              <Activity className="w-8 h-8 text-primary" />
             </div>
           </CardContent>
         </Card>
@@ -210,8 +306,8 @@ export function AdminUtilitiesManagement() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Active</p>
-                <p className="text-2xl font-bold text-success">{stats.activeProviders}</p>
+                <p className="text-sm text-muted-foreground">Active Services</p>
+                <p className="text-2xl font-bold text-success">{utilityStats.activeProviders + bettingStats.activeProviders}</p>
               </div>
               <CheckCircle className="w-8 h-8 text-success" />
             </div>
@@ -223,7 +319,7 @@ export function AdminUtilitiesManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Monthly Transactions</p>
-                <p className="text-2xl font-bold">{stats.monthlyTransactions.toLocaleString()}</p>
+                <p className="text-2xl font-bold">{utilityStats.monthlyTransactions.toLocaleString()}</p>
               </div>
               <Users className="w-8 h-8 text-accent" />
             </div>
@@ -235,7 +331,7 @@ export function AdminUtilitiesManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Total Revenue</p>
-                <p className="text-2xl font-bold">₦{(stats.totalRevenue / 100).toLocaleString()}</p>
+                <p className="text-2xl font-bold">₦{(utilityStats.totalRevenue / 100).toLocaleString()}</p>
               </div>
               <DollarSign className="w-8 h-8 text-success" />
             </div>
@@ -247,7 +343,7 @@ export function AdminUtilitiesManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Success Rate</p>
-                <p className="text-2xl font-bold">{stats.averageSuccessRate.toFixed(1)}%</p>
+                <p className="text-2xl font-bold">{utilityStats.averageSuccessRate.toFixed(1)}%</p>
               </div>
               <TrendingUp className="w-8 h-8 text-success" />
             </div>
@@ -259,7 +355,7 @@ export function AdminUtilitiesManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Commissions</p>
-                <p className="text-2xl font-bold">₦{(stats.commissionsEarned / 100).toLocaleString()}</p>
+                <p className="text-2xl font-bold">₦{(utilityStats.commissionsEarned / 100).toLocaleString()}</p>
               </div>
               <DollarSign className="w-8 h-8 text-primary" />
             </div>
@@ -267,199 +363,350 @@ export function AdminUtilitiesManagement() {
         </Card>
       </div>
 
-      {/* Filters and Search */}
+      {/* Main Management Interface */}
       <Card className="card-elevated">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Zap className="w-5 h-5" />
-            Utilities Provider Management
+            Payscribe Integration Management
           </CardTitle>
           <CardDescription>
-            Manage utility bill providers, API integrations (VTPass, OnePipe), and monitor transaction performance
+            Manage utilities, betting providers, and Payscribe API settings for all payment services
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col md:flex-row gap-4 mb-6">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search providers by name or utility type..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full md:w-48">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-                <SelectItem value="maintenance">Maintenance</SelectItem>
-                <SelectItem value="suspended">Suspended</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-full md:w-48">
-                <SelectValue placeholder="Filter by type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="electricity">Electricity</SelectItem>
-                <SelectItem value="water">Water</SelectItem>
-                <SelectItem value="cable_tv">Cable TV</SelectItem>
-                <SelectItem value="internet">Internet/Data</SelectItem>
-                <SelectItem value="waste_management">Waste Management</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="utilities">Utility Providers</TabsTrigger>
+              <TabsTrigger value="betting">Betting Providers</TabsTrigger>
+              <TabsTrigger value="settings">Payscribe Settings</TabsTrigger>
+            </TabsList>
 
-          {/* Providers Table */}
-          <div className="border rounded-lg">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Provider Details</TableHead>
-                  <TableHead>Utility Type</TableHead>
-                  <TableHead>API Integration</TableHead>
-                  <TableHead>Performance</TableHead>
-                  <TableHead>Revenue & Commission</TableHead>
-                  <TableHead>Service Areas</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredProviders.map((provider) => {
-                  const UtilityIcon = getUtilityIcon(provider.utilityType);
-                  return (
-                    <TableRow key={provider.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-muted rounded-full">
-                            <UtilityIcon className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <p className="font-medium">{provider.providerName}</p>
-                            <p className="text-sm text-muted-foreground">
-                              Last sync: {new Date(provider.lastSync).toLocaleString()}
-                            </p>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="text-xs">
-                          {getUtilityLabel(provider.utilityType)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-1">
-                          <Badge variant="outline" className="text-xs">
-                            {provider.apiIntegration.toUpperCase()}
-                          </Badge>
-                          <div>
-                            <Badge 
-                              variant="outline" 
-                              className={`text-xs ${getApiStatusBadge(provider.apiStatus).color}`}
-                            >
-                              {getApiStatusBadge(provider.apiStatus).label}
-                            </Badge>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-1">
-                          <div className="text-sm">
-                            <span className="font-medium">{provider.monthlyTransactions.toLocaleString()}</span>
-                            <span className="text-muted-foreground"> transactions</span>
-                          </div>
-                          <div className="text-sm">
-                            <span className="font-medium text-success">{provider.successRate}%</span>
-                            <span className="text-muted-foreground"> success rate</span>
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            Avg: ₦{(provider.averageAmount / 100).toLocaleString()}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-1">
-                          <div className="text-sm">
-                            <span className="font-medium">₦{(provider.totalRevenue / 100).toLocaleString()}</span>
-                          </div>
-                          <div className="text-xs text-success">
-                            {provider.commissionRate}% commission
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            Earned: ₦{((provider.totalRevenue * provider.commissionRate / 100) / 100).toLocaleString()}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="max-w-32">
-                          {provider.serviceAreas.slice(0, 2).map((area, index) => (
-                            <Badge key={index} variant="outline" className="text-xs mr-1 mb-1">
-                              {area}
-                            </Badge>
-                          ))}
-                          {provider.serviceAreas.length > 2 && (
-                            <Badge variant="outline" className="text-xs">
-                              +{provider.serviceAreas.length - 2}
-                            </Badge>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={getStatusBadge(provider.status).color}>
-                          {provider.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          {provider.status === 'inactive' && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleStatusChange(provider.id, 'active')}
-                              className="h-8"
-                            >
-                              <CheckCircle className="w-3 h-3 mr-1" />
-                              Activate
-                            </Button>
-                          )}
-                          {provider.status === 'active' && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleStatusChange(provider.id, 'maintenance')}
-                              className="h-8"
-                            >
-                              <Settings className="w-3 h-3 mr-1" />
-                              Maintenance
-                            </Button>
-                          )}
-                          {provider.status === 'maintenance' && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleStatusChange(provider.id, 'active')}
-                              className="h-8"
-                            >
-                              <CheckCircle className="w-3 h-3 mr-1" />
-                              Activate
-                            </Button>
-                          )}
-                          <Button size="sm" variant="outline" className="h-8">
-                            <Eye className="w-3 h-3" />
-                          </Button>
-                        </div>
-                      </TableCell>
+            {/* Filters */}
+            <div className="flex flex-col md:flex-row gap-4 my-6">
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search providers..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-full md:w-48">
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="inactive">Inactive</SelectItem>
+                  <SelectItem value="maintenance">Maintenance</SelectItem>
+                  <SelectItem value="suspended">Suspended</SelectItem>
+                </SelectContent>
+              </Select>
+              {activeTab === 'utilities' && (
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                  <SelectTrigger className="w-full md:w-48">
+                    <SelectValue placeholder="Filter by type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Types</SelectItem>
+                    <SelectItem value="electricity">Electricity</SelectItem>
+                    <SelectItem value="cable_tv">Cable TV</SelectItem>
+                    <SelectItem value="internet">Telecom/Data</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+
+            <TabsContent value="utilities">
+              <div className="border rounded-lg">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Provider Details</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>API Status</TableHead>
+                      <TableHead>Performance</TableHead>
+                      <TableHead>Revenue & Commission</TableHead>
+                      <TableHead>Service Areas</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredProviders.map((provider) => {
+                      const UtilityIcon = getUtilityIcon(provider.utilityType);
+                      return (
+                        <TableRow key={provider.id}>
+                          <TableCell>
+                            <div className="flex items-center gap-3">
+                              <div className="p-2 bg-muted rounded-full">
+                                <UtilityIcon className="w-4 h-4" />
+                              </div>
+                              <div>
+                                <p className="font-medium">{provider.providerName}</p>
+                                <p className="text-sm text-muted-foreground">
+                                  Last sync: {new Date(provider.lastSync).toLocaleString()}
+                                </p>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-xs">
+                              {getUtilityLabel(provider.utilityType)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="space-y-1">
+                              <Badge variant="outline" className="text-xs">
+                                Payscribe
+                              </Badge>
+                              <div>
+                                <Badge 
+                                  variant="outline" 
+                                  className={`text-xs ${getApiStatusBadge(provider.apiStatus).color}`}
+                                >
+                                  {getApiStatusBadge(provider.apiStatus).label}
+                                </Badge>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="space-y-1">
+                              <div className="text-sm">
+                                <span className="font-medium">{provider.monthlyTransactions.toLocaleString()}</span>
+                                <span className="text-muted-foreground"> transactions</span>
+                              </div>
+                              <div className="text-sm">
+                                <span className="font-medium text-success">{provider.successRate}%</span>
+                                <span className="text-muted-foreground"> success rate</span>
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                Avg: ₦{(provider.averageAmount / 100).toLocaleString()}
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="space-y-1">
+                              <div className="text-sm">
+                                <span className="font-medium">₦{(provider.totalRevenue / 100).toLocaleString()}</span>
+                              </div>
+                              <div className="text-xs text-success">
+                                {provider.commissionRate}% commission
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                Earned: ₦{((provider.totalRevenue * provider.commissionRate / 100) / 100).toLocaleString()}
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="max-w-32">
+                              {provider.serviceAreas.slice(0, 2).map((area, index) => (
+                                <Badge key={index} variant="outline" className="text-xs mr-1 mb-1">
+                                  {area}
+                                </Badge>
+                              ))}
+                              {provider.serviceAreas.length > 2 && (
+                                <Badge variant="outline" className="text-xs">
+                                  +{provider.serviceAreas.length - 2}
+                                </Badge>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={getStatusBadge(provider.status).color}>
+                              {provider.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              {provider.status === 'inactive' && (
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleStatusChange(provider.id, 'active')}
+                                  className="h-8"
+                                >
+                                  <CheckCircle className="w-3 h-3 mr-1" />
+                                  Activate
+                                </Button>
+                              )}
+                              {provider.status === 'active' && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleStatusChange(provider.id, 'inactive')}
+                                  className="h-8"
+                                >
+                                  <XCircle className="w-3 h-3 mr-1" />
+                                  Deactivate
+                                </Button>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="betting">
+              <div className="border rounded-lg">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Provider Details</TableHead>
+                      <TableHead>Provider Code</TableHead>
+                      <TableHead>Deposit Limits</TableHead>
+                      <TableHead>Commission Rate</TableHead>
+                      <TableHead>API Status</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredBettingProviders.map((provider) => (
+                      <TableRow key={provider.id}>
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-muted rounded-full">
+                              <TrendingUp className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <p className="font-medium">{provider.provider_name}</p>
+                              <p className="text-sm text-muted-foreground">
+                                Created: {new Date(provider.created_at).toLocaleDateString()}
+                              </p>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="text-xs font-mono">
+                            {provider.provider_code}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="space-y-1">
+                            <div className="text-sm">
+                              Min: ₦{provider.min_deposit_amount.toLocaleString()}
+                            </div>
+                            <div className="text-sm">
+                              Max: ₦{provider.max_deposit_amount.toLocaleString()}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="secondary" className="text-xs">
+                            {provider.commission_rate}%
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge 
+                            variant="outline" 
+                            className={`text-xs ${getApiStatusBadge(provider.api_status).color}`}
+                          >
+                            {getApiStatusBadge(provider.api_status).label}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={provider.is_active ? 'bg-success/10 text-success border-success/20' : 'bg-muted text-muted-foreground border-muted'}>
+                            {provider.is_active ? 'Active' : 'Inactive'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              size="sm"
+                              variant={provider.is_active ? "outline" : "default"}
+                              onClick={() => handleBettingProviderStatusChange(provider.id, !provider.is_active)}
+                              className="h-8"
+                            >
+                              {provider.is_active ? (
+                                <>
+                                  <XCircle className="w-3 h-3 mr-1" />
+                                  Deactivate
+                                </>
+                              ) : (
+                                <>
+                                  <CheckCircle className="w-3 h-3 mr-1" />
+                                  Activate
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="settings">
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {payscribeSettings.map((setting) => (
+                    <Card key={setting.id} className="card-elevated">
+                      <CardHeader>
+                        <CardTitle className="text-lg flex items-center gap-2">
+                          <Settings className="w-5 h-5" />
+                          {setting.setting_key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                        </CardTitle>
+                        <CardDescription>{setting.description}</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          <div className="flex items-center gap-2">
+                            <Input
+                              value={setting.setting_value}
+                              onChange={(e) => handleSettingUpdate(setting.id, e.target.value)}
+                              className="flex-1"
+                            />
+                            <Badge variant={setting.is_active ? "default" : "secondary"}>
+                              {setting.is_active ? 'Active' : 'Inactive'}
+                            </Badge>
+                          </div>
+                          {setting.setting_key.includes('enabled') && (
+                            <div className="text-sm text-muted-foreground">
+                              Toggle to {setting.setting_value === 'true' ? 'disable' : 'enable'} this service
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+
+                <Card className="card-elevated">
+                  <CardHeader>
+                    <CardTitle className="text-lg">API Configuration</CardTitle>
+                    <CardDescription>
+                      Payscribe API integration status and configuration
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center justify-between p-4 bg-success/10 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <CheckCircle className="w-6 h-6 text-success" />
+                        <div>
+                          <p className="font-medium text-success">Payscribe API Connected</p>
+                          <p className="text-sm text-muted-foreground">
+                            All services running on Payscribe infrastructure
+                          </p>
+                        </div>
+                      </div>
+                      <Badge className="bg-success text-success-foreground">
+                        Active
+                      </Badge>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
     </div>
