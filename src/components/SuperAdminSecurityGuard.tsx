@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuthWithOTP } from "@/hooks/useAuthWithOTP";
 import { useToast } from "@/hooks/use-toast";
 
 // Auto-logout super admins after 30 minutes of inactivity
 export function SuperAdminSecurityGuard() {
-  const { userRole, signOut } = useAuth();
+  const { userRole, signOut } = useAuthWithOTP();
   const { toast } = useToast();
   const timerRef = useRef<number | null>(null);
 

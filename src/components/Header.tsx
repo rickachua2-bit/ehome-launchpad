@@ -17,12 +17,12 @@ import {
   Info
 } from 'lucide-react';
 import { useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const { user, profile, userRole, signOut } = useAuth();
+  const { user, profile, userRole, signOut } = useAuthWithOTP();
 
   const mainMenuItems = [
     {
