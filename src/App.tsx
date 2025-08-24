@@ -99,6 +99,7 @@ import AdminLoyaltyPoints from "./pages/admin/AdminLoyaltyPoints";
 import AdminLoyaltyCashback from "./pages/admin/AdminLoyaltyCashback";
 import AdminReferrals from "./pages/admin/AdminReferrals";
 import AdminAffiliates from "./pages/admin/AdminAffiliates";
+import AdminReportsRevenue from "./pages/admin/AdminReportsRevenue";
 import AdminPricing from "./pages/admin/AdminPricing";
 
 const queryClient = new QueryClient();
@@ -792,6 +793,22 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <AdminReportsFinance />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/reports/revenue" element={
+            <ProtectedRoute allowedRoles={['super_admin', 'finance_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminReportsRevenue />
                     </main>
                   </div>
                 </div>
