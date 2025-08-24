@@ -6344,6 +6344,54 @@ export type Database = {
         }
         Relationships: []
       }
+      user_documents: {
+        Row: {
+          created_at: string
+          document_type: string
+          file_name: string
+          file_path: string
+          file_size: number
+          file_type: string
+          id: string
+          updated_at: string
+          upload_status: string
+          user_id: string
+          verification_notes: string | null
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          document_type: string
+          file_name: string
+          file_path: string
+          file_size: number
+          file_type: string
+          id?: string
+          updated_at?: string
+          upload_status?: string
+          user_id: string
+          verification_notes?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          document_type?: string
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          file_type?: string
+          id?: string
+          updated_at?: string
+          upload_status?: string
+          user_id?: string
+          verification_notes?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
       user_favorites: {
         Row: {
           created_at: string
@@ -6752,6 +6800,48 @@ export type Database = {
           },
         ]
       }
+      user_verification_status: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          documents_submitted_at: string | null
+          id: string
+          notification_sent: boolean | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          updated_at: string
+          user_id: string
+          verification_status: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          documents_submitted_at?: string | null
+          id?: string
+          notification_sent?: boolean | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          user_id: string
+          verification_status?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          documents_submitted_at?: string | null
+          id?: string
+          notification_sent?: boolean | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          user_id?: string
+          verification_status?: string
+        }
+        Relationships: []
+      }
       user_verifications: {
         Row: {
           created_at: string
@@ -6812,9 +6902,11 @@ export type Database = {
           phone: string | null
           preferred_location: string | null
           registration_number: string | null
+          requires_documents: boolean | null
           role: string
           updated_at: string | null
           vehicle_types: string[] | null
+          verification_status: string | null
         }
         Insert: {
           additional_info?: Json | null
@@ -6833,9 +6925,11 @@ export type Database = {
           phone?: string | null
           preferred_location?: string | null
           registration_number?: string | null
+          requires_documents?: boolean | null
           role?: string
           updated_at?: string | null
           vehicle_types?: string[] | null
+          verification_status?: string | null
         }
         Update: {
           additional_info?: Json | null
@@ -6854,9 +6948,11 @@ export type Database = {
           phone?: string | null
           preferred_location?: string | null
           registration_number?: string | null
+          requires_documents?: boolean | null
           role?: string
           updated_at?: string | null
           vehicle_types?: string[] | null
+          verification_status?: string | null
         }
         Relationships: []
       }
@@ -7816,6 +7912,10 @@ export type Database = {
       get_provider_upload_limit: {
         Args: { provider_id_param: string; provider_type_param: string }
         Returns: number
+      }
+      get_required_documents_by_role: {
+        Args: { user_role: string }
+        Returns: string[]
       }
       get_user_permissions: {
         Args: { _user_id: string }
