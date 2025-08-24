@@ -536,6 +536,8 @@ const Homepage = () => {
                       <option>For Sale</option>
                       <option>For Rent</option>
                       <option>Rent-to-Own</option>
+                      <option>Pay-to-Own</option>
+                      <option>Service Apartments</option>
                     </select>
                   </div>
                   <div className="flex items-end">
