@@ -91,6 +91,7 @@ import AdminSupportTickets from "./pages/admin/AdminSupportTickets";
 import AdminDisputesEscalated from "./pages/admin/AdminDisputesEscalated";
 import AdminSupportOversight from "./pages/admin/AdminSupportOversight";
 import AdminServicesUtilities from "./pages/admin/AdminServicesUtilities";
+import AdminServicesInsurance from "./pages/admin/AdminServicesInsurance";
 import AdminPricing from "./pages/admin/AdminPricing";
 
 const queryClient = new QueryClient();
@@ -544,6 +545,22 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <AdminServicesUtilities />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/services/insurance" element={
+            <ProtectedRoute allowedRoles={['super_admin', 'finance_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminServicesInsurance />
                     </main>
                   </div>
                 </div>
