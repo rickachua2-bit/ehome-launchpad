@@ -83,6 +83,7 @@ import AdminProviders from "./pages/admin/AdminProviders";
 import AdminLogistics from "./pages/admin/AdminLogistics";
 import AdminRoles from "./pages/admin/AdminRoles";
 import AdminReportsFinance from "./pages/admin/AdminReportsFinance";
+import AdminRefunds from "./pages/admin/AdminRefunds";
 
 const queryClient = new QueryClient();
 
@@ -487,6 +488,22 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <AdminRoles />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/refunds" element={
+            <ProtectedRoute allowedRoles={['super_admin', 'finance_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminRefunds />
                     </main>
                   </div>
                 </div>
