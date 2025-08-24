@@ -40,6 +40,7 @@ import {
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import { FeaturedSection } from '@/components/FeaturedSection';
+import PropertyMap from '@/components/PropertyMap';
 import heroImage from '@/assets/hero-real-estate.jpg';
 import property1 from '@/assets/property-1.jpg';
 import property2 from '@/assets/property-2.jpg';
@@ -47,6 +48,7 @@ import property3 from '@/assets/property-3.jpg';
 
 const Homepage = () => {
   const [searchLocation, setSearchLocation] = useState('');
+  const [showMap, setShowMap] = useState(false);
   const navigate = useNavigate();
 
   // Handle search functionality
@@ -575,6 +577,7 @@ const Homepage = () => {
                   </Button>
                   <Button 
                     variant="outline"
+                    onClick={() => setShowMap(true)}
                     className="h-14 px-6 border-2 border-primary text-primary hover:bg-primary hover:text-white transition-all duration-300"
                   >
                     <MapPin className="w-5 h-5 mr-2" />
@@ -928,6 +931,13 @@ const Homepage = () => {
       </section>
 
       <Footer />
+      
+      {/* Property Map Modal */}
+      <PropertyMap 
+        isOpen={showMap} 
+        onClose={() => setShowMap(false)}
+        searchLocation={searchLocation}
+      />
     </div>
   );
 };

@@ -30,7 +30,7 @@ import { useState } from 'react';
 import { PropertyStatusBadge } from '@/components/PropertyStatusBadge';
 import { ReportPropertyModal } from '@/components/ReportPropertyModal';
 import { PropertyListingTypeDetails } from '@/components/PropertyListingTypeDetails';
-import { PropertyMap } from '@/components/PropertyMap';
+import PropertyMapDetail from '@/components/PropertyMapDetail';
 import { SharePropertyButton } from '@/components/SharePropertyButton';
 
 // Fix for Cube import cache issue - force rebuild
@@ -460,7 +460,7 @@ const PropertyDetail = () => {
 
             {/* Property Map */}
             {property.latitude && property.longitude && (
-              <PropertyMap
+              <PropertyMapDetail
                 latitude={property.latitude}
                 longitude={property.longitude}
                 title={property.title}
