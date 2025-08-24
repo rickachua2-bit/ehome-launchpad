@@ -83,6 +83,42 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_notification_preferences: {
+        Row: {
+          admin_user_id: string
+          created_at: string | null
+          email_enabled: boolean | null
+          id: string
+          in_app_enabled: boolean | null
+          notification_type: string
+          phone_number: string | null
+          sms_enabled: boolean | null
+          updated_at: string | null
+        }
+        Insert: {
+          admin_user_id: string
+          created_at?: string | null
+          email_enabled?: boolean | null
+          id?: string
+          in_app_enabled?: boolean | null
+          notification_type: string
+          phone_number?: string | null
+          sms_enabled?: boolean | null
+          updated_at?: string | null
+        }
+        Update: {
+          admin_user_id?: string
+          created_at?: string | null
+          email_enabled?: boolean | null
+          id?: string
+          in_app_enabled?: boolean | null
+          notification_type?: string
+          phone_number?: string | null
+          sms_enabled?: boolean | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       admin_report_logs: {
         Row: {
           created_at: string
@@ -1158,6 +1194,80 @@ export type Database = {
         }
         Relationships: []
       }
+      fraud_alerts: {
+        Row: {
+          action_taken: string | null
+          alert_type: string
+          created_at: string | null
+          description: string
+          email_sent: boolean | null
+          flagged_at: string | null
+          flagged_by: string | null
+          fraud_category: string
+          id: string
+          in_app_notification_sent: boolean | null
+          legal_request_id: string
+          metadata: Json | null
+          resolution_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          severity_level: string
+          sms_sent: boolean | null
+          status: string
+          updated_at: string | null
+        }
+        Insert: {
+          action_taken?: string | null
+          alert_type?: string
+          created_at?: string | null
+          description: string
+          email_sent?: boolean | null
+          flagged_at?: string | null
+          flagged_by?: string | null
+          fraud_category: string
+          id?: string
+          in_app_notification_sent?: boolean | null
+          legal_request_id: string
+          metadata?: Json | null
+          resolution_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity_level?: string
+          sms_sent?: boolean | null
+          status?: string
+          updated_at?: string | null
+        }
+        Update: {
+          action_taken?: string | null
+          alert_type?: string
+          created_at?: string | null
+          description?: string
+          email_sent?: boolean | null
+          flagged_at?: string | null
+          flagged_by?: string | null
+          fraud_category?: string
+          id?: string
+          in_app_notification_sent?: boolean | null
+          legal_request_id?: string
+          metadata?: Json | null
+          resolution_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity_level?: string
+          sms_sent?: boolean | null
+          status?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fraud_alerts_legal_request_id_fkey"
+            columns: ["legal_request_id"]
+            isOneToOne: false
+            referencedRelation: "legal_services_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inspection_bookings: {
         Row: {
           agent_amount: number | null
@@ -1675,6 +1785,9 @@ export type Database = {
           created_at: string
           document_type: string
           documents_uploaded: string[]
+          fraud_detected: boolean | null
+          fraud_detected_at: string | null
+          fraud_reason: string | null
           id: string
           payment_reference: string | null
           payment_status: string
@@ -1693,6 +1806,9 @@ export type Database = {
           created_at?: string
           document_type: string
           documents_uploaded?: string[]
+          fraud_detected?: boolean | null
+          fraud_detected_at?: string | null
+          fraud_reason?: string | null
           id?: string
           payment_reference?: string | null
           payment_status?: string
@@ -1711,6 +1827,9 @@ export type Database = {
           created_at?: string
           document_type?: string
           documents_uploaded?: string[]
+          fraud_detected?: boolean | null
+          fraud_detected_at?: string | null
+          fraud_reason?: string | null
           id?: string
           payment_reference?: string | null
           payment_status?: string
@@ -5905,6 +6024,15 @@ export type Database = {
       calculate_user_tier: {
         Args: { total_points: number }
         Returns: Database["public"]["Enums"]["loyalty_tier"]
+      }
+      create_fraud_alert: {
+        Args: {
+          _description: string
+          _flagged_by?: string
+          _fraud_category: string
+          _legal_request_id: string
+        }
+        Returns: string
       }
       generate_booking_reference: {
         Args: Record<PropertyKey, never>
