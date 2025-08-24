@@ -252,7 +252,7 @@ export function AdminEmailProviderSettings() {
   };
 
   const handleTestProvider = async (provider: 'smtp' | 'resend') => {
-    if (!testEmail) {
+    if (provider === 'resend' && !testEmail) {
       toast({
         title: "Test Email Required",
         description: "Please enter an email address to send the test email to.",
