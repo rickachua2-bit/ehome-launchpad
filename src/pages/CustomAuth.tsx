@@ -11,6 +11,7 @@ import { Loader2, Mail, Lock, User, ArrowLeft, Building, Package, Truck, UserChe
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { CustomOTPVerification } from '@/components/CustomOTPVerification';
 import { RoleSpecificSignupFields } from '@/components/RoleSpecificSignupFields';
+import { useDocumentUpload } from '@/hooks/useDocumentUpload';
 import { useToast } from '@/hooks/use-toast';
 
 interface FormData {
@@ -61,6 +62,7 @@ export default function CustomAuth() {
   });
 
   const { user, loading: authLoading, signUp, signIn, resetPassword } = useCustomAuth();
+  const documentUpload = useDocumentUpload();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -145,6 +147,14 @@ export default function CustomAuth() {
       setError('Passwords do not match');
       return;
     }
+
+    // For roles that require documents, validate that documents are uploaded
+    const requiresDocuments = ['agent', 'developer', 'vendor', 'logistics_provider'].includes(formData.role);
+    if (requiresDocuments && documentUpload.documents.length === 0) {
+      setError('Please upload the required verification documents');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
@@ -173,6 +183,17 @@ export default function CustomAuth() {
       const result = await signUp(formData.name, formData.email, formData.password, formData.role, roleData);
       
       if (result.success && result.requiresOTP) {
+        // Store document upload info for after OTP verification
+        if (requiresDocuments && documentUpload.documents.length > 0) {
+          localStorage.setItem('pendingDocumentUpload', JSON.stringify({
+            email: formData.email,
+            documents: documentUpload.documents.map(doc => ({
+              type: doc.type,
+              fileName: doc.file.name
+            }))
+          }));
+        }
+
         setOtpState({
           show: true,
           email: formData.email,
@@ -438,6 +459,11 @@ export default function CustomAuth() {
                   role={formData.role}
                   formData={formData}
                   handleInputChange={updateFormData}
+                  documents={documentUpload.documents}
+                  requiredDocuments={documentUpload.getRequiredDocuments(formData.role)}
+                  uploading={documentUpload.uploading}
+                  onAddDocument={documentUpload.addDocument}
+                  onRemoveDocument={documentUpload.removeDocument}
                 />
 
                 <Button type="submit" className="w-full" disabled={loading}>

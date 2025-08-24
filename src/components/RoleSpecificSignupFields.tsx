@@ -2,37 +2,71 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MapPin, Building, Package, Truck, Shield } from 'lucide-react';
+import { DocumentUpload } from './DocumentUpload';
+import { useDocumentUpload } from '@/hooks/useDocumentUpload';
 
 interface RoleSpecificFieldsProps {
   role: string;
   formData: any;
   handleInputChange: (field: string, value: any) => void;
+  documents?: any[];
+  requiredDocuments?: any[];
+  uploading?: boolean;
+  onAddDocument?: (file: File, type: string) => void;
+  onRemoveDocument?: (id: string) => void;
 }
 
-export const RoleSpecificSignupFields = ({ role, formData, handleInputChange }: RoleSpecificFieldsProps) => {
+export const RoleSpecificSignupFields = ({ 
+  role, 
+  formData, 
+  handleInputChange, 
+  documents = [], 
+  requiredDocuments = [], 
+  uploading = false, 
+  onAddDocument, 
+  onRemoveDocument 
+}: RoleSpecificFieldsProps) => {
+  const documentUpload = useDocumentUpload();
   if (role === 'end_user') {
     return (
-      <div className="space-y-2">
-        <Label htmlFor="preferred_location" className="text-sm font-medium text-foreground">
-          Preferred Location
-        </Label>
-        <div className="relative">
-          <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+      <>
+        <div className="space-y-2">
+          <Label htmlFor="phone" className="text-sm font-medium text-foreground">
+            Phone Number
+          </Label>
           <Input
-            id="preferred_location"
-            type="text"
-            placeholder="e.g., Lagos, Nigeria"
-            value={formData.preferred_location}
-            onChange={(e) => handleInputChange('preferred_location', e.target.value)}
-            className="pl-11 h-12 text-base border-2 focus:border-primary rounded-lg"
+            id="phone"
+            type="tel"
+            placeholder="e.g., +234 801 234 5678"
+            value={formData.phone}
+            onChange={(e) => handleInputChange('phone', e.target.value)}
+            className="h-12 text-base border-2 focus:border-primary rounded-lg"
             required
           />
         </div>
-      </div>
+        <div className="space-y-2">
+          <Label htmlFor="preferred_location" className="text-sm font-medium text-foreground">
+            Preferred Location
+          </Label>
+          <div className="relative">
+            <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
+              id="preferred_location"
+              type="text"
+              placeholder="e.g., Lagos, Nigeria"
+              value={formData.preferred_location}
+              onChange={(e) => handleInputChange('preferred_location', e.target.value)}
+              className="pl-11 h-12 text-base border-2 focus:border-primary rounded-lg"
+              required
+            />
+          </div>
+        </div>
+      </>
     );
   }
 
   if (role === 'agent' || role === 'developer') {
+    const docRequirements = documentUpload.getRequiredDocuments(role);
     return (
       <>
         <div className="space-y-2">
@@ -65,11 +99,34 @@ export const RoleSpecificSignupFields = ({ role, formData, handleInputChange }: 
             className="h-12 text-base border-2 focus:border-primary rounded-lg"
           />
         </div>
+        <div className="space-y-2">
+          <Label htmlFor="phone" className="text-sm font-medium text-foreground">
+            Phone Number
+          </Label>
+          <Input
+            id="phone"
+            type="tel"
+            placeholder="e.g., +234 801 234 5678"
+            value={formData.phone}
+            onChange={(e) => handleInputChange('phone', e.target.value)}
+            className="h-12 text-base border-2 focus:border-primary rounded-lg"
+            required
+          />
+        </div>
+        
+        <DocumentUpload
+          documents={documents}
+          requiredDocuments={docRequirements}
+          uploading={uploading}
+          onAddDocument={onAddDocument || documentUpload.addDocument}
+          onRemoveDocument={onRemoveDocument || documentUpload.removeDocument}
+        />
       </>
     );
   }
 
   if (role === 'vendor') {
+    const docRequirements = documentUpload.getRequiredDocuments(role);
     return (
       <>
         <div className="space-y-2">
@@ -108,11 +165,34 @@ export const RoleSpecificSignupFields = ({ role, formData, handleInputChange }: 
             </SelectContent>
           </Select>
         </div>
+        <div className="space-y-2">
+          <Label htmlFor="phone" className="text-sm font-medium text-foreground">
+            Phone Number
+          </Label>
+          <Input
+            id="phone"
+            type="tel"
+            placeholder="e.g., +234 801 234 5678"
+            value={formData.phone}
+            onChange={(e) => handleInputChange('phone', e.target.value)}
+            className="h-12 text-base border-2 focus:border-primary rounded-lg"
+            required
+          />
+        </div>
+
+        <DocumentUpload
+          documents={documents}
+          requiredDocuments={docRequirements}
+          uploading={uploading}
+          onAddDocument={onAddDocument || documentUpload.addDocument}
+          onRemoveDocument={onRemoveDocument || documentUpload.removeDocument}
+        />
       </>
     );
   }
 
   if (role === 'logistics_provider') {
+    const docRequirements = documentUpload.getRequiredDocuments(role);
     return (
       <>
         <div className="space-y-2">
@@ -166,6 +246,28 @@ export const RoleSpecificSignupFields = ({ role, formData, handleInputChange }: 
             </Select>
           </div>
         </div>
+        <div className="space-y-2">
+          <Label htmlFor="phone" className="text-sm font-medium text-foreground">
+            Phone Number
+          </Label>
+          <Input
+            id="phone"
+            type="tel"
+            placeholder="e.g., +234 801 234 5678"
+            value={formData.phone}
+            onChange={(e) => handleInputChange('phone', e.target.value)}
+            className="h-12 text-base border-2 focus:border-primary rounded-lg"
+            required
+          />
+        </div>
+
+        <DocumentUpload
+          documents={documents}
+          requiredDocuments={docRequirements}
+          uploading={uploading}
+          onAddDocument={onAddDocument || documentUpload.addDocument}
+          onRemoveDocument={onRemoveDocument || documentUpload.removeDocument}
+        />
       </>
     );
   }
