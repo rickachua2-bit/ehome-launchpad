@@ -1192,6 +1192,54 @@ export type Database = {
         }
         Relationships: []
       }
+      custom_auth_settings: {
+        Row: {
+          created_at: string | null
+          fund_transfer_otp_enabled: boolean | null
+          id: string
+          login_otp_enabled: boolean | null
+          max_otp_attempts: number | null
+          otp_expiry_minutes: number | null
+          password_reset_otp_enabled: boolean | null
+          property_transactions_otp_enabled: boolean | null
+          session_expiry_days: number | null
+          signup_otp_enabled: boolean | null
+          updated_at: string | null
+          wallet_funding_otp_enabled: boolean | null
+          withdrawals_otp_enabled: boolean | null
+        }
+        Insert: {
+          created_at?: string | null
+          fund_transfer_otp_enabled?: boolean | null
+          id?: string
+          login_otp_enabled?: boolean | null
+          max_otp_attempts?: number | null
+          otp_expiry_minutes?: number | null
+          password_reset_otp_enabled?: boolean | null
+          property_transactions_otp_enabled?: boolean | null
+          session_expiry_days?: number | null
+          signup_otp_enabled?: boolean | null
+          updated_at?: string | null
+          wallet_funding_otp_enabled?: boolean | null
+          withdrawals_otp_enabled?: boolean | null
+        }
+        Update: {
+          created_at?: string | null
+          fund_transfer_otp_enabled?: boolean | null
+          id?: string
+          login_otp_enabled?: boolean | null
+          max_otp_attempts?: number | null
+          otp_expiry_minutes?: number | null
+          password_reset_otp_enabled?: boolean | null
+          property_transactions_otp_enabled?: boolean | null
+          session_expiry_days?: number | null
+          signup_otp_enabled?: boolean | null
+          updated_at?: string | null
+          wallet_funding_otp_enabled?: boolean | null
+          withdrawals_otp_enabled?: boolean | null
+        }
+        Relationships: []
+      }
       developer_monthly_statements: {
         Row: {
           active_pay_to_own_contracts: number
@@ -3556,6 +3604,53 @@ export type Database = {
           },
         ]
       }
+      otp_codes: {
+        Row: {
+          attempts: number | null
+          created_at: string | null
+          email: string
+          expires_at: string
+          id: string
+          is_used: boolean | null
+          max_attempts: number | null
+          otp_code: string
+          purpose: string
+          user_id: string | null
+        }
+        Insert: {
+          attempts?: number | null
+          created_at?: string | null
+          email: string
+          expires_at: string
+          id?: string
+          is_used?: boolean | null
+          max_attempts?: number | null
+          otp_code: string
+          purpose: string
+          user_id?: string | null
+        }
+        Update: {
+          attempts?: number | null
+          created_at?: string | null
+          email?: string
+          expires_at?: string
+          id?: string
+          is_used?: boolean | null
+          max_attempts?: number | null
+          otp_code?: string
+          purpose?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "otp_codes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       otp_settings: {
         Row: {
           created_at: string
@@ -3648,6 +3743,41 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      password_reset_tokens: {
+        Row: {
+          created_at: string | null
+          expires_at: string
+          id: string
+          is_used: boolean | null
+          token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at: string
+          id?: string
+          is_used?: boolean | null
+          token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string
+          id?: string
+          is_used?: boolean | null
+          token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "password_reset_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pay_to_own_contracts: {
         Row: {
@@ -6528,6 +6658,41 @@ export type Database = {
         }
         Relationships: []
       }
+      user_sessions: {
+        Row: {
+          created_at: string | null
+          expires_at: string
+          id: string
+          last_accessed_at: string | null
+          session_token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at: string
+          id?: string
+          last_accessed_at?: string | null
+          session_token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string
+          id?: string
+          last_accessed_at?: string | null
+          session_token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_subscriptions: {
         Row: {
           amount_paid: number
@@ -6626,6 +6791,42 @@ export type Database = {
           verification_type?: string
           verified_at?: string | null
           verified_by?: string | null
+        }
+        Relationships: []
+      }
+      users: {
+        Row: {
+          created_at: string | null
+          email: string
+          id: string
+          is_active: boolean | null
+          is_verified: boolean | null
+          name: string
+          password_hash: string
+          role: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          email: string
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          name: string
+          password_hash: string
+          role?: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          email?: string
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          name?: string
+          password_hash?: string
+          role?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -7515,6 +7716,14 @@ export type Database = {
         Args: { provider_id_param: string; provider_type_param: string }
         Returns: boolean
       }
+      cleanup_expired_otp_codes: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_expired_sessions: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       create_fraud_alert: {
         Args: {
           _description: string
@@ -7537,6 +7746,10 @@ export type Database = {
         Returns: string
       }
       generate_service_booking_reference: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_session_token: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
@@ -7595,6 +7808,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      hash_password: {
+        Args: { password: string }
+        Returns: string
       }
       increment_provider_upload_count: {
         Args: { provider_id_param: string; provider_type_param: string }
