@@ -106,12 +106,13 @@ serve(async (req) => {
 
     // Send OTP via email using SMTP sender
     const emailPayload = {
-      template_type: 'otp',
+      template_type: 'otp_verification',
       recipient_email: email,
       variables: {
-        otp_code: otpCode,
-        purpose: purpose.replace('_', ' '),
-        expiry_minutes: settings.otp_expiry_minutes.toString()
+        verification_code: otpCode,
+        user_name: email,
+        company_name: 'eHomes',
+        support_email: 'support@ehomes.com'
       },
       user_id
     };
