@@ -272,7 +272,7 @@ serve(async (req) => {
           success: false,
           message: 'Missing required fields for SMTP test' 
         }),
-        { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+        { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
       );
     }
 
@@ -340,7 +340,7 @@ serve(async (req) => {
         message: testResult.message
       }),
       { 
-        status: testResult.success ? 200 : 400, 
+        status: 200, 
         headers: { 'Content-Type': 'application/json', ...corsHeaders } 
       }
     );
