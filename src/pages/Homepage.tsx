@@ -839,7 +839,7 @@ const Homepage = () => {
           <div className="text-center mt-12">
             <Link to="/signup">
               <Button className="btn-hero text-lg px-10 py-4 h-auto">
-                Join eHomes Today → Start Free
+                Start For Free
               </Button>
             </Link>
           </div>
