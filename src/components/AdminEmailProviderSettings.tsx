@@ -55,6 +55,8 @@ interface ProviderStatus {
     last_failure_at?: string;
     success_count: number;
     failure_count: number;
+    total_sent?: number;
+    average_response_time_ms?: number;
   };
   resend: {
     status: string;
@@ -62,6 +64,8 @@ interface ProviderStatus {
     last_failure_at?: string;
     success_count: number;
     failure_count: number;
+    total_sent?: number;
+    average_response_time_ms?: number;
   };
 }
 
@@ -81,9 +85,11 @@ export function AdminEmailProviderSettings() {
   });
   
   const [providerStatus, setProviderStatus] = useState<ProviderStatus>({
-    smtp: { status: 'inactive', success_count: 0, failure_count: 0 },
-    resend: { status: 'inactive', success_count: 0, failure_count: 0 }
+    smtp: { status: 'inactive', success_count: 0, failure_count: 0, total_sent: 0, average_response_time_ms: 0 },
+    resend: { status: 'inactive', success_count: 0, failure_count: 0, total_sent: 0, average_response_time_ms: 0 }
   });
+  
+  const [systemNotifications, setSystemNotifications] = useState<any[]>([]);
   
   const [loading, setLoading] = useState(false);
   const [testing, setTesting] = useState({ smtp: false, resend: false });
@@ -132,8 +138,8 @@ export function AdminEmailProviderSettings() {
 
       if (statusData) {
         const status: ProviderStatus = {
-          smtp: { status: 'inactive', success_count: 0, failure_count: 0 },
-          resend: { status: 'inactive', success_count: 0, failure_count: 0 }
+          smtp: { status: 'inactive', success_count: 0, failure_count: 0, total_sent: 0, average_response_time_ms: 0 },
+          resend: { status: 'inactive', success_count: 0, failure_count: 0, total_sent: 0, average_response_time_ms: 0 }
         };
         
         statusData.forEach(item => {
@@ -143,12 +149,27 @@ export function AdminEmailProviderSettings() {
               last_success_at: item.last_success_at,
               last_failure_at: item.last_failure_at,
               success_count: item.success_count,
-              failure_count: item.failure_count
+              failure_count: item.failure_count,
+              total_sent: item.total_sent || 0,
+              average_response_time_ms: item.average_response_time_ms || 0
             };
           }
         });
         
         setProviderStatus(status);
+      }
+
+      // Load system notifications for SMTP failures  
+      const { data: notifications } = await supabase
+        .from('system_notifications')
+        .select('*')
+        .eq('type', 'system_alert')
+        .eq('is_read', false)
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      if (notifications) {
+        setSystemNotifications(notifications);
       }
     } catch (error) {
       console.error('Error loading email provider settings:', error);
@@ -329,7 +350,7 @@ export function AdminEmailProviderSettings() {
     }
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string, lastFailure?: string) => {
     switch (status) {
       case 'active':
         return (
@@ -340,10 +361,15 @@ export function AdminEmailProviderSettings() {
         );
       case 'failed':
         return (
-          <Badge variant="destructive">
-            <XCircle className="w-3 h-3 mr-1" />
-            Failed
-          </Badge>
+          <div className="flex flex-col items-end gap-1">
+            <Badge variant="destructive">
+              <XCircle className="w-3 h-3 mr-1" />
+              Failed
+            </Badge>
+            {lastFailure && (
+              <span className="text-xs text-red-600">Last: {new Date(lastFailure).toLocaleString()}</span>
+            )}
+          </div>
         );
       case 'testing':
         return (
@@ -354,10 +380,13 @@ export function AdminEmailProviderSettings() {
         );
       default:
         return (
-          <Badge variant="secondary">
-            <AlertTriangle className="w-3 h-3 mr-1" />
-            Inactive
-          </Badge>
+          <div className="flex flex-col items-end gap-1">
+            <Badge variant="secondary">
+              <AlertTriangle className="w-3 h-3 mr-1" />
+              Inactive
+            </Badge>
+            <span className="text-xs text-gray-500">Not configured</span>
+          </div>
         );
     }
   };
@@ -374,8 +403,46 @@ export function AdminEmailProviderSettings() {
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Mail className="w-6 h-6 text-primary" />
-        <h1 className="text-2xl font-bold">Dual-Mode Email Settings</h1>
+        <h1 className="text-2xl font-bold">Email Provider Settings</h1>
       </div>
+
+      {/* System Alerts */}
+      {systemNotifications.length > 0 && (
+        <Card className="border-red-200 bg-red-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-red-700">
+              <AlertTriangle className="w-5 h-5" />
+              System Alerts
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {systemNotifications.map(notification => (
+                <div key={notification.id} className="flex items-center justify-between p-3 bg-white rounded border border-red-200">
+                  <div>
+                    <h4 className="font-medium text-red-800">{notification.title}</h4>
+                    <p className="text-sm text-red-600">{notification.message}</p>
+                  </div>
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    className="border-red-300"
+                    onClick={() => {
+                      supabase
+                        .from('system_notifications')
+                        .update({ is_read: true, read_at: new Date().toISOString() })
+                        .eq('id', notification.id)
+                        .then(() => loadSettings());
+                    }}
+                  >
+                    Dismiss
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Provider Selection */}
       <Card>
@@ -432,7 +499,7 @@ export function AdminEmailProviderSettings() {
               <Shield className="w-5 h-5" />
               SMTP Configuration
             </div>
-            {getStatusBadge(providerStatus.smtp.status)}
+            {getStatusBadge(providerStatus.smtp.status, providerStatus.smtp.last_failure_at)}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -537,7 +604,7 @@ export function AdminEmailProviderSettings() {
               <Cloud className="w-5 h-5" />
               Resend.com Configuration
             </div>
-            {getStatusBadge(providerStatus.resend.status)}
+            {getStatusBadge(providerStatus.resend.status, providerStatus.resend.last_failure_at)}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -600,36 +667,83 @@ export function AdminEmailProviderSettings() {
           <Alert>
             <AlertTriangle className="h-4 w-4" />
             <AlertDescription>
-              Send test emails to verify your configuration. The system will attempt {settings.primary_provider.toUpperCase()} first, then fallback to Resend if enabled.
+              The system performs real-time SMTP validation before sending emails. If SMTP fails, emails will automatically use Resend.com as fallback for instant delivery.
             </AlertDescription>
           </Alert>
         </CardContent>
       </Card>
 
-      {/* Provider Statistics */}
+      {/* Real-Time Status Dashboard */}
       <Card>
         <CardHeader>
-          <CardTitle>Provider Performance</CardTitle>
+          <CardTitle>Real-Time Email Status</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <h4 className="font-medium">SMTP</h4>
-              <div className="text-sm text-muted-foreground space-y-1">
-                <div>Success: {providerStatus.smtp.success_count}</div>
-                <div>Failures: {providerStatus.smtp.failure_count}</div>
+          <div className="grid grid-cols-2 gap-6">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="font-medium">SMTP Provider</h4>
+                {getStatusBadge(providerStatus.smtp.status, providerStatus.smtp.last_failure_at)}
+              </div>
+              <div className="text-sm space-y-1">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Success Rate:</span>
+                  <span className="font-medium">
+                    {(providerStatus.smtp.total_sent || 0) > 0 
+                      ? `${Math.round((providerStatus.smtp.success_count / (providerStatus.smtp.total_sent || 1)) * 100)}%`
+                      : 'N/A'
+                    }
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Total Sent:</span>
+                  <span className="font-medium">{providerStatus.smtp.total_sent || 0}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Avg Response:</span>
+                  <span className="font-medium">{providerStatus.smtp.average_response_time_ms || 0}ms</span>
+                </div>
                 {providerStatus.smtp.last_success_at && (
-                  <div>Last Success: {new Date(providerStatus.smtp.last_success_at).toLocaleString()}</div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Last Success:</span>
+                    <span className="font-medium text-green-600">
+                      {new Date(providerStatus.smtp.last_success_at).toLocaleString()}
+                    </span>
+                  </div>
                 )}
               </div>
             </div>
-            <div className="space-y-2">
-              <h4 className="font-medium">Resend</h4>
-              <div className="text-sm text-muted-foreground space-y-1">
-                <div>Success: {providerStatus.resend.success_count}</div>
-                <div>Failures: {providerStatus.resend.failure_count}</div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="font-medium">Resend Fallback</h4>
+                {getStatusBadge(providerStatus.resend.status, providerStatus.resend.last_failure_at)}
+              </div>
+              <div className="text-sm space-y-1">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Success Rate:</span>
+                  <span className="font-medium">
+                    {(providerStatus.resend.total_sent || 0) > 0 
+                      ? `${Math.round((providerStatus.resend.success_count / (providerStatus.resend.total_sent || 1)) * 100)}%`
+                      : 'N/A'
+                    }
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Total Sent:</span>
+                  <span className="font-medium">{providerStatus.resend.total_sent || 0}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Avg Response:</span>
+                  <span className="font-medium">{providerStatus.resend.average_response_time_ms || 0}ms</span>
+                </div>
                 {providerStatus.resend.last_success_at && (
-                  <div>Last Success: {new Date(providerStatus.resend.last_success_at).toLocaleString()}</div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Last Success:</span>
+                    <span className="font-medium text-green-600">
+                      {new Date(providerStatus.resend.last_success_at).toLocaleString()}
+                    </span>
+                  </div>
                 )}
               </div>
             </div>
@@ -647,10 +761,10 @@ export function AdminEmailProviderSettings() {
           {saveLoading ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Saving...
+              Validating & Saving...
             </>
           ) : (
-            "Save Settings"
+            "Save & Validate"
           )}
         </Button>
       </div>
