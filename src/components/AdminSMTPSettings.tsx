@@ -318,13 +318,25 @@ export function AdminSMTPSettings() {
                 <Input
                   id="smtp_password"
                   type="password"
-                  placeholder="Enter SMTP password or app password"
+                  placeholder={
+                    settings.id 
+                      ? "Leave blank to keep existing password" 
+                      : "Enter SMTP password or app password"
+                  }
                   value={settings.smtp_password}
                   onChange={(e) => setSettings(prev => ({ ...prev, smtp_password: e.target.value }))}
                 />
-                <p className="text-xs text-muted-foreground">
-                  Use App Password for Gmail/Outlook
-                </p>
+                <div className="flex items-center gap-2">
+                  {settings.id && (
+                    <div className="flex items-center gap-1 text-xs text-green-600">
+                      <CheckCircle className="w-3 h-3" />
+                      Password saved
+                    </div>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Use App Password for Gmail/Outlook
+                  </p>
+                </div>
               </div>
             </div>
 
