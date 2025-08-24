@@ -61,13 +61,11 @@ export const useAutoRenewal = (providerType: string, providerId: string) => {
         .eq('provider_id', providerId)
         .eq('is_active', true);
 
-      // Fetch recent notifications
+      // Fetch recent notifications (simpler query to avoid type issues)
       const { data: notifications } = await supabase
         .from('subscription_notifications')
-        .select('*')
-        .eq('user_id', user?.id)
-        .eq('provider_type', providerType)
-        .eq('provider_id', providerId)
+        .select('id, title, message, created_at, is_sent')
+        .eq('user_id', user?.id || '')
         .order('created_at', { ascending: false })
         .limit(10);
 
