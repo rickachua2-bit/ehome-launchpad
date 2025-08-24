@@ -13,7 +13,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
-import { useAuthWithOTP } from "@/hooks/useAuthWithOTP";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { useNotifications } from "@/hooks/useNotifications";
 import {
   Home,
@@ -426,10 +426,10 @@ export function AppSidebar() {
   const [collapsedGroups, setCollapsedGroups] = useState<{ [key: string]: boolean }>({});
   const location = useLocation();
   const currentPath = location.pathname;
-  const { profile } = useAuthWithOTP();
+  const { user } = useCustomAuth();
   const { unreadCount } = useNotifications();
 
-  const navigationItems = getNavigationItems(profile?.primary_role);
+  const navigationItems = getNavigationItems(user?.role);
   const bottomItems = getBottomItems(unreadCount);
 
   const isActive = (path: string) => {
@@ -463,7 +463,7 @@ export function AppSidebar() {
     }`;
 
   // Check if this is super admin or admin for special styling
-  const isSuperAdmin = profile?.primary_role === 'super_admin' || profile?.primary_role === 'admin';
+  const isSuperAdmin = user?.role === 'super_admin' || user?.role === 'admin';
 
   return (
     <Sidebar

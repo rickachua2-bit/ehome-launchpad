@@ -11,14 +11,14 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { useWallet } from '@/hooks/useWallet';
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useNotifications } from '@/hooks/useNotifications';
 import { Bell, Plus, Wallet, ChevronDown, LogOut, Settings, User } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 
 export const DashboardHeader = () => {
   const { wallet } = useWallet();
-  const { user, profile, signOut } = useAuthWithOTP();
+  const { user, signOut } = useCustomAuth();
   const { unreadCount } = useNotifications();
   const navigate = useNavigate();
 
@@ -27,8 +27,8 @@ export const DashboardHeader = () => {
   };
 
   const getUserInitials = () => {
-    if (profile?.full_name) {
-      return profile.full_name
+    if (user?.name) {
+      return user.name
         .split(' ')
         .map(name => name[0])
         .join('')
@@ -39,8 +39,8 @@ export const DashboardHeader = () => {
   };
 
   const getRoleDisplay = () => {
-    if (!profile?.primary_role) return 'User';
-    return profile.primary_role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+    if (!user?.role) return 'User';
+    return user.role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
   return (
@@ -51,7 +51,7 @@ export const DashboardHeader = () => {
           <SidebarTrigger className="md:hidden" />
           <div className="hidden md:block">
             <h1 className="text-xl font-semibold">Dashboard</h1>
-            <p className="text-sm text-muted-foreground">Welcome back, {profile?.full_name || 'User'}</p>
+            <p className="text-sm text-muted-foreground">Welcome back, {user?.name || 'User'}</p>
           </div>
         </div>
 
@@ -94,14 +94,13 @@ export const DashboardHeader = () => {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="flex items-center gap-2 h-10">
-                <Avatar className="w-8 h-8">
-                  <AvatarImage src={profile?.avatar_url || undefined} />
+                 <Avatar className="w-8 h-8">
                   <AvatarFallback className="bg-primary/10 text-primary font-medium">
                     {getUserInitials()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="hidden md:block text-left">
-                  <p className="text-sm font-medium">{profile?.full_name || 'User'}</p>
+                  <p className="text-sm font-medium">{user?.name || 'User'}</p>
                   <p className="text-xs text-muted-foreground">{getRoleDisplay()}</p>
                 </div>
                 <ChevronDown className="w-4 h-4 ml-1" />
@@ -110,7 +109,7 @@ export const DashboardHeader = () => {
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel>
                 <div>
-                  <p className="font-medium">{profile?.full_name || 'User'}</p>
+                  <p className="font-medium">{user?.name || 'User'}</p>
                   <p className="text-xs text-muted-foreground">{user?.email}</p>
                 </div>
               </DropdownMenuLabel>

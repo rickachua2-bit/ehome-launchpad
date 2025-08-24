@@ -1,5 +1,5 @@
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
-import { Dashboard } from '@/pages/Dashboard';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
+import Dashboard from '@/pages/Dashboard';
 import BuyerDashboard from '@/pages/BuyerDashboard';
 import AgentDashboard from '@/pages/AgentDashboard';
 import AdminDashboard from '@/pages/AdminDashboard';
@@ -8,7 +8,7 @@ import VendorDashboard from '@/pages/VendorDashboard';
 import { Loader2 } from 'lucide-react';
 
 export const SuperDashboard = () => {
-  const { profile, loading } = useAuthWithOTP();
+  const { user, loading } = useCustomAuth();
 
   if (loading) {
     return (
@@ -23,16 +23,16 @@ export const SuperDashboard = () => {
 
   // Route to role-specific dashboard
   const getDashboardComponent = () => {
-    if (!profile) return <Dashboard />;
+    if (!user) return <Dashboard />;
 
-    switch (profile.primary_role) {
-      case 'end_user':
+    switch (user.role) {
+      case 'user':
         return <BuyerDashboard />;
       case 'agent':
         return <AgentDashboard />;
       case 'vendor':
         return <VendorDashboard />;
-      case 'logistics_provider':
+      case 'logistics':
         return <LogisticsDashboard />;
       case 'super_admin':
       case 'admin':

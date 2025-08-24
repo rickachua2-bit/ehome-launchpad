@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 
 const Logout = () => {
-  const { signOut } = useAuthWithOTP();
+  const { signOut } = useCustomAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
