@@ -1,4 +1,4 @@
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { usePermissions } from '@/hooks/usePermissions';
 import AdminDashboard from '@/pages/AdminDashboard';
 import { FinanceAdminDashboard } from '@/components/FinanceAdminDashboard';
@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { ShieldAlert } from 'lucide-react';
 
 export const RoleBasedDashboard = () => {
-  const { userRole } = useAuthWithOTP();
+  const { user } = useCustomAuth();
   const { loading } = usePermissions();
 
   if (loading) {
@@ -21,7 +21,7 @@ export const RoleBasedDashboard = () => {
   }
 
   // Route to appropriate dashboard based on user role
-  switch (userRole) {
+  switch (user?.role) {
     case 'super_admin':
     case 'sub_admin':
       return <AdminDashboard />;
@@ -48,7 +48,7 @@ export const RoleBasedDashboard = () => {
                 <div className="text-center">
                   <h3 className="text-lg font-semibold mb-2">Access Denied</h3>
                   <p>You do not have administrative permissions to access this dashboard.</p>
-                  <p className="text-sm mt-2">Current role: {userRole}</p>
+                  <p className="text-sm mt-2">Current role: {user?.role || 'None'}</p>
                 </div>
               </div>
             </CardContent>

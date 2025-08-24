@@ -7,7 +7,7 @@ import { NotificationPanel } from '@/components/NotificationPanel';
 import { WalletDashboardCard } from '@/components/WalletDashboardCard';
 import { AIRecommendationsCard } from '@/components/AIRecommendationsCard';
 import { CrossProviderLeaderboard } from '@/components/CrossProviderLeaderboard';
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useWallet } from '@/hooks/useWallet';
 import { useProperties } from '@/hooks/useProperties';
 import { useInsurance } from '@/hooks/useInsurance';
@@ -31,17 +31,17 @@ import { useNavigate } from 'react-router-dom';
 
 export const Dashboard = () => {
   const navigate = useNavigate();
-  const { profile } = useAuthWithOTP();
+  const { user } = useCustomAuth();
   const { wallet } = useWallet();
   const { properties } = useProperties();
   const { userPolicies } = useInsurance();
   const { bills } = useUtilities();
   const { notifications, unreadCount } = useNotifications();
 
-  const user = {
-    name: profile?.full_name || "User",
-    firstName: profile?.full_name?.split(' ')[0] || "User",
-    role: profile?.primary_role || "User"
+  const userInfo = {
+    name: user?.name || "User",
+    firstName: user?.name?.split(' ')[0] || "User",
+    role: user?.role || "user"
   };
 
   const savedProperties = properties.slice(0, 5); // Last 5 saved properties
@@ -112,7 +112,7 @@ export const Dashboard = () => {
     <div className="space-y-8">
       {/* Welcome Section */}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">Welcome back, {user.firstName}! 👋</h1>
+        <h1 className="text-3xl font-bold">Welcome back, {userInfo.firstName}! 👋</h1>
         <p className="text-muted-foreground">
           Here's what's happening with your properties and services today.
         </p>

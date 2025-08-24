@@ -17,12 +17,12 @@ import {
   Info
 } from 'lucide-react';
 import { useState } from 'react';
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const { user, profile, userRole, signOut } = useAuthWithOTP();
+  const { user, signOut } = useCustomAuth();
 
   const mainMenuItems = [
     {
@@ -90,16 +90,17 @@ const Header = () => {
   };
 
   const getDashboardLink = () => {
-    if (!profile) return '/dashboard';
+    if (!user) return '/dashboard';
     
-    switch (profile.primary_role) {
+    switch (user.role) {
       case 'admin':
-        return '/dashboard/admin';
+      case 'super_admin':
+        return '/admin';
       case 'agent':
         return '/dashboard/agent';
       case 'vendor':
         return '/dashboard/vendor';
-      case 'logistics_provider':
+      case 'logistics':
         return '/dashboard/logistics';
       default:
         return '/dashboard';
@@ -189,12 +190,12 @@ const Header = () => {
               </>
             ) : (
               <>
-                <Link to="/login">
+                <Link to="/auth">
                   <Button variant="ghost" className="text-muted-foreground hover:text-primary">
                     Login
                   </Button>
                 </Link>
-                <Link to="/signup">
+                <Link to="/auth">
                   <Button className="bg-primary hover:bg-primary/90">
                     Sign Up
                   </Button>
@@ -291,7 +292,7 @@ const Header = () => {
                 ) : (
                   <>
                     <Link 
-                      to="/login"
+                      to="/auth"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-primary">
@@ -299,7 +300,7 @@ const Header = () => {
                       </Button>
                     </Link>
                     <Link 
-                      to="/signup"
+                      to="/auth"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       <Button className="w-full bg-primary hover:bg-primary/90">

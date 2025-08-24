@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { supabase } from '@/integrations/supabase/client';
 
 export type ModuleType = 
@@ -16,13 +16,13 @@ interface Permission {
 }
 
 export const usePermissions = () => {
-  const { user, userRole } = useAuthWithOTP();
+  const { user } = useCustomAuth();
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchPermissions = async () => {
-      if (!user || !userRole) {
+      if (!user || !user?.role) {
         setPermissions([]);
         setLoading(false);
         return;
@@ -44,7 +44,7 @@ export const usePermissions = () => {
     };
 
     fetchPermissions();
-  }, [user, userRole]);
+  }, [user, user?.role]);
 
   const hasPermission = (module: ModuleType, permission: PermissionType): boolean => {
     return permissions.some(p => p.module === module && p.permission === permission);
@@ -66,13 +66,13 @@ export const usePermissions = () => {
     return Array.from(uniqueModules);
   };
 
-  const isFinanceAdmin = userRole === 'finance_admin';
-  const isPropertyAdmin = userRole === 'property_admin';
-  const isSupportAdmin = userRole === 'support_admin';
-  const isContentAdmin = userRole === 'content_admin';
-  const isSuperAdmin = userRole === 'super_admin';
-  const isSubAdmin = userRole === 'sub_admin';
-  const isAnyAdmin = ['super_admin', 'sub_admin', 'finance_admin', 'property_admin', 'support_admin', 'content_admin'].includes(userRole || '');
+  const isFinanceAdmin = user?.role === 'finance_admin';
+  const isPropertyAdmin = user?.role === 'property_admin';
+  const isSupportAdmin = user?.role === 'support_admin';
+  const isContentAdmin = user?.role === 'content_admin';
+  const isSuperAdmin = user?.role === 'super_admin';
+  const isSubAdmin = user?.role === 'sub_admin';
+  const isAnyAdmin = ['super_admin', 'sub_admin', 'finance_admin', 'property_admin', 'support_admin', 'content_admin'].includes(user?.role || '');
 
   return {
     permissions,

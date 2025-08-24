@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { usePermissions } from '@/hooks/usePermissions';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -53,7 +53,7 @@ interface Admin {
 }
 
 export const AdminManagement = () => {
-  const { user } = useAuthWithOTP();
+  const { user } = useCustomAuth();
   const { isSuperAdmin } = usePermissions();
   const { toast } = useToast();
   const [admins, setAdmins] = useState<Admin[]>([]);

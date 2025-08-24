@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom';
-import { useAuthWithOTP } from '@/hooks/useAuthWithOTP';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RoleBasedDashboard } from '@/components/RoleBasedDashboard';
 
@@ -10,7 +10,7 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute = ({ children, allowedRoles = [], requiresVerification = false }: ProtectedRouteProps) => {
-  const { user, userRole, profile, loading } = useAuthWithOTP();
+  const { user, loading } = useCustomAuth();
 
   if (loading) {
     return (
@@ -28,18 +28,7 @@ const ProtectedRoute = ({ children, allowedRoles = [], requiresVerification = fa
     return <Navigate to="/auth" replace />;
   }
 
-  if (!profile) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <Skeleton className="h-8 w-8 rounded-full mx-auto mb-4" />
-          <p className="text-muted-foreground">Setting up your profile...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!profile.is_active) {
+  if (!user.is_active) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="text-center max-w-md">
@@ -52,7 +41,7 @@ const ProtectedRoute = ({ children, allowedRoles = [], requiresVerification = fa
     );
   }
 
-  if (requiresVerification && !profile.is_verified) {
+  if (requiresVerification && !user.is_verified) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="text-center max-w-md">
@@ -67,9 +56,9 @@ const ProtectedRoute = ({ children, allowedRoles = [], requiresVerification = fa
   }
 
   // Check role authorization
-  if (allowedRoles.length > 0 && userRole && !allowedRoles.includes(userRole)) {
+  if (allowedRoles.length > 0 && user.role && !allowedRoles.includes(user.role)) {
     // Redirect based on user's role
-    switch (userRole) {
+    switch (user.role) {
         case 'super_admin':
         case 'sub_admin':
         case 'finance_admin':
@@ -83,7 +72,7 @@ const ProtectedRoute = ({ children, allowedRoles = [], requiresVerification = fa
         return <Navigate to="/dashboard/developer" replace />;
       case 'vendor':
         return <Navigate to="/dashboard/vendor" replace />;
-      case 'logistics_provider':
+      case 'logistics':
         return <Navigate to="/dashboard/logistics" replace />;
       default:
         return <Navigate to="/dashboard" replace />;
