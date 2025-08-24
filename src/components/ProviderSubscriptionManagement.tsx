@@ -17,6 +17,9 @@ import { useProviderSubscriptions } from '@/hooks/useProviderSubscriptions';
 import { useFeaturedListings } from '@/hooks/useFeaturedListings';
 import { ProviderUpgradePrompt } from './ProviderUpgradePrompt';
 import { FeaturedListingButton } from './FeaturedListingButton';
+import { PaymentMethodManager } from './PaymentMethodManager';
+import { AutoRenewalSettings } from './AutoRenewalSettings';
+import { SubscriptionNotifications } from './SubscriptionNotifications';
 
 interface ProviderSubscriptionManagementProps {
   providerType: 'agent' | 'developer' | 'vendor' | 'logistics' | 'handyman';
@@ -261,6 +264,43 @@ export const ProviderSubscriptionManagement = ({
           </Button>
         )}
       </div>
+
+      {/* Subscription Notifications */}
+      <SubscriptionNotifications
+        providerType={providerType}
+        providerId={providerId}
+      />
+
+      {/* Payment Method Management */}
+      <PaymentMethodManager
+        providerType={providerType}
+        providerId={providerId}
+        onPaymentMethodAdded={() => {
+          // Refresh subscriptions data when payment method is added
+          window.location.reload();
+        }}
+      />
+
+      {/* Auto-Renewal Settings */}
+      {subscriptions.length > 0 && (
+        <AutoRenewalSettings
+          providerType={providerType}
+          providerId={providerId}
+          subscriptionId={subscriptions[0]?.id}
+          type="subscription"
+        />
+      )}
+
+      {/* Featured Listings Auto-Renewal */}
+      {featuredListings.length > 0 && featuredListings.map((listing) => (
+        <AutoRenewalSettings
+          key={listing.id}
+          providerType={providerType}
+          providerId={providerId}
+          featuredListingId={listing.id}
+          type="featured_listing"
+        />
+      ))}
 
       {/* Upgrade Prompt Modal */}
       {showUpgradePrompt && (
