@@ -36,6 +36,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { toast } from 'sonner';
+import { RoleSpecificSignupFields } from '@/components/RoleSpecificSignupFields';
 
 const Signup = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -44,7 +45,15 @@ const Signup = () => {
     password: '',
     fullName: '',
     phone: '',
-    role: ''
+    role: '',
+    // Role-specific fields
+    preferred_location: '',
+    company_name: '',
+    registration_number: '',
+    business_type: '',
+    fleet_size: 0,
+    vehicle_types: [] as string[],
+    invite_code: ''
   });
   const [isLoading, setIsLoading] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -85,7 +94,7 @@ const Signup = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const handleInputChange = (field: string, value: string) => {
+  const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -97,7 +106,29 @@ const Signup = () => {
       if (!formData.role) {
         throw new Error('Please select your role');
       }
-      const result = await signUp(formData.fullName, formData.email, formData.password, formData.role);
+      
+      // Prepare role-specific data
+      const roleData: any = { phone: formData.phone };
+      
+      if (formData.role === 'end_user') {
+        roleData.preferred_location = formData.preferred_location;
+      } else if (formData.role === 'agent' || formData.role === 'developer') {
+        roleData.company_name = formData.company_name;
+        if (formData.registration_number) {
+          roleData.registration_number = formData.registration_number;
+        }
+      } else if (formData.role === 'vendor') {
+        roleData.company_name = formData.company_name;
+        roleData.business_type = formData.business_type;
+      } else if (formData.role === 'logistics_provider') {
+        roleData.company_name = formData.company_name;
+        roleData.fleet_size = parseInt(formData.fleet_size.toString()) || 0;
+        roleData.vehicle_types = formData.vehicle_types;
+      } else if (formData.role === 'admin' && formData.invite_code) {
+        roleData.invite_code = formData.invite_code;
+      }
+
+      const result = await signUp(formData.fullName, formData.email, formData.password, formData.role, roleData);
       
       if (result.success) {
         toast.success('Account created! Please verify your email with the OTP sent.');
@@ -154,6 +185,13 @@ const Signup = () => {
       description: 'Provide moving and logistics services',
       benefit: 'Get more bookings'
     },
+    { 
+      value: 'admin', 
+      label: 'Admin', 
+      icon: Shield,
+      description: 'Manage platform operations (invite only)',
+      benefit: 'Full platform control'
+    }
   ];
 
   const slides = [
@@ -356,6 +394,12 @@ const Signup = () => {
                       </SelectContent>
                     </Select>
                   </div>
+
+                  <RoleSpecificSignupFields 
+                    role={formData.role}
+                    formData={formData}
+                    handleInputChange={handleInputChange}
+                  />
 
                   <div className="flex items-start gap-3 text-sm p-3 bg-muted/30 rounded-lg">
                     <input type="checkbox" required className="mt-1 rounded border-2 border-primary text-primary focus:ring-primary" />

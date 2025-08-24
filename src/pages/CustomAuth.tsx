@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, Mail, Lock, User, ArrowLeft, Building, Package, Truck, UserCheck } from 'lucide-react';
+import { Loader2, Mail, Lock, User, ArrowLeft, Building, Package, Truck, UserCheck, Shield } from 'lucide-react';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { CustomOTPVerification } from '@/components/CustomOTPVerification';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +18,14 @@ interface FormData {
   password: string;
   confirmPassword: string;
   role: string;
+  phone: string;
+  preferred_location: string;
+  company_name: string;
+  registration_number: string;
+  business_type: string;
+  fleet_size: number;
+  vehicle_types: string[];
+  invite_code: string;
 }
 
 interface OTPState {
@@ -33,7 +41,15 @@ export default function CustomAuth() {
     email: '',
     password: '',
     confirmPassword: '',
-    role: ''
+    role: '',
+    phone: '',
+    preferred_location: '',
+    company_name: '',
+    registration_number: '',
+    business_type: '',
+    fleet_size: 0,
+    vehicle_types: [],
+    invite_code: ''
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -101,7 +117,7 @@ export default function CustomAuth() {
     );
   }
 
-  const updateFormData = (field: keyof FormData, value: string) => {
+  const updateFormData = (field: keyof FormData, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     setError('');
   };
@@ -128,14 +144,32 @@ export default function CustomAuth() {
       setError('Passwords do not match');
       return;
     }
-    
-    if (!formData.role) {
-      setError('Please select your role');
-      return;
-    }
+    setLoading(true);
+    setError('');
 
     try {
-      const result = await signUp(formData.name, formData.email, formData.password, formData.role);
+      // Prepare role-specific data
+      const roleData: any = { phone: formData.phone };
+      
+      if (formData.role === 'end_user') {
+        roleData.preferred_location = formData.preferred_location;
+      } else if (formData.role === 'agent' || formData.role === 'developer') {
+        roleData.company_name = formData.company_name;
+        if (formData.registration_number) {
+          roleData.registration_number = formData.registration_number;
+        }
+      } else if (formData.role === 'vendor') {
+        roleData.company_name = formData.company_name;
+        roleData.business_type = formData.business_type;
+      } else if (formData.role === 'logistics_provider') {
+        roleData.company_name = formData.company_name;
+        roleData.fleet_size = formData.fleet_size;
+        roleData.vehicle_types = formData.vehicle_types;
+      } else if (formData.role === 'admin' && formData.invite_code) {
+        roleData.invite_code = formData.invite_code;
+      }
+
+      const result = await signUp(formData.name, formData.email, formData.password, formData.role, roleData);
       
       if (result.success && result.requiresOTP) {
         setOtpState({
@@ -357,42 +391,55 @@ export default function CustomAuth() {
                   </div>
                 </div>
 
-                 <div className="space-y-2">
-                   <Label htmlFor="signup-role">Role</Label>
-                   <Select value={formData.role} onValueChange={(value) => updateFormData('role', value)}>
-                     <SelectTrigger>
-                       <SelectValue placeholder="Select your role" />
-                     </SelectTrigger>
-                     <SelectContent>
-                       <SelectItem value="end_user">
-                         <div className="flex items-center gap-2">
-                           <UserCheck className="h-4 w-4" />
-                           <span>End User (Buy/Rent)</span>
-                         </div>
-                       </SelectItem>
-                       <SelectItem value="agent">
-                         <div className="flex items-center gap-2">
-                           <Building className="h-4 w-4" />
-                           <span>Agent/Developer</span>
-                         </div>
-                       </SelectItem>
-                       <SelectItem value="vendor">
-                         <div className="flex items-center gap-2">
-                           <Package className="h-4 w-4" />
-                           <span>Vendor</span>
-                         </div>
-                       </SelectItem>
-                       <SelectItem value="logistics_provider">
-                         <div className="flex items-center gap-2">
-                           <Truck className="h-4 w-4" />
-                           <span>Logistics Provider</span>
-                         </div>
-                       </SelectItem>
-                     </SelectContent>
-                   </Select>
-                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="signup-role">Role</Label>
+                  <Select value={formData.role} onValueChange={(value) => updateFormData('role', value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select your role" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-card border border-border shadow-lg z-50">
+                      <SelectItem value="end_user">
+                        <div className="flex items-center gap-2">
+                          <UserCheck className="h-4 w-4" />
+                          <span>End User (Buy/Rent)</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="agent">
+                        <div className="flex items-center gap-2">
+                          <Building className="h-4 w-4" />
+                          <span>Agent/Developer</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="vendor">
+                        <div className="flex items-center gap-2">
+                          <Package className="h-4 w-4" />
+                          <span>Vendor</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="logistics_provider">
+                        <div className="flex items-center gap-2">
+                          <Truck className="h-4 w-4" />
+                          <span>Logistics Provider</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="admin">
+                        <div className="flex items-center gap-2">
+                          <Shield className="h-4 w-4" />
+                          <span>Admin (Invite Only)</span>
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-                 <Button type="submit" className="w-full" disabled={loading}>
+                {/* Role-specific fields */}
+                <RoleSpecificSignupFields 
+                  role={formData.role}
+                  formData={formData}
+                  handleInputChange={updateFormData}
+                />
+
+                <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />

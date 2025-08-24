@@ -11,13 +11,33 @@ interface User {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  phone?: string;
+  preferred_location?: string;
+  company_name?: string;
+  registration_number?: string;
+  business_type?: string;
+  fleet_size?: number;
+  vehicle_types?: string[];
+  invite_code?: string;
+  is_company_verified?: boolean;
+}
+
+interface RoleSpecificData {
+  phone?: string;
+  preferred_location?: string;
+  company_name?: string;
+  registration_number?: string;
+  business_type?: string;
+  fleet_size?: number;
+  vehicle_types?: string[];
+  invite_code?: string;
 }
 
 interface CustomAuthContextType {
   user: User | null;
   session: string | null;
   loading: boolean;
-  signUp: (name: string, email: string, password: string, role?: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean }>;
+  signUp: (name: string, email: string, password: string, role: string, roleData?: RoleSpecificData) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean }>;
   signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean }>;
@@ -102,7 +122,7 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       .join('');
   };
 
-  const signUp = async (name: string, email: string, password: string, role: string = 'end_user') => {
+  const signUp = async (name: string, email: string, password: string, role: string = 'end_user', roleData?: RoleSpecificData) => {
     try {
       // Check if user already exists
       const { data: existingUser } = await supabase
@@ -118,17 +138,21 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       // Hash password
       const passwordHash = await hashPassword(password);
 
+      // Prepare user data with role-specific fields
+      const userData: any = {
+        name,
+        email: email.toLowerCase(),
+        password_hash: passwordHash,
+        role: role,
+        is_verified: false,
+        is_active: true,
+        ...roleData
+      };
+
       // Create user
       const { data: newUser, error: userError } = await supabase
         .from('users')
-        .insert({
-          name,
-          email: email.toLowerCase(),
-          password_hash: passwordHash,
-          role: role,
-          is_verified: false,
-          is_active: true
-        })
+        .insert(userData)
         .select()
         .single();
 

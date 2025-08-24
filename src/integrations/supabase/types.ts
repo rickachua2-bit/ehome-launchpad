@@ -6796,37 +6796,67 @@ export type Database = {
       }
       users: {
         Row: {
+          additional_info: Json | null
+          business_type: string | null
+          company_name: string | null
           created_at: string | null
           email: string
+          fleet_size: number | null
           id: string
+          invite_code: string | null
           is_active: boolean | null
+          is_company_verified: boolean | null
           is_verified: boolean | null
           name: string
           password_hash: string
+          phone: string | null
+          preferred_location: string | null
+          registration_number: string | null
           role: string
           updated_at: string | null
+          vehicle_types: string[] | null
         }
         Insert: {
+          additional_info?: Json | null
+          business_type?: string | null
+          company_name?: string | null
           created_at?: string | null
           email: string
+          fleet_size?: number | null
           id?: string
+          invite_code?: string | null
           is_active?: boolean | null
+          is_company_verified?: boolean | null
           is_verified?: boolean | null
           name: string
           password_hash: string
+          phone?: string | null
+          preferred_location?: string | null
+          registration_number?: string | null
           role?: string
           updated_at?: string | null
+          vehicle_types?: string[] | null
         }
         Update: {
+          additional_info?: Json | null
+          business_type?: string | null
+          company_name?: string | null
           created_at?: string | null
           email?: string
+          fleet_size?: number | null
           id?: string
+          invite_code?: string | null
           is_active?: boolean | null
+          is_company_verified?: boolean | null
           is_verified?: boolean | null
           name?: string
           password_hash?: string
+          phone?: string | null
+          preferred_location?: string | null
+          registration_number?: string | null
           role?: string
           updated_at?: string | null
+          vehicle_types?: string[] | null
         }
         Relationships: []
       }

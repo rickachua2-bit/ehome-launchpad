@@ -1,40 +1,31 @@
 import { useState, useEffect } from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
-import { useToast } from '@/hooks/use-toast';
-import { useCustomAuth } from '@/hooks/useCustomAuth';
-import { Loader2, Mail, Shield, ArrowLeft } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { ArrowLeft, Mail, Shield, Clock, CheckCircle } from 'lucide-react';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
+import { toast } from 'sonner';
 
 interface CustomOTPVerificationProps {
   email: string;
-  purpose: 'signup' | 'login' | 'password_reset' | 'wallet_funding' | 'fund_transfer' | 'withdrawals' | 'property_transactions';
-  onSuccess: (user?: any) => void;
-  onBack?: () => void;
+  purpose: 'signup' | 'login' | 'password_reset';
+  onSuccess: (user: any) => void;
+  onBack: () => void;
 }
 
-export const CustomOTPVerification = ({ 
-  email, 
-  purpose, 
-  onSuccess, 
-  onBack 
-}: CustomOTPVerificationProps) => {
-  const [otpValue, setOtpValue] = useState('');
+export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: CustomOTPVerificationProps) => {
+  const [otpCode, setOtpCode] = useState('');
   const [loading, setLoading] = useState(false);
-  const [resendLoading, setResendLoading] = useState(false);
   const [error, setError] = useState('');
-  const [timeRemaining, setTimeRemaining] = useState(600); // 10 minutes
+  const [timeLeft, setTimeLeft] = useState(600); // 10 minutes
   const [canResend, setCanResend] = useState(false);
-  const [attemptCount, setAttemptCount] = useState(0);
-  const maxAttempts = 5;
 
   const { verifyOTP, generateOTP } = useCustomAuth();
-  const { toast } = useToast();
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTimeRemaining((prev) => {
+      setTimeLeft((prev) => {
         if (prev <= 1) {
           setCanResend(true);
           return 0;
@@ -46,91 +37,83 @@ export const CustomOTPVerification = ({
     return () => clearInterval(timer);
   }, []);
 
-  useEffect(() => {
-    if (otpValue.length === 6) {
-      handleVerifyOTP();
-    }
-  }, [otpValue]);
-
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
     return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
 
-  const getPurposeDisplayName = (purpose: string) => {
-    switch (purpose) {
-      case 'signup': return 'Account Verification';
-      case 'login': return 'Login Verification';
-      case 'password_reset': return 'Password Reset';
-      case 'wallet_funding': return 'Wallet Funding';
-      case 'fund_transfer': return 'Fund Transfer';
-      case 'withdrawals': return 'Withdrawal';
-      case 'property_transactions': return 'Property Transaction';
-      default: return 'Verification';
-    }
-  };
-
-  const handleVerifyOTP = async () => {
-    if (otpValue.length !== 6) return;
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
     
+    if (otpCode.length !== 6) {
+      setError('Please enter a valid 6-digit code');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
     try {
-      const result = await verifyOTP(email, otpValue, purpose);
-
+      const result = await verifyOTP(email, otpCode, purpose);
+      
       if (result.success) {
-        toast({
-          title: "Verification Successful",
-          description: "OTP verified successfully!",
-        });
+        toast.success('Verification successful!');
         onSuccess(result.user);
       } else {
         setError(result.error || 'Verification failed');
-        setAttemptCount(prev => prev + 1);
-        setOtpValue('');
-        
-        if (attemptCount >= maxAttempts - 1) {
-          toast({
-            title: "Maximum Attempts Exceeded",
-            description: "You have exceeded the maximum number of attempts. Please request a new OTP.",
-            variant: "destructive",
-          });
-        }
       }
     } catch (error: any) {
-      setError(error.message || 'Verification failed');
-      setOtpValue('');
+      setError(error.message || 'An unexpected error occurred');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleResendOTP = async () => {
-    setResendLoading(true);
+  const handleResend = async () => {
+    setLoading(true);
     setError('');
 
     try {
       const result = await generateOTP(email, purpose);
-
+      
       if (result.success) {
-        toast({
-          title: "OTP Resent",
-          description: `A new verification code has been sent to ${email}`,
-        });
-        
-        setTimeRemaining(600);
+        toast.success('New verification code sent!');
+        setTimeLeft(600);
         setCanResend(false);
-        setAttemptCount(0);
-        setOtpValue('');
       } else {
-        setError(result.error || 'Failed to resend OTP');
+        setError(result.error || 'Failed to resend code');
       }
     } catch (error: any) {
-      setError(error.message || 'Failed to resend OTP');
+      setError(error.message || 'Failed to resend code');
     } finally {
-      setResendLoading(false);
+      setLoading(false);
+    }
+  };
+
+  const getPurposeTitle = () => {
+    switch (purpose) {
+      case 'signup':
+        return 'Verify Your Account';
+      case 'login':
+        return 'Secure Login';
+      case 'password_reset':
+        return 'Reset Password';
+      default:
+        return 'Verify Code';
+    }
+  };
+
+  const getPurposeDescription = () => {
+    switch (purpose) {
+      case 'signup':
+        return 'Enter the 6-digit code sent to your email to activate your account';
+      case 'login':
+        return 'Enter the 6-digit security code sent to your email';
+      case 'password_reset':
+        return 'Enter the 6-digit code to reset your password';
+      default:
+        return 'Enter the verification code sent to your email';
     }
   };
 
@@ -138,16 +121,20 @@ export const CustomOTPVerification = ({
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-            <Shield className="w-6 h-6 text-primary" />
+          <div className="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-4">
+            <Shield className="w-8 h-8 text-white" />
           </div>
-          <CardTitle className="text-2xl font-bold">
-            {getPurposeDisplayName(purpose)}
+          <CardTitle className="text-2xl font-bold text-primary">
+            {getPurposeTitle()}
           </CardTitle>
-          <p className="text-muted-foreground">
-            Enter the 6-digit verification code sent to
-          </p>
-          <p className="font-medium text-primary">{email}</p>
+          <CardDescription className="text-muted-foreground">
+            {getPurposeDescription()}
+          </CardDescription>
+          
+          <div className="flex items-center justify-center gap-2 mt-4 p-3 bg-muted/30 rounded-lg">
+            <Mail className="w-4 h-4 text-primary" />
+            <span className="text-sm font-medium">{email}</span>
+          </div>
         </CardHeader>
         
         <CardContent className="space-y-6">
@@ -157,80 +144,84 @@ export const CustomOTPVerification = ({
             </Alert>
           )}
 
-          <div className="space-y-4">
-            <InputOTP
-              maxLength={6}
-              value={otpValue}
-              onChange={(value) => setOtpValue(value)}
-              disabled={loading || attemptCount >= maxAttempts}
-            >
-              <InputOTPGroup className="gap-2">
-                <InputOTPSlot index={0} className="w-12 h-12" />
-                <InputOTPSlot index={1} className="w-12 h-12" />
-                <InputOTPSlot index={2} className="w-12 h-12" />
-                <InputOTPSlot index={3} className="w-12 h-12" />
-                <InputOTPSlot index={4} className="w-12 h-12" />
-                <InputOTPSlot index={5} className="w-12 h-12" />
-              </InputOTPGroup>
-            </InputOTP>
+          <form onSubmit={handleVerify} className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex justify-center">
+                <Input
+                  type="text"
+                  placeholder="000000"
+                  value={otpCode}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '');
+                    if (value.length <= 6) {
+                      setOtpCode(value);
+                      setError('');
+                    }
+                  }}
+                  className="text-center text-2xl font-mono tracking-widest h-14 max-w-48"
+                  maxLength={6}
+                  disabled={loading}
+                />
+              </div>
+            </div>
 
-            {loading && (
-              <div className="flex items-center justify-center text-muted-foreground">
-                <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                Verifying...
+            <Button 
+              type="submit" 
+              className="w-full h-12" 
+              disabled={loading || otpCode.length !== 6}
+            >
+              {loading ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  Verifying...
+                </div>
+              ) : (
+                <>
+                  <CheckCircle className="w-5 h-5 mr-2" />
+                  Verify Code
+                </>
+              )}
+            </Button>
+          </form>
+
+          {/* Timer and resend */}
+          <div className="text-center space-y-4">
+            {timeLeft > 0 ? (
+              <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                <Clock className="w-4 h-4" />
+                <span>Code expires in {formatTime(timeLeft)}</span>
+              </div>
+            ) : (
+              <div className="text-sm text-destructive font-medium">
+                Code has expired
               </div>
             )}
+            
+            <Button
+              variant="ghost"
+              onClick={handleResend}
+              disabled={!canResend || loading}
+              className="text-sm"
+            >
+              {canResend ? 'Resend Code' : `Resend available in ${formatTime(timeLeft)}`}
+            </Button>
           </div>
 
-          <div className="text-center space-y-4">
-            {timeRemaining > 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Code expires in {formatTime(timeRemaining)}
-              </p>
-            ) : (
-              <p className="text-sm text-destructive">
-                Code has expired
-              </p>
-            )}
+          <div className="text-center">
+            <Button
+              variant="ghost"
+              onClick={onBack}
+              className="text-sm"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to {purpose === 'signup' ? 'Sign Up' : purpose === 'login' ? 'Sign In' : 'Reset Password'}
+            </Button>
+          </div>
 
-            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Mail className="w-4 h-4" />
-              Attempts remaining: {Math.max(0, maxAttempts - attemptCount)}
-            </div>
-
-            <div className="flex gap-2">
-              {onBack && (
-                <Button
-                  variant="outline"
-                  onClick={onBack}
-                  className="flex-1"
-                  disabled={loading}
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back
-                </Button>
-              )}
-              
-              <Button
-                variant="outline"
-                onClick={handleResendOTP}
-                disabled={!canResend || resendLoading || attemptCount >= maxAttempts}
-                className="flex-1"
-              >
-                {resendLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                    Sending...
-                  </>
-                ) : (
-                  'Resend Code'
-                )}
-              </Button>
-            </div>
-
-            <p className="text-xs text-muted-foreground">
-              Didn't receive the code? Check your spam folder or try resending.
-            </p>
+          {/* Security notice */}
+          <div className="text-center text-xs text-muted-foreground p-3 bg-muted/20 rounded-lg">
+            <Shield className="w-4 h-4 inline mr-2" />
+            Your account is protected with enterprise-grade security
           </div>
         </CardContent>
       </Card>
