@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,38 +20,61 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useProperties } from '@/hooks/useProperties';
+import { useWallet } from '@/hooks/useWallet';
+import { supabase } from '@/integrations/supabase/client';
 
 const BuyerDashboard = () => {
   const { profile } = useAuth();
+  const { properties } = useProperties();
+  const { wallet } = useWallet();
   const [searchQuery, setSearchQuery] = useState('');
+  const [savedProperties, setSavedProperties] = useState([]);
+  const [recentSearches, setRecentSearches] = useState([]);
+  const [stats, setStats] = useState({
+    propertiesViewed: 0,
+    savedFavorites: 0,
+    messagesSent: 0,
+    budgetRange: 'Not set'
+  });
+  const [loading, setLoading] = useState(true);
 
-  // Mock data - in real app, this would come from API calls
-  const savedProperties = [
-    {
-      id: 1,
-      title: '3BR Apartment in Lekki',
-      price: 2500000,
-      location: 'Lekki, Lagos',
-      image: '/assets/property-1.jpg',
-      saved: true,
-      rating: 4.5
-    },
-    {
-      id: 2,
-      title: '4BR Duplex in Ikeja',
-      price: 4200000,
-      location: 'Ikeja, Lagos',
-      image: '/assets/property-2.jpg',
-      saved: true,
-      rating: 4.8
+  useEffect(() => {
+    const loadBuyerData = async () => {
+      try {
+        // Get user's favorites
+        const { data: favorites } = await supabase
+          .from('user_favorites')
+          .select('*, properties(*)')
+          .eq('user_id', profile?.user_id);
+
+        // Get user's conversations for message count
+        const { data: conversations } = await supabase
+          .from('conversations')
+          .select('*')
+          .or(`participant_1_id.eq.${profile?.user_id},participant_2_id.eq.${profile?.user_id}`);
+
+        const favoriteProperties = favorites?.map(f => f.properties) || [];
+        
+        setSavedProperties(favoriteProperties);
+        setStats({
+          propertiesViewed: 0, // Would need view tracking
+          savedFavorites: favoriteProperties.length,
+          messagesSent: conversations?.length || 0,
+          budgetRange: 'Not set'
+        });
+        
+      } catch (error) {
+        console.error('Error loading buyer data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (profile?.user_id) {
+      loadBuyerData();
     }
-  ];
-
-  const recentSearches = [
-    '3 bedroom apartments in Lekki',
-    'Houses under 5M in Abuja',
-    'Serviced apartments Victoria Island'
-  ];
+  }, [profile]);
 
   const quickActions = [
     {
@@ -63,7 +86,7 @@ const BuyerDashboard = () => {
     },
     {
       title: 'Saved Favorites',
-      description: 'View your saved properties',
+      description: `${stats.savedFavorites} saved properties`,
       icon: Heart,
       href: '/favorites',
       color: 'bg-red-50 text-red-600'
@@ -91,36 +114,36 @@ const BuyerDashboard = () => {
     },
     {
       title: 'Messages',
-      description: 'Chat with agents',
+      description: `${stats.messagesSent} conversations`,
       icon: MessageSquare,
       href: '/messages',
       color: 'bg-purple-50 text-purple-600'
     }
   ];
 
-  const stats = [
+  const statsCards = [
     {
       title: 'Properties Viewed',
-      value: '24',
-      change: '+12%',
+      value: stats.propertiesViewed.toString(),
+      change: stats.propertiesViewed > 0 ? 'Live data' : 'Start browsing',
       icon: Home
     },
     {
       title: 'Saved Favorites',
-      value: savedProperties.length.toString(),
-      change: '+1',
+      value: stats.savedFavorites.toString(),
+      change: stats.savedFavorites > 0 ? 'Saved properties' : 'No favorites yet',
       icon: Heart
     },
     {
       title: 'Messages Sent',
-      value: '8',
-      change: '+3',
+      value: stats.messagesSent.toString(),
+      change: stats.messagesSent > 0 ? 'Active conversations' : 'No messages yet',
       icon: MessageSquare
     },
     {
-      title: 'Budget Range',
-      value: '₦2-5M',
-      change: 'Set',
+      title: 'Wallet Balance',
+      value: wallet ? `₦${wallet.balance.toLocaleString()}` : '₦0',
+      change: 'Current balance',
       icon: DollarSign
     }
   ];
@@ -137,7 +160,7 @@ const BuyerDashboard = () => {
 
       {/* Quick Stats */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => {
+        {statsCards.map((stat) => {
           const Icon = stat.icon;
           return (
             <Card key={stat.title}>
@@ -148,7 +171,7 @@ const BuyerDashboard = () => {
               <CardContent>
                 <div className="text-2xl font-bold">{stat.value}</div>
                 <p className="text-xs text-muted-foreground">
-                  {stat.change} from last month
+                  {stat.change}
                 </p>
               </CardContent>
             </Card>
@@ -229,11 +252,15 @@ const BuyerDashboard = () => {
           <div>
             <p className="text-sm text-muted-foreground mb-2">Recent searches:</p>
             <div className="flex gap-2 flex-wrap">
-              {recentSearches.map((search, index) => (
-                <Badge key={index} variant="secondary" className="cursor-pointer">
-                  {search}
-                </Badge>
-              ))}
+              {recentSearches.length > 0 ? (
+                recentSearches.map((search, index) => (
+                  <Badge key={index} variant="secondary" className="cursor-pointer">
+                    {search}
+                  </Badge>
+                ))
+              ) : (
+                <p className="text-sm text-muted-foreground">No recent searches</p>
+              )}
             </div>
           </div>
         </CardContent>
@@ -252,49 +279,61 @@ const BuyerDashboard = () => {
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-2">
-            {savedProperties.map((property) => (
-              <Card key={property.id} className="overflow-hidden">
-                <div className="aspect-video bg-muted relative">
-                  <img 
-                    src={property.image} 
-                    alt={property.title}
-                    className="w-full h-full object-cover"
-                  />
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="absolute top-2 right-2"
-                  >
-                    <Heart className="h-4 w-4 fill-red-500 text-red-500" />
-                  </Button>
-                </div>
-                <CardContent className="p-4">
-                  <h3 className="font-medium mb-2">{property.title}</h3>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                    <MapPin className="h-4 w-4" />
-                    {property.location}
+            {savedProperties.length > 0 ? (
+              savedProperties.slice(0, 4).map((property) => (
+                <Card key={property.id} className="overflow-hidden">
+                  <div className="aspect-video bg-muted relative">
+                    <img 
+                      src={property.image?.[0] || property.images?.[0] || '/assets/property-1.jpg'} 
+                      alt={property.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute top-2 right-2"
+                    >
+                      <Heart className="h-4 w-4 fill-red-500 text-red-500" />
+                    </Button>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-lg font-bold text-primary">
-                      ₦{property.price.toLocaleString()}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                      <span className="text-sm">{property.rating}</span>
+                  <CardContent className="p-4">
+                    <h3 className="font-medium mb-2">{property.title}</h3>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                      <MapPin className="h-4 w-4" />
+                      {property.location}
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                    <div className="flex items-center justify-between">
+                      <span className="text-lg font-bold text-primary">
+                        ₦{property.price?.toLocaleString() || 'Price on request'}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                        <span className="text-sm">{property.rating || '0.0'}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            ) : (
+              <div className="col-span-2 text-center py-8 text-muted-foreground">
+                <Heart className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>No saved properties yet</p>
+                <Button className="mt-4" asChild>
+                  <Link to="/marketplace">Browse Properties</Link>
+                </Button>
+              </div>
+            )}
           </div>
-          <div className="mt-4">
-            <Button variant="outline" asChild>
-              <Link to="/favorites">
-                View All Favorites
-                <ArrowRight className="h-4 w-4 ml-2" />
-              </Link>
-            </Button>
-          </div>
+          {savedProperties.length > 0 && (
+            <div className="mt-4">
+              <Button variant="outline" asChild>
+                <Link to="/favorites">
+                  View All Favorites
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Link>
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
 

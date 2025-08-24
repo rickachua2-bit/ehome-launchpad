@@ -36,19 +36,40 @@ export function AdminMetricsCards() {
   useEffect(() => {
     const loadMetrics = async () => {
       try {
-        // Nigerian market focused metrics - in production these would be real queries
-        const mockMetrics = {
-          totalUsers: 24753,
-          totalProperties: 6841,
-          totalPayments: 2847560000, // ₦2.8B in kobo
-          subscriptionRevenue: 189450000, // ₦189M in kobo  
-          pendingDisputes: 47,
-          monthlyGrowth: 18.7
-        };
+        // Get real data from database
+        const [
+          { count: totalUsers },
+          { count: totalProperties },
+          { data: paymentsData },
+          { count: pendingDisputes }
+        ] = await Promise.all([
+          supabase.from('profiles').select('*', { count: 'exact', head: true }),
+          supabase.from('properties').select('*', { count: 'exact', head: true }),
+          supabase.from('contract_payments').select('amount').eq('payment_status', 'paid'),
+          supabase.from('inspection_disputes').select('*', { count: 'exact', head: true }).eq('status', 'open')
+        ]);
+
+        const totalPayments = paymentsData?.reduce((sum, payment) => sum + (payment.amount || 0), 0) || 0;
         
-        setMetrics(mockMetrics);
+        setMetrics({
+          totalUsers: totalUsers || 0,
+          totalProperties: totalProperties || 0,
+          totalPayments: totalPayments,
+          subscriptionRevenue: 0, // No subscription table available yet
+          pendingDisputes: pendingDisputes || 0,
+          monthlyGrowth: 0 // Calculate based on historical data if available
+        });
       } catch (error) {
         console.error('Error loading metrics:', error);
+        // Set empty metrics on error
+        setMetrics({
+          totalUsers: 0,
+          totalProperties: 0,
+          totalPayments: 0,
+          subscriptionRevenue: 0,
+          pendingDisputes: 0,
+          monthlyGrowth: 0
+        });
       } finally {
         setLoading(false);
       }
@@ -61,54 +82,54 @@ export function AdminMetricsCards() {
     {
       title: "Total Users",
       value: metrics.totalUsers.toLocaleString(),
-      description: "Buyers: 18.2k • Agents: 3.1k • Vendors: 2.8k • Logistics: 0.7k",
+      description: metrics.totalUsers > 0 ? "Registered platform users" : "No users registered yet",
       icon: Users,
-      change: "+18.7%",
+      change: metrics.totalUsers > 0 ? "Live data" : "No data",
       trend: "up" as const,
       color: "text-primary"
     },
     {
       title: "Active Properties",
       value: metrics.totalProperties.toLocaleString(),
-      description: "Lagos: 3.2k • Abuja: 2.1k • PH: 1.5k",
+      description: metrics.totalProperties > 0 ? "Listed properties on platform" : "No properties listed yet",
       icon: Building2,
-      change: "+24.3%",
+      change: metrics.totalProperties > 0 ? "Live data" : "No data",
       trend: "up" as const,
       color: "text-accent"
     },
     {
-      title: "Monthly Revenue",
+      title: "Total Payments",
       value: `₦${(metrics.totalPayments / 100).toLocaleString()}`,
-      description: "Rent: 68% • Services: 18% • Insurance: 14%",
+      description: metrics.totalPayments > 0 ? "All-time payment total" : "No payments recorded yet",
       icon: DollarSign,
-      change: "+31.2%",
+      change: metrics.totalPayments > 0 ? "Live data" : "No data",
       trend: "up" as const,
       color: "text-success"
     },
     {
       title: "Subscription Revenue",
       value: `₦${(metrics.subscriptionRevenue / 100).toLocaleString()}`,
-      description: "Agent Pro: 45% • Vendor Plus: 35% • Logistics: 20%",
+      description: metrics.subscriptionRevenue > 0 ? "Agent subscription revenue" : "No subscription revenue yet",
       icon: Calendar,
-      change: "+22.8%",
+      change: metrics.subscriptionRevenue > 0 ? "Live data" : "No data",
       trend: "up" as const,
       color: "text-primary"
     },
     {
-      title: "Commission Earned",
-      value: `₦${(142750000 / 100).toLocaleString()}`,
-      description: "Platform fees this month",
+      title: "Platform Commission",
+      value: `₦${Math.round(metrics.totalPayments * 0.05 / 100).toLocaleString()}`,
+      description: metrics.totalPayments > 0 ? "Estimated 5% commission" : "No commission earned yet",
       icon: CreditCard,
-      change: "+28.4%",
+      change: metrics.totalPayments > 0 ? "Live data" : "No data",
       trend: "up" as const,
       color: "text-accent"
     },
     {
-      title: "Active Disputes",
+      title: "Open Disputes",
       value: metrics.pendingDisputes.toString(),
-      description: "Payments: 18 • Logistics: 15 • Properties: 14",
+      description: metrics.pendingDisputes > 0 ? "Active disputes requiring attention" : "No open disputes",
       icon: AlertTriangle,
-      change: "-12.6%",
+      change: metrics.pendingDisputes > 0 ? "Live data" : "No data",
       trend: "down" as const,
       color: "text-destructive"
     }

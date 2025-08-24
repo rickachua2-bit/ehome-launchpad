@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,102 +27,99 @@ import { useAuth } from '@/hooks/useAuth';
 import { AgentPropertyStatusManager } from '@/components/AgentPropertyStatusManager';
 import { AgentTrustBadge } from '@/components/AgentTrustBadge';
 import { useAgentTrust } from '@/hooks/useAgentTrust';
+import { useProperties } from '@/hooks/useProperties';
+import { supabase } from '@/integrations/supabase/client';
 
 const AgentDashboard = () => {
   const { profile } = useAuth();
   const navigate = useNavigate();
   const { getPendingRemindersCount, getOverdueRemindersCount } = useAgentTrust();
+  const { properties, loading: propertiesLoading } = useProperties();
+  
+  const [stats, setStats] = useState({
+    activeListings: 0,
+    totalViews: 0,
+    inquiries: 0,
+    revenue: 0
+  });
+  const [recentInquiries, setRecentInquiries] = useState([]);
+  const [subscriptionData, setSubscriptionData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // Mock data - in real app, this would come from API calls
-  const myListings = [
-    {
-      id: 'b3c2d7ca-5f2b-44b5-882a-791972019332',
-      title: 'Modern 3BR Apartment in Victoria Island',
-      price: 15000000,
-      status: 'active',
-      views: 234,
-      inquiries: 12,
-      featured: true,
-      daysListed: 15
-    },
-    {
-      id: 'd3ba6e32-b8fc-4931-b6cf-09da66da2adf',
-      title: '4BR Duplex for Sale in Lekki',
-      price: 35000000,
-      status: 'pending',
-      views: 89,
-      inquiries: 5,
-      featured: false,
-      daysListed: 8
-    },
-    {
-      id: 'fe7ccc0e-7f09-4bf4-bb24-8aae2a185ba4',
-      title: '2BR Apartment - Pay-to-Own',
-      price: 8500000,
-      status: 'sold',
-      views: 567,
-      inquiries: 28,
-      featured: true,
-      daysListed: 45
+  useEffect(() => {
+    const loadAgentData = async () => {
+      try {
+        // Get agent's properties
+        const agentProperties = properties?.filter(p => p.agent_id === profile?.user_id) || [];
+        
+        // Get conversation data for inquiries
+        const { data: conversations } = await supabase
+          .from('conversations')
+          .select('*')
+          .or(`participant_1_id.eq.${profile?.user_id},participant_2_id.eq.${profile?.user_id}`)
+          .order('created_at', { ascending: false })
+          .limit(10);
+
+        setStats({
+          activeListings: agentProperties.filter(p => p.availability === 'available').length,
+          totalViews: 0, // Would need view tracking table
+          inquiries: conversations?.length || 0,
+          revenue: 0 // Would need commission/earnings table
+        });
+
+        setRecentInquiries(conversations || []);
+        
+      } catch (error) {
+        console.error('Error loading agent data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (profile?.user_id) {
+      loadAgentData();
     }
-  ];
+  }, [profile, properties]);
 
-  const recentInquiries = [
-    {
-      id: 1,
-      propertyTitle: '4BR Duplex in Victoria Island',
-      buyerName: 'John Smith',
-      message: 'Interested in scheduling a viewing this weekend',
-      time: '2 hours ago',
-      status: 'unread'
-    },
-    {
-      id: 2,
-      propertyTitle: '2BR Apartment in Lekki Phase 1',
-      buyerName: 'Sarah Johnson',
-      message: 'What is the final price for cash payment?',
-      time: '5 hours ago',
-      status: 'replied'
-    }
-  ];
+  const myListings = properties?.filter(p => p.agent_id === profile?.user_id) || [];
 
-  const stats = [
+  const statsCards = [
     {
       title: 'Active Listings',
-      value: '12',
-      change: '+3 this month',
+      value: stats.activeListings.toString(),
+      change: stats.activeListings > 0 ? 'Live data' : 'No listings yet',
       icon: Building,
       color: 'text-blue-600'
     },
     {
       title: 'Total Views',
-      value: '1,234',
-      change: '+15% this week',
+      value: stats.totalViews.toString(),
+      change: stats.totalViews > 0 ? 'Live data' : 'No views tracked',
       icon: Eye,
       color: 'text-green-600'
     },
     {
       title: 'Inquiries',
-      value: '45',
-      change: '+8 new',
+      value: stats.inquiries.toString(),
+      change: stats.inquiries > 0 ? 'Live conversations' : 'No inquiries yet',
       icon: MessageSquare,
       color: 'text-purple-600'
     },
     {
-      title: 'Revenue (30 days)',
-      value: '₦2.4M',
-      change: '+22%',
+      title: 'Revenue (Est.)',
+      value: `₦${stats.revenue.toLocaleString()}`,
+      change: stats.revenue > 0 ? 'Live data' : 'No revenue tracked',
       icon: DollarSign,
       color: 'text-emerald-600'
     }
   ];
 
   const subscriptionStatus = {
-    plan: 'Pro',
-    listingsUsed: 8,
-    listingsLimit: 20,
-    renewalDate: '2024-02-15',
-    features: ['Unlimited photos', 'Featured listings', 'Analytics dashboard', 'Priority support']
+    plan: 'Basic',
+    listingsUsed: myListings.length,
+    listingsLimit: 5,
+    renewalDate: 'Not Available',
+    features: ['Basic listings', 'Standard support']
   };
 
   const getStatusColor = (status: string) => {
@@ -172,7 +169,7 @@ const AgentDashboard = () => {
 
       {/* Quick Stats */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => {
+        {statsCards.map((stat) => {
           const Icon = stat.icon;
           return (
             <Card key={stat.title}>
@@ -272,61 +269,65 @@ const AgentDashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {myListings.map((listing) => (
-                  <Card key={listing.id}>
-                    <CardContent className="p-4">
-                      <div className="flex justify-between items-start">
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-medium">{listing.title}</h3>
-                            {listing.featured && (
-                              <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
-                                <Star className="h-3 w-3 mr-1" />
-                                Featured
+                {myListings.length > 0 ? (
+                  myListings.map((listing) => (
+                    <Card key={listing.id}>
+                      <CardContent className="p-4">
+                        <div className="flex justify-between items-start">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-medium">{listing.title}</h3>
+                              <Badge className={getStatusColor(listing.availability || 'pending')}>
+                                {listing.availability || 'pending'}
                               </Badge>
-                            )}
-                            <Badge className={getStatusColor(listing.status)}>
-                              {listing.status}
-                            </Badge>
+                            </div>
+                            <p className="text-lg font-bold text-primary">
+                              ₦{listing.price?.toLocaleString() || 'Price TBD'}
+                            </p>
+                            <div className="flex gap-4 text-sm text-muted-foreground">
+                              <span className="flex items-center gap-1">
+                                <Eye className="h-4 w-4" />
+                                0 views
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <MessageSquare className="h-4 w-4" />
+                                0 inquiries
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Clock className="h-4 w-4" />
+                                Listed recently
+                              </span>
+                            </div>
                           </div>
-                          <p className="text-lg font-bold text-primary">
-                            ₦{listing.price.toLocaleString()}
-                          </p>
-                          <div className="flex gap-4 text-sm text-muted-foreground">
-                            <span className="flex items-center gap-1">
-                              <Eye className="h-4 w-4" />
-                              {listing.views} views
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <MessageSquare className="h-4 w-4" />
-                              {listing.inquiries} inquiries
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Clock className="h-4 w-4" />
-                              {listing.daysListed} days listed
-                            </span>
+                          <div className="flex gap-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => navigate(`/dashboard/properties/edit/${listing.id}`)}
+                            >
+                              Edit
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={() => navigate(`/dashboard/properties/${listing.id}`)}
+                            >
+                              View
+                            </Button>
                           </div>
                         </div>
-                        <div className="flex gap-2">
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => navigate(`/dashboard/properties/edit/${listing.id}`)}
-                          >
-                            Edit
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="sm"
-                            onClick={() => navigate(`/dashboard/properties/${listing.id}`)}
-                          >
-                            View
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      </CardContent>
+                    </Card>
+                  ))
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <Building className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <p>No properties listed yet</p>
+                    <Button className="mt-4" asChild>
+                      <Link to="/property-form">Add Your First Property</Link>
+                    </Button>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -342,30 +343,42 @@ const AgentDashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {recentInquiries.map((inquiry) => (
-                  <Card key={inquiry.id}>
-                    <CardContent className="p-4">
-                      <div className="flex justify-between items-start">
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2">
-                            <h4 className="font-medium">{inquiry.buyerName}</h4>
-                            <Badge variant={inquiry.status === 'unread' ? 'default' : 'secondary'}>
-                              {inquiry.status}
-                            </Badge>
+                {recentInquiries.length > 0 ? (
+                  recentInquiries.slice(0, 5).map((conversation, index) => (
+                    <Card key={conversation.id || index}>
+                      <CardContent className="p-4">
+                        <div className="flex justify-between items-start">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-medium">Property Inquiry</h4>
+                              <Badge variant="default">Active</Badge>
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                              New conversation started
+                            </p>
+                            <p className="text-sm">Click to view conversation details</p>
+                            <p className="text-xs text-muted-foreground">
+                              {new Date(conversation.created_at).toLocaleDateString()}
+                            </p>
                           </div>
-                          <p className="text-sm text-muted-foreground">
-                            Re: {inquiry.propertyTitle}
-                          </p>
-                          <p className="text-sm">{inquiry.message}</p>
-                          <p className="text-xs text-muted-foreground">{inquiry.time}</p>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => navigate('/dashboard/messages')}
+                          >
+                            View
+                          </Button>
                         </div>
-                        <Button variant="outline" size="sm">
-                          Reply
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      </CardContent>
+                    </Card>
+                  ))
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <p>No inquiries yet</p>
+                    <p className="text-sm">Customer messages will appear here</p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -381,19 +394,19 @@ const AgentDashboard = () => {
                 <div className="space-y-4">
                   <div className="flex justify-between">
                     <span>Properties Listed</span>
-                    <span className="font-medium">5</span>
+                    <span className="font-medium">{myListings.length}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Properties Sold</span>
-                    <span className="font-medium">2</span>
+                    <span className="font-medium">{myListings.filter(p => p.availability === 'sold').length}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Total Commission</span>
-                    <span className="font-medium">₦850,000</span>
+                    <span className="font-medium">₦{stats.revenue.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Average Days to Sell</span>
-                    <span className="font-medium">32 days</span>
+                    <span>Active Conversations</span>
+                    <span className="font-medium">{recentInquiries.length}</span>
                   </div>
                 </div>
               </CardContent>
@@ -407,15 +420,27 @@ const AgentDashboard = () => {
                 <div className="space-y-4">
                   <div className="flex items-center gap-2">
                     <TrendingUp className="h-4 w-4 text-green-500" />
-                    <span className="text-sm">Property views up 15% this month</span>
+                    <span className="text-sm">
+                      {stats.activeListings > 0 
+                        ? `${stats.activeListings} properties currently listed`
+                        : 'No properties listed yet'
+                      }
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <AlertCircle className="h-4 w-4 text-yellow-500" />
-                    <span className="text-sm">Average time to sell increased by 5 days</span>
+                    <AlertCircle className="h-4 w-4 text-blue-500" />
+                    <span className="text-sm">
+                      {recentInquiries.length > 0 
+                        ? `${recentInquiries.length} active conversations`
+                        : 'No customer inquiries yet'
+                      }
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-4 w-4 text-green-500" />
-                    <span className="text-sm">Your response rate is 98% (Excellent!)</span>
+                    <span className="text-sm">
+                      Profile is active and verified
+                    </span>
                   </div>
                 </div>
               </CardContent>
