@@ -267,40 +267,81 @@ const Homepage = () => {
         </div>
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <div className="max-w-5xl mx-auto">
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-8 animate-fade-in leading-tight">
-              Nigeria's No.1 Real Estate Super App — Search, Rent, Buy, Insure, Move & Verify,{' '}
-              <span className="text-gradient bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">
-                All in One Place
-              </span>
-            </h1>
-            <p className="text-xl sm:text-2xl lg:text-3xl mb-12 max-w-4xl mx-auto animate-slide-up opacity-95 leading-relaxed">
-              Nigeria's most comprehensive real estate super app — Properties, Utilities, Legal Services, Insurance, Logistics, and More
-            </p>
-            
-            <div className="flex flex-col sm:flex-row gap-6 justify-center mb-16 animate-scale-in">
+          <div className="max-w-6xl mx-auto">
+            {/* Main Headline */}
+            <div className="mb-12 animate-fade-in">
+              <Badge className="mb-6 bg-white/20 text-white border-white/30 px-6 py-2 text-base">
+                <Users className="w-5 h-5 mr-2" />
+                50,000+ Nigerians Trust eHomes
+              </Badge>
+              <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold mb-6 leading-tight">
+                Nigeria's No.1 Real Estate{' '}
+                <span className="text-gradient bg-gradient-to-r from-accent to-white bg-clip-text text-transparent">
+                  Super App
+                </span>
+              </h1>
+              <p className="text-xl sm:text-2xl lg:text-2xl mb-8 max-w-4xl mx-auto opacity-90 leading-relaxed">
+                Search, Rent, Buy, Insure, Move & Verify — All Services in One Powerful App
+              </p>
+            </div>
+
+            {/* Service Icons Grid */}
+            <div className="grid grid-cols-3 md:grid-cols-6 gap-4 mb-12 animate-slide-up">
+              {navigationTiles.map((service, index) => (
+                <div key={index} className="group cursor-pointer" onClick={() => navigate(service.href)}>
+                  <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/20 hover:bg-white/20 transition-all duration-300 hover:scale-105">
+                    <service.icon className="w-8 h-8 text-white mx-auto mb-2" />
+                    <p className="text-white text-xs font-medium">{service.title}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Main CTAs */}
+            <div className="flex flex-col sm:flex-row gap-6 justify-center mb-12 animate-scale-in">
               <Link to="/signup">
-                <Button className="btn-hero text-lg px-10 py-4 h-auto group">
-                  Get Started
+                <Button className="btn-cta text-xl px-12 py-5 h-auto group shadow-2xl">
+                  Join 50,000+ Users FREE
                   <ArrowRight className="w-6 h-6 ml-3 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </Link>
-              <Link to="/marketplace">
-                <Button variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-primary text-lg px-10 py-4 h-auto transition-all duration-300">
-                  Explore Properties
+              <Link to="/agent-signup">
+                <Button variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-primary text-xl px-12 py-5 h-auto transition-all duration-300">
+                  <Building className="w-6 h-6 mr-3" />
+                  List Your Property
                 </Button>
               </Link>
             </div>
 
-            {/* Quick Search Preview */}
-            <div className="max-w-2xl mx-auto bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 animate-slide-up">
+            {/* Value Proposition Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 animate-slide-up">
+              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
+                <CheckCircle className="w-12 h-12 text-accent mx-auto mb-4" />
+                <h3 className="text-lg font-bold text-white mb-2">100% Verified</h3>
+                <p className="text-white/80 text-sm">All properties and services verified with fraud protection</p>
+              </div>
+              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
+                <Shield className="w-12 h-12 text-accent mx-auto mb-4" />
+                <h3 className="text-lg font-bold text-white mb-2">Secure Escrow</h3>
+                <p className="text-white/80 text-sm">Your money protected until service completion</p>
+              </div>
+              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
+                <Clock className="w-12 h-12 text-accent mx-auto mb-4" />
+                <h3 className="text-lg font-bold text-white mb-2">Instant Access</h3>
+                <p className="text-white/80 text-sm">Book services and pay bills in seconds</p>
+              </div>
+            </div>
+
+            {/* Quick Search */}
+            <div className="max-w-2xl mx-auto bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
+              <h3 className="text-white text-lg font-semibold mb-4">🏠 Start Your Property Search</h3>
               <div className="flex flex-col sm:flex-row gap-4">
                 <div className="flex-1">
                   <div className="relative">
                     <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/70 h-5 w-5" />
                     <Input
                       type="text"
-                      placeholder="Search Lagos, Abuja, Port Harcourt..."
+                      placeholder="Enter location (e.g., Lekki, Victoria Island...)"
                       value={searchLocation}
                       onChange={(e) => setSearchLocation(e.target.value)}
                       onKeyPress={handleSearchKeyPress}
@@ -310,27 +351,53 @@ const Homepage = () => {
                 </div>
                 <Button 
                   onClick={handleSearch}
-                  className="bg-accent hover:bg-accent/90 text-accent-foreground h-12 px-8 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
+                  className="bg-accent hover:bg-accent/90 text-accent-foreground h-12 px-8 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                 >
                   <Search className="w-5 h-5 mr-2" />
-                  Search Properties
+                  Find Properties
                 </Button>
               </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {['Lagos', 'Abuja', 'Port Harcourt', 'Kano', 'Ibadan'].map((city) => (
-                  <Button
-                    key={city}
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setSearchLocation(city);
-                      navigate(`/marketplace?location=${encodeURIComponent(city)}`);
-                    }}
-                    className="text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200 text-sm"
-                  >
-                    {city}
-                  </Button>
-                ))}
+              
+              {/* Popular Locations */}
+              <div className="mt-4">
+                <p className="text-white/70 text-sm mb-2">Popular locations:</p>
+                <div className="flex flex-wrap gap-2">
+                  {['Lekki', 'Victoria Island', 'Ikoyi', 'Abuja GRA', 'Port Harcourt'].map((city) => (
+                    <Button
+                      key={city}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setSearchLocation(city);
+                        navigate(`/properties?location=${encodeURIComponent(city)}`);
+                      }}
+                      className="text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200 text-sm px-3 py-1"
+                    >
+                      {city}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Social Proof */}
+            <div className="mt-12 animate-fade-in">
+              <div className="flex flex-wrap justify-center items-center gap-8 opacity-70">
+                <div className="flex items-center text-white/80">
+                  <Star className="w-5 h-5 text-accent mr-2" />
+                  <span className="font-semibold">4.8/5</span>
+                  <span className="ml-1">Rating</span>
+                </div>
+                <div className="flex items-center text-white/80">
+                  <Building className="w-5 h-5 text-accent mr-2" />
+                  <span className="font-semibold">25,000+</span>
+                  <span className="ml-1">Properties</span>
+                </div>
+                <div className="flex items-center text-white/80">
+                  <Shield className="w-5 h-5 text-accent mr-2" />
+                  <span className="font-semibold">₦2B+</span>
+                  <span className="ml-1">Protected</span>
+                </div>
               </div>
             </div>
           </div>
