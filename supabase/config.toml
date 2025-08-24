@@ -93,3 +93,9 @@ verify_jwt = false
 
 [functions.admin-escrow-actions]
 verify_jwt = true
+
+[functions.smtp-email-sender]
+verify_jwt = false
+
+[functions.smtp-test-connection]
+verify_jwt = true

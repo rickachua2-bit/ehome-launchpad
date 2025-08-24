@@ -56,7 +56,8 @@ import {
   Star,
   Handshake,
   Target,
-  Scale
+  Scale,
+  Mail
 } from "lucide-react";
 
 // Super Admin navigation groups
@@ -172,18 +173,19 @@ const getSuperAdminNavigation = () => [
       { title: "Property Demand Heatmaps", url: "/admin/analytics/heatmaps", icon: MapPin }
     ]
   },
-  {
-    title: "Settings",
-    url: "/admin/settings",
-    icon: Settings,
-    badge: null,
-    subItems: [
-      { title: "General App Settings", url: "/admin/settings/general", icon: Settings },
-      { title: "Security Settings", url: "/admin/settings/security", icon: Shield },
-      { title: "Commission & Penalty Rules", url: "/admin/settings/commission", icon: Receipt },
-      { title: "Notifications", url: "/admin/settings/notifications", icon: Bell }
-    ]
-  },
+    {
+      title: "Settings",
+      url: "/admin/settings",
+      icon: Settings,
+      badge: null,
+      subItems: [
+        { title: "General App Settings", url: "/admin/settings/general", icon: Settings },
+        { title: "Security Settings", url: "/admin/settings/security", icon: Shield },
+        { title: "Email Settings", url: "/admin/settings/email", icon: Mail },
+        { title: "Commission & Penalty Rules", url: "/admin/settings/commission", icon: Receipt },
+        { title: "Notifications", url: "/admin/settings/notifications", icon: Bell }
+      ]
+    },
   {
     title: "Audit & Logs",
     url: "/admin/audit",

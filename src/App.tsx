@@ -118,6 +118,7 @@ import LegalServices from "./pages/LegalServices";
 import { AdminLegalServicesManagement } from "./components/AdminLegalServicesManagement";
 import { AdminFraudAlertsDashboard } from "./components/AdminFraudAlertsDashboard";
 import AdminProducts from "./pages/admin/AdminProducts";
+import AdminEmailSettings from "./pages/admin/AdminEmailSettings";
 
 const queryClient = new QueryClient();
 
@@ -895,6 +896,22 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <AdminSettingsNotifications />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/settings/email" element={
+            <ProtectedRoute allowedRoles={['super_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminEmailSettings />
                     </main>
                   </div>
                 </div>
