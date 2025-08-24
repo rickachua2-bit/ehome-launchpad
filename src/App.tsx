@@ -134,6 +134,23 @@ const App = () => (
             </div>
           } />
           
+          {/* Dashboard routes */}
+          <Route path="/dashboard/messages" element={
+            <ProtectedRoute>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <Messages />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
           {/* Direct admin routes */}
           {/* Dashboard admin redirect */}
           <Route path="/dashboard/admin" element={<Navigate to="/admin" replace />} />
