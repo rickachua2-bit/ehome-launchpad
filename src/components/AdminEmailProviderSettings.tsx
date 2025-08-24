@@ -320,12 +320,24 @@ export function AdminEmailProviderSettings() {
 
   const handleTestProvider = async (provider: 'smtp' | 'resend') => {
     if (provider === 'smtp') {
-      // For testing, we need all fields including password
-      const missingFields = validateSMTPForTest();
+      // Check required fields for SMTP test
+      const missingFields = [];
+      
+      if (!settings.smtp_host.trim()) missingFields.push("SMTP Host");
+      if (!settings.smtp_port) missingFields.push("Port");
+      if (!settings.encryption_type) missingFields.push("Encryption Type");
+      if (!settings.smtp_username.trim()) missingFields.push("Username");
+      if (!settings.from_email.trim()) missingFields.push("From Email");
+      
+      // For testing, we need either current password OR existing saved config
+      if (!settings.smtp_password.trim() && !settings.id) {
+        missingFields.push("Password (required for new configurations)");
+      }
+      
       if (missingFields.length > 0) {
         toast({
           title: "Missing Required Fields for Test",
-          description: `Please fill in: ${missingFields.join(", ")}. Password is required to test SMTP connection.`,
+          description: `Please fill in: ${missingFields.join(", ")}`,
           variant: "destructive",
         });
         return;
@@ -334,51 +346,89 @@ export function AdminEmailProviderSettings() {
 
     if (provider === 'resend' && !testEmail) {
       toast({
-        title: "Test Email Required",
+        title: "Test Email Required", 
         description: "Please enter an email address to send the test email to.",
         variant: "destructive",
       });
       return;
     }
 
+    // Get recipient email with priority order
+    const { data: userData } = await supabase.auth.getUser();
+    const recipient = testEmail || userData?.user?.email || settings.smtp_username || settings.from_email;
+    
+    if (!recipient) {
+      toast({
+        title: "No Test Email Found",
+        description: "Please enter a test email address or ensure you're logged in.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setTesting(prev => ({ ...prev, [provider]: true }));
+    
     try {
       if (provider === 'smtp') {
-        const { data: userData } = await supabase.auth.getUser();
-        const recipient = testEmail || userData?.user?.email || settings.smtp_username || settings.from_email;
+        console.log('Testing SMTP with:', {
+          host: settings.smtp_host,
+          port: settings.smtp_port,
+          encryption: settings.encryption_type,
+          username: settings.smtp_username,
+          recipient: recipient,
+          hasPassword: !!settings.smtp_password,
+          hasExistingConfig: !!settings.id
+        });
+
+        const testPayload = {
+          smtp_host: settings.smtp_host,
+          smtp_port: settings.smtp_port,
+          encryption_type: settings.encryption_type,
+          smtp_username: settings.smtp_username,
+          smtp_password: settings.smtp_password, // Will be current password or empty
+          from_email: settings.from_email,
+          from_name: settings.from_name || 'eHomes',
+          test_email: recipient,
+          use_saved_credentials: !settings.smtp_password && !!settings.id // Flag to use saved password
+        };
 
         const { data: testData, error: testError } = await supabase.functions.invoke('smtp-test-connection', {
-          body: {
-            smtp_host: settings.smtp_host,
-            smtp_port: settings.smtp_port,
-            encryption_type: settings.encryption_type,
-            smtp_username: settings.smtp_username,
-            smtp_password: settings.smtp_password,
-            from_email: settings.from_email,
-            from_name: settings.from_name,
-            test_email: recipient,
-          }
+          body: testPayload
         });
 
         if (testError || !testData?.success) {
-          const errorMsg = testError?.message || testData?.message || 'SMTP validation failed';
-          setErrorDetails(errorMsg);
+          const errorMsg = testError?.message || testData?.message || 'SMTP test failed';
+          console.error('SMTP Test Error:', errorMsg, testError);
+          
+          setErrorDetails(`SMTP Test Failed: ${errorMsg}\n\nTroubleshooting:\n• Verify SMTP host and port are correct\n• Check username/password credentials\n• Ensure "from_email" matches your domain\n• Check if your email provider blocks less secure apps`);
           setErrorOpen(true);
+          
           toast({
-            title: `SMTP Test Failed`,
+            title: "SMTP Test Failed",
             description: errorMsg,
             variant: 'destructive',
           });
         } else {
-          toast({ title: `SMTP Test Successful`, description: testData.message });
-          setProviderStatus(prev => ({ ...prev, smtp: { ...prev.smtp, status: 'active' } }));
+          console.log('SMTP Test Success:', testData);
+          
+          toast({ 
+            title: "SMTP Test Successful", 
+            description: `Test email sent successfully to ${recipient}. Check your inbox!`,
+            duration: 5000
+          });
+          
+          setProviderStatus(prev => ({ 
+            ...prev, 
+            smtp: { ...prev.smtp, status: 'active' } 
+          }));
         }
       } else {
+        // Resend provider test
         const { data, error } = await supabase.functions.invoke('dual-mode-email-config', {
           body: {
             action: 'test_provider',
             provider: provider,
-            test_email: testEmail,
+            test_email: recipient,
             settings: settings
           }
         });
@@ -388,7 +438,7 @@ export function AdminEmailProviderSettings() {
         if (data.success) {
           toast({
             title: `${provider.toUpperCase()} Test Successful`,
-            description: data.message,
+            description: `Test email sent successfully to ${recipient}`,
           });
         } else {
           toast({
@@ -402,9 +452,14 @@ export function AdminEmailProviderSettings() {
       await loadSettings(); // Reload to get updated status
     } catch (error: any) {
       console.error(`Error testing ${provider}:`, error);
+      const errorMessage = error.message || `Failed to test ${provider} connection`;
+      
+      setErrorDetails(`${provider.toUpperCase()} Test Error: ${errorMessage}\n\nPlease check:\n• Network connection\n• Provider credentials\n• Configuration settings`);
+      setErrorOpen(true);
+      
       toast({
         title: `${provider.toUpperCase()} Test Failed`,
-        description: error.message || `Failed to test ${provider} connection`,
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {

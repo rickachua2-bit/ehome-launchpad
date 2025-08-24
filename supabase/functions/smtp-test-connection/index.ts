@@ -27,6 +27,18 @@ interface TestConnectionRequest {
   from_email: string;
   from_name: string;
   test_email: string;
+  use_saved_credentials?: boolean;
+}
+
+function decrypt(encryptedText: string): string {
+  try {
+    const decoded = atob(encryptedText);
+    return decoded.split('').map((char, i) => 
+      String.fromCharCode(char.charCodeAt(0) ^ SMTP_ENCRYPTION_KEY.charCodeAt(i % SMTP_ENCRYPTION_KEY.length))
+    ).join('');
+  } catch {
+    return '';
+  }
 }
 
 async function testSMTPConnection(config: TestConnectionRequest): Promise<{ success: boolean; message: string }> {
@@ -150,9 +162,8 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
 
       console.log('SMTP authentication successful');
 
-      // Send test email with sample OTP
-      const sampleOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      const subject = "eHomes Test OTP — SMTP Working";
+      // Send test email 
+      const subject = "eHomes SMTP Test Successful";
       const testEmailContent = `
         <!DOCTYPE html>
         <html>
@@ -162,17 +173,16 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
         </head>
         <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f8fafc;">
             <div style="background: linear-gradient(135deg, #10b981, #059669); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-                <h1 style="color: white; margin: 0; font-size: 28px;">eHomes Test OTP</h1>
+                <h1 style="color: white; margin: 0; font-size: 28px;">eHomes SMTP Test Successful</h1>
                 <p style="color: #e6fffa; margin: 10px 0 0 0;">SMTP Configuration Successfully Verified</p>
             </div>
             <div style="padding: 30px; background: white; border-radius: 0 0 12px 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-                <h2 style="color: #10b981; margin-top: 0;">Test OTP Verification</h2>
-                <p>This is a test OTP email from eHomes to confirm that SMTP is configured successfully.</p>
+                <h2 style="color: #10b981; margin-top: 0;">✅ Test Email Delivered Successfully</h2>
+                <p>This is a test email from eHomes to confirm that your SMTP setup is working correctly.</p>
                 
                 <div style="background: #f0fff4; border: 2px solid #10b981; border-radius: 8px; padding: 20px; text-align: center; margin: 20px 0;">
-                    <p style="margin: 0 0 10px 0; color: #065f46; font-weight: bold;">Your Test OTP Code:</p>
-                    <div style="font-size: 36px; font-weight: bold; color: #10b981; letter-spacing: 4px; font-family: monospace;">${sampleOTP}</div>
-                    <p style="margin: 10px 0 0 0; color: #065f46; font-size: 14px;">This code expires in 10 minutes</p>
+                    <p style="margin: 0 0 10px 0; color: #065f46; font-weight: bold;">✅ SMTP Configuration Test Passed</p>
+                    <div style="font-size: 18px; color: #065f46;">Your eHomes Super App can now send emails reliably!</div>
                 </div>
                 
                 <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; margin: 20px 0;">
@@ -186,14 +196,19 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
                 
                 <div style="border-top: 1px solid #e5e7eb; padding-top: 20px; margin-top: 20px;">
                     <p style="color: #10b981; font-weight: bold; margin-bottom: 10px;">✅ SMTP Test Successful!</p>
-                    <p style="color: #6b7280; font-size: 14px; margin: 5px 0;">Your eHomes Super App can now send all emails through your SMTP provider:</p>
+                    <p style="color: #6b7280; font-size: 14px; margin: 5px 0;">Your eHomes Super App is now ready to send all types of emails:</p>
                     <ul style="color: #6b7280; font-size: 14px; margin: 10px 0; padding-left: 20px;">
-                        <li>OTP codes for login and transactions</li>
-                        <li>Password reset emails</li>
-                        <li>Transaction notifications</li>
-                        <li>Appointment confirmations</li>
-                        <li>Payment receipts and statements</li>
+                        <li>✅ OTP codes for login and transactions</li>
+                        <li>✅ Password reset emails</li>
+                        <li>✅ Transaction notifications</li>
+                        <li>✅ Appointment confirmations</li>
+                        <li>✅ Payment receipts and statements</li>
+                        <li>✅ Property alerts and updates</li>
                     </ul>
+                    <div style="background: #e6fffa; border-left: 4px solid #10b981; padding: 15px; margin-top: 15px;">
+                        <p style="color: #065f46; font-weight: bold; margin: 0;">Next Steps:</p>
+                        <p style="color: #065f46; margin: 5px 0 0 0; font-size: 14px;">Save your SMTP settings to start using them for all app communications.</p>
+                    </div>
                 </div>
             </div>
             <div style="text-align: center; padding: 15px; font-size: 12px; color: #9ca3af;">
@@ -216,7 +231,7 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
         `Content-Type: text/plain; charset=UTF-8`,
         `Content-Transfer-Encoding: 7bit`,
         ``,
-        `eHomes Test OTP: ${sampleOTP} - SMTP configuration is working correctly. This code expires in 10 minutes.`,
+        `eHomes SMTP Test Successful - Your email configuration is working correctly! This is a test email confirming your SMTP setup is working.`,
         ``,
         `--${boundary}`,
         `Content-Type: text/html; charset=UTF-8`,
@@ -261,7 +276,7 @@ async function testSMTPConnection(config: TestConnectionRequest): Promise<{ succ
 
       return {
         success: true,
-        message: `✅ SMTP Test Successful. Check your inbox for a test OTP email at ${config.test_email}.`
+        message: `✅ SMTP Test Successful. Email delivered to ${config.test_email}. Check your inbox!`
       };
 
     } catch (smtpError) {
@@ -321,15 +336,38 @@ serve(async (req) => {
   try {
     const payload: TestConnectionRequest = await req.json();
     
+    // Handle saved credentials if password is empty but use_saved_credentials is true
+    let actualPassword = payload.smtp_password;
+    
+    if (payload.use_saved_credentials && (!payload.smtp_password || payload.smtp_password.trim() === '')) {
+      console.log('Attempting to use saved SMTP credentials...');
+      
+      // Fetch saved encrypted password
+      const { data: savedConfig } = await supabase
+        .from('smtp_settings')
+        .select('smtp_password_encrypted')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      
+      if (savedConfig?.smtp_password_encrypted) {
+        actualPassword = decrypt(savedConfig.smtp_password_encrypted);
+        console.log('Using saved encrypted password');
+      } else {
+        console.log('No saved password found');
+      }
+    }
+    
     // Log received fields for debugging (without password)
     console.log('Received payload fields:', {
       smtp_host: payload.smtp_host ? 'PROVIDED' : 'MISSING',
       smtp_port: payload.smtp_port ? 'PROVIDED' : 'MISSING', 
       encryption_type: payload.encryption_type ? 'PROVIDED' : 'MISSING',
       smtp_username: payload.smtp_username ? 'PROVIDED' : 'MISSING',
-      smtp_password: payload.smtp_password ? 'PROVIDED' : 'MISSING',
+      smtp_password: actualPassword ? 'PROVIDED' : 'MISSING',
       from_email: payload.from_email ? 'PROVIDED' : 'MISSING',
-      test_email: payload.test_email ? 'PROVIDED' : 'MISSING'
+      test_email: payload.test_email ? 'PROVIDED' : 'MISSING',
+      use_saved_credentials: payload.use_saved_credentials ? 'TRUE' : 'FALSE'
     });
 
     // Enhanced field validation with specific messages
@@ -347,7 +385,7 @@ serve(async (req) => {
     if (!payload.smtp_username || payload.smtp_username.trim() === '') {
       fieldErrors.push('SMTP Username is required');
     }
-    if (!payload.smtp_password || payload.smtp_password.trim() === '') {
+    if (!actualPassword || actualPassword.trim() === '') {
       fieldErrors.push('SMTP Password is required');
     }
     if (!payload.from_email || payload.from_email.trim() === '') {
@@ -394,12 +432,19 @@ serve(async (req) => {
 
     // Test the SMTP connection (measure response time)
     const startedAt = Date.now();
-    const testResult = await testSMTPConnection(payload);
+    
+    // Create test config with actual password
+    const testConfig = {
+      ...payload,
+      smtp_password: actualPassword
+    };
+    
+    const testResult = await testSMTPConnection(testConfig);
     const responseTimeMs = Date.now() - startedAt;
 
     if (testResult.success) {
       // Save the configuration if test was successful
-      const encryptedPassword = encrypt(payload.smtp_password);
+      const encryptedPassword = encrypt(actualPassword);
       
       const { data: existingConfig } = await supabase
         .from('smtp_settings')
@@ -414,11 +459,13 @@ serve(async (req) => {
         smtp_username: payload.smtp_username,
         smtp_password_encrypted: encryptedPassword,
         from_email: payload.from_email,
-        from_name: payload.from_name,
+        from_name: payload.from_name || 'eHomes',
         test_email_sent_at: new Date().toISOString(),
         test_email_status: 'success',
         is_enabled: true,
-        use_default_supabase: false
+        use_default_supabase: false,
+        primary_provider: 'smtp',
+        smtp_status: 'active'
       };
 
       if (existingConfig) {
@@ -438,8 +485,8 @@ serve(async (req) => {
       await supabase.from('email_delivery_logs').insert({
         recipient_email: payload.test_email,
         sender_email: payload.from_email,
-        subject: 'eHomes Test OTP — SMTP Working',
-        template_type: 'smtp_test_otp',
+        subject: 'eHomes SMTP Test Successful',
+        template_type: 'smtp_test_confirmation',
         delivery_status: 'sent',
         provider_used: 'smtp',
         sent_via: 'smtp',
@@ -448,8 +495,12 @@ serve(async (req) => {
         error_message: null,
         smtp_response: testResult.message,
         attempt_details: {
-          action: 'smtp_test_with_otp_sample',
+          action: 'smtp_test_confirmation',
           result: 'success',
+          smtp_host: payload.smtp_host,
+          smtp_port: payload.smtp_port,
+          encryption_type: payload.encryption_type,
+          response_time_ms: responseTimeMs,
           sample_otp: 'REDACTED'
         },
         metadata: {
