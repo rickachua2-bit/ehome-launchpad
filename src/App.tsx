@@ -112,6 +112,7 @@ import AdminAuditActivity from "./pages/admin/AdminAuditActivity";
 import AdminAuditCompliance from "./pages/admin/AdminAuditCompliance";
 import LegalServices from "./pages/LegalServices";
 import { AdminLegalServicesManagement } from "./components/AdminLegalServicesManagement";
+import { AdminFraudAlertsDashboard } from "./components/AdminFraudAlertsDashboard";
 
 const queryClient = new QueryClient();
 
@@ -965,6 +966,22 @@ const App = () => (
                     <DashboardHeader />
                     <main className="flex-1 p-6 overflow-auto">
                       <AdminLegalServicesManagement />
+                    </main>
+                  </div>
+                </div>
+              </SidebarProvider>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin/services/legal/fraud-alerts" element={
+            <ProtectedRoute allowedRoles={['super_admin']}>
+              <SidebarProvider>
+                <div className="min-h-screen flex w-full bg-background">
+                  <AppSidebar />
+                  <div className="flex-1 flex flex-col">
+                    <DashboardHeader />
+                    <main className="flex-1 p-6 overflow-auto">
+                      <AdminFraudAlertsDashboard />
                     </main>
                   </div>
                 </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -27,7 +28,9 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-  Search
+  Search,
+  AlertTriangle,
+  Flag
 } from 'lucide-react';
 
 interface LegalRequest {
@@ -60,6 +63,7 @@ interface LegalSetting {
 }
 
 export const AdminLegalServicesManagement = () => {
+  const navigate = useNavigate();
   const [requests, setRequests] = useState<LegalRequest[]>([]);
   const [settings, setSettings] = useState<LegalSetting[]>([]);
   const [loading, setLoading] = useState(true);
@@ -126,6 +130,35 @@ export const AdminLegalServicesManagement = () => {
 
         if (uploadError) throw uploadError;
         updateData.completed_document_url = fileName;
+      }
+
+      // If marking as rejected with fraud indicators, create fraud alert
+      if (newStatus === 'rejected' && adminRemarks) {
+        const fraudKeywords = ['fraud', 'fake', 'forged', 'invalid', 'suspicious', 'tampered'];
+        const containsFraudIndicators = fraudKeywords.some(keyword => 
+          adminRemarks.toLowerCase().includes(keyword)
+        );
+
+        if (containsFraudIndicators) {
+          // Create fraud alert
+          const { data: fraudAlert, error: fraudError } = await supabase
+            .rpc('create_fraud_alert', {
+              _legal_request_id: requestId,
+              _fraud_category: 'fraudulent_document',
+              _description: adminRemarks,
+              _flagged_by: (await supabase.auth.getUser()).data.user?.id
+            });
+
+          if (fraudError) {
+            console.error('Error creating fraud alert:', fraudError);
+          } else {
+            toast({
+              title: "Fraud Alert Created",
+              description: "Document flagged as fraudulent. Alert notifications sent to administrators.",
+              variant: "destructive"
+            });
+          }
+        }
       }
 
       const { error } = await supabase
@@ -236,6 +269,10 @@ export const AdminLegalServicesManagement = () => {
             <p className="text-muted-foreground">Manage legal document requests and settings</p>
           </div>
         </div>
+        <Button variant="outline" onClick={() => navigate('/admin/services/legal/fraud-alerts')}>
+          <Flag className="h-4 w-4 mr-2" />
+          Fraud Alerts
+        </Button>
       </div>
 
       <Tabs defaultValue="requests" className="space-y-6">

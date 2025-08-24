@@ -6,6 +6,8 @@ import { AdminInsuranceManagement } from "@/components/AdminInsuranceManagement"
 import { AdminVendorManagement } from "@/components/AdminVendorManagement";
 import { AdminLogisticsManagement } from "@/components/AdminLogisticsManagement";
 import { AdminLegalServicesManagement } from "@/components/AdminLegalServicesManagement";
+import { Button } from "@/components/ui/button";
+import { Flag } from "lucide-react";
 
 export default function AdminServices() {
   const location = useLocation();
@@ -54,7 +56,20 @@ export default function AdminServices() {
         </TabsContent>
         
         <TabsContent value="legal">
-          <AdminLegalServicesManagement />
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold">Legal Services</h3>
+              <Button
+                variant="outline"
+                onClick={() => window.open('/admin/services/legal/fraud-alerts', '_blank')}
+                className="gap-2"
+              >
+                <Flag className="h-4 w-4" />
+                Fraud Alerts
+              </Button>
+            </div>
+            <AdminLegalServicesManagement />
+          </div>
         </TabsContent>
       </Tabs>
     </div>
