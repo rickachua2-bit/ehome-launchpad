@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, Shield, Clock, RefreshCw, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Loader2, Shield, Clock, RefreshCw, AlertTriangle, CheckCircle, TestTube, Settings } from 'lucide-react';
 
 interface OTPSettings {
   signup_enabled: boolean;
@@ -292,7 +292,57 @@ const AdminOTPSettingsManagement = () => {
             </AlertDescription>
           </Alert>
 
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
+            <Button 
+              onClick={async () => {
+                try {
+                  const { data: userData } = await supabase.auth.getUser();
+                  const recipient = userData?.user?.email;
+                  
+                  if (!recipient) {
+                    toast({
+                      title: "Cannot Test OTP",
+                      description: "Please log in to test OTP",
+                      variant: "destructive",
+                    });
+                    return;
+                  }
+
+                  const { data, error } = await supabase.functions.invoke('otp-smtp-sender', {
+                    body: {
+                      email: recipient,
+                      purpose: 'test',
+                      test_mode: true
+                    }
+                  });
+
+                  if (error || !data.success) {
+                    toast({
+                      title: "OTP Test Failed",
+                      description: data?.message || error?.message || "Failed to send test OTP",
+                      variant: "destructive",
+                    });
+                  } else {
+                    toast({
+                      title: "OTP Test Successful",
+                      description: `Test OTP sent to ${recipient}`,
+                    });
+                  }
+                } catch (error: any) {
+                  toast({
+                    title: "OTP Test Error",
+                    description: error.message || "An unexpected error occurred",
+                    variant: "destructive",
+                  });
+                }
+              }}
+              variant="outline"
+              disabled={saving}
+              className="flex items-center gap-2"
+            >
+              <TestTube className="h-4 w-4" />
+              Send Test OTP
+            </Button>
             <Button onClick={handleSave} disabled={saving}>
               {saving ? (
                 <>
@@ -301,7 +351,7 @@ const AdminOTPSettingsManagement = () => {
                 </>
               ) : (
                 <>
-                  <CheckCircle className="mr-2 h-4 w-4" />
+                  <Settings className="mr-2 h-4 w-4" />
                   Save Changes
                 </>
               )}

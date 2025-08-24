@@ -56,7 +56,8 @@ export const useOTP = () => {
     setLoading(true);
     
     try {
-      const { data, error } = await supabase.functions.invoke('otp-generate', {
+      // Call the new direct SMTP OTP sender
+      const { data, error } = await supabase.functions.invoke('otp-smtp-sender', {
         body: {
           email,
           purpose,
@@ -65,16 +66,7 @@ export const useOTP = () => {
       });
 
       if (error || !data.success) {
-        const errorMessage = data?.error || error?.message || 'Failed to generate OTP';
-        
-        if (data?.existing_otp) {
-          toast({
-            title: "OTP Already Sent",
-            description: "Please check your email for the existing verification code.",
-            variant: "default",
-          });
-          return { success: false, error: errorMessage, hasExisting: true };
-        }
+        const errorMessage = data?.error || error?.message || 'Unable to send OTP via SMTP. Check SMTP settings.';
         
         toast({
           title: "Failed to Send OTP",
@@ -91,7 +83,7 @@ export const useOTP = () => {
 
       return { 
         success: true, 
-        expires_in_minutes: data.expires_in_minutes,
+        expires_in_minutes: data.expires_in_minutes || 10,
         otp_id: data.otp_id
       };
     } catch (error: any) {
