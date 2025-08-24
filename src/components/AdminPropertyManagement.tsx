@@ -35,7 +35,9 @@ import {
   AlertTriangle,
   Eye,
   Flag,
-  MoreHorizontal
+  MoreHorizontal,
+  Loader2,
+  Shield
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -45,108 +47,96 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-interface Property {
-  id: string;
-  title: string;
-  location: string;
-  type: string;
-  price: number;
-  agent: string;
-  status: "pending" | "approved" | "rejected" | "flagged";
-  submittedDate: string;
-  views: number;
-  verified: boolean;
-}
-
-const mockProperties: Property[] = [
-  {
-    id: "1",
-    title: "Luxury 3BR Apartment in Victoria Island",
-    location: "Victoria Island, Lagos",
-    type: "Apartment",
-    price: 2500000,
-    agent: "John Doe Properties",
-    status: "approved",
-    submittedDate: "2024-03-15",
-    views: 234,
-    verified: true
-  },
-  {
-    id: "2",
-    title: "Modern 4BR House in Lekki",
-    location: "Lekki, Lagos",
-    type: "House",
-    price: 4200000,
-    agent: "Jane Smith Realty",
-    status: "pending",
-    submittedDate: "2024-03-20",
-    views: 67,
-    verified: false
-  },
-  {
-    id: "3",
-    title: "Commercial Space in Ikeja",
-    location: "Ikeja, Lagos",
-    type: "Commercial",
-    price: 1800000,
-    agent: "Mike Properties Ltd",
-    status: "flagged",
-    submittedDate: "2024-03-18",
-    views: 45,
-    verified: false
-  }
-];
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { useProperties } from "@/hooks/useProperties";
 
 export function AdminPropertyManagement() {
-  const [properties, setProperties] = useState<Property[]>(mockProperties);
-  const [filteredProperties, setFilteredProperties] = useState<Property[]>(mockProperties);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [filteredProperties, setFilteredProperties] = useState<any[]>([]);
+  const [stats, setStats] = useState({
+    totalProperties: 0,
+    pendingReview: 0,
+    flagged: 0,
+    thisMonth: 0
+  });
+  
+  const { toast } = useToast();
+  const { user } = useAuth();
+  const { properties, loading, refetch } = useProperties();
 
   useEffect(() => {
-    let filtered = properties;
+    if (properties) {
+      // Calculate stats
+      const totalProperties = properties.length;
+      const pendingReview = properties.filter(p => (p as any).property_status === 'pending').length;
+      const flagged = properties.filter(p => (p as any).property_status === 'flagged').length;
+      const thisMonth = properties.filter(p => {
+        const created = new Date(p.created_at);
+        const now = new Date();
+        return created.getMonth() === now.getMonth() && created.getFullYear() === now.getFullYear();
+      }).length;
+      
+      setStats({ totalProperties, pendingReview, flagged, thisMonth });
+      
+      // Apply filters
+      let filtered = properties;
 
-    if (searchTerm) {
-      filtered = filtered.filter(property => 
-        property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        property.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        property.agent.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+      if (searchTerm) {
+        filtered = filtered.filter(property => 
+          property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          property.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          property.agents?.name?.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+      }
+
+      if (statusFilter !== "all") {
+        filtered = filtered.filter(property => (property as any).property_status === statusFilter);
+      }
+
+      if (typeFilter !== "all") {
+        filtered = filtered.filter(property => property.property_type === typeFilter);
+      }
+
+      setFilteredProperties(filtered);
     }
-
-    if (statusFilter !== "all") {
-      filtered = filtered.filter(property => property.status === statusFilter);
-    }
-
-    if (typeFilter !== "all") {
-      filtered = filtered.filter(property => property.type === typeFilter);
-    }
-
-    setFilteredProperties(filtered);
   }, [searchTerm, statusFilter, typeFilter, properties]);
 
-  const handlePropertyAction = (propertyId: string, action: string) => {
-    setProperties(prevProperties => 
-      prevProperties.map(property => {
-        if (property.id === propertyId) {
-          switch (action) {
-            case "approve":
-              return { ...property, status: "approved" as const, verified: true };
-            case "reject":
-              return { ...property, status: "rejected" as const };
-            case "flag":
-              return { ...property, status: "flagged" as const };
-            case "unflag":
-              return { ...property, status: "pending" as const };
-            default:
-              return property;
-          }
+  const handlePropertyAction = async (propertyId: string, action: string, newStatus?: string) => {
+    try {
+      const { data: result, error } = await supabase.functions.invoke('admin-property-actions', {
+        body: {
+          action,
+          propertyId,
+          adminUserId: user?.id,
+          newStatus,
+          reason: `Admin ${action} action`
         }
-        return property;
-      })
-    );
+      });
+
+      if (error) throw error;
+
+      if (result.success) {
+        await refetch();
+        toast({
+          title: "Success",
+          description: result.message,
+        });
+      } else {
+        throw new Error(result.error);
+      }
+      
+    } catch (error) {
+      console.error('Error updating property:', error);
+      toast({
+        title: "Error",
+        description: `Failed to ${action} property. Please try again.`,
+        variant: "destructive"
+      });
+    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -159,6 +149,12 @@ export function AdminPropertyManagement() {
         return <Badge variant="destructive">Rejected</Badge>;
       case "flagged":
         return <Badge className="bg-accent/10 text-accent border-accent/20">Flagged</Badge>;
+      case "available":
+        return <Badge className="bg-success/10 text-success border-success/20">Available</Badge>;
+      case "rented":
+        return <Badge className="bg-primary/10 text-primary border-primary/20">Rented</Badge>;
+      case "sold":
+        return <Badge className="bg-destructive/10 text-destructive border-destructive/20">Sold</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -166,13 +162,15 @@ export function AdminPropertyManagement() {
 
   const getTypeColor = (type: string) => {
     const colors = {
-      "Apartment": "bg-primary/10 text-primary border-primary/20",
-      "House": "bg-accent/10 text-accent border-accent/20",
-      "Commercial": "bg-success/10 text-success border-success/20",
-      "Land": "bg-muted text-muted-foreground border-muted-foreground/20"
+      "apartment": "bg-primary/10 text-primary border-primary/20",
+      "house": "bg-accent/10 text-accent border-accent/20", 
+      "commercial": "bg-success/10 text-success border-success/20",
+      "land": "bg-muted text-muted-foreground border-muted-foreground/20",
+      "duplex": "bg-accent/10 text-accent border-accent/20",
+      "bungalow": "bg-primary/10 text-primary border-primary/20"
     };
     
-    return colors[type as keyof typeof colors] || "";
+    return colors[type?.toLowerCase() as keyof typeof colors] || "";
   };
 
   return (
@@ -184,7 +182,7 @@ export function AdminPropertyManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Total Properties</p>
-                <p className="text-2xl font-bold">3,429</p>
+                <p className="text-2xl font-bold">{loading ? "..." : stats.totalProperties.toLocaleString()}</p>
               </div>
               <Building2 className="h-8 w-8 text-primary" />
             </div>
@@ -195,7 +193,7 @@ export function AdminPropertyManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Pending Review</p>
-                <p className="text-2xl font-bold">87</p>
+                <p className="text-2xl font-bold">{loading ? "..." : stats.pendingReview}</p>
               </div>
               <Clock className="h-8 w-8 text-accent" />
             </div>
@@ -206,7 +204,7 @@ export function AdminPropertyManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Flagged</p>
-                <p className="text-2xl font-bold">12</p>
+                <p className="text-2xl font-bold">{loading ? "..." : stats.flagged}</p>
               </div>
               <AlertTriangle className="h-8 w-8 text-destructive" />
             </div>
@@ -217,7 +215,7 @@ export function AdminPropertyManagement() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">This Month</p>
-                <p className="text-2xl font-bold">156</p>
+                <p className="text-2xl font-bold">{loading ? "..." : stats.thisMonth}</p>
               </div>
               <CheckCircle className="h-8 w-8 text-success" />
             </div>
@@ -276,98 +274,140 @@ export function AdminPropertyManagement() {
 
           {/* Properties Table */}
           <div className="border rounded-lg">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Property</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Price</TableHead>
-                  <TableHead>Agent</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Views</TableHead>
-                  <TableHead>Submitted</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredProperties.map((property) => (
-                  <TableRow key={property.id}>
-                    <TableCell>
-                      <div>
-                        <div className="font-medium line-clamp-1">{property.title}</div>
-                        <div className="text-sm text-muted-foreground">{property.location}</div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={getTypeColor(property.type)}>
-                        {property.type}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      ₦{property.price.toLocaleString()}
-                    </TableCell>
-                    <TableCell className="text-sm">{property.agent}</TableCell>
-                    <TableCell>{getStatusBadge(property.status)}</TableCell>
-                    <TableCell className="text-sm">{property.views}</TableCell>
-                    <TableCell className="text-sm">
-                      {new Date(property.submittedDate).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem>
-                            <Eye className="h-4 w-4 mr-2" />
-                            View Details
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          {property.status === "pending" && (
-                            <>
-                              <DropdownMenuItem 
-                                onClick={() => handlePropertyAction(property.id, "approve")}
-                                className="text-success"
-                              >
-                                <CheckCircle className="h-4 w-4 mr-2" />
-                                Approve
-                              </DropdownMenuItem>
-                              <DropdownMenuItem 
-                                onClick={() => handlePropertyAction(property.id, "reject")}
-                                className="text-destructive"
-                              >
-                                <XCircle className="h-4 w-4 mr-2" />
-                                Reject
-                              </DropdownMenuItem>
-                            </>
-                          )}
-                          {property.status === "approved" && (
-                            <DropdownMenuItem 
-                              onClick={() => handlePropertyAction(property.id, "flag")}
-                              className="text-accent"
-                            >
-                              <Flag className="h-4 w-4 mr-2" />
-                              Flag Property
-                            </DropdownMenuItem>
-                          )}
-                          {property.status === "flagged" && (
-                            <DropdownMenuItem 
-                              onClick={() => handlePropertyAction(property.id, "unflag")}
-                            >
-                              <CheckCircle className="h-4 w-4 mr-2" />
-                              Remove Flag
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
+            {loading ? (
+              <div className="flex items-center justify-center p-8">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                <span className="ml-2 text-muted-foreground">Loading properties...</span>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Property</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Price</TableHead>
+                    <TableHead>Agent</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Verified</TableHead>
+                    <TableHead>Submitted</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {filteredProperties.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                        No properties found
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredProperties.map((property) => (
+                      <TableRow key={property.id}>
+                        <TableCell>
+                          <div>
+                            <div className="font-medium line-clamp-1">{property.title}</div>
+                            <div className="text-sm text-muted-foreground">{property.location}</div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={getTypeColor(property.property_type)}>
+                            {property.property_type}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          ₦{property.price.toLocaleString()}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {property.agents?.name || 'No Agent'}
+                        </TableCell>
+                        <TableCell>{getStatusBadge((property as any).property_status || property.availability)}</TableCell>
+                        <TableCell>
+                          {property.is_verified ? (
+                            <Badge className="bg-success/10 text-success border-success/20">
+                              <Shield className="h-3 w-3 mr-1" />
+                              Verified
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline">Unverified</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {new Date(property.created_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                              <DropdownMenuItem>
+                                <Eye className="h-4 w-4 mr-2" />
+                                View Details
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              {((property as any).property_status === "pending" || (property as any).property_status === "rejected") && (
+                                <DropdownMenuItem 
+                                  onClick={() => handlePropertyAction(property.id, "approve")}
+                                  className="text-success"
+                                >
+                                  <CheckCircle className="h-4 w-4 mr-2" />
+                                  Approve
+                                </DropdownMenuItem>
+                              )}
+                              {(property as any).property_status === "pending" && (
+                                <DropdownMenuItem 
+                                  onClick={() => handlePropertyAction(property.id, "reject")}
+                                  className="text-destructive"
+                                >
+                                  <XCircle className="h-4 w-4 mr-2" />
+                                  Reject
+                                </DropdownMenuItem>
+                              )}
+                              {(property as any).property_status === "approved" && (
+                                <DropdownMenuItem 
+                                  onClick={() => handlePropertyAction(property.id, "flag")}
+                                  className="text-accent"
+                                >
+                                  <Flag className="h-4 w-4 mr-2" />
+                                  Flag Property
+                                </DropdownMenuItem>
+                              )}
+                              {(property as any).property_status === "flagged" && (
+                                <DropdownMenuItem 
+                                  onClick={() => handlePropertyAction(property.id, "unflag")}
+                                >
+                                  <CheckCircle className="h-4 w-4 mr-2" />
+                                  Remove Flag
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem 
+                                onClick={() => handlePropertyAction(property.id, "status_change", "available")}
+                              >
+                                Set Available
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => handlePropertyAction(property.id, "status_change", "rented")}
+                              >
+                                Set Rented
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => handlePropertyAction(property.id, "status_change", "sold")}
+                              >
+                                Set Sold
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            )}
           </div>
         </CardContent>
       </Card>

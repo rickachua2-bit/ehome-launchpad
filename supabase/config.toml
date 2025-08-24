@@ -69,3 +69,12 @@ verify_jwt = false
 
 [functions.third-party-tracking]
 verify_jwt = false
+
+[functions.admin-user-actions]
+verify_jwt = true
+
+[functions.admin-property-actions]
+verify_jwt = true
+
+[functions.admin-escrow-actions]
+verify_jwt = true

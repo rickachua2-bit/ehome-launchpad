@@ -25,6 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { 
   Users, 
@@ -35,7 +36,9 @@ import {
   UserX, 
   Shield,
   AlertTriangle,
-  Loader2
+  Loader2,
+  Edit3,
+  Trash2
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -47,6 +50,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 
 interface User {
   id: string;
@@ -80,7 +84,14 @@ export function AdminUserManagement() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [editForm, setEditForm] = useState({
+    full_name: "",
+    phone: "",
+    role: ""
+  });
   const { toast } = useToast();
+  const { user } = useAuth();
 
   // Fetch users from Supabase
   useEffect(() => {
@@ -157,42 +168,31 @@ export function AdminUserManagement() {
     setFilteredUsers(filtered);
   }, [searchTerm, roleFilter, statusFilter, users]);
 
-  const handleUserAction = async (userId: string, action: string) => {
+  const handleUserAction = async (userId: string, action: string, data?: any) => {
     try {
-      let updateData: any = {};
-      
-      switch (action) {
-        case "activate":
-          updateData = { is_active: true };
-          break;
-        case "suspend":
-          updateData = { is_active: false };
-          break;
-        case "verify":
-          updateData = { is_verified: true };
-          break;
-        default:
-          return;
-      }
-
-      const { error } = await supabase
-        .from('profiles')
-        .update(updateData)
-        .eq('user_id', userId);
+      const { data: result, error } = await supabase.functions.invoke('admin-user-actions', {
+        body: {
+          action,
+          userId,
+          adminUserId: user?.id,
+          data,
+          reason: `Admin ${action} action`
+        }
+      });
 
       if (error) throw error;
 
-      // Update local state
-      setUsers(prevUsers => 
-        prevUsers.map(user => 
-          user.user_id === userId ? { ...user, ...updateData } : user
-        )
-      );
-      
-      toast({
-        title: "Success",
-        description: `User ${action}d successfully.`,
-      });
+      if (result.success) {
+        // Refresh user list to get latest data
+        await fetchUsers();
+        
+        toast({
+          title: "Success",
+          description: result.message,
+        });
+      } else {
+        throw new Error(result.error);
+      }
       
     } catch (error) {
       console.error('Error updating user:', error);
@@ -202,6 +202,14 @@ export function AdminUserManagement() {
         variant: "destructive"
       });
     }
+  };
+
+  const handleDeleteUser = async (userId: string, userName: string) => {
+    if (!confirm(`Are you sure you want to permanently delete ${userName}? This action cannot be undone.`)) {
+      return;
+    }
+    
+    await handleUserAction(userId, 'delete');
   };
 
   const getStatusBadge = (user: User) => {
@@ -403,6 +411,19 @@ export function AdminUserManagement() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                              <DropdownMenuItem 
+                                onClick={() => {
+                                  setEditingUser(user);
+                                  setEditForm({
+                                    full_name: user.full_name || "",
+                                    phone: user.phone || "",
+                                    role: user.primary_role
+                                  });
+                                }}
+                              >
+                                <Edit3 className="h-4 w-4 mr-2" />
+                                Edit User
+                              </DropdownMenuItem>
                               {!user.is_verified && (
                                 <DropdownMenuItem onClick={() => handleUserAction(user.user_id, "verify")}>
                                   <Shield className="h-4 w-4 mr-2" />
@@ -424,6 +445,13 @@ export function AdminUserManagement() {
                                   Activate User
                                 </DropdownMenuItem>
                               )}
+                              <DropdownMenuItem 
+                                onClick={() => handleDeleteUser(user.user_id, user.full_name)}
+                                className="text-destructive"
+                              >
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Delete User
+                              </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </TableCell>
@@ -436,6 +464,73 @@ export function AdminUserManagement() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Edit User Dialog */}
+      <Dialog open={!!editingUser} onOpenChange={() => setEditingUser(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit User</DialogTitle>
+            <DialogDescription>
+              Update user information
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium">Full Name</label>
+              <Input
+                value={editForm.full_name}
+                onChange={(e) => setEditForm(prev => ({ ...prev, full_name: e.target.value }))}
+                placeholder="Enter full name"
+              />
+            </div>
+            
+            <div>
+              <label className="text-sm font-medium">Phone</label>
+              <Input
+                value={editForm.phone}
+                onChange={(e) => setEditForm(prev => ({ ...prev, phone: e.target.value }))}
+                placeholder="Enter phone number"
+              />
+            </div>
+            
+            <div>
+              <label className="text-sm font-medium">Role</label>
+              <Select 
+                value={editForm.role} 
+                onValueChange={(value) => setEditForm(prev => ({ ...prev, role: value }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="end_user">End User</SelectItem>
+                  <SelectItem value="agent">Agent</SelectItem>
+                  <SelectItem value="vendor">Vendor</SelectItem>
+                  <SelectItem value="logistics_provider">Logistics Provider</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingUser(null)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={() => {
+                if (editingUser) {
+                  handleUserAction(editingUser.user_id, 'edit', editForm);
+                  setEditingUser(null);
+                }
+              }}
+            >
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
