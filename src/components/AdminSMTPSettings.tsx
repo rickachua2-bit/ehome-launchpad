@@ -85,28 +85,75 @@ export function AdminSMTPSettings() {
   const handleSaveSettings = async () => {
     setSaveLoading(true);
     try {
-      const { error } = await supabase.functions.invoke('smtp-test-connection', {
-        body: {
-          ...settings,
-          test_email: testEmail || 'admin@ehomes.com'
+      if (settings.smtp_password && settings.smtp_password.trim().length > 0) {
+        // If password provided, validate and save via edge function (also encrypts password)
+        const { data, error } = await supabase.functions.invoke('smtp-test-connection', {
+          body: {
+            ...settings,
+            test_email: testEmail || settings.from_email || 'admin@ehomes.com'
+          }
+        });
+
+        if (error) throw error;
+
+        if (data?.success) {
+          toast({
+            title: "SMTP Settings Saved",
+            description: "Configuration saved and verified successfully.",
+          });
+        } else {
+          toast({
+            title: "Verification Failed",
+            description: data?.message || "SMTP verification failed.",
+            variant: "destructive",
+          });
         }
-      });
+      } else {
+        // No password provided: update non-sensitive fields only, don't touch encrypted password
+        const { data: existing } = await supabase
+          .from('smtp_settings')
+          .select('id')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
 
-      if (error) {
-        throw error;
+        if (!existing?.id) {
+          toast({
+            title: "Password required for first-time setup",
+            description: "Enter SMTP password and use Test Connection to initialize.",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        const { error: updateError } = await supabase
+          .from('smtp_settings')
+          .update({
+            smtp_host: settings.smtp_host,
+            smtp_port: settings.smtp_port,
+            encryption_type: settings.encryption_type,
+            smtp_username: settings.smtp_username,
+            from_email: settings.from_email,
+            from_name: settings.from_name,
+            is_enabled: settings.is_enabled,
+            use_default_supabase: settings.use_default_supabase,
+          })
+          .eq('id', existing.id);
+
+        if (updateError) throw updateError;
+
+        toast({
+          title: "SMTP Settings Saved",
+          description: "Your SMTP configuration has been saved.",
+        });
       }
-
-      toast({
-        title: "SMTP Settings Saved",
-        description: "Your SMTP configuration has been saved successfully.",
-      });
 
       await loadSettings(); // Reload to get updated data
     } catch (error: any) {
       console.error('Error saving SMTP settings:', error);
       toast({
         title: "Save Failed",
-        description: error.message || "Failed to save SMTP settings",
+        description: error?.message || "Failed to save SMTP settings",
         variant: "destructive",
       });
     } finally {
