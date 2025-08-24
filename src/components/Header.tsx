@@ -168,14 +168,6 @@ const Header = () => {
                 </Link>
               )
             ))}
-            {(!user || userRole === 'super_admin') && (
-              <Link
-                to="/super-admin-login"
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
-                Super Admin Login
-              </Link>
-            )}
           </nav>
           
           {/* Desktop Auth/User Menu */}
