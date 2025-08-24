@@ -736,7 +736,7 @@ const Marketplace = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/signup">
               <Button className="btn-hero bg-accent text-accent-foreground hover:bg-accent/90">
-                Sign Up to Access Full Listings
+                Sign Up Now
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
             </Link>
