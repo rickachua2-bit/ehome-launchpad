@@ -13,6 +13,7 @@ import { AnimatedButton } from "@/components/modern/AnimatedButton";
 import { AnimatedProgress, AnimatedCountUp } from "@/components/modern/AnimatedProgress";
 import { WalletSkeleton, QuickStatsSkeleton, ActivitySkeleton } from "@/components/modern/SkeletonLoader";
 import { useUpcomingPayments } from "@/hooks/useUpcomingPayments";
+import { useRecentActivity } from "@/hooks/useRecentActivity";
 import { 
   Calendar, 
   Clock, 
@@ -33,6 +34,7 @@ export default function ModernUserDashboardHome() {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
   const { payments: upcomingPayments, loading: paymentsLoading } = useUpcomingPayments();
+  const { activities: recentActivity, loading: activityLoading } = useRecentActivity();
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true });
 
@@ -42,34 +44,6 @@ export default function ModernUserDashboardHome() {
     return () => clearTimeout(timer);
   }, []);
 
-  const [recentActivity] = useState([
-    {
-      type: "payment",
-      title: "Rent Payment",
-      description: "Monthly rent for Victoria Island apartment",
-      amount: "₦2,500,000",
-      time: "2 hours ago",
-      status: "success",
-      icon: CheckCircle,
-    },
-    {
-      type: "booking",
-      title: "Inspection Booked",
-      description: "Property viewing scheduled",
-      time: "1 day ago",
-      status: "pending",
-      icon: Calendar,
-    },
-    {
-      type: "purchase",
-      title: "Marketplace Order",
-      description: "Furniture set delivered",
-      amount: "₦450,000",
-      time: "3 days ago",
-      status: "success",
-      icon: ShoppingCart,
-    },
-  ]);
 
 
   const serviceWidgets = [
@@ -307,40 +281,55 @@ export default function ModernUserDashboardHome() {
           </div>
 
           <div className="space-y-3">
-            {recentActivity.map((activity, index) => (
-              <motion.div 
-                key={index} 
-                className="flex items-center space-x-4 p-3 hover:bg-muted/30 rounded-lg transition-colors duration-200"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.9 + index * 0.1 }}
-                whileHover={{ scale: 1.01 }}
-              >
-                <motion.div 
-                  className={`p-2 rounded-full ${
-                    activity.status === 'success' ? 'bg-green-100' : 'bg-orange-100'
-                  }`}
-                  whileHover={{ scale: 1.05, rotate: 2 }}
+            {activityLoading ? (
+              <ActivitySkeleton />
+            ) : recentActivity.length > 0 ? (
+              recentActivity.map((activity, index) => (
+                <motion.div
+                  key={activity.id}
+                  className="flex items-center space-x-3 p-3 border rounded-lg hover:shadow-sm transition-all duration-200"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.9 + index * 0.1 }}
+                  whileHover={{ scale: 1.01, x: 2 }}
                 >
-                  <activity.icon className={`h-4 w-4 ${
-                    activity.status === 'success' ? 'text-green-600' : 'text-orange-600'
-                  }`} />
-                </motion.div>
-                
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium text-sm">{activity.title}</p>
-                      <p className="text-xs text-muted-foreground">{activity.description}</p>
+                  <motion.div 
+                    className={`p-2 rounded-lg ${
+                      activity.status === 'success' ? 'bg-emerald-50 text-emerald-600' :
+                      activity.status === 'pending' ? 'bg-yellow-50 text-yellow-600' :
+                      'bg-red-50 text-red-600'
+                    }`}
+                    whileHover={{ rotate: 5, scale: 1.05 }}
+                  >
+                    <activity.icon className="w-4 h-4" />
+                  </motion.div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <p className="font-medium text-sm truncate">{activity.title}</p>
+                      {activity.amount && (
+                        <span className="text-sm font-semibold text-foreground">
+                          {activity.amount}
+                        </span>
+                      )}
                     </div>
-                    <div className="text-right">
-                      {activity.amount && <p className="font-medium text-sm">{activity.amount}</p>}
-                      <p className="text-xs text-muted-foreground">{activity.time}</p>
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs text-muted-foreground truncate">
+                        {activity.description}
+                      </p>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
+                        {activity.time}
+                      </span>
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              ))
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                <Clock className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">No recent activity</p>
+                <p className="text-xs">Your activity will appear here</p>
+              </div>
+            )}
           </div>
         </CardContent>
       </AnimatedCard>
