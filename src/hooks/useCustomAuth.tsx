@@ -43,6 +43,7 @@ interface CustomAuthContextType {
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; message?: string }>;
   verifyOTP: (email: string, otpCode: string, purpose: string) => Promise<{ success: boolean; error?: string; user?: User }>;
   generateOTP: (email: string, purpose: string, userId?: string) => Promise<{ success: boolean; error?: string }>;
+  resendOTP: (email: string, purpose: string) => Promise<{ success: boolean; error?: string; message?: string; expires_in?: number }>;
   isAuthorized: (allowedRoles: string[]) => boolean;
 }
 
@@ -365,6 +366,33 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
     }
   };
 
+  const resendOTP = async (email: string, purpose: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke('auth-resend-otp', {
+        body: {
+          email: email.toLowerCase(),
+          purpose
+        }
+      });
+
+      if (error) {
+        return { success: false, error: error.message || 'Failed to resend OTP' };
+      }
+
+      if (!data.success) {
+        return { success: false, error: data.error || 'Failed to resend OTP' };
+      }
+
+      return { 
+        success: true, 
+        message: data.message,
+        expires_in: data.expires_in
+      };
+    } catch (error: any) {
+      return { success: false, error: error.message || 'Failed to resend OTP' };
+    }
+  };
+
   const isAuthorized = (allowedRoles: string[]): boolean => {
     if (!user) return false;
     return allowedRoles.includes(user.role);
@@ -380,6 +408,7 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
     resetPassword,
     verifyOTP,
     generateOTP,
+    resendOTP,
     isAuthorized
   };
 

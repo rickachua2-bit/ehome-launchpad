@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { ArrowLeft, Mail, Shield, Clock, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Mail, Shield, Clock, CheckCircle, AlertTriangle } from 'lucide-react';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { toast } from 'sonner';
 
@@ -20,12 +20,30 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
   const [error, setError] = useState('');
   const [expiryLeft, setExpiryLeft] = useState(600); // 10 minutes code expiry
   const [resendLeft, setResendLeft] = useState(60); // 60 seconds resend cooldown
+  const [isExpired, setIsExpired] = useState(false);
+  const [showWarning, setShowWarning] = useState(false);
+  const [isAutoResending, setIsAutoResending] = useState(false);
 
-  const { verifyOTP, generateOTP } = useCustomAuth();
+  const { verifyOTP, generateOTP, resendOTP } = useCustomAuth();
 
   useEffect(() => {
     const expiryTimer = setInterval(() => {
-      setExpiryLeft((prev) => (prev > 0 ? prev - 1 : 0));
+      setExpiryLeft((prev) => {
+        const newTime = prev > 0 ? prev - 1 : 0;
+        
+        // Show warning when 2 minutes (120 seconds) remain
+        if (newTime === 120 && !showWarning) {
+          setShowWarning(true);
+        }
+        
+        // Auto-resend when expired
+        if (newTime === 0 && !isExpired) {
+          setIsExpired(true);
+          handleAutoResend();
+        }
+        
+        return newTime;
+      });
     }, 1000);
 
     const resendTimer = setInterval(() => {
@@ -36,7 +54,32 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
       clearInterval(expiryTimer);
       clearInterval(resendTimer);
     };
-  }, []);
+  }, [isExpired, showWarning]);
+
+  const handleAutoResend = async () => {
+    setIsAutoResending(true);
+    setError('');
+    
+    try {
+      const result = await resendOTP(email, purpose);
+      
+      if (result.success) {
+        setExpiryLeft(result.expires_in || 600);
+        setResendLeft(60);
+        setIsExpired(false);
+        setShowWarning(false);
+        toast.success('Your OTP has expired. We sent you a new one automatically.');
+      } else {
+        setError(result.error || 'Failed to send new OTP');
+        toast.error('Failed to send new OTP. Please try again.');
+      }
+    } catch (error: any) {
+      setError('Failed to send new OTP');
+      toast.error('Failed to send new OTP');
+    } finally {
+      setIsAutoResending(false);
+    }
+  };
 
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -81,12 +124,14 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
     setError('');
 
     try {
-      const result = await generateOTP(email, purpose);
+      const result = await resendOTP(email, purpose);
       
       if (result.success) {
         toast.success('New verification code sent!');
-        setExpiryLeft(600); // Reset to 10 minutes
-        setResendLeft(60); // Reset to 60 seconds
+        setExpiryLeft(result.expires_in || 600);
+        setResendLeft(60);
+        setIsExpired(false);
+        setShowWarning(false);
       } else {
         setError(result.error || 'Failed to resend code');
       }
@@ -150,31 +195,54 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
             </Alert>
           )}
 
+          {showWarning && !isExpired && (
+            <Alert variant="destructive" className="border-orange-200 bg-orange-50">
+              <AlertTriangle className="h-4 w-4 text-orange-600" />
+              <AlertDescription className="text-orange-800">
+                ⚠️ Your OTP will expire in 2 minutes. Please enter it now or request a new OTP.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {isExpired && (
+            <Alert className="border-blue-200 bg-blue-50">
+              <Mail className="h-4 w-4 text-blue-600" />
+              <AlertDescription className="text-blue-800">
+                {isAutoResending 
+                  ? "Your OTP has expired. Sending you a new one..." 
+                  : "Your OTP has expired. We've sent you a new OTP automatically."
+                }
+              </AlertDescription>
+            </Alert>
+          )}
+
           <form onSubmit={handleVerify} className="space-y-4">
             <div className="space-y-2">
               <div className="flex justify-center">
-                <Input
-                  type="text"
-                  placeholder="000000"
-                  value={otpCode}
-                  onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, '');
-                    if (value.length <= 6) {
-                      setOtpCode(value);
-                      setError('');
-                    }
-                  }}
-                  className="text-center text-2xl font-mono tracking-widest h-14 max-w-48"
-                  maxLength={6}
-                  disabled={loading}
-                />
+                  <Input
+                    type="text"
+                    placeholder="000000"
+                    value={otpCode}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, '');
+                      if (value.length <= 6) {
+                        setOtpCode(value);
+                        setError('');
+                      }
+                    }}
+                    className={`text-center text-2xl font-mono tracking-widest h-14 max-w-48 ${
+                      isExpired ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
+                    maxLength={6}
+                    disabled={loading || isExpired || isAutoResending}
+                  />
               </div>
             </div>
 
             <Button 
               type="submit" 
               className="w-full h-12" 
-              disabled={loading || otpCode.length !== 6}
+              disabled={loading || otpCode.length !== 6 || isExpired || isAutoResending}
             >
               {loading ? (
                 <div className="flex items-center gap-2">
@@ -193,23 +261,32 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
           {/* Timer and resend */}
           <div className="text-center space-y-4">
             {expiryLeft > 0 ? (
-              <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                <Clock className="w-4 h-4" />
-                <span>Code expires in {formatTime(expiryLeft)}</span>
+              <div className={`flex items-center justify-center gap-2 text-sm transition-colors ${
+                showWarning && expiryLeft <= 120 
+                  ? 'text-red-600 font-medium animate-pulse' 
+                  : 'text-muted-foreground'
+              }`}>
+                <Clock className={`w-4 h-4 ${showWarning && expiryLeft <= 120 ? 'text-red-600' : ''}`} />
+                <span>OTP expires in {formatTime(expiryLeft)}</span>
               </div>
             ) : (
               <div className="text-sm text-destructive font-medium">
-                Code has expired
+                {isAutoResending ? 'Generating new OTP...' : 'OTP has expired'}
               </div>
             )}
             
             <Button
               variant="ghost"
               onClick={handleResend}
-              disabled={resendLeft > 0 || loading}
+              disabled={resendLeft > 0 || loading || isAutoResending}
               className="text-sm"
             >
-              {resendLeft <= 0 ? 'Resend Code' : `Resend available in ${formatTime(resendLeft)}`}
+              {isAutoResending 
+                ? 'Sending new OTP...'
+                : resendLeft <= 0 
+                  ? 'Resend Code' 
+                  : `Resend available in ${formatTime(resendLeft)}`
+              }
             </Button>
           </div>
 
