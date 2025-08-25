@@ -220,6 +220,21 @@ serve(async (req) => {
         );
       }
 
+      // Grant dashboard access for vendors upon successful OTP verification
+      try {
+        if (userData.role === 'vendor') {
+          await supabaseServiceRole
+            .from('user_roles')
+            .upsert(
+              { user_id: userData.id, role: 'vendor', is_active: true },
+              { onConflict: 'user_id,role' }
+            );
+        }
+      } catch (roleErr) {
+        console.error('Failed to assign vendor role in user_roles:', roleErr);
+        // Do not block OTP success if role assignment fails
+      }
+
       // Trigger automated verification for business roles
       if (['agent', 'developer', 'vendor', 'logistics_provider'].includes(userData.role)) {
         try {
