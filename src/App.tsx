@@ -20,9 +20,13 @@ import AdminAgents from "./pages/admin/AdminAgents";
 import UserDashboard from "./pages/user/UserDashboard";
 import { AgentDashboardLayout } from "@/components/AgentDashboardLayout";
 import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout";
-import NotFound from "./pages/NotFound";
-import { CreateSuperAdminButton } from "@/components/CreateSuperAdminButton";
-import SuperAdminLogin from "./pages/SuperAdminLogin";
+import NotFound from './pages/NotFound';
+import SuperAdminLogin from './pages/SuperAdminLogin';
+import { CreateSuperAdminButton } from '@/components/CreateSuperAdminButton';
+import PropertyForm from './pages/PropertyForm';
+import PropertyDetails from './pages/PropertyDetails';
+import InspectionDetails from './pages/InspectionDetails';
+import { useCustomAuth } from './hooks/useCustomAuth';
 import Properties from "./pages/Properties";
 import PropertiesListing from "./pages/PropertiesListing";
 import MarketplaceListings from "./pages/MarketplaceListings";
@@ -61,6 +65,11 @@ const App = () => (
         <Route path="/auth" element={<CustomAuth />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/super-admin-login" element={<SuperAdminLogin />} />
+        <Route path="/property-form" element={<PropertyForm />} />
+        <Route path="/dashboard/properties/:id" element={<PropertyDetails />} />
+        <Route path="/dashboard/properties/edit/:id" element={<PropertyForm />} />
+        <Route path="/dashboard/agent/inspections/:id" element={<InspectionDetails />} />
+        <Route path="/dashboard/developer/meetings/:id" element={<InspectionDetails />} />
         <Route path="/create-super-admin" element={
           <div className="min-h-screen bg-background flex items-center justify-center p-4">
             <CreateSuperAdminButton />
