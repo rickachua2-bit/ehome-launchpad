@@ -7,6 +7,7 @@ import AgentDashboard from '@/pages/AgentDashboard';
 import { CRMDashboard } from '@/components/crm/CRMDashboard';
 import PropertyForm from '@/pages/PropertyForm';
 import PropertyDetails from '@/pages/PropertyDetails';
+import AgentAnalytics from '@/pages/AgentAnalytics';
 import InspectionDetails from '@/pages/InspectionDetails';
 import { CobrokingMarketplace } from '@/components/crm/CobrokingMarketplace';
 import { ProfileHeader } from "./ProfileHeader";
@@ -63,7 +64,7 @@ export const AgentDashboardLayout = () => {
                 <Route path="inspections" element={<div className="p-6"><h2 className="text-2xl font-bold">Inspection Management</h2><p className="text-muted-foreground">Manage your property inspections here.</p></div>} />
                 <Route path="inspections/:id" element={<InspectionDetails />} />
                 <Route path="payments" element={<div className="p-6"><h2 className="text-2xl font-bold">Payments & Earnings</h2><p className="text-muted-foreground">Track your commissions and transactions.</p></div>} />
-                <Route path="analytics" element={<div className="p-6"><h2 className="text-2xl font-bold">Performance Analytics</h2><p className="text-muted-foreground">View your property performance metrics.</p></div>} />
+                <Route path="analytics" element={<AgentAnalytics />} />
                 <Route path="wallet" element={<div className="p-6"><h2 className="text-2xl font-bold">Agent Wallet</h2><p className="text-muted-foreground">Manage your funds and withdrawals.</p></div>} />
                 <Route path="profile" element={<div className="p-6"><h2 className="text-2xl font-bold">Agent Profile</h2><p className="text-muted-foreground">Update your profile and verification documents.</p></div>} />
                 <Route path="notifications" element={<div className="p-6"><h2 className="text-2xl font-bold">Notifications</h2><p className="text-muted-foreground">View your notifications and alerts.</p></div>} />
