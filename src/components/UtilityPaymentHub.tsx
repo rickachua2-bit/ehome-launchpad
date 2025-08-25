@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useWallet } from '@/hooks/useWallet';
+import { ExamPinsService } from '@/components/ExamPinsService';
 import { Zap, Phone, Loader2, CheckCircle, TrendingUp, Tv, Wifi, GraduationCap } from 'lucide-react';
 
 interface UtilityService {
@@ -69,6 +70,11 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
   
   const { toast } = useToast();
   const { wallet } = useWallet();
+
+  // If education category is selected, show dedicated exam pins service
+  if (selectedCategory === 'education') {
+    return <ExamPinsService />;
+  }
 
   // Fetch betting providers
   useEffect(() => {
