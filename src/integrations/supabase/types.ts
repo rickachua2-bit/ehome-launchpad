@@ -5474,6 +5474,54 @@ export type Database = {
         }
         Relationships: []
       }
+      property_recommendations: {
+        Row: {
+          created_at: string | null
+          email_clicked: boolean | null
+          email_opened: boolean | null
+          email_sent: boolean | null
+          expires_at: string | null
+          generated_at: string | null
+          id: string
+          is_active: boolean | null
+          property_id: string
+          recommendation_reason: string | null
+          recommendation_score: number
+          recommendation_type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          email_clicked?: boolean | null
+          email_opened?: boolean | null
+          email_sent?: boolean | null
+          expires_at?: string | null
+          generated_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          property_id: string
+          recommendation_reason?: string | null
+          recommendation_score?: number
+          recommendation_type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          email_clicked?: boolean | null
+          email_opened?: boolean | null
+          email_sent?: boolean | null
+          expires_at?: string | null
+          generated_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          property_id?: string
+          recommendation_reason?: string | null
+          recommendation_score?: number
+          recommendation_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       property_status_logs: {
         Row: {
           created_at: string
@@ -5953,6 +6001,86 @@ export type Database = {
             columns: ["provider_id"]
             isOneToOne: false
             referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recommendation_email_logs: {
+        Row: {
+          clicked_at: string | null
+          created_at: string
+          email: string
+          error_message: string | null
+          id: string
+          opened_at: string | null
+          properties_count: number
+          properties_sent: string[]
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          clicked_at?: string | null
+          created_at?: string
+          email: string
+          error_message?: string | null
+          id?: string
+          opened_at?: string | null
+          properties_count?: number
+          properties_sent?: string[]
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          clicked_at?: string | null
+          created_at?: string
+          email?: string
+          error_message?: string | null
+          id?: string
+          opened_at?: string | null
+          properties_count?: number
+          properties_sent?: string[]
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      recommendation_interactions: {
+        Row: {
+          created_at: string | null
+          id: string
+          interaction_data: Json | null
+          interaction_type: string
+          property_id: string
+          recommendation_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          interaction_data?: Json | null
+          interaction_type: string
+          property_id: string
+          recommendation_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          interaction_data?: Json | null
+          interaction_type?: string
+          property_id?: string
+          recommendation_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recommendation_interactions_recommendation_id_fkey"
+            columns: ["recommendation_id"]
+            isOneToOne: false
+            referencedRelation: "property_recommendations"
             referencedColumns: ["id"]
           },
         ]
@@ -7875,6 +8003,81 @@ export type Database = {
         }
         Relationships: []
       }
+      user_property_views: {
+        Row: {
+          created_at: string | null
+          id: string
+          property_id: string
+          user_id: string
+          view_duration_seconds: number | null
+          viewed_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          property_id: string
+          user_id: string
+          view_duration_seconds?: number | null
+          viewed_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          property_id?: string
+          user_id?: string
+          view_duration_seconds?: number | null
+          viewed_at?: string | null
+        }
+        Relationships: []
+      }
+      user_recommendation_preferences: {
+        Row: {
+          budget_alerts: boolean | null
+          created_at: string | null
+          email_notifications: boolean | null
+          excluded_property_types: string[] | null
+          id: string
+          location_preferences: string[] | null
+          max_recommendation_price: number | null
+          min_recommendation_price: number | null
+          preferred_bedrooms: number[] | null
+          push_notifications: boolean | null
+          updated_at: string | null
+          user_id: string
+          weekly_digest: boolean | null
+        }
+        Insert: {
+          budget_alerts?: boolean | null
+          created_at?: string | null
+          email_notifications?: boolean | null
+          excluded_property_types?: string[] | null
+          id?: string
+          location_preferences?: string[] | null
+          max_recommendation_price?: number | null
+          min_recommendation_price?: number | null
+          preferred_bedrooms?: number[] | null
+          push_notifications?: boolean | null
+          updated_at?: string | null
+          user_id: string
+          weekly_digest?: boolean | null
+        }
+        Update: {
+          budget_alerts?: boolean | null
+          created_at?: string | null
+          email_notifications?: boolean | null
+          excluded_property_types?: string[] | null
+          id?: string
+          location_preferences?: string[] | null
+          max_recommendation_price?: number | null
+          min_recommendation_price?: number | null
+          preferred_bedrooms?: number[] | null
+          push_notifications?: boolean | null
+          updated_at?: string | null
+          user_id?: string
+          weekly_digest?: boolean | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string | null
@@ -7898,6 +8101,57 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_search_history: {
+        Row: {
+          bathrooms: number | null
+          bedrooms: number | null
+          clicked_properties: string[] | null
+          created_at: string | null
+          filters_applied: Json | null
+          id: string
+          location_searched: string | null
+          max_price: number | null
+          min_price: number | null
+          property_type: string | null
+          results_count: number | null
+          search_query: string | null
+          searched_at: string | null
+          user_id: string
+        }
+        Insert: {
+          bathrooms?: number | null
+          bedrooms?: number | null
+          clicked_properties?: string[] | null
+          created_at?: string | null
+          filters_applied?: Json | null
+          id?: string
+          location_searched?: string | null
+          max_price?: number | null
+          min_price?: number | null
+          property_type?: string | null
+          results_count?: number | null
+          search_query?: string | null
+          searched_at?: string | null
+          user_id: string
+        }
+        Update: {
+          bathrooms?: number | null
+          bedrooms?: number | null
+          clicked_properties?: string[] | null
+          created_at?: string | null
+          filters_applied?: Json | null
+          id?: string
+          location_searched?: string | null
+          max_price?: number | null
+          min_price?: number | null
+          property_type?: string | null
+          results_count?: number | null
+          search_query?: string | null
+          searched_at?: string | null
           user_id?: string
         }
         Relationships: []

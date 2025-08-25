@@ -23,9 +23,13 @@ interface RecommendationMetrics {
   activeUsers: number;
   clickThroughRate: number;
   conversionRate: number;
+  emailOpenRate: number;
+  emailClickRate: number;
+  weeklyEmailsSent: number;
   topPerformingProperties: any[];
   userEngagement: any[];
   recommendationTypes: any[];
+  emailEngagement: any[];
 }
 
 export function RecommendationAnalyticsWidget() {
@@ -34,9 +38,13 @@ export function RecommendationAnalyticsWidget() {
     activeUsers: 0,
     clickThroughRate: 0,
     conversionRate: 0,
+    emailOpenRate: 0,
+    emailClickRate: 0,
+    weeklyEmailsSent: 0,
     topPerformingProperties: [],
     userEngagement: [],
-    recommendationTypes: []
+    recommendationTypes: [],
+    emailEngagement: []
   });
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState('7d');
@@ -60,6 +68,9 @@ export function RecommendationAnalyticsWidget() {
         activeUsers: 8234,
         clickThroughRate: 24.5,
         conversionRate: 8.7,
+        emailOpenRate: 31.2,
+        emailClickRate: 12.8,
+        weeklyEmailsSent: 2845,
         topPerformingProperties: [
           {
             id: '1',
@@ -89,6 +100,12 @@ export function RecommendationAnalyticsWidget() {
           { type: 'budget', count: 3761, percentage: 30 },
           { type: 'trending', count: 2512, percentage: 20 },
           { type: 'location', count: 1754, percentage: 14 }
+        ],
+        emailEngagement: [
+          { date: '2025-01-20', sent: 520, opened: 165, clicked: 67 },
+          { date: '2025-01-13', sent: 485, opened: 148, clicked: 61 },
+          { date: '2025-01-06', sent: 412, opened: 132, clicked: 54 },
+          { date: '2024-12-30', sent: 398, opened: 119, clicked: 48 }
         ]
       });
 
@@ -151,7 +168,7 @@ export function RecommendationAnalyticsWidget() {
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
@@ -215,10 +232,42 @@ export function RecommendationAnalyticsWidget() {
             </div>
           </CardContent>
         </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Email Open Rate</p>
+                <p className="text-2xl font-bold">{metrics.emailOpenRate.toFixed(1)}%</p>
+                <div className="flex items-center mt-1">
+                  <ArrowUp className="h-3 w-3 text-green-600 mr-1" />
+                  <span className="text-xs text-green-600">+3% vs last period</span>
+                </div>
+              </div>
+              <Mail className="h-8 w-8 text-orange-600" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Weekly Emails</p>
+                <p className="text-2xl font-bold">{metrics.weeklyEmailsSent.toLocaleString()}</p>
+                <div className="flex items-center mt-1">
+                  <ArrowUp className="h-3 w-3 text-green-600 mr-1" />
+                  <span className="text-xs text-green-600">+15% vs last week</span>
+                </div>
+              </div>
+              <MessageSquare className="h-8 w-8 text-indigo-600" />
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Detailed Analytics */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Top Performing Properties */}
         <Card>
           <CardHeader>
@@ -299,6 +348,82 @@ export function RecommendationAnalyticsWidget() {
                 <p>No recommendation data available</p>
               </div>
             )}
+          </CardContent>
+        </Card>
+
+        {/* Email Engagement */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Mail className="h-5 w-5" />
+              Email Campaign Performance
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {loading ? (
+              <div className="space-y-3">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="animate-pulse">
+                    <div className="h-12 bg-muted rounded-lg"></div>
+                  </div>
+                ))}
+              </div>
+            ) : metrics.emailEngagement.length > 0 ? (
+              metrics.emailEngagement.map((engagement, index) => (
+                <div key={engagement.date} className="border rounded-lg p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium">{new Date(engagement.date).toLocaleDateString()}</span>
+                    <Badge variant="outline">
+                      {engagement.sent} sent
+                    </Badge>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Opens</span>
+                      <span className="font-medium">
+                        {engagement.opened} ({((engagement.opened / engagement.sent) * 100).toFixed(1)}%)
+                      </span>
+                    </div>
+                    <Progress 
+                      value={(engagement.opened / engagement.sent) * 100} 
+                      className="h-2" 
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Clicks</span>
+                      <span className="font-medium">
+                        {engagement.clicked} ({((engagement.clicked / engagement.sent) * 100).toFixed(1)}%)
+                      </span>
+                    </div>
+                    <Progress 
+                      value={(engagement.clicked / engagement.sent) * 100} 
+                      className="h-2" 
+                    />
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                <Mail className="h-8 w-8 mx-auto mb-2" />
+                <p>No email campaign data available</p>
+              </div>
+            )}
+            
+            <div className="pt-4 border-t">
+              <Button 
+                onClick={() => {
+                  // Trigger manual email send
+                  console.log('Manual email send triggered');
+                }}
+                className="w-full"
+                disabled={loading}
+              >
+                Send Weekly Digest Now
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
