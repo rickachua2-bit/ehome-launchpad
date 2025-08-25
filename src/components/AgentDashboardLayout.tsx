@@ -10,6 +10,7 @@ import PropertyDetails from '@/pages/PropertyDetails';
 import AgentAnalytics from '@/pages/AgentAnalytics';
 import AgentInspections from '@/pages/AgentInspections';
 import AgentPayments from '@/pages/AgentPayments';
+import { AgentWallet } from '@/pages/AgentWallet';
 import InspectionDetails from '@/pages/InspectionDetails';
 import { CobrokingMarketplace } from '@/components/crm/CobrokingMarketplace';
 import { ProfileHeader } from "./ProfileHeader";
@@ -67,7 +68,7 @@ export const AgentDashboardLayout = () => {
                 <Route path="inspections/:id" element={<InspectionDetails />} />
                 <Route path="payments" element={<AgentPayments />} />
                 <Route path="analytics" element={<AgentAnalytics />} />
-                <Route path="wallet" element={<div className="p-6"><h2 className="text-2xl font-bold">Agent Wallet</h2><p className="text-muted-foreground">Manage your funds and withdrawals.</p></div>} />
+                <Route path="wallet" element={<AgentWallet />} />
                 <Route path="profile" element={<div className="p-6"><h2 className="text-2xl font-bold">Agent Profile</h2><p className="text-muted-foreground">Update your profile and verification documents.</p></div>} />
                 <Route path="notifications" element={<div className="p-6"><h2 className="text-2xl font-bold">Notifications</h2><p className="text-muted-foreground">View your notifications and alerts.</p></div>} />
                 <Route path="messages" element={<div className="p-6"><h2 className="text-2xl font-bold">Messages</h2><p className="text-muted-foreground">Chat with potential buyers and clients.</p></div>} />
