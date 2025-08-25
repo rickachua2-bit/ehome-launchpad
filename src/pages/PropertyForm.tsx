@@ -12,6 +12,7 @@ import { ArrowLeft, Save, Upload, X, Plus, Calculator, MapPin, Camera, Video, Ho
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { PropertyAvailabilitySettings } from '@/components/PropertyAvailabilitySettings';
 
 const PropertyForm: React.FC = () => {
   const navigate = useNavigate();
@@ -36,6 +37,14 @@ const PropertyForm: React.FC = () => {
     images: [] as File[],
     videos: [] as File[],
     inspection_fee: '',
+    
+    // Inspection Availability Settings
+    has_custom_availability: false,
+    inspection_duration_minutes: '60',
+    custom_availability_days: [] as string[],
+    custom_availability_start_time: '09:00',
+    custom_availability_end_time: '17:00',
+    allow_weekend_inspections: false,
     
     // Rent-specific fields
     annual_rent: '',
@@ -243,6 +252,13 @@ const PropertyForm: React.FC = () => {
         price: formData.listing_type === 'rent' ? parseFloat(formData.annual_rent) || 0 :
                formData.listing_type === 'sale' ? parseFloat(formData.base_sale_price) || 0 :
                formData.listing_type === 'service-apartment' ? parseFloat(formData.daily_rate) || 0 : 0,
+        // Add inspection availability settings
+        has_custom_availability: formData.has_custom_availability,
+        inspection_duration_minutes: parseInt(formData.inspection_duration_minutes) || 60,
+        custom_availability_days: formData.custom_availability_days,
+        custom_availability_start_time: formData.custom_availability_start_time,
+        custom_availability_end_time: formData.custom_availability_end_time,
+        allow_weekend_inspections: formData.allow_weekend_inspections,
       };
 
       let result;
@@ -507,6 +523,12 @@ const PropertyForm: React.FC = () => {
               </div>
             </CardContent>
           </Card>
+
+          {/* Property Inspection Availability */}
+          <PropertyAvailabilitySettings 
+            formData={formData}
+            onDataChange={handleInputChange}
+          />
 
           {/* Dynamic Pricing Section Based on Listing Type */}
           {formData.listing_type && (
