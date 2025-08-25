@@ -28,7 +28,8 @@ import {
   Crown,
   TrendingUp,
   RefreshCw,
-  Shield
+  Shield,
+  Contact
 } from "lucide-react";
 
 const developerNavigationItems = [
@@ -36,6 +37,12 @@ const developerNavigationItems = [
     title: "Dashboard",
     url: "/dashboard/developer",
     icon: Home,
+    badge: null
+  },
+  {
+    title: "CRM",
+    url: "/dashboard/developer/crm",
+    icon: Contact,
     badge: null
   },
   {

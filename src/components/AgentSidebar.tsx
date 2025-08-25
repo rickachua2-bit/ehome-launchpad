@@ -28,7 +28,8 @@ import {
   Shield,
   DollarSign,
   Eye,
-  Users
+  Users,
+  Contact
 } from "lucide-react";
 
 const agentNavigationItems = [
@@ -36,6 +37,12 @@ const agentNavigationItems = [
     title: "Dashboard",
     url: "/dashboard/agent",
     icon: Home,
+    badge: null
+  },
+  {
+    title: "CRM",
+    url: "/dashboard/agent/crm",
+    icon: Contact,
     badge: null
   },
   {

@@ -5,7 +5,8 @@ import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import DeveloperDashboard from "@/pages/DeveloperDashboard";
 import { ProfileHeader } from "./ProfileHeader";
-import { FloatingActionButton } from "./FloatingActionButton";  
+import { FloatingActionButton } from "./FloatingActionButton";
+import { CRMDashboard } from "./crm/CRMDashboard";
 import { useNavigate } from "react-router-dom";
 
 export const DeveloperDashboardLayout = () => {
@@ -51,6 +52,7 @@ export const DeveloperDashboardLayout = () => {
               <Routes>
                 <Route index element={<DeveloperDashboard />} />
                 <Route path="dashboard" element={<DeveloperDashboard />} />
+                <Route path="crm" element={<CRMDashboard />} />
                 <Route path="contracts" element={<DeveloperDashboard />} />
                 <Route path="properties" element={<div className="p-6"><h2 className="text-2xl font-bold">Property Management</h2><p className="text-muted-foreground">Manage your rent-to-own and pay-to-own properties.</p></div>} />
                 <Route path="payments" element={<div className="p-6"><h2 className="text-2xl font-bold">Payment Tracking</h2><p className="text-muted-foreground">Track all contract payments and escrow releases.</p></div>} />
