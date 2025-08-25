@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { 
   Sidebar,
@@ -27,6 +27,8 @@ import {
   ChevronRight
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useNotifications } from "@/hooks/useNotifications";
+import { useChat } from "@/hooks/useChat";
 
 const menuItems = [
   { 
@@ -96,14 +98,12 @@ const secondaryItems = [
   { 
     icon: Bell, 
     label: "Notifications", 
-    path: "/dashboard/user/notifications",
-    badge: "3"
+    path: "/dashboard/user/notifications"
   },
   { 
     icon: MessageSquare, 
     label: "Messages", 
-    path: "/dashboard/user/messages",
-    badge: "2"
+    path: "/dashboard/user/messages"
   },
   { 
     icon: Calendar, 
@@ -118,8 +118,32 @@ export const ModernSidebar = () => {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const [unreadMessagesCount, setUnreadMessagesCount] = useState<number>(0);
+  
+  // Get real notification and message counts
+  const { unreadCount: notificationCount } = useNotifications();
+  const { getTotalUnreadCount } = useChat();
+
+  // Update unread messages count
+  useEffect(() => {
+    const updateUnreadMessages = async () => {
+      const count = await getTotalUnreadCount();
+      setUnreadMessagesCount(count);
+    };
+    updateUnreadMessages();
+  }, [getTotalUnreadCount]);
 
   const isActive = (path: string) => location.pathname === path;
+
+  const getBadgeCount = (path: string) => {
+    if (path === "/dashboard/user/notifications") {
+      return notificationCount > 0 ? notificationCount.toString() : undefined;
+    }
+    if (path === "/dashboard/user/messages") {
+      return unreadMessagesCount > 0 ? unreadMessagesCount.toString() : undefined;
+    }
+    return undefined;
+  };
 
   return (
     <Sidebar className="w-72 transition-all duration-300 ease-in-out border-r-0 shadow-lg" collapsible="icon">
@@ -221,9 +245,9 @@ export const ModernSidebar = () => {
                     {!collapsed && (
                       <div className="flex items-center justify-between w-full">
                         <span className="font-medium">{item.label}</span>
-                        {item.badge && (
+                        {getBadgeCount(item.path) && (
                           <Badge variant="destructive" className="text-xs ml-auto">
-                            {item.badge}
+                            {getBadgeCount(item.path)}
                           </Badge>
                         )}
                       </div>
