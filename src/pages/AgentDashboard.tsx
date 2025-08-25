@@ -36,6 +36,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { ModernStatsCard } from '@/components/ModernStatsCard';
 import { ActivityFeed } from '@/components/ActivityFeed';
 import { KycProgressBar } from '@/components/KycProgressBar';
+import { StatsOverview } from '@/components/StatsOverview';
+import { PropertyGrid } from '@/components/PropertyGrid';
+import { WalletCard } from '@/components/WalletCard';
+import { InspectionsList } from '@/components/InspectionsList';
+import { NotificationPanel } from '@/components/NotificationPanel';
 
 const AgentDashboard = () => {
   const { user } = useCustomAuth();
@@ -287,61 +292,23 @@ const AgentDashboard = () => {
         </Card>
       </div>
 
-      {/* Activity Feed */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-6">
-          <ActivityFeed 
-            activities={[
-              {
-                id: '1',
-                title: 'New property inquiry',
-                description: 'John Doe is interested in your 3-bedroom apartment',
-                timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-                type: 'inquiry'
-              },
-              {
-                id: '2',
-                title: 'Property view',
-                description: 'Your luxury duplex was viewed 5 times today',
-                timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
-                type: 'inquiry'
-              }
-            ]}
+      {/* Main Dashboard Grid */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left Column - Main Content */}
+        <div className="lg:col-span-8 space-y-6">
+          <StatsOverview />
+          <PropertyGrid 
+            onAddProperty={() => navigate('/property-form')}
+            onEdit={(property) => navigate(`/dashboard/properties/edit/${property.id}`)}
+            onView={(property) => navigate(`/dashboard/properties/${property.id}`)}
           />
         </div>
 
-        <div className="space-y-6">
-          <Card className="border-0 shadow-soft">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Activity className="h-5 w-5 text-primary" />
-                Quick Stats
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">This Month</span>
-                <Badge variant="secondary" className="bg-primary/10 text-primary">
-                  <TrendingUp className="h-3 w-3 mr-1" />
-                  +12%
-                </Badge>
-              </div>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">New Inquiries</span>
-                  <span className="font-semibold">{stats.inquiries}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Property Views</span>
-                  <span className="font-semibold">{stats.totalViews}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Active Listings</span>
-                  <span className="font-semibold">{stats.activeListings}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Right Column - Sidebar */}
+        <div className="lg:col-span-4 space-y-6">
+          <WalletCard />
+          <InspectionsList />
+          <NotificationPanel />
         </div>
       </div>
 

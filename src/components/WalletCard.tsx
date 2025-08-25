@@ -1,188 +1,215 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { useWallet } from '@/hooks/useWallet';
-import { KycTierBadge } from './KycTierBadge';
-import { Wallet, Plus, Minus, RefreshCw, ArrowUpRight, ArrowDownLeft, Shield, TrendingUp } from 'lucide-react';
-import { format } from 'date-fns';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Wallet, 
+  ArrowUpRight, 
+  ArrowDownLeft, 
+  Plus, 
+  Minus,
+  TrendingUp,
+  Eye,
+  EyeOff
+} from "lucide-react";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
 
-interface WalletCardProps {
-  onAddFunds: () => void;
-  onWithdraw: () => void;
+interface Transaction {
+  id: string;
+  type: "credit" | "debit";
+  amount: number;
+  description: string;
+  timestamp: Date;
+  status: "completed" | "pending" | "failed";
 }
 
-export const WalletCard = ({ onAddFunds, onWithdraw }: WalletCardProps) => {
-  const { wallet, transactions, dailyUsage, loading, userTier, tierLimits } = useWallet();
+interface WalletCardProps {
+  balance?: number;
+  transactions?: Transaction[];
+  onFundWallet?: () => void;
+  onWithdraw?: () => void;
+}
 
-  if (loading) {
-    return (
-      <Card className="card-elevated">
-        <CardContent className="p-6">
-          <div className="flex items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-          </div>
-        </CardContent>
-      </Card>
-    );
+const mockTransactions: Transaction[] = [
+  {
+    id: "1",
+    type: "credit",
+    amount: 150000,
+    description: "Escrow release - Apartment rental",
+    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
+    status: "completed"
+  },
+  {
+    id: "2", 
+    type: "credit",
+    amount: 25000,
+    description: "Inspection fee - Duplex viewing",
+    timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000),
+    status: "completed"
+  },
+  {
+    id: "3",
+    type: "debit",
+    amount: 5000,
+    description: "Platform fee - Monthly subscription",
+    timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000),
+    status: "completed"
   }
+];
 
-  if (!wallet) {
-    return (
-      <Card className="card-elevated">
-        <CardContent className="p-6">
-          <div className="text-center">
-            <Wallet className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-            <p className="text-muted-foreground">Wallet not found</p>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const getTransactionIcon = (type: string) => {
-    return type === 'credit' ? (
-      <ArrowDownLeft className="w-4 h-4 text-green-600" />
-    ) : (
-      <ArrowUpRight className="w-4 h-4 text-red-600" />
-    );
+export const WalletCard = ({ 
+  balance = 245000, 
+  transactions = mockTransactions,
+  onFundWallet,
+  onWithdraw 
+}: WalletCardProps) => {
+  const [showBalance, setShowBalance] = useState(true);
+  
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-NG', {
+      style: 'currency',
+      currency: 'NGN',
+      minimumFractionDigits: 0
+    }).format(amount);
   };
 
-  const getTransactionColor = (type: string) => {
-    return type === 'credit' ? 'text-green-600' : 'text-red-600';
+  const formatDate = (date: Date) => {
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(date);
+  };
+
+  const getTransactionIcon = (type: string) => {
+    return type === 'credit' 
+      ? <ArrowDownLeft className="h-4 w-4 text-emerald-600" />
+      : <ArrowUpRight className="h-4 w-4 text-red-600" />;
+  };
+
+  const getStatusBadge = (status: string) => {
+    const variants = {
+      completed: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
+      failed: "bg-red-100 text-red-800 border-red-200"
+    };
+    
+    return (
+      <Badge variant="outline" className={cn("text-xs", variants[status as keyof typeof variants])}>
+        {status.charAt(0).toUpperCase() + status.slice(1)}
+      </Badge>
+    );
   };
 
   return (
-    <Card className="card-elevated">
+    <Card className="border-0 shadow-soft bg-gradient-to-br from-primary/5 to-accent/5">
       <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Wallet className="w-5 h-5" />
-            Wallet Balance
-            <KycTierBadge tier={userTier} size="sm" />
-          </div>
-          <Button variant="ghost" size="sm">
-            <RefreshCw className="w-4 h-4" />
-          </Button>
+        <CardTitle className="flex items-center gap-2">
+          <Wallet className="h-5 w-5 text-primary" />
+          Wallet Balance
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="text-center">
-          <div className="text-3xl font-bold">
-            ₦{wallet.balance.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
-          </div>
-          <p className="text-sm text-muted-foreground">Available Balance</p>
-          
-          {tierLimits && (
-            <div className="mt-3 space-y-2">
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Wallet Limit</span>
-                <span>₦{tierLimits.wallet_cap.toLocaleString()}</span>
-              </div>
-              <Progress 
-                value={(wallet.balance / tierLimits.wallet_cap) * 100} 
-                className="h-1"
-              />
-              
-              {dailyUsage && (
-                <>
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>Today's Usage</span>
-                    <span>₦{dailyUsage.total_debited_today.toLocaleString()} / ₦{tierLimits.daily_limit.toLocaleString()}</span>
-                  </div>
-                  <Progress 
-                    value={(dailyUsage.total_debited_today / tierLimits.daily_limit) * 100} 
-                    className="h-1"
-                  />
-                </>
+        {/* Balance Display */}
+        <div className="text-center p-6 bg-white rounded-xl border border-primary/10">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <h3 className="text-sm font-medium text-muted-foreground">Available Balance</h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowBalance(!showBalance)}
+              className="h-auto p-1 hover:bg-transparent"
+            >
+              {showBalance ? (
+                <EyeOff className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <Eye className="h-4 w-4 text-muted-foreground" />
               )}
-            </div>
-          )}
+            </Button>
+          </div>
+          
+          <div className="text-3xl font-bold text-primary mb-1">
+            {showBalance ? formatCurrency(balance) : "****"}
+          </div>
+          
+          <div className="flex items-center justify-center gap-1 text-sm text-emerald-600">
+            <TrendingUp className="h-4 w-4" />
+            <span>+12% this month</span>
+          </div>
         </div>
 
-        <div className="space-y-2">
-          <div className="flex gap-2">
-            <Button className="flex-1" onClick={onAddFunds}>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Funds
-              <Shield className="w-3 h-3 ml-1 text-primary/70" />
-            </Button>
-            <Button variant="outline" className="flex-1" onClick={onWithdraw}>
-              <Minus className="w-4 h-4 mr-2" />
-              Withdraw
-              <Shield className="w-3 h-3 ml-1 text-primary/70" />
+        {/* Action Buttons */}
+        <div className="grid grid-cols-2 gap-3">
+          <Button 
+            onClick={onFundWallet}
+            className="bg-primary hover:bg-primary-dark text-white"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Fund Wallet
+          </Button>
+          <Button 
+            onClick={onWithdraw}
+            variant="outline"
+            className="hover:bg-primary/5"
+          >
+            <Minus className="h-4 w-4 mr-2" />
+            Withdraw
+          </Button>
+        </div>
+
+        {/* Recent Transactions */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h4 className="font-semibold text-sm">Recent Transactions</h4>
+            <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/5">
+              View All
             </Button>
           </div>
           
-          {userTier && (userTier === 'tier_1_basic' || userTier === 'tier_2_business_lite') && (
-            <div className="bg-gradient-to-r from-primary/10 to-accent/10 p-3 rounded-lg border border-primary/20">
-              <div className="flex items-start gap-2">
-                <TrendingUp className="w-4 h-4 text-primary mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-xs font-medium text-primary">Increase Your Limits</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Upgrade to Tier {userTier === 'tier_1_basic' ? '2' : '3'} for higher wallet and transaction limits
+          <div className="space-y-2">
+            {transactions.slice(0, 3).map((transaction) => (
+              <div 
+                key={transaction.id}
+                className="flex items-center justify-between p-3 bg-white rounded-lg border border-muted/20 hover:border-primary/20 transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <div className={cn(
+                    "w-8 h-8 rounded-full flex items-center justify-center",
+                    transaction.type === 'credit' ? "bg-emerald-100" : "bg-red-100"
+                  )}>
+                    {getTransactionIcon(transaction.type)}
+                  </div>
+                  <div>
+                    <p className="font-medium text-sm">{transaction.description}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="text-xs text-muted-foreground">
+                        {formatDate(transaction.timestamp)}
+                      </p>
+                      {getStatusBadge(transaction.status)}
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="text-right">
+                  <p className={cn(
+                    "font-semibold text-sm",
+                    transaction.type === 'credit' ? 'text-emerald-600' : 'text-red-600'
+                  )}>
+                    {transaction.type === 'credit' ? '+' : '-'}{formatCurrency(transaction.amount)}
                   </p>
                 </div>
               </div>
-            </div>
-          )}
-          
-          <p className="text-xs text-center text-muted-foreground flex items-center justify-center gap-1">
-            <Shield className="w-3 h-3" />
-            All transactions require OTP verification
-          </p>
-        </div>
-
-        {/* Transaction Limit Information */}
-        <div className="bg-muted/30 p-3 rounded-lg space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">Your Tier Limits:</span>
-            <KycTierBadge tier={userTier} size="sm" />
+            ))}
           </div>
-          {tierLimits && (
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <span className="text-muted-foreground">Max Balance:</span>
-                <div className="font-mono">₦{tierLimits.wallet_cap.toLocaleString()}</div>
-              </div>
-              <div>
-                <span className="text-muted-foreground">Per Transaction:</span>
-                <div className="font-mono">₦{tierLimits.daily_limit.toLocaleString()}</div>
-              </div>
-            </div>
-          )}
         </div>
 
-        {transactions && transactions.length > 0 && (
-          <div className="space-y-3">
-            <h4 className="font-medium text-sm">Recent Transactions</h4>
-            <div className="space-y-2">
-              {transactions.slice(0, 3).map((transaction) => (
-                <div key={transaction.id} className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2">
-                    {getTransactionIcon(transaction.transaction_type)}
-                    <div>
-                      <p className="font-medium">{transaction.description}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {format(new Date(transaction.created_at), 'MMM dd, HH:mm')}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`font-medium ${getTransactionColor(transaction.transaction_type)}`}>
-                      {transaction.transaction_type === 'credit' ? '+' : '-'}{wallet.currency} {Math.abs(transaction.amount).toFixed(2)}
-                    </span>
-                    <Badge 
-                      variant={transaction.status === 'completed' ? 'default' : 'secondary'}
-                      className="text-xs"
-                    >
-                      {transaction.status}
-                    </Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
+        {/* Empty State */}
+        {transactions.length === 0 && (
+          <div className="text-center py-6 text-muted-foreground">
+            <Wallet className="h-12 w-12 mx-auto mb-3 opacity-30" />
+            <p className="font-medium">No transactions yet</p>
+            <p className="text-sm">Your wallet activity will appear here</p>
           </div>
         )}
       </CardContent>

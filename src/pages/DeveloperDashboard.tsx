@@ -18,9 +18,9 @@ import { DeveloperStatementsOverview } from '@/components/DeveloperStatementsOve
 import { useState, useMemo } from 'react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ModernStatsCard } from '@/components/ModernStatsCard';
-import { ActivityFeed } from '@/components/ActivityFeed';
-import { KycProgressBar } from '@/components/KycProgressBar';
+import { StatsOverview } from '@/components/StatsOverview';
+import { WalletCard } from '@/components/WalletCard';
+import { NotificationPanel } from '@/components/NotificationPanel';
 
 export const DeveloperDashboard = () => {
   const { contracts: rentContracts, loading: rentLoading, formatCurrency } = useRentToOwn();
@@ -231,61 +231,17 @@ export const DeveloperDashboard = () => {
         </CardContent>
       </Card>
 
-      {/* Activity Feed */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-6">
-          <ActivityFeed 
-            activities={[
-              {
-                id: '1',
-                title: 'Contract payment received',
-                description: `Payment of ${formatCurrency(250000)} received for Victoria Island property`,
-                timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000),
-                type: 'payment'
-              },
-              {
-                id: '2',
-                title: 'New rent-to-own contract',
-                description: 'Contract signed for 3-bedroom apartment in Lekki',
-                timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000),
-                type: 'payment'
-              }
-            ]}
-          />
+      {/* Main Dashboard Grid */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left Column - Main Content */}
+        <div className="lg:col-span-8 space-y-6">
+          <StatsOverview />
         </div>
 
-        <div className="space-y-6">
-          <Card className="border-0 shadow-soft">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Activity className="h-5 w-5 text-primary" />
-                Portfolio Summary
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">This Month</span>
-                <Badge variant="secondary" className="bg-primary/10 text-primary">
-                  <TrendingUp className="h-3 w-3 mr-1" />
-                  +18%
-                </Badge>
-              </div>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">On-Time Payments</span>
-                  <span className="font-semibold">{portfolioMetrics.onTimePaymentRate.toFixed(0)}%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Active Contracts</span>
-                  <span className="font-semibold">{portfolioMetrics.activeContracts}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Completed Contracts</span>
-                  <span className="font-semibold">{portfolioMetrics.completedContracts}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Right Column - Sidebar */}
+        <div className="lg:col-span-4 space-y-6">
+          <WalletCard />
+          <NotificationPanel />
         </div>
       </div>
 
