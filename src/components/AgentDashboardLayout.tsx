@@ -4,46 +4,46 @@ import { AgentSidebar } from "./AgentSidebar";
 import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import AgentDashboard from "@/pages/AgentDashboard";
-import { KycTierUpgradeWidget } from "./KycTierUpgradeWidget";
+import { ProfileHeader } from "./ProfileHeader";
+import { FloatingActionButton } from "./FloatingActionButton";
+import { useNavigate } from "react-router-dom";
 
 export const AgentDashboardLayout = () => {
   const { user } = useCustomAuth();
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
+
+  const handleQuickAction = (action: string) => {
+    switch (action) {
+      case 'notifications':
+        navigate('/dashboard/agent/notifications');
+        break;
+      case 'messages':
+        navigate('/dashboard/agent/messages');
+        break;
+      case 'wallet':
+        navigate('/dashboard/agent/wallet');
+        break;
+    }
+  };
+
+  const handleAddProperty = () => {
+    navigate('/property-form');
+  };
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+      <div className="min-h-screen flex w-full bg-gradient-to-br from-background via-background to-primary/3">
         {/* Agent Sidebar for desktop */}
         {!isMobile && <AgentSidebar />}
         
         <div className="flex-1 flex flex-col">
-          {/* Agent Header */}
-          <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-            <div className="flex h-16 items-center justify-between px-4 lg:px-6">
-              <div className="flex items-center space-x-4">
-                <div className="flex flex-col">
-                  <p className="text-sm font-medium text-foreground">
-                    Agent Dashboard
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Manage your properties and grow your business
-                  </p>
-                </div>
-              </div>
-              
-              <div className="flex items-center space-x-2">
-                <KycTierUpgradeWidget 
-                  currentTier="tier_1_basic" 
-                  userRole="agent" 
-                  userId={user?.id || ''} 
-                />
-                <div className="hidden sm:flex items-center space-x-1 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-full">
-                  <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
-                  <span>Agent Active</span>
-                </div>
-              </div>
+          {/* Modern Header with Profile */}
+          <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/40">
+            <div className="p-4 lg:p-6">
+              <ProfileHeader role="agent" onQuickAction={handleQuickAction} />
             </div>
-          </header>
+          </div>
 
           {/* Main Content */}
           <main className={`flex-1 overflow-auto ${isMobile ? 'pb-20' : ''}`}>
@@ -63,6 +63,9 @@ export const AgentDashboardLayout = () => {
               </Routes>
             </div>
           </main>
+          
+          {/* Floating Action Button */}
+          <FloatingActionButton onClick={handleAddProperty} label="Add Property" />
         </div>
       </div>
     </SidebarProvider>
