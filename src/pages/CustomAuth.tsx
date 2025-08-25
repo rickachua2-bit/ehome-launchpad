@@ -191,11 +191,19 @@ export default function CustomAuth() {
       if (result.success && result.requiresOTP) {
         console.log('✅ Success! Redirecting to OTP...');
         
-        // Show success toast
-        toast({
-          title: "Account Created!",
-          description: result.message || "Please check your email for the verification code.",
-        });
+        // Show appropriate toast based on status
+        if (result.status === 'partial') {
+          toast({
+            title: "Account Created!",
+            description: result.message || "Account created, but failed to send OTP. You can resend it from the verification page.",
+            variant: "default"
+          });
+        } else {
+          toast({
+            title: "Account Created!",
+            description: result.message || "Please check your email for the verification code.",
+          });
+        }
         
         // Store document upload info for after OTP verification
         if (requiresDocuments && documentUpload.documents.length > 0) {
@@ -219,9 +227,19 @@ export default function CustomAuth() {
       } else if (!result.success) {
         console.log('❌ Signup failed:', result.error);
         setError(result.error || 'Signup failed');
+        toast({
+          title: "Signup Failed",
+          description: result.error || 'Please try again.',
+          variant: "destructive"
+        });
       } else {
         console.log('⚠️ Unexpected response format:', result);
         setError('Unexpected response from server. Please try again.');
+        toast({
+          title: "Error",
+          description: 'Unexpected response from server. Please try again.',
+          variant: "destructive"
+        });
       }
     } catch (error: any) {
       console.error('💥 Signup error:', error);

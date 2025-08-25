@@ -125,8 +125,10 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
 
   const signUp = async (name: string, email: string, password: string, role: string = 'end_user', roleData?: RoleSpecificData) => {
     try {
-      // Call secure backend signup API
-      const { data, error } = await supabase.functions.invoke('auth-signup', {
+      console.log('🔄 Invoking auth-signup function...');
+      
+      // Add timeout to the function call
+      const signupPromise = supabase.functions.invoke('auth-signup', {
         body: {
           name,
           email,
@@ -135,13 +137,26 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
           ...roleData
         }
       });
+      
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Signup request timeout. Please try again.')), 30000)
+      );
+      
+      const { data, error } = await Promise.race([signupPromise, timeoutPromise]) as any;
 
       if (error) {
         console.error('Signup invoke error:', error);
         return { success: false, error: error.message || 'Signup failed' };
       }
 
-      // Now data should always exist since we return 200 status codes
+      if (!data) {
+        console.error('No data received from signup function');
+        return { success: false, error: 'No response from server. Please try again.' };
+      }
+
+      console.log('📨 Signup response received:', data);
+
+      // Handle both success and failure cases
       if (!data.success) {
         return { success: false, error: data.error || 'Signup failed' };
       }
@@ -149,15 +164,18 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       return { 
         success: true, 
         requiresOTP: data.requiresOTP || true,
-        status: data.status,
-        message: data.message,
-        redirect: data.redirect,
-        email: data.email,
+        status: data.status || 'success',
+        message: data.message || 'Account created successfully',
+        redirect: data.redirect || '/verify-otp',
+        email: data.email || email,
         user_id: data.user_id
       };
     } catch (error: any) {
       console.error('Signup error:', error);
-      return { success: false, error: error.message || 'Signup failed' };
+      return { 
+        success: false, 
+        error: error.message || 'Network error. Please check your connection and try again.' 
+      };
     }
   };
 
