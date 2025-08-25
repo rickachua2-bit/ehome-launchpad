@@ -85,8 +85,8 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
       
       if (result.success) {
         toast.success('New verification code sent!');
-        setTimeLeft(60); // Reset to 60 seconds
-        setCanResend(false);
+        setExpiryLeft(600); // Reset to 10 minutes
+        setResendLeft(60); // Reset to 60 seconds
       } else {
         setError(result.error || 'Failed to resend code');
       }
@@ -192,10 +192,10 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
 
           {/* Timer and resend */}
           <div className="text-center space-y-4">
-            {timeLeft > 0 ? (
+            {expiryLeft > 0 ? (
               <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                 <Clock className="w-4 h-4" />
-                <span>Code expires in {formatTime(timeLeft)}</span>
+                <span>Code expires in {formatTime(expiryLeft)}</span>
               </div>
             ) : (
               <div className="text-sm text-destructive font-medium">
@@ -206,10 +206,10 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
             <Button
               variant="ghost"
               onClick={handleResend}
-              disabled={!canResend || loading}
+              disabled={resendLeft > 0 || loading}
               className="text-sm"
             >
-              {canResend ? 'Resend Code' : `Resend available in ${formatTime(timeLeft)}`}
+              {resendLeft <= 0 ? 'Resend Code' : `Resend available in ${formatTime(resendLeft)}`}
             </Button>
           </div>
 
