@@ -6,16 +6,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AlertCircle, Eye, EyeOff, Loader2, Shield, User, Mail, Lock, Phone } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Loader2, Shield, User, Mail, Lock, Phone, ArrowLeft } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
+import { AgentDeveloperSignup } from '@/components/AgentDeveloperSignup';
 
 const Auth = () => {
   const { user, signIn, signUp, resetPassword, loading } = useCustomAuth();
   const [activeTab, setActiveTab] = useState('signin');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showAgentDeveloperSignup, setShowAgentDeveloperSignup] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -65,6 +67,12 @@ const Auth = () => {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    // Redirect to agent/developer signup for professional accounts
+    if (formData.role === 'agent' || formData.role === 'developer') {
+      setShowAgentDeveloperSignup(true);
+      return;
+    }
 
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match');
@@ -125,6 +133,29 @@ const Auth = () => {
         <div className="flex items-center space-x-2">
           <Loader2 className="w-6 h-6 animate-spin" />
           <span>Loading...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Show Agent/Developer Signup Flow
+  if (showAgentDeveloperSignup) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 p-4">
+        <div className="w-full max-w-4xl">
+          <Button
+            variant="ghost"
+            onClick={() => setShowAgentDeveloperSignup(false)}
+            className="mb-4"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Sign In
+          </Button>
+          
+          <AgentDeveloperSignup
+            onSuccess={() => setShowAgentDeveloperSignup(false)}
+            onCancel={() => setShowAgentDeveloperSignup(false)}
+          />
         </div>
       </div>
     );
