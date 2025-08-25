@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { UtilityPaymentHub } from "@/components/UtilityPaymentHub";
 import { AutoDebitSetupModal } from "@/components/AutoDebitSetupModal";
+import { ExamPinHistory } from "@/components/ExamPinHistory";
 import { Zap, Droplets, Wifi, Trash2, Calendar, DollarSign, Clock, Phone, Tv, TrendingUp, GraduationCap, AlertCircle, Gamepad2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -304,36 +305,42 @@ const UserUtilities = () => {
         </TabsContent>
 
         <TabsContent value="history" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Transaction History</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {recentTransactions.length > 0 ? (
-                  recentTransactions.map((transaction: any) => (
-                    <div key={transaction.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div>
-                        <p className="font-medium">{transaction.type?.replace('_', ' ') || 'Utility Payment'}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {new Date(transaction.created_at).toLocaleDateString()}
-                        </p>
-                        <p className="text-xs text-muted-foreground">ID: {transaction.id?.substring(0, 8)}</p>
+          <div className="grid gap-6">
+            {/* General Transaction History */}
+            <Card>
+              <CardHeader>
+                <CardTitle>General Transaction History</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {recentTransactions.length > 0 ? (
+                    recentTransactions.map((transaction: any) => (
+                      <div key={transaction.id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div>
+                          <p className="font-medium">{transaction.type?.replace('_', ' ') || 'Utility Payment'}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {new Date(transaction.created_at).toLocaleDateString()}
+                          </p>
+                          <p className="text-xs text-muted-foreground">ID: {transaction.id?.substring(0, 8)}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-semibold">{formatCurrency(Math.abs(transaction.amount))}</p>
+                          <Badge className="bg-green-500 text-white">{transaction.status}</Badge>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <p className="font-semibold">{formatCurrency(Math.abs(transaction.amount))}</p>
-                        <Badge className="bg-green-500 text-white">{transaction.status}</Badge>
-                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center py-8">
+                      <p className="text-muted-foreground">No transactions yet</p>
                     </div>
-                  ))
-                ) : (
-                  <div className="text-center py-8">
-                    <p className="text-muted-foreground">No transactions yet</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Exam PIN Purchase History */}
+            <ExamPinHistory />
+          </div>
         </TabsContent>
 
         <TabsContent value="auto-pay" className="space-y-4">

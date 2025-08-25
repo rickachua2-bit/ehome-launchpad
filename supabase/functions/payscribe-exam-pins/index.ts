@@ -50,9 +50,9 @@ serve(async (req) => {
     }
 
     const url = new URL(req.url);
-    const action = url.searchParams.get('action') || 'purchase';
+    const action = url.searchParams.get('action') || (req.method === 'GET' ? 'fetch_products' : 'purchase');
 
-    if (action === 'fetch_products') {
+    if (action === 'fetch_products' || req.method === 'GET') {
       console.log('Fetching exam PIN products from Payscribe API...');
       
       // Fetch available exam PIN products from Payscribe

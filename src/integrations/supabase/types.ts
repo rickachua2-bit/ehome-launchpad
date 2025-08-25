@@ -2021,6 +2021,63 @@ export type Database = {
         }
         Relationships: []
       }
+      exam_pin_purchases: {
+        Row: {
+          amount: number
+          created_at: string
+          expires_at: string | null
+          id: string
+          metadata: Json | null
+          pin_code: string
+          pin_serial: string | null
+          product_id: string
+          provider_code: string
+          purchase_date: string
+          quantity: number
+          reference: string
+          transaction_id: string | null
+          updated_at: string
+          user_id: string
+          variation_code: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          metadata?: Json | null
+          pin_code: string
+          pin_serial?: string | null
+          product_id: string
+          provider_code: string
+          purchase_date?: string
+          quantity?: number
+          reference: string
+          transaction_id?: string | null
+          updated_at?: string
+          user_id: string
+          variation_code?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          metadata?: Json | null
+          pin_code?: string
+          pin_serial?: string | null
+          product_id?: string
+          provider_code?: string
+          purchase_date?: string
+          quantity?: number
+          reference?: string
+          transaction_id?: string | null
+          updated_at?: string
+          user_id?: string
+          variation_code?: string | null
+        }
+        Relationships: []
+      }
       featured_listings: {
         Row: {
           auto_renew: boolean | null
