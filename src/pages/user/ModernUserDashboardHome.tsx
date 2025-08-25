@@ -161,8 +161,8 @@ export default function ModernUserDashboardHome() {
               <div className="flex items-center space-x-1 text-xs text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">
                 <motion.div 
                   className="w-2 h-2 bg-emerald-500 rounded-full"
-                  animate={{ scale: [1, 1.2, 1], opacity: [1, 0.7, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
+                  animate={{ scale: [1, 1.1, 1], opacity: [1, 0.8, 1] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
                 />
                 <span>Live</span>
               </div>
@@ -180,8 +180,8 @@ export default function ModernUserDashboardHome() {
                   className={`text-center p-4 bg-gradient-to-br ${stat.color} rounded-xl`}
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                  transition={{ delay: 0.4 + index * 0.1, duration: 0.4, type: "spring" }}
-                  whileHover={{ scale: 1.05 }}
+                  transition={{ delay: 0.4 + index * 0.1, duration: 0.4, type: "spring", damping: 20, stiffness: 100 }}
+                  whileHover={{ scale: 1.02 }}
                 >
                   <div className={`text-2xl font-bold ${stat.textColor}`}>
                     <AnimatedCountUp 
@@ -276,13 +276,13 @@ export default function ModernUserDashboardHome() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.7 + index * 0.1 }}
-                  whileHover={{ scale: 1.02, x: 5 }}
-                  whileTap={{ scale: 0.98 }}
+                  whileHover={{ scale: 1.01, x: 2 }}
+                  whileTap={{ scale: 0.99 }}
                 >
                   <div className="flex items-center space-x-3">
                     <motion.div 
                       className={`p-2 rounded-lg ${service.bgColor}`}
-                      whileHover={{ rotate: 10, scale: 1.1 }}
+                      whileHover={{ rotate: 5, scale: 1.05 }}
                     >
                       <service.icon className={`h-4 w-4 ${service.color}`} />
                     </motion.div>
@@ -330,13 +330,13 @@ export default function ModernUserDashboardHome() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.9 + index * 0.1 }}
-                whileHover={{ scale: 1.02, backgroundColor: "rgba(16, 185, 129, 0.05)" }}
+                whileHover={{ scale: 1.01 }}
               >
                 <motion.div 
                   className={`p-2 rounded-full ${
                     activity.status === 'success' ? 'bg-green-100' : 'bg-orange-100'
                   }`}
-                  whileHover={{ scale: 1.1, rotate: 5 }}
+                  whileHover={{ scale: 1.05, rotate: 2 }}
                 >
                   <activity.icon className={`h-4 w-4 ${
                     activity.status === 'success' ? 'text-green-600' : 'text-orange-600'
