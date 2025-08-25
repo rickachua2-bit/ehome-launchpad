@@ -428,6 +428,54 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_reviews: {
+        Row: {
+          agent_id: string
+          comment: string | null
+          created_at: string
+          id: string
+          is_approved: boolean
+          is_flagged: boolean
+          is_verified: boolean
+          property_id: string | null
+          rating: number
+          reviewer_id: string
+          transaction_id: string | null
+          transaction_type: string
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          is_approved?: boolean
+          is_flagged?: boolean
+          is_verified?: boolean
+          property_id?: string | null
+          rating: number
+          reviewer_id: string
+          transaction_id?: string | null
+          transaction_type: string
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          is_approved?: boolean
+          is_flagged?: boolean
+          is_verified?: boolean
+          property_id?: string | null
+          rating?: number
+          reviewer_id?: string
+          transaction_id?: string | null
+          transaction_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       agent_status_reminders: {
         Row: {
           agent_id: string
@@ -8246,6 +8294,249 @@ export type Database = {
         }
         Relationships: []
       }
+      review_notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          notification_type: string
+          recipient_id: string
+          review_id: string | null
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message: string
+          notification_type: string
+          recipient_id: string
+          review_id?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          notification_type?: string
+          recipient_id?: string
+          review_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_notifications_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "agent_reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_replies: {
+        Row: {
+          agent_id: string
+          created_at: string
+          id: string
+          reply_text: string
+          review_id: string
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          created_at?: string
+          id?: string
+          reply_text: string
+          review_id: string
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          created_at?: string
+          id?: string
+          reply_text?: string
+          review_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_replies_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "agent_reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_reports: {
+        Row: {
+          created_at: string
+          id: string
+          report_details: string | null
+          report_reason: string
+          reporter_id: string
+          review_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          report_details?: string | null
+          report_reason: string
+          reporter_id: string
+          review_id: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          report_details?: string | null
+          report_reason?: string
+          reporter_id?: string
+          review_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_reports_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "agent_reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_reward_analytics: {
+        Row: {
+          average_reward_amount: number
+          created_at: string
+          date: string
+          id: string
+          top_reward_transaction_type: string | null
+          total_amount_spent: number
+          total_reviews_incentivized: number
+          total_rewards_given: number
+          updated_at: string
+        }
+        Insert: {
+          average_reward_amount?: number
+          created_at?: string
+          date?: string
+          id?: string
+          top_reward_transaction_type?: string | null
+          total_amount_spent?: number
+          total_reviews_incentivized?: number
+          total_rewards_given?: number
+          updated_at?: string
+        }
+        Update: {
+          average_reward_amount?: number
+          created_at?: string
+          date?: string
+          id?: string
+          top_reward_transaction_type?: string | null
+          total_amount_spent?: number
+          total_reviews_incentivized?: number
+          total_rewards_given?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      review_reward_settings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          max_rewards_per_user_per_month: number | null
+          min_review_rating: number | null
+          reward_amount: number
+          reward_type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          max_rewards_per_user_per_month?: number | null
+          min_review_rating?: number | null
+          reward_amount?: number
+          reward_type?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          max_rewards_per_user_per_month?: number | null
+          min_review_rating?: number | null
+          reward_amount?: number
+          reward_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      review_rewards: {
+        Row: {
+          created_at: string
+          id: string
+          metadata: Json | null
+          processed_at: string | null
+          review_id: string
+          review_type: string
+          reward_amount: number
+          reward_type: string
+          status: string
+          transaction_id: string | null
+          transaction_type: string
+          updated_at: string
+          user_id: string
+          wallet_transaction_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          processed_at?: string | null
+          review_id: string
+          review_type: string
+          reward_amount: number
+          reward_type?: string
+          status?: string
+          transaction_id?: string | null
+          transaction_type: string
+          updated_at?: string
+          user_id: string
+          wallet_transaction_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          processed_at?: string | null
+          review_id?: string
+          review_type?: string
+          reward_amount?: number
+          reward_type?: string
+          status?: string
+          transaction_id?: string | null
+          transaction_type?: string
+          updated_at?: string
+          user_id?: string
+          wallet_transaction_id?: string | null
+        }
+        Relationships: []
+      }
       role_permissions: {
         Row: {
           created_at: string | null
@@ -12008,6 +12299,14 @@ export type Database = {
       }
     }
     Functions: {
+      calculate_agent_rating_stats: {
+        Args: { target_agent_id: string }
+        Returns: {
+          average_rating: number
+          rating_breakdown: Json
+          total_reviews: number
+        }[]
+      }
       calculate_agent_trust_score: {
         Args: { target_agent_id: string }
         Returns: number
@@ -12153,6 +12452,29 @@ export type Database = {
           missing_documents: string[]
           missing_info: string[]
         }[]
+      }
+      can_user_review_agent: {
+        Args: {
+          target_agent_id: string
+          target_property_id?: string
+          user_id: string
+        }
+        Returns: {
+          can_review: boolean
+          reason: string
+          transaction_id: string
+          transaction_type: string
+        }[]
+      }
+      check_review_reward_eligibility: {
+        Args: {
+          p_review_id: string
+          p_review_type: string
+          p_transaction_id: string
+          p_transaction_type: string
+          p_user_id: string
+        }
+        Returns: Json
       }
       check_wallet_transaction_limits: {
         Args: {
@@ -12399,6 +12721,17 @@ export type Database = {
       notify_admin_alert: {
         Args: { payload: Json }
         Returns: undefined
+      }
+      process_review_reward: {
+        Args: {
+          p_review_id: string
+          p_review_rating?: number
+          p_review_type: string
+          p_transaction_id: string
+          p_transaction_type: string
+          p_user_id: string
+        }
+        Returns: Json
       }
       recalculate_agent_trust_with_reviews: {
         Args: { target_agent_id: string }
