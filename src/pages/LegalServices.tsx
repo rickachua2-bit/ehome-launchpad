@@ -208,7 +208,7 @@ const LegalServices = () => {
               onClick={handleGetStarted}
               className="bg-emerald-600 hover:bg-emerald-700 text-white text-lg px-8 py-4 h-auto"
             >
-              Get Started → Sign Up to Request Legal Services
+              Get started with legal services
               <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
           </div>
