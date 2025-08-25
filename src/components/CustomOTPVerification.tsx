@@ -18,23 +18,24 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
   const [otpCode, setOtpCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [timeLeft, setTimeLeft] = useState(60); // 60 seconds cooldown for resend
-  const [canResend, setCanResend] = useState(false);
+  const [expiryLeft, setExpiryLeft] = useState(600); // 10 minutes code expiry
+  const [resendLeft, setResendLeft] = useState(60); // 60 seconds resend cooldown
 
   const { verifyOTP, generateOTP } = useCustomAuth();
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          setCanResend(true);
-          return 0;
-        }
-        return prev - 1;
-      });
+    const expiryTimer = setInterval(() => {
+      setExpiryLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
 
-    return () => clearInterval(timer);
+    const resendTimer = setInterval(() => {
+      setResendLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => {
+      clearInterval(expiryTimer);
+      clearInterval(resendTimer);
+    };
   }, []);
 
   const formatTime = (seconds: number) => {
@@ -60,6 +61,11 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
       if (result.success) {
         toast.success('Verification successful!');
         onSuccess(result.user);
+      } else if ((result as any)?.status === 'expired') {
+        setError((result as any)?.message || 'Your OTP expired. A new one has been sent.');
+        setExpiryLeft(600);
+        setResendLeft(60);
+        toast.info('Your OTP expired. We sent a new one to your email.');
       } else {
         setError(result.error || 'Verification failed');
       }

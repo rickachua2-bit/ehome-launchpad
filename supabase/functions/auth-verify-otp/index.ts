@@ -42,78 +42,134 @@ serve(async (req) => {
       );
     }
 
-    // Get OTP record
-    const { data: otpData, error: otpError } = await supabaseServiceRole
+    // Get latest OTP record (including expired) for this email/purpose
+    const { data: latestOtp, error: latestOtpError } = await supabaseServiceRole
       .from('otp_codes')
       .select('*')
       .eq('email', email.toLowerCase())
       .eq('purpose', purpose)
       .eq('is_used', false)
-      .gt('expires_at', new Date().toISOString())
       .order('created_at', { ascending: false })
       .limit(1)
-      .single();
+      .maybeSingle();
 
-    if (otpError || !otpData) {
-      // Log invalid/expired OTP attempt
+    // No OTP found at all
+    if (latestOtpError || !latestOtp) {
       await supabaseServiceRole.from('otp_events').insert({
         email: email.toLowerCase(),
         event_type: 'failed',
         otp_purpose: purpose,
         success: false,
         error_message: 'Invalid or expired OTP',
-        metadata: { reason: 'otp_not_found_or_expired' }
+        metadata: { reason: 'otp_not_found' }
       });
-      
+
       return new Response(
         JSON.stringify({ success: false, error: 'Invalid or expired OTP' }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Check attempts
-    if (otpData.attempts >= otpData.max_attempts) {
-      // Log max attempts exceeded
+    // Max attempts exceeded
+    if (latestOtp.attempts >= latestOtp.max_attempts) {
       await supabaseServiceRole.from('otp_events').insert({
-        user_id: otpData.user_id,
+        user_id: latestOtp.user_id,
         email: email.toLowerCase(),
         event_type: 'failed',
         otp_purpose: purpose,
         success: false,
         error_message: 'Maximum OTP attempts exceeded',
-        metadata: { 
-          attempts: otpData.attempts,
-          max_attempts: otpData.max_attempts,
-          reason: 'max_attempts_exceeded'
-        }
+        metadata: { attempts: latestOtp.attempts, max_attempts: latestOtp.max_attempts, reason: 'max_attempts_exceeded' }
       });
-      
+
       return new Response(
         JSON.stringify({ success: false, error: 'Maximum OTP attempts exceeded' }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
+    // Check expiration explicitly
+    const isExpired = new Date(latestOtp.expires_at) <= new Date();
+    if (isExpired) {
+      // Generate a fresh OTP and resend via SMTP
+      const expirySettings = await supabaseServiceRole
+        .from('custom_auth_settings')
+        .select('otp_expiry_minutes, max_otp_attempts')
+        .maybeSingle();
+      const expiryMinutes = expirySettings.data?.otp_expiry_minutes ?? 10;
+      const maxAttempts = expirySettings.data?.max_otp_attempts ?? (latestOtp.max_attempts ?? 5);
+
+      const newCode = Math.floor(100000 + Math.random() * 900000).toString();
+      const newExpiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000).toISOString();
+
+      await supabaseServiceRole.from('otp_codes').insert({
+        user_id: latestOtp.user_id,
+        email: email.toLowerCase(),
+        otp_code: newCode,
+        purpose,
+        expires_at: newExpiresAt,
+        is_used: false,
+        attempts: 0,
+        max_attempts: maxAttempts,
+      });
+
+      // Send via Custom SMTP function
+      try {
+        await supabaseServiceRole.functions.invoke('smtp-email-sender', {
+          body: {
+            to: email.toLowerCase(),
+            subject: 'Your new eHomes OTP Code',
+            html: `<p>Your previous OTP expired. Here’s a new one: <strong>${newCode}</strong>. It will expire in ${expiryMinutes} minutes. Please complete your verification.</p>`,
+            text: `Your previous OTP expired. Here’s a new one: ${newCode}. It will expire in ${expiryMinutes} minutes. Please complete your verification.`,
+            template_type: 'otp'
+          }
+        });
+      } catch (sendErr) {
+        console.error('Failed to send renewed OTP via SMTP:', sendErr);
+      }
+
+      // Log event
+      await supabaseServiceRole.from('otp_events').insert({
+        user_id: latestOtp.user_id,
+        email: email.toLowerCase(),
+        event_type: 'resent',
+        otp_purpose: purpose,
+        success: true,
+        metadata: { reason: 'otp_expired_resent', expires_in_minutes: expiryMinutes }
+      });
+
+      return new Response(
+        JSON.stringify({
+          status: 'expired',
+          message: 'Your OTP expired. A new one has been sent to your email.',
+          redirect: '/verify-otp',
+          email: email.toLowerCase(),
+          success: false
+        }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Verify OTP code
-    if (otpData.otp_code !== otp_code) {
+    if (latestOtp.otp_code !== otp_code) {
       // Increment attempts
       await supabaseServiceRole
         .from('otp_codes')
-        .update({ attempts: otpData.attempts + 1 })
-        .eq('id', otpData.id);
+        .update({ attempts: latestOtp.attempts + 1 })
+        .eq('id', latestOtp.id);
 
       // Log failed verification attempt
       await supabaseServiceRole.from('otp_events').insert({
-        user_id: otpData.user_id,
+        user_id: latestOtp.user_id,
         email: email.toLowerCase(),
         event_type: 'failed',
         otp_purpose: purpose,
         success: false,
         error_message: 'Invalid OTP code',
         metadata: { 
-          attempts: otpData.attempts + 1,
-          max_attempts: otpData.max_attempts,
-          remaining_attempts: otpData.max_attempts - (otpData.attempts + 1),
+          attempts: latestOtp.attempts + 1,
+          max_attempts: latestOtp.max_attempts,
+          remaining_attempts: latestOtp.max_attempts - (latestOtp.attempts + 1),
           reason: 'invalid_otp_code'
         }
       });
@@ -122,7 +178,7 @@ serve(async (req) => {
         JSON.stringify({ 
           success: false, 
           error: 'Invalid OTP code',
-          remaining_attempts: otpData.max_attempts - (otpData.attempts + 1)
+          remaining_attempts: latestOtp.max_attempts - (latestOtp.attempts + 1)
         }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
@@ -132,7 +188,7 @@ serve(async (req) => {
     await supabaseServiceRole
       .from('otp_codes')
       .update({ is_used: true })
-      .eq('id', otpData.id);
+      .eq('id', latestOtp.id);
 
     // Handle different purposes
     if (purpose === 'signup') {
@@ -140,7 +196,7 @@ serve(async (req) => {
       const { error: updateError } = await supabaseServiceRole
         .from('users')
         .update({ is_verified: true })
-        .eq('id', otpData.user_id);
+        .eq('id', latestOtp.user_id);
 
       if (updateError) {
         console.error('User verification error:', updateError);
@@ -154,7 +210,7 @@ serve(async (req) => {
       const { data: userData, error: userError } = await supabaseServiceRole
         .from('users')
         .select('*')
-        .eq('id', otpData.user_id)
+        .eq('id', latestOtp.user_id)
         .single();
 
       if (userError || !userData) {
@@ -222,7 +278,7 @@ serve(async (req) => {
     // For other purposes (login, password_reset, etc.)
     // Log successful OTP verification for non-signup purposes
     await supabaseServiceRole.from('otp_events').insert({
-      user_id: otpData.user_id,
+      user_id: latestOtp.user_id,
       email: email.toLowerCase(),
       event_type: 'verified',
       otp_purpose: purpose,

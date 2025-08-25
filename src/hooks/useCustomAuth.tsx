@@ -341,6 +341,11 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
         return { success: false, error: error.message || 'OTP verification failed' };
       }
 
+      // Handle expired flow (backend will auto-resend)
+      if (data?.status === 'expired') {
+        return { success: false, error: data.message, ...(data || {}) } as any;
+      }
+
       if (!data.success) {
         return { success: false, error: data.error || 'OTP verification failed' };
       }
