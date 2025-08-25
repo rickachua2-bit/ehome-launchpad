@@ -2,11 +2,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, MapPin, DollarSign, FileText, Clock, CheckCircle } from "lucide-react";
+import { Calendar, MapPin, DollarSign, FileText, Clock, CheckCircle, TrendingUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { usePayToOwn } from "@/hooks/usePayToOwn";
 
 const UserRentals = () => {
   const navigate = useNavigate();
+  const { contracts: payToOwnContracts, loading: payToOwnLoading, formatCurrency: formatPayToOwnCurrency } = usePayToOwn();
+  
   // Mock rental data
   const activeRentals = [
     {
@@ -65,6 +68,7 @@ const UserRentals = () => {
           <TabsTrigger value="rentals">Active Rentals</TabsTrigger>
           <TabsTrigger value="purchases">Purchases</TabsTrigger>
           <TabsTrigger value="rent-to-own">Rent-to-Own</TabsTrigger>
+          <TabsTrigger value="pay-to-own">Pay-to-Own</TabsTrigger>
           <TabsTrigger value="service-apartments">Service Apartments</TabsTrigger>
         </TabsList>
 
@@ -263,6 +267,129 @@ const UserRentals = () => {
                   Start your path to homeownership with our rent-to-own program
                 </p>
                 <Button onClick={() => navigate('/dashboard/user/properties?type=rent-to-own')}>Explore Rent-to-Own</Button>
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
+
+        <TabsContent value="pay-to-own" className="space-y-4">
+          {payToOwnLoading ? (
+            <Card>
+              <CardContent className="text-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                <p className="text-muted-foreground">Loading your pay-to-own contracts...</p>
+              </CardContent>
+            </Card>
+          ) : payToOwnContracts.length > 0 ? (
+            payToOwnContracts.map((contract) => {
+              const paymentProgress = (contract.total_paid / contract.property_value) * 100;
+              const remainingAmount = contract.property_value - contract.total_paid;
+              const statusBadge = contract.status === 'active' ? 'default' : 
+                                contract.status === 'completed' ? 'secondary' : 'destructive';
+              
+              return (
+                <Card key={contract.id}>
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <CardTitle className="text-lg">Property #{contract.property_id?.toString().slice(-8) || 'Unknown'}</CardTitle>
+                        <div className="flex items-center text-muted-foreground mt-1">
+                          <MapPin className="h-4 w-4 mr-1" />
+                          Location not specified
+                        </div>
+                      </div>
+                      <Badge variant={statusBadge as any}>
+                        {contract.status === 'active' ? 'Active' : 
+                         contract.status === 'completed' ? 'Completed' : 'Inactive'}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-muted-foreground">Payment Progress</span>
+                        <span className="text-sm font-medium">
+                          {Math.round(paymentProgress)}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-muted rounded-full h-2">
+                        <div 
+                          className="bg-primary h-2 rounded-full" 
+                          style={{ width: `${paymentProgress}%` }}
+                        ></div>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div className="flex items-center">
+                          <TrendingUp className="h-4 w-4 mr-2 text-muted-foreground" />
+                          <div>
+                            <p className="text-sm text-muted-foreground">Property Value</p>
+                            <p className="font-semibold">{formatPayToOwnCurrency(contract.property_value)}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center">
+                          <DollarSign className="h-4 w-4 mr-2 text-muted-foreground" />
+                          <div>
+                            <p className="text-sm text-muted-foreground">Total Paid</p>
+                            <p className="font-semibold">{formatPayToOwnCurrency(contract.total_paid)}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center">
+                          <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
+                          <div>
+                            <p className="text-sm text-muted-foreground">Monthly Installment</p>
+                            <p className="font-semibold">{formatPayToOwnCurrency(contract.installment_amount)}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center">
+                          <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
+                          <div>
+                            <p className="text-sm text-muted-foreground">Remaining</p>
+                            <p className="font-semibold">{formatPayToOwnCurrency(remainingAmount)}</p>
+                          </div>
+                        </div>
+                      </div>
+                      {contract.next_payment_due && (
+                        <div className="bg-muted/50 p-3 rounded-lg">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground">Next Payment Due</span>
+                            <span className="text-sm font-medium">
+                              {new Date(contract.next_payment_due).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex gap-2 mt-4">
+                      {contract.status === 'active' && (
+                        <Button onClick={() => navigate('/dashboard/user/wallet')}>
+                          Pay Installment
+                        </Button>
+                      )}
+                      <Button variant="outline" onClick={() => navigate(`/dashboard/user/rentals/pay-to-own/${contract.id}`)}>
+                        View Contract
+                      </Button>
+                      {contract.status === 'completed' && (
+                        <Badge variant="secondary" className="ml-auto">
+                          <CheckCircle className="h-3 w-3 mr-1" />
+                          Property Owned
+                        </Badge>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })
+          ) : (
+            <Card>
+              <CardContent className="text-center py-12">
+                <TrendingUp className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-semibold mb-2">No pay-to-own contracts</h3>
+                <p className="text-muted-foreground mb-4">
+                  Start building ownership through our pay-to-own program with flexible installment plans
+                </p>
+                <Button onClick={() => navigate('/dashboard/user/properties?type=pay-to-own')}>
+                  Explore Pay-to-Own Options
+                </Button>
               </CardContent>
             </Card>
           )}
