@@ -21,6 +21,7 @@ import UserDashboard from "./pages/user/UserDashboard";
 import NotFound from "./pages/NotFound";
 import { CreateSuperAdminButton } from "@/components/CreateSuperAdminButton";
 import SuperAdminLogin from "./pages/SuperAdminLogin";
+import Properties from "./pages/Properties";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Homepage />} />
+        <Route path="/properties" element={<Properties />} />
         <Route path="/marketplace" element={<MarketplaceShop />} />
         <Route path="/product/:id" element={<ProductDetailPage />} />
         <Route path="/cart" element={<CartPage />} />
