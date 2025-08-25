@@ -9,6 +9,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { AnimatedPageTransition } from "./AnimatedPageTransition";
 import ModernUserDashboardHome from "@/pages/user/ModernUserDashboardHome";
 import UserProperties from "@/pages/user/UserProperties";
+import UserPropertiesByType from "@/pages/user/UserPropertiesByType";
 import UserRentals from "@/pages/user/UserRentals";
 import UserMarketplace from "@/pages/user/UserMarketplace";
 import UserUtilities from "@/pages/user/UserUtilities";
@@ -85,6 +86,7 @@ export const ModernDashboardLayout = () => {
                   <Route index element={<ModernUserDashboardHome />} />
                   <Route path="home" element={<ModernUserDashboardHome />} />
                   <Route path="properties" element={<UserProperties />} />
+                  <Route path="properties/:type" element={<UserPropertiesByType />} />
                   <Route path="rentals" element={<UserRentals />} />
                   <Route path="marketplace" element={<UserMarketplace />} />
                   <Route path="utilities" element={<UserUtilities />} />

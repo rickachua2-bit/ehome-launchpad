@@ -29,7 +29,7 @@ const Properties = () => {
       title: 'For Rent',
       description: 'Find your perfect rental home',
       features: ['Verified listings', 'Instant booking', 'Secure payments'],
-      href: '/marketplace?type=rent',
+      href: '/dashboard/user/properties/rent',
       color: 'primary'
     },
     {
@@ -37,7 +37,7 @@ const Properties = () => {
       title: 'For Sale',
       description: 'Buy your dream property',
       features: ['Property verification', 'Legal documentation', 'Escrow protection'],
-      href: '/marketplace?type=sale',
+      href: '/dashboard/user/properties/buy',
       color: 'accent'
     },
     {
@@ -45,7 +45,7 @@ const Properties = () => {
       title: 'Rent-to-Own',
       description: 'Gradual ownership with equity buildup',
       features: ['Monthly payments', 'Equity building', 'Ownership transfer'],
-      href: '/marketplace?type=rent-to-own',
+      href: '/dashboard/user/properties/rent-to-own',
       color: 'blue-600'
     },
     {
@@ -53,7 +53,7 @@ const Properties = () => {
       title: 'Pay-to-Own',
       description: 'Structured payment plans',
       features: ['Flexible payments', 'No interest charges', 'Direct ownership'],
-      href: '/marketplace?type=pay-to-own',
+      href: '/dashboard/user/properties/pay-to-own',
       color: 'green-600'
     },
     {
@@ -61,7 +61,7 @@ const Properties = () => {
       title: 'Service Apartments',
       description: 'Short-term luxury stays',
       features: ['Daily/weekly rates', 'Hotel-like amenities', 'Flexible booking'],
-      href: '/marketplace?type=service-apartment',
+      href: '/dashboard/user/properties/service-apartment',
       color: 'purple-600'
     }
   ];
@@ -114,12 +114,12 @@ const Properties = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-              <Link to="/properties/browse">
-                <Button className="btn-hero">
-                  <Search className="w-5 h-5 mr-2" />
-                  Browse Properties
-                </Button>
-              </Link>
+            <Link to="/dashboard/user/properties">
+              <Button className="btn-hero">
+                <Search className="w-5 h-5 mr-2" />
+                Browse Properties
+              </Button>
+            </Link>
               <Link to="/agent-signup">
                 <Button variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-primary">
                   List Property

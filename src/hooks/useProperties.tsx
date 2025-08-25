@@ -72,6 +72,7 @@ export interface Property {
 export interface PropertyFilters {
   location?: string;
   propertyType?: string;
+  listingType?: string;
   availability?: string;
   minPrice?: number;
   maxPrice?: number;
@@ -122,6 +123,9 @@ export const useProperties = (filters?: PropertyFilters) => {
         }
         if (filters.propertyType) {
           query = query.eq('property_type', filters.propertyType);
+        }
+        if (filters.listingType) {
+          query = query.eq('listing_type', filters.listingType);
         }
         if (filters.bedrooms) {
           query = query.eq('bedrooms', filters.bedrooms);

@@ -26,6 +26,7 @@ import PropertiesListing from "./pages/PropertiesListing";
 import MarketplaceListings from "./pages/MarketplaceListings";
 import AgentSignup from "./pages/AgentSignup";
 import Inspections from "./pages/Inspections";
+import UserPropertiesByType from "./pages/user/UserPropertiesByType";
 
 const queryClient = new QueryClient();
 
