@@ -1,77 +1,216 @@
+import React from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Shield, Star, Award, Crown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { 
+  Shield, 
+  Star, 
+  Crown, 
+  Zap, 
+  ArrowUp, 
+  CheckCircle,
+  AlertCircle,
+  Lock
+} from 'lucide-react';
 import { KycTier } from '@/hooks/useKycTiers';
+import { useKycValidation } from '@/hooks/useKycValidation';
 
 interface KycTierBadgeProps {
   tier: KycTier;
-  size?: 'sm' | 'md' | 'lg';
-  showIcon?: boolean;
+  isVerified?: boolean;
+  showDetails?: boolean;
+  showUpgradeButton?: boolean;
+  onUpgradeClick?: () => void;
   className?: string;
+  size?: string; // Add size prop for compatibility
 }
 
-export const KycTierBadge = ({ 
-  tier, 
-  size = 'md', 
-  showIcon = true, 
-  className = '' 
-}: KycTierBadgeProps) => {
-  const tierConfig = {
-    tier_1_basic: {
-      label: 'Basic',
-      icon: Shield,
-      colors: 'bg-slate-100 text-slate-700 border-slate-200',
-      darkColors: 'dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
-    },
-    tier_2_business_lite: {
-      label: 'Business Lite',
-      icon: Star,
-      colors: 'bg-blue-100 text-blue-700 border-blue-200',
-      darkColors: 'dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700'
-    },
-    tier_3_verified_business: {
-      label: 'Verified Business',
-      icon: Award,
-      colors: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-      darkColors: 'dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700'
-    },
-    tier_4_enterprise: {
-      label: 'Enterprise',
-      icon: Crown,
-      colors: 'bg-purple-100 text-purple-700 border-purple-200',
-      darkColors: 'dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-700'
+export const KycTierBadge: React.FC<KycTierBadgeProps> = ({
+  tier,
+  isVerified = false,
+  showDetails = false,
+  showUpgradeButton = false,
+  onUpgradeClick,
+  className = "",
+  size = "default" // Add size with default value
+}) => {
+  const { getTierDisplayName, getTierColor, getTierBenefits } = useKycValidation();
+
+  const getTierIcon = (tier: KycTier) => {
+    const iconSize = size === "sm" ? "w-3 h-3" : "w-4 h-4";
+    const iconProps = { className: iconSize };
+    switch (tier) {
+      case 'tier_1_basic':
+        return <Shield {...iconProps} />;
+      case 'tier_2_business_lite':
+        return <Star {...iconProps} />;
+      case 'tier_3_verified_business':
+        return <Crown {...iconProps} />;
+      case 'tier_4_enterprise':
+        return <Zap {...iconProps} />;
+      default:
+        return <Shield {...iconProps} />;
     }
   };
 
-  const config = tierConfig[tier];
-  const Icon = config.icon;
-
-  const sizeClasses = {
-    sm: 'text-xs px-2 py-1 h-5',
-    md: 'text-sm px-3 py-1 h-6',
-    lg: 'text-base px-4 py-2 h-8'
+  const getTierVariant = (tier: KycTier) => {
+    switch (tier) {
+      case 'tier_1_basic':
+        return 'secondary';
+      case 'tier_2_business_lite':
+        return 'default';
+      case 'tier_3_verified_business':
+        return 'default';
+      case 'tier_4_enterprise':
+        return 'default';
+      default:
+        return 'secondary';
+    }
   };
 
-  const iconSizes = {
-    sm: 'w-3 h-3',
-    md: 'w-4 h-4',
-    lg: 'w-5 h-5'
+  const getUpgradeProgress = (tier: KycTier): number => {
+    switch (tier) {
+      case 'tier_1_basic':
+        return 25;
+      case 'tier_2_business_lite':
+        return 50;
+      case 'tier_3_verified_business':
+        return 75;
+      case 'tier_4_enterprise':
+        return 100;
+      default:
+        return 0;
+    }
   };
+
+  const getNextTier = (tier: KycTier): { name: string; requirements: string[] } | null => {
+    switch (tier) {
+      case 'tier_1_basic':
+        return {
+          name: 'Tier 2 - Business',
+          requirements: ['Upload CAC Certificate', 'Provide office address proof']
+        };
+      case 'tier_2_business_lite':
+        return {
+          name: 'Tier 3 - Fully Verified',
+          requirements: ['Upload TIN document', 'Complete address verification']
+        };
+      case 'tier_3_verified_business':
+        return {
+          name: 'Tier 4 - Enterprise',
+          requirements: ['Contact support for enterprise features']
+        };
+      default:
+        return null;
+    }
+  };
+
+  if (!showDetails) {
+    return (
+      <div className={`flex items-center gap-2 ${className}`}>
+        <Badge variant={getTierVariant(tier)} className={`${getTierColor(tier)} flex items-center gap-1`}>
+          {getTierIcon(tier)}
+          {getTierDisplayName(tier)}
+        </Badge>
+        {isVerified ? (
+          <CheckCircle className="w-4 h-4 text-green-600" />
+        ) : (
+          <AlertCircle className="w-4 h-4 text-amber-600" />
+        )}
+      </div>
+    );
+  }
+
+  const nextTier = getNextTier(tier);
+  const benefits = getTierBenefits(tier);
+  const progress = getUpgradeProgress(tier);
 
   return (
-    <Badge
-      variant="outline"
-      className={`
-        font-medium border
-        ${config.colors}
-        ${config.darkColors}
-        ${sizeClasses[size]}
-        ${className}
-      `}
-    >
-      {showIcon && (
-        <Icon className={`${iconSizes[size]} mr-1.5`} />
-      )}
-      {config.label}
-    </Badge>
+    <Card className={className}>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Badge variant={getTierVariant(tier)} className={`${getTierColor(tier)} flex items-center gap-1`}>
+              {getTierIcon(tier)}
+              {getTierDisplayName(tier)}
+            </Badge>
+            {isVerified ? (
+              <div className="flex items-center gap-1 text-green-600">
+                <CheckCircle className="w-4 h-4" />
+                <span className="text-sm font-medium">Verified</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 text-amber-600">
+                <AlertCircle className="w-4 h-4" />
+                <span className="text-sm font-medium">Pending</span>
+              </div>
+            )}
+          </div>
+          {showUpgradeButton && nextTier && (
+            <Button variant="outline" size="sm" onClick={onUpgradeClick}>
+              <ArrowUp className="w-4 h-4 mr-1" />
+              Upgrade
+            </Button>
+          )}
+        </CardTitle>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {/* Current Tier Benefits */}
+        <div>
+          <h4 className="text-sm font-medium mb-2">Current Benefits</h4>
+          <ul className="space-y-1">
+            {benefits.map((benefit, index) => (
+              <li key={index} className="flex items-center gap-2 text-sm">
+                <CheckCircle className="w-3 h-3 text-green-600 flex-shrink-0" />
+                {benefit}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Upgrade Progress */}
+        {nextTier && (
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <h4 className="text-sm font-medium">Verification Progress</h4>
+              <span className="text-sm text-muted-foreground">{progress}%</span>
+            </div>
+            <Progress value={progress} className="mb-3" />
+            
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <div className="flex items-center gap-2 mb-2">
+                <ArrowUp className="w-4 h-4 text-blue-600" />
+                <span className="text-sm font-medium text-blue-900">
+                  Next: {nextTier.name}
+                </span>
+              </div>
+              <p className="text-xs text-blue-700 mb-2">Requirements:</p>
+              <ul className="space-y-1">
+                {nextTier.requirements.map((req, index) => (
+                  <li key={index} className="flex items-center gap-2 text-xs text-blue-700">
+                    <Lock className="w-3 h-3 flex-shrink-0" />
+                    {req}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {tier === 'tier_4_enterprise' && (
+          <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-3">
+            <div className="flex items-center gap-2 mb-1">
+              <Crown className="w-4 h-4 text-purple-600" />
+              <span className="text-sm font-medium text-purple-900">Enterprise Tier</span>
+            </div>
+            <p className="text-xs text-purple-700">
+              You have access to all premium features and enterprise-level support.
+            </p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 };
