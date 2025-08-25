@@ -116,13 +116,14 @@ serve(async (req) => {
       );
     }
 
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: 'Password recovery email sent. Please check your email for the verification code.'
-      }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          requiresOTP: true,
+          message: 'Password recovery email sent. Please check your email for the verification code.'
+        }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
 
   } catch (error: any) {
     console.error('Password reset error:', error);

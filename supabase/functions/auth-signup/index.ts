@@ -42,7 +42,10 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
+    console.log('Starting signup process...');
     const signupData: SignupRequest = await req.json();
+    console.log('Signup data received:', { email: signupData.email, role: signupData.role });
+
     const { name, email, password, role, ...roleData } = signupData;
 
     // Validate required fields
@@ -54,6 +57,7 @@ serve(async (req) => {
     }
 
     // Check if user already exists
+    console.log('Checking for existing user...');
     const { data: existingUser } = await supabaseServiceRole
       .from('users')
       .select('email')
@@ -61,6 +65,7 @@ serve(async (req) => {
       .single();
 
     if (existingUser) {
+      console.log('User already exists');
       return new Response(
         JSON.stringify({ success: false, error: 'User with this email already exists' }),
         { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -68,6 +73,7 @@ serve(async (req) => {
     }
 
     // Hash password securely
+    console.log('Hashing password...');
     const passwordHash = await hash(password);
 
     // Prepare user data with role-specific fields
@@ -82,6 +88,7 @@ serve(async (req) => {
     };
 
     // Insert user using service role key (bypasses RLS)
+    console.log('Creating user account...');
     const { data: newUser, error: userError } = await supabaseServiceRole
       .from('users')
       .insert(userData)
@@ -96,6 +103,7 @@ serve(async (req) => {
       );
     }
 
+    console.log('User created successfully, generating OTP...');
     // Generate 6-digit OTP
     const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
     
@@ -131,6 +139,7 @@ serve(async (req) => {
     }
 
     // Send OTP via Custom SMTP
+    console.log('Sending OTP email...');
     const { error: emailError } = await supabaseServiceRole.functions.invoke('otp-smtp-sender', {
       body: {
         email: email.toLowerCase(),
@@ -147,9 +156,11 @@ serve(async (req) => {
       );
     }
 
+    console.log('Signup process completed successfully');
     return new Response(
       JSON.stringify({ 
         success: true, 
+        requiresOTP: true,
         message: 'Account created successfully. Please check your email for verification code.',
         user_id: newUser.id
       }),

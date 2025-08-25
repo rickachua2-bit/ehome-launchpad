@@ -182,6 +182,8 @@ export default function CustomAuth() {
 
       const result = await signUp(formData.name, formData.email, formData.password, formData.role, roleData);
       
+      console.log('Signup result:', result);
+      
       if (result.success && result.requiresOTP) {
         // Store document upload info for after OTP verification
         if (requiresDocuments && documentUpload.documents.length > 0) {
@@ -201,9 +203,13 @@ export default function CustomAuth() {
         });
       } else if (!result.success) {
         setError(result.error || 'Signup failed');
+      } else {
+        // Handle unexpected response format
+        setError('Unexpected response from server. Please try again.');
       }
     } catch (error: any) {
-      setError(error.message || 'An unexpected error occurred');
+      console.error('Signup error:', error);
+      setError(error.message || 'An unexpected error occurred during signup');
     } finally {
       setLoading(false);
     }

@@ -134,7 +134,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ 
           success: true, 
-          requires_otp: true,
+          requiresOTP: true,
           message: 'Verification code sent to your email'
         }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -144,7 +144,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ 
           success: true, 
-          requires_otp: false,
+          requiresOTP: false,
           user: userData,
           message: 'Login successful'
         }),
