@@ -35,7 +35,7 @@ import {
   Briefcase,
   Building
 } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useInsurance, InsurancePlan } from '@/hooks/useInsurance';
 import { useClaims } from '@/hooks/useClaims';
 import { InsurancePlanCard } from '@/components/InsurancePlanCard';
@@ -54,7 +54,7 @@ const Insurance = () => {
   const [searchQuery, setSearchQuery] = useState('all');
   const [selectedProvider, setSelectedProvider] = useState('all');
   
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const { providers, plans, userPolicies, loading, fetchPlans } = useInsurance();
   const { claims, getClaimStats } = useClaims();
 
