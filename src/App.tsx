@@ -21,9 +21,11 @@ import AdminAgents from "./pages/admin/AdminAgents";
 import SuperAdminVendors from "./pages/admin/SuperAdminVendors";
 import { DisputeManagementPanel } from "@/components/DisputeManagementPanel";
 import UserDashboard from "./pages/user/UserDashboard";
+import { ModernDashboardLayout } from "@/components/modern/ModernDashboardLayout";
 import { AgentDashboardLayout } from "@/components/AgentDashboardLayout";
 import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout";
 import { VendorDashboardLayout } from "@/components/VendorDashboardLayout";
+import VendorDashboardHome from '@/pages/vendor/VendorDashboardHome';
 import NotFound from './pages/NotFound';
 import SuperAdminLogin from './pages/SuperAdminLogin';
 import { CreateSuperAdminButton } from '@/components/CreateSuperAdminButton';
@@ -106,7 +108,18 @@ const App = () => (
           <CustomProtectedRoute allowedRoles={['vendor']}>
             <VendorDashboardLayout />
           </CustomProtectedRoute>
-        } />
+        }>
+          <Route index element={<VendorDashboardHome />} />
+          <Route path="products" element={<div>Products Page</div>} />
+          <Route path="orders" element={<div>Orders Page</div>} />
+          <Route path="wallet" element={<div>Wallet Page</div>} />
+          <Route path="reviews" element={<div>Reviews Page</div>} />
+          <Route path="customers" element={<div>Customers Page</div>} />
+          <Route path="marketing" element={<div>Marketing Page</div>} />
+          <Route path="disputes" element={<div>Disputes Page</div>} />
+          <Route path="analytics" element={<div>Analytics Page</div>} />
+          <Route path="profile" element={<div>Profile Page</div>} />
+        </Route>
         
         <Route path="/admin" element={
           <CustomProtectedRoute allowedRoles={['super_admin']}>
