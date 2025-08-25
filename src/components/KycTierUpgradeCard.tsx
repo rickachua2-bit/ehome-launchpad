@@ -201,7 +201,7 @@ export const KycTierUpgradeCard = ({ className = '' }: KycTierUpgradeCardProps) 
 
               <Button
                 onClick={() => handleUpgradeClick(nextTier.tier)}
-                disabled={isUpgrading || hasPendingRequest()}
+                disabled={isUpgrading || hasPendingRequest(nextTier.tier)}
                 className="w-full h-9 text-sm"
                 size="sm"
               >

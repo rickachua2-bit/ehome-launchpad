@@ -8512,6 +8512,7 @@ export type Database = {
           created_at: string | null
           email: string
           fleet_size: number | null
+          government_id_number: string | null
           id: string
           invite_code: string | null
           is_active: boolean | null
@@ -8542,6 +8543,7 @@ export type Database = {
           created_at?: string | null
           email: string
           fleet_size?: number | null
+          government_id_number?: string | null
           id?: string
           invite_code?: string | null
           is_active?: boolean | null
@@ -8572,6 +8574,7 @@ export type Database = {
           created_at?: string | null
           email?: string
           fleet_size?: number | null
+          government_id_number?: string | null
           id?: string
           invite_code?: string | null
           is_active?: boolean | null
