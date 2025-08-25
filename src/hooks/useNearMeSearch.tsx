@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useToast } from '@/hooks/use-toast';
 import type { Property } from '@/hooks/useProperties';
 
@@ -27,7 +27,7 @@ export const useNearMeSearch = () => {
   const [error, setError] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<LocationCoordinates | null>(null);
   const [locationPermission, setLocationPermission] = useState<'granted' | 'denied' | 'prompt'>('prompt');
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const { toast } = useToast();
 
   // Get user's current location

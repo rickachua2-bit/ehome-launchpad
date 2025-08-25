@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useCustomAuth } from './useCustomAuth';
 import { toast } from './use-toast';
 
 export interface AgentAvailability {
@@ -44,7 +44,7 @@ export interface AvailableSlot {
 }
 
 export const useAgentAvailability = () => {
-  const { profile } = useAuth();
+  const { user } = useCustomAuth();
   const [availability, setAvailability] = useState<AgentAvailability[]>([]);
   const [blockedSlots, setBlockedSlots] = useState<AgentBlockedSlot[]>([]);
   const [customSlots, setCustomSlots] = useState<AgentCustomSlot[]>([]);
@@ -53,7 +53,7 @@ export const useAgentAvailability = () => {
 
   // Fetch agent's availability schedule
   const fetchAvailability = useCallback(async () => {
-    if (!profile?.id) return;
+    if (!user?.id) return;
 
     try {
       setLoading(true);
@@ -61,7 +61,7 @@ export const useAgentAvailability = () => {
       const { data: availabilityData, error: availabilityError } = await supabase
         .from('agent_availability')
         .select('*')
-        .eq('agent_id', profile.id)
+        .eq('agent_id', user.id)
         .eq('is_active', true)
         .order('day_of_week', { ascending: true });
 
@@ -70,7 +70,7 @@ export const useAgentAvailability = () => {
       const { data: blockedData, error: blockedError } = await supabase
         .from('agent_blocked_slots')
         .select('*')
-        .eq('agent_id', profile.id)
+        .eq('agent_id', user.id)
         .gte('blocked_date', new Date().toISOString().split('T')[0])
         .order('blocked_date', { ascending: true });
 
@@ -79,7 +79,7 @@ export const useAgentAvailability = () => {
       const { data: customData, error: customError } = await supabase
         .from('agent_custom_slots')
         .select('*')
-        .eq('agent_id', profile.id)
+        .eq('agent_id', user.id)
         .eq('is_active', true)
         .gte('available_date', new Date().toISOString().split('T')[0])
         .order('available_date', { ascending: true });
@@ -96,11 +96,11 @@ export const useAgentAvailability = () => {
     } finally {
       setLoading(false);
     }
-  }, [profile?.id]);
+  }, [user?.id]);
 
   // Set weekly availability for a specific day
   const setWeeklyAvailability = async (dayOfWeek: number, startTime: string, endTime: string) => {
-    if (!profile?.id) return;
+    if (!user?.id) return;
 
     try {
       // Check if availability already exists for this day
@@ -123,7 +123,7 @@ export const useAgentAvailability = () => {
         const { error } = await supabase
           .from('agent_availability')
           .insert({
-            agent_id: profile.id,
+            agent_id: user.id,
             day_of_week: dayOfWeek,
             start_time: startTime,
             end_time: endTime
@@ -149,13 +149,13 @@ export const useAgentAvailability = () => {
 
   // Remove weekly availability for a specific day
   const removeWeeklyAvailability = async (dayOfWeek: number) => {
-    if (!profile?.id) return;
+    if (!user?.id) return;
 
     try {
       const { error } = await supabase
         .from('agent_availability')
         .update({ is_active: false })
-        .eq('agent_id', profile.id)
+        .eq('agent_id', user.id)
         .eq('day_of_week', dayOfWeek);
 
       if (error) throw error;
@@ -183,13 +183,13 @@ export const useAgentAvailability = () => {
     reason?: string,
     isFullDay = false
   ) => {
-    if (!profile?.id) return;
+    if (!user?.id) return;
 
     try {
       const { error } = await supabase
         .from('agent_blocked_slots')
         .insert({
-          agent_id: profile.id,
+          agent_id: user.id,
           blocked_date: blockedDate,
           start_time: startTime,
           end_time: endTime,
@@ -241,13 +241,13 @@ export const useAgentAvailability = () => {
 
   // Add custom availability slot
   const addCustomSlot = async (availableDate: string, startTime: string, endTime: string) => {
-    if (!profile?.id) return;
+    if (!user?.id) return;
 
     try {
       const { error } = await supabase
         .from('agent_custom_slots')
         .insert({
-          agent_id: profile.id,
+          agent_id: user.id,
           available_date: availableDate,
           start_time: startTime,
           end_time: endTime
@@ -313,10 +313,10 @@ export const useAgentAvailability = () => {
   };
 
   useEffect(() => {
-    if (profile?.id) {
+    if (user?.id) {
       fetchAvailability();
     }
-  }, [profile?.id, fetchAvailability]);
+  }, [user?.id, fetchAvailability]);
 
   return {
     availability,

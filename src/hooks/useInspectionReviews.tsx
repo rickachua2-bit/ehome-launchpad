@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useCustomAuth } from './useCustomAuth';
 import { toast } from '@/hooks/use-toast';
 
 export interface InspectionReview {
@@ -35,7 +35,7 @@ export interface AgentPerformanceMetrics {
 }
 
 export const useInspectionReviews = () => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [reviews, setReviews] = useState<InspectionReview[]>([]);
   const [agentMetrics, setAgentMetrics] = useState<AgentPerformanceMetrics | null>(null);
   const [loading, setLoading] = useState(false);

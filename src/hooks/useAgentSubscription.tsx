@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useCustomAuth } from './useCustomAuth';
 import { toast } from 'sonner';
 
 export interface SubscriptionPlan {
@@ -46,7 +46,7 @@ export const SUBSCRIPTION_PLANS: Record<string, SubscriptionPlan> = {
 };
 
 export const useAgentSubscription = () => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [subscription, setSubscription] = useState<AgentSubscription | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

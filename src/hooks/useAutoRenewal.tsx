@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useCustomAuth } from './useCustomAuth';
 import { toast } from 'sonner';
 
 interface AutoRenewalData {
@@ -12,7 +12,7 @@ interface AutoRenewalData {
 }
 
 export const useAutoRenewal = (providerType: string, providerId: string) => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [data, setData] = useState<AutoRenewalData>({
     subscriptions: [],
     featuredListings: [],

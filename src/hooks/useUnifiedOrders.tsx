@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 
 export interface UnifiedOrder {
   id: string;
@@ -59,7 +59,7 @@ export const useUnifiedOrders = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
-  const { user, userRole } = useAuth();
+  const { user } = useCustomAuth();
 
   // Fetch orders based on user role
   const fetchOrders = async () => {
@@ -84,7 +84,7 @@ export const useUnifiedOrders = () => {
         .order('created_at', { ascending: false });
 
       // Apply role-based filtering
-      switch (userRole) {
+      switch (user.role) {
         case 'end_user':
           query = query.eq('user_id', user.id);
           break;
@@ -341,7 +341,7 @@ export const useUnifiedOrders = () => {
     if (user) {
       fetchOrders();
     }
-  }, [user, userRole]);
+  }, [user]);
 
   return {
     // Data

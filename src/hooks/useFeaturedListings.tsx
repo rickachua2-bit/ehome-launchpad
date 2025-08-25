@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useCustomAuth } from './useCustomAuth';
 import { useToast } from './use-toast';
 
 export interface FeaturedListing {
@@ -30,7 +30,7 @@ export function useFeaturedListings(providerType?: string, providerId?: string) 
   const [featuredListings, setFeaturedListings] = useState<FeaturedListing[]>([]);
   const [featuredPricing, setFeaturedPricing] = useState<FeaturedPricing[]>([]);
   const [loading, setLoading] = useState(true);
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const { toast } = useToast();
 
   // Fetch featured pricing for all listing types

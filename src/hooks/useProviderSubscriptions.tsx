@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useCustomAuth } from './useCustomAuth';
 import { useToast } from './use-toast';
 
 export interface SubscriptionPlan {
@@ -43,7 +43,7 @@ export function useProviderSubscriptions(providerType: string, providerId?: stri
   const [providerLimits, setProviderLimits] = useState<ProviderLimits | null>(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const { toast } = useToast();
 
   // Fetch provider limits and plans

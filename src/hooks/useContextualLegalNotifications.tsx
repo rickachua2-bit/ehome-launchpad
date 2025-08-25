@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useCustomAuth } from './useCustomAuth';
 
 export type NotificationContext = 
   | 'property_payment' 
@@ -38,7 +38,7 @@ export interface NotificationTrigger {
 }
 
 export const useContextualLegalNotifications = () => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [notifications, setNotifications] = useState<ContextualNotification[]>([]);
   const [loading, setLoading] = useState(false);
   const [activeNotifications, setActiveNotifications] = useState<ContextualNotification[]>([]);

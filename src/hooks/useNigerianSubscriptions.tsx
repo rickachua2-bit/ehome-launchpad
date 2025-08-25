@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { toast } from 'sonner';
 
 interface SubscriptionTier {
@@ -45,7 +45,7 @@ interface SubscriptionNotification {
 }
 
 export const useNigerianSubscriptions = () => {
-  const { user, profile } = useAuth();
+  const { user } = useCustomAuth();
   const [subscriptionTiers, setSubscriptionTiers] = useState<SubscriptionTier[]>([]);
   const [userSubscription, setUserSubscription] = useState<UserSubscription | null>(null);
   const [notifications, setNotifications] = useState<SubscriptionNotification[]>([]);
@@ -54,11 +54,11 @@ export const useNigerianSubscriptions = () => {
 
   // Fetch subscription tiers based on user role
   const fetchSubscriptionTiers = async () => {
-    if (!profile?.primary_role) return;
+    if (!user?.role) return;
 
     try {
       // If user is end_user, show agent tiers as default
-      const roleToQuery = profile.primary_role === 'end_user' ? 'agent' : profile.primary_role;
+      const roleToQuery = user.role === 'end_user' ? 'agent' : user.role;
       
       const { data, error } = await supabase
         .from('subscription_tiers')
@@ -122,7 +122,7 @@ export const useNigerianSubscriptions = () => {
 
   // Initialize data
   useEffect(() => {
-    if (user && profile) {
+    if (user) {
       const initializeSubscriptions = async () => {
         setLoading(true);
         await Promise.all([
@@ -139,7 +139,7 @@ export const useNigerianSubscriptions = () => {
       setNotifications([]);
       setLoading(false);
     }
-  }, [user, profile]);
+  }, [user]);
 
   // Subscribe to a plan
   const subscribeToPlan = async (

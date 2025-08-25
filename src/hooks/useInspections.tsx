@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useCustomAuth } from './useCustomAuth';
 import { toast } from '@/hooks/use-toast';
 
 export interface InspectionFee {
@@ -40,7 +40,7 @@ export interface InspectionBooking {
 }
 
 export const useInspections = () => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [inspectionFees, setInspectionFees] = useState<InspectionFee[]>([]);
   const [inspectionBookings, setInspectionBookings] = useState<InspectionBooking[]>([]);
   const [loading, setLoading] = useState(false);

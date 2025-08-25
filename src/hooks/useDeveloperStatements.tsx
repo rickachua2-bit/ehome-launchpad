@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useCustomAuth } from './useCustomAuth';
 import { toast } from 'sonner';
 
 export interface DeveloperStatement {
@@ -75,7 +75,7 @@ export interface StatementPropertyChange {
 }
 
 export const useDeveloperStatements = () => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [statements, setStatements] = useState<DeveloperStatement[]>([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState<string | null>(null);
