@@ -11803,6 +11803,137 @@ export type Database = {
           },
         ]
       }
+      vendor_customers: {
+        Row: {
+          created_at: string | null
+          customer_email: string | null
+          customer_id: string
+          customer_name: string | null
+          customer_phone: string | null
+          customer_type: string | null
+          id: string
+          last_order_date: string | null
+          notes: string | null
+          total_orders: number | null
+          total_spent: number | null
+          updated_at: string | null
+          vendor_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          customer_email?: string | null
+          customer_id: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          customer_type?: string | null
+          id?: string
+          last_order_date?: string | null
+          notes?: string | null
+          total_orders?: number | null
+          total_spent?: number | null
+          updated_at?: string | null
+          vendor_id: string
+        }
+        Update: {
+          created_at?: string | null
+          customer_email?: string | null
+          customer_id?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          customer_type?: string | null
+          id?: string
+          last_order_date?: string | null
+          notes?: string | null
+          total_orders?: number | null
+          total_spent?: number | null
+          updated_at?: string | null
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_customers_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendor_disputes: {
+        Row: {
+          admin_notes: string | null
+          buyer_evidence: Json | null
+          buyer_id: string
+          created_at: string | null
+          description: string
+          dispute_type: string
+          id: string
+          order_id: string
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: string | null
+          title: string
+          updated_at: string | null
+          vendor_evidence: Json | null
+          vendor_id: string
+          vendor_response: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          buyer_evidence?: Json | null
+          buyer_id: string
+          created_at?: string | null
+          description: string
+          dispute_type: string
+          id?: string
+          order_id: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string | null
+          title: string
+          updated_at?: string | null
+          vendor_evidence?: Json | null
+          vendor_id: string
+          vendor_response?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          buyer_evidence?: Json | null
+          buyer_id?: string
+          created_at?: string | null
+          description?: string
+          dispute_type?: string
+          id?: string
+          order_id?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string | null
+          title?: string
+          updated_at?: string | null
+          vendor_evidence?: Json | null
+          vendor_id?: string
+          vendor_response?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_disputes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendor_disputes_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vendor_earnings: {
         Row: {
           available_at: string | null
@@ -11847,6 +11978,68 @@ export type Database = {
           withdrawn_at?: string | null
         }
         Relationships: []
+      }
+      vendor_promotions: {
+        Row: {
+          applicable_products: string[] | null
+          created_at: string | null
+          description: string | null
+          discount_amount: number | null
+          discount_percentage: number | null
+          end_date: string | null
+          id: string
+          is_active: boolean | null
+          promotion_type: string
+          start_date: string | null
+          title: string
+          updated_at: string | null
+          usage_count: number | null
+          usage_limit: number | null
+          vendor_id: string
+        }
+        Insert: {
+          applicable_products?: string[] | null
+          created_at?: string | null
+          description?: string | null
+          discount_amount?: number | null
+          discount_percentage?: number | null
+          end_date?: string | null
+          id?: string
+          is_active?: boolean | null
+          promotion_type: string
+          start_date?: string | null
+          title: string
+          updated_at?: string | null
+          usage_count?: number | null
+          usage_limit?: number | null
+          vendor_id: string
+        }
+        Update: {
+          applicable_products?: string[] | null
+          created_at?: string | null
+          description?: string | null
+          discount_amount?: number | null
+          discount_percentage?: number | null
+          end_date?: string | null
+          id?: string
+          is_active?: boolean | null
+          promotion_type?: string
+          start_date?: string | null
+          title?: string
+          updated_at?: string | null
+          usage_count?: number | null
+          usage_limit?: number | null
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_promotions_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       vendor_reviews: {
         Row: {
@@ -11912,6 +12105,51 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "vendor_reviews_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendor_stock_alerts: {
+        Row: {
+          alert_threshold: number
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          last_alerted_at: string | null
+          product_id: string
+          vendor_id: string
+        }
+        Insert: {
+          alert_threshold?: number
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_alerted_at?: string | null
+          product_id: string
+          vendor_id: string
+        }
+        Update: {
+          alert_threshold?: number
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_alerted_at?: string | null
+          product_id?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_stock_alerts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendor_stock_alerts_vendor_id_fkey"
             columns: ["vendor_id"]
             isOneToOne: false
             referencedRelation: "vendors"
@@ -12626,39 +12864,48 @@ export type Database = {
       wallet_transactions: {
         Row: {
           amount: number
+          commission_amount: number | null
           created_at: string
           description: string
           id: string
+          invoice_number: string | null
           payment_method: string | null
           reference: string | null
           service_category: string | null
           status: string
+          tax_amount: number | null
           transaction_type: string
           user_id: string
           wallet_id: string
         }
         Insert: {
           amount: number
+          commission_amount?: number | null
           created_at?: string
           description: string
           id?: string
+          invoice_number?: string | null
           payment_method?: string | null
           reference?: string | null
           service_category?: string | null
           status?: string
+          tax_amount?: number | null
           transaction_type: string
           user_id: string
           wallet_id: string
         }
         Update: {
           amount?: number
+          commission_amount?: number | null
           created_at?: string
           description?: string
           id?: string
+          invoice_number?: string | null
           payment_method?: string | null
           reference?: string | null
           service_category?: string | null
           status?: string
+          tax_amount?: number | null
           transaction_type?: string
           user_id?: string
           wallet_id?: string

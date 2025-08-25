@@ -1,0 +1,242 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+
+export interface VendorData {
+  id: string;
+  business_name: string;
+  tier: 'tier_1_basic' | 'tier_2_verified' | 'tier_3_trusted';
+  is_verified: boolean;
+  rating: number;
+  total_reviews: number;
+  total_sales: number;
+  wallet_balance: number;
+  escrow_balance: number;
+  products_count: number;
+  pending_orders: number;
+  fulfillment_rate: number;
+  avg_delivery_time: number;
+  customer_satisfaction: number;
+}
+
+export interface RecentActivity {
+  id: string;
+  type: 'sale' | 'review' | 'order' | 'payout';
+  title: string;
+  description: string;
+  amount?: number;
+  created_at: string;
+}
+
+export interface ProductStats {
+  id: string;
+  name: string;
+  total_sold: number;
+  revenue: number;
+  stock_quantity: number;
+  is_low_stock: boolean;
+}
+
+export const useVendorData = () => {
+  const [vendorData, setVendorData] = useState<VendorData | null>(null);
+  const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
+  const [topProducts, setTopProducts] = useState<ProductStats[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchVendorData = async () => {
+    try {
+      setLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+
+      // Fetch vendor profile
+      const { data: vendor, error: vendorError } = await supabase
+        .from('vendors')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (vendorError) throw vendorError;
+      if (!vendor) throw new Error('Vendor profile not found');
+
+      // Fetch wallet balance
+      const { data: wallet } = await supabase
+        .from('vendor_wallets')
+        .select('*')
+        .eq('vendor_id', vendor.id)
+        .single();
+
+      // Fetch products count
+      const { count: productsCount } = await supabase
+        .from('products')
+        .select('*', { count: 'exact', head: true })
+        .eq('vendor_id', vendor.id)
+        .eq('is_available', true);
+
+      // Fetch pending orders count
+      const { count: pendingOrdersCount } = await supabase
+        .from('marketplace_orders')
+        .select('*', { count: 'exact', head: true })
+        .eq('vendor_id', vendor.id)
+        .in('status', ['pending', 'processing']);
+
+      // Calculate performance metrics
+      const { data: completedOrders } = await supabase
+        .from('marketplace_orders')
+        .select('created_at, delivered_at')
+        .eq('vendor_id', vendor.id)
+        .eq('status', 'delivered')
+        .not('delivered_at', 'is', null);
+
+      const fulfillmentRate = completedOrders ? 
+        (completedOrders.length / Math.max(vendor.total_orders || 1, 1)) * 100 : 0;
+
+      const avgDeliveryTime = completedOrders && completedOrders.length > 0 ?
+        completedOrders.reduce((acc, order) => {
+          const deliveryDays = Math.floor(
+            (new Date(order.delivered_at).getTime() - new Date(order.created_at).getTime()) 
+            / (1000 * 60 * 60 * 24)
+          );
+          return acc + deliveryDays;
+        }, 0) / completedOrders.length : 0;
+
+      const vendorProfile: VendorData = {
+        id: vendor.id,
+        business_name: vendor.business_name,
+        tier: vendor.tier,
+        is_verified: vendor.is_verified,
+        rating: vendor.rating || 0,
+        total_reviews: vendor.total_reviews || 0,
+        total_sales: vendor.total_sales || 0,
+        wallet_balance: wallet?.available_balance || 0,
+        escrow_balance: wallet?.escrow_balance || 0,
+        products_count: productsCount || 0,
+        pending_orders: pendingOrdersCount || 0,
+        fulfillment_rate: Math.round(fulfillmentRate),
+        avg_delivery_time: Math.round(avgDeliveryTime),
+        customer_satisfaction: vendor.rating ? Math.round((vendor.rating / 5) * 100) : 0
+      };
+
+      setVendorData(vendorProfile);
+
+      // Fetch recent activity
+      await fetchRecentActivity(vendor.id);
+      
+      // Fetch top products
+      await fetchTopProducts(vendor.id);
+
+    } catch (err: any) {
+      setError(err.message);
+      console.error('Error fetching vendor data:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchRecentActivity = async (vendorId: string) => {
+    try {
+      // Fetch recent orders
+      const { data: orders } = await supabase
+        .from('marketplace_orders')
+        .select('id, total_amount, status, created_at')
+        .eq('vendor_id', vendorId)
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      // Fetch recent reviews
+      const { data: reviews } = await supabase
+        .from('vendor_reviews')
+        .select('id, rating, created_at')
+        .eq('vendor_id', vendorId)
+        .order('created_at', { ascending: false })
+        .limit(3);
+
+      const activities: RecentActivity[] = [];
+
+      // Add orders to activity
+      orders?.forEach(order => {
+        activities.push({
+          id: `order-${order.id}`,
+          type: 'sale',
+          title: 'New Sale',
+          description: `Order #${order.id.slice(0, 8)} - ${order.status}`,
+          amount: order.total_amount,
+          created_at: order.created_at
+        });
+      });
+
+      // Add reviews to activity
+      reviews?.forEach(review => {
+        activities.push({
+          id: `review-${review.id}`,
+          type: 'review',
+          title: 'New Review',
+          description: `${review.rating} star rating received`,
+          created_at: review.created_at
+        });
+      });
+
+      // Sort by date and take top 10
+      activities.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      setRecentActivity(activities.slice(0, 10));
+
+    } catch (err) {
+      console.error('Error fetching recent activity:', err);
+    }
+  };
+
+  const fetchTopProducts = async (vendorId: string) => {
+    try {
+      const { data: products } = await supabase
+        .from('products')
+        .select('id, name, total_sold, price, stock_quantity')
+        .eq('vendor_id', vendorId)
+        .eq('is_available', true)
+        .order('total_sold', { ascending: false })
+        .limit(5);
+
+      const productStats: ProductStats[] = products?.map(product => ({
+        id: product.id,
+        name: product.name,
+        total_sold: product.total_sold || 0,
+        revenue: (product.total_sold || 0) * product.price,
+        stock_quantity: product.stock_quantity || 0,
+        is_low_stock: (product.stock_quantity || 0) <= 5
+      })) || [];
+
+      setTopProducts(productStats);
+
+    } catch (err) {
+      console.error('Error fetching top products:', err);
+    }
+  };
+
+  const getTierLimits = (tier: string) => {
+    switch (tier) {
+      case 'tier_1_basic':
+        return { products: 20, label: 'Basic', color: 'text-gray-600' };
+      case 'tier_2_verified':
+        return { products: 50, label: 'Verified', color: 'text-green-600' };
+      case 'tier_3_trusted':
+        return { products: Infinity, label: 'Trusted', color: 'text-yellow-600' };
+      default:
+        return { products: 20, label: 'Basic', color: 'text-gray-600' };
+    }
+  };
+
+  useEffect(() => {
+    fetchVendorData();
+  }, []);
+
+  return {
+    vendorData,
+    recentActivity,
+    topProducts,
+    loading,
+    error,
+    refetch: fetchVendorData,
+    getTierLimits
+  };
+};
