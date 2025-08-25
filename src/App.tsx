@@ -30,6 +30,7 @@ import UserPropertiesByType from "./pages/user/UserPropertiesByType";
 import { HomeServices } from "./pages/HomeServices";
 import LegalServices from "./pages/LegalServices";
 import About from "./pages/About";
+import Contact from "./pages/Contact";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ const App = () => (
         {/* Public routes */}
         <Route path="/" element={<Homepage />} />
         <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/services" element={<HomeServices />} />
         <Route path="/legal-services" element={<LegalServices />} />
         <Route path="/properties" element={<Properties />} />
