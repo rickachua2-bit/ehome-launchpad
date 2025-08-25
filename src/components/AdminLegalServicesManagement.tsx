@@ -1,36 +1,27 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { 
-  Scale, 
-  FileText, 
-  Eye, 
-  Check, 
-  X, 
-  Upload, 
-  Download, 
-  Settings, 
-  AlertCircle,
-  Calendar,
-  User,
+import {
+  Scale,
+  FileText,
+  Quote,
+  Eye,
   DollarSign,
+  Send,
   CheckCircle,
-  XCircle,
   Clock,
-  Search,
-  AlertTriangle,
-  Flag
+  AlertCircle,
+  Download,
+  User
 } from 'lucide-react';
 
 interface LegalRequest {
@@ -42,57 +33,66 @@ interface LegalRequest {
   document_type: string;
   documents_uploaded: string[];
   status: string;
-  admin_remarks?: string;
-  completed_document_url?: string;
-  payment_status: string;
-  request_reference: string;
   created_at: string;
-  updated_at: string;
-  profiles?: {
-    full_name: string;
-    email: string;
-  } | null;
-}
-
-interface LegalSetting {
-  id: string;
-  setting_key: string;
-  setting_value: string;
-  description: string;
-  is_active: boolean;
+  request_details?: string;
+  admin_response?: string;
+  admin_remarks?: string;
+  completed_at?: string;
+  completed_document_url?: string;
+  completion_notes?: string;
+  custom_quote_id?: string;
+  delivery_method?: string;
+  expected_delivery_date?: string;
+  legal_opinion?: string;
+  payment_confirmed_at?: string;
+  payment_reference?: string;
+  processing_notes?: string;
+  verification_certificate_url?: string;
+  user_email?: string;
 }
 
 export const AdminLegalServicesManagement = () => {
-  const navigate = useNavigate();
-  const [requests, setRequests] = useState<LegalRequest[]>([]);
-  const [settings, setSettings] = useState<LegalSetting[]>([]);
+  const [legalRequests, setLegalRequests] = useState<LegalRequest[]>([]);
+  const [customQuoteRequests, setCustomQuoteRequests] = useState<LegalRequest[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedRequest, setSelectedRequest] = useState<LegalRequest | null>(null);
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [adminRemarks, setAdminRemarks] = useState('');
-  const [completedDocumentFile, setCompletedDocumentFile] = useState<File | null>(null);
+  const [selectedQuote, setSelectedQuote] = useState<LegalRequest | null>(null);
+  const [quoteAmount, setQuoteAmount] = useState('');
+  const [quoteResponse, setQuoteResponse] = useState('');
+  const [processingQuote, setProcessingQuote] = useState(false);
+  
   const { toast } = useToast();
 
   useEffect(() => {
-    fetchRequests();
-    fetchSettings();
+    fetchLegalRequests();
   }, []);
 
-  const fetchRequests = async () => {
+  const fetchLegalRequests = async () => {
     try {
-      const { data, error } = await supabase
+      // Fetch standard requests
+      const { data: standardData, error: standardError } = await supabase
         .from('legal_services_requests')
         .select('*')
+        .neq('status', 'pending_custom_quote')
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
-      setRequests(data || []);
+      if (standardError) throw standardError;
+
+      // Fetch custom quote requests
+      const { data: customData, error: customError } = await supabase
+        .from('legal_services_requests')
+        .select('*')
+        .eq('status', 'pending_custom_quote')
+        .order('created_at', { ascending: false });
+
+      if (customError) throw customError;
+
+      setLegalRequests(standardData || []);
+      setCustomQuoteRequests(customData || []);
     } catch (error: any) {
-      console.error('Error fetching requests:', error);
+      console.error('Error fetching legal requests:', error);
       toast({
-        title: "Fetch Error",
-        description: "Failed to load legal service requests",
+        title: "Error",
+        description: "Failed to fetch legal requests",
         variant: "destructive"
       });
     } finally {
@@ -100,70 +100,11 @@ export const AdminLegalServicesManagement = () => {
     }
   };
 
-  const fetchSettings = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('legal_services_settings')
-        .select('*')
-        .order('setting_key');
-
-      if (error) throw error;
-      setSettings(data || []);
-    } catch (error: any) {
-      console.error('Error fetching settings:', error);
-    }
-  };
-
   const updateRequestStatus = async (requestId: string, newStatus: string) => {
     try {
-      let updateData: any = {
-        status: newStatus,
-        admin_remarks: adminRemarks || null
-      };
-
-      // Upload completed document if provided
-      if (completedDocumentFile && newStatus === 'completed') {
-        const fileName = `legal-completed/${requestId}/${Date.now()}-${completedDocumentFile.name}`;
-        const { error: uploadError } = await supabase.storage
-          .from('documents')
-          .upload(fileName, completedDocumentFile);
-
-        if (uploadError) throw uploadError;
-        updateData.completed_document_url = fileName;
-      }
-
-      // If marking as rejected with fraud indicators, create fraud alert
-      if (newStatus === 'rejected' && adminRemarks) {
-        const fraudKeywords = ['fraud', 'fake', 'forged', 'invalid', 'suspicious', 'tampered'];
-        const containsFraudIndicators = fraudKeywords.some(keyword => 
-          adminRemarks.toLowerCase().includes(keyword)
-        );
-
-        if (containsFraudIndicators) {
-          // Create fraud alert
-          const { data: fraudAlert, error: fraudError } = await supabase
-            .rpc('create_fraud_alert', {
-              _legal_request_id: requestId,
-              _fraud_category: 'fraudulent_document',
-              _description: adminRemarks,
-              _flagged_by: (await supabase.auth.getUser()).data.user?.id
-            });
-
-          if (fraudError) {
-            console.error('Error creating fraud alert:', fraudError);
-          } else {
-            toast({
-              title: "Fraud Alert Created",
-              description: "Document flagged as fraudulent. Alert notifications sent to administrators.",
-              variant: "destructive"
-            });
-          }
-        }
-      }
-
       const { error } = await supabase
         .from('legal_services_requests')
-        .update(updateData)
+        .update({ status: newStatus })
         .eq('id', requestId);
 
       if (error) throw error;
@@ -171,88 +112,94 @@ export const AdminLegalServicesManagement = () => {
       toast({
         title: "Status Updated",
         description: `Request status updated to ${newStatus}`,
+        variant: "default"
       });
 
-      fetchRequests();
-      setSelectedRequest(null);
-      setAdminRemarks('');
-      setCompletedDocumentFile(null);
+      fetchLegalRequests();
     } catch (error: any) {
       console.error('Error updating status:', error);
       toast({
-        title: "Update Failed",
-        description: error.message || "Failed to update request status",
+        title: "Error",
+        description: "Failed to update status",
         variant: "destructive"
       });
     }
   };
 
-  const updateSetting = async (settingId: string, newValue: string) => {
+  const submitCustomQuote = async () => {
+    if (!selectedQuote || !quoteAmount || !quoteResponse.trim()) {
+      toast({
+        title: "Incomplete Information",
+        description: "Please provide both quote amount and response message",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setProcessingQuote(true);
     try {
       const { error } = await supabase
-        .from('legal_services_settings')
-        .update({ setting_value: newValue })
-        .eq('id', settingId);
+        .from('legal_services_requests')
+        .update({
+          status: 'pending_payment',
+          pricing_amount: parseFloat(quoteAmount),
+          admin_response: quoteResponse
+        })
+        .eq('id', selectedQuote.id);
 
       if (error) throw error;
 
       toast({
-        title: "Setting Updated",
-        description: "Legal services setting updated successfully",
+        title: "Quote Sent",
+        description: `Custom quote of ₦${parseFloat(quoteAmount).toLocaleString()} sent to user`,
+        variant: "default"
       });
 
-      fetchSettings();
+      setSelectedQuote(null);
+      setQuoteAmount('');
+      setQuoteResponse('');
+      fetchLegalRequests();
     } catch (error: any) {
-      console.error('Error updating setting:', error);
+      console.error('Error submitting quote:', error);
       toast({
-        title: "Update Failed",
-        description: "Failed to update setting",
+        title: "Error",
+        description: "Failed to submit custom quote",
         variant: "destructive"
       });
+    } finally {
+      setProcessingQuote(false);
     }
   };
 
   const getStatusBadge = (status: string) => {
-    const variants = {
-      pending: 'secondary',
-      in_review: 'warning',
-      completed: 'success',
-      rejected: 'destructive'
-    };
-    
-    const icons = {
-      pending: Clock,
-      in_review: Eye,
-      completed: CheckCircle,
-      rejected: XCircle
+    const statusConfig = {
+      pending_payment: { label: 'Pending Payment', variant: 'secondary' as const, icon: Clock },
+      paid: { label: 'Paid', variant: 'default' as const, icon: CheckCircle },
+      in_progress: { label: 'In Progress', variant: 'default' as const, icon: FileText },
+      completed: { label: 'Completed', variant: 'default' as const, icon: CheckCircle },
+      delivered: { label: 'Delivered', variant: 'default' as const, icon: CheckCircle },
+      pending_custom_quote: { label: 'Pending Quote', variant: 'secondary' as const, icon: Quote }
     };
 
-    const Icon = icons[status as keyof typeof icons];
+    const config = statusConfig[status as keyof typeof statusConfig] || 
+                  { label: status, variant: 'outline' as const, icon: AlertCircle };
+    
+    const Icon = config.icon;
     
     return (
-      <Badge variant={variants[status as keyof typeof variants] as any}>
-        <Icon className="w-3 h-3 mr-1" />
-        {status.replace('_', ' ').toUpperCase()}
+      <Badge variant={config.variant} className="flex items-center gap-1">
+        <Icon className="w-3 h-3" />
+        {config.label}
       </Badge>
     );
   };
 
-  const filteredRequests = requests.filter(request => {
-    const matchesStatus = statusFilter === 'all' || request.status === statusFilter;
-    const matchesSearch = searchQuery === '' || 
-      request.request_reference.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      request.profiles?.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      request.document_type.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    return matchesStatus && matchesSearch;
-  });
-
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8">
+      <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading legal services...</p>
+          <Scale className="w-8 h-8 animate-spin mx-auto mb-2" />
+          <p>Loading legal services data...</p>
         </div>
       </div>
     );
@@ -260,282 +207,255 @@ export const AdminLegalServicesManagement = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Scale className="w-8 h-8 text-primary" />
-          <div>
-            <h1 className="text-2xl font-bold">Legal Services Management</h1>
-            <p className="text-muted-foreground">Manage legal document requests and settings</p>
-          </div>
+      <div className="flex items-center gap-3 mb-6">
+        <Scale className="w-8 h-8 text-primary" />
+        <div>
+          <h1 className="text-2xl font-bold">Legal Services Management</h1>
+          <p className="text-muted-foreground">Manage legal service requests and custom quotes</p>
         </div>
-        <Button variant="outline" onClick={() => navigate('/admin/services/legal/fraud-alerts')}>
-          <Flag className="h-4 w-4 mr-2" />
-          Fraud Alerts
-        </Button>
       </div>
 
       <Tabs defaultValue="requests" className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="requests">Service Requests</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="requests" className="flex items-center gap-2">
+            <FileText className="w-4 h-4" />
+            Standard Requests ({legalRequests.length})
+          </TabsTrigger>
+          <TabsTrigger value="quotes" className="flex items-center gap-2">
+            <Quote className="w-4 h-4" />
+            Custom Quotes ({customQuoteRequests.length})
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="requests" className="space-y-6">
-          {/* Filters */}
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex gap-4 items-center">
-                <div className="flex-1">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Search by reference, customer, or document type..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10"
-                    />
-                  </div>
-                </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Statuses</SelectItem>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="in_review">In Review</SelectItem>
-                    <SelectItem value="completed">Completed</SelectItem>
-                    <SelectItem value="rejected">Rejected</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Requests List */}
-          <div className="grid gap-4">
-            {filteredRequests.map((request) => (
-              <Card key={request.id} className="hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <FileText className="w-5 h-5 text-primary" />
-                      <div>
-                        <h3 className="font-semibold">#{request.request_reference}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          {request.profiles?.full_name} • {new Date(request.created_at).toLocaleDateString()}
-                        </p>
+        <TabsContent value="requests" className="space-y-4">
+          {legalRequests.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center">
+                <FileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-semibold mb-2">No Standard Requests</h3>
+                <p className="text-muted-foreground">No legal service requests have been submitted yet.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            legalRequests.map((request) => (
+              <Card key={request.id}>
+                <CardHeader>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <CardTitle className="flex items-center gap-2">
+                        <FileText className="w-5 h-5" />
+                        {request.service_type === 'document_verification' ? 'Document Verification' : 
+                         request.service_type === 'document_preparation' ? 'Document Preparation' : request.service_type}
+                      </CardTitle>
+                      <div className="flex items-center gap-2 mt-2">
+                        <User className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground">User ID: {request.user_id}</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="text-right">
                       {getStatusBadge(request.status)}
-                      <Badge variant="outline">
+                      <div className="text-lg font-bold text-primary mt-1">
                         ₦{request.pricing_amount.toLocaleString()}
-                      </Badge>
+                      </div>
                     </div>
                   </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
                     <div>
-                      <p className="text-xs text-muted-foreground">Service Type</p>
-                      <p className="font-medium capitalize">{request.service_type.replace('_', ' ')}</p>
+                      <Label className="text-sm font-medium">Document Type</Label>
+                      <p className="text-sm">{request.document_type}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-foreground">Document Type</p>
-                      <p className="font-medium">{request.document_type}</p>
+                      <Label className="text-sm font-medium">Pricing Tier</Label>
+                      <p className="text-sm capitalize">{request.pricing_tier.replace('_', ' ')}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-foreground">Tier</p>
-                      <p className="font-medium capitalize">{request.pricing_tier}</p>
+                      <Label className="text-sm font-medium">Documents ({request.documents_uploaded.length})</Label>
+                      <div className="flex gap-2 mt-1">
+                        {request.documents_uploaded.map((doc, index) => (
+                          <Button key={index} variant="outline" size="sm">
+                            <Download className="w-3 h-3 mr-1" />
+                            Doc {index + 1}
+                          </Button>
+                        ))}
+                      </div>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-foreground">Files</p>
-                      <p className="font-medium">{request.documents_uploaded.length} documents</p>
+                      <Label className="text-sm font-medium">Submitted</Label>
+                      <p className="text-sm">{new Date(request.created_at).toLocaleDateString()}</p>
                     </div>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          onClick={() => setSelectedRequest(request)}
+                    
+                    {request.status !== 'delivered' && (
+                      <div className="flex gap-2 pt-2">
+                        <Select
+                          value={request.status}
+                          onValueChange={(newStatus) => updateRequestStatus(request.id, newStatus)}
                         >
-                          <Eye className="w-4 h-4 mr-1" />
-                          Review
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-                        <DialogHeader>
-                          <DialogTitle>Legal Service Request #{request.request_reference}</DialogTitle>
-                        </DialogHeader>
-                        
-                        {selectedRequest && (
-                          <div className="space-y-6">
-                            {/* Request Details */}
-                            <div className="grid grid-cols-2 gap-4">
-                              <div>
-                                <Label>Customer</Label>
-                                <p className="font-medium">{selectedRequest.profiles?.full_name}</p>
-                                <p className="text-sm text-muted-foreground">{selectedRequest.profiles?.email}</p>
-                              </div>
-                              <div>
-                                <Label>Service & Tier</Label>
-                                <p className="font-medium capitalize">
-                                  {selectedRequest.service_type.replace('_', ' ')} - {selectedRequest.pricing_tier}
-                                </p>
-                                <p className="text-sm text-muted-foreground">
-                                  ₦{selectedRequest.pricing_amount.toLocaleString()}
-                                </p>
-                              </div>
-                            </div>
-
-                            {/* Documents */}
-                            <div>
-                              <Label>Uploaded Documents ({selectedRequest.documents_uploaded.length})</Label>
-                              <div className="grid grid-cols-2 gap-2 mt-2">
-                                {selectedRequest.documents_uploaded.map((doc, index) => (
-                                  <Button
-                                    key={index}
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => {
-                                      const { data } = supabase.storage
-                                        .from('documents')
-                                        .getPublicUrl(doc);
-                                      window.open(data.publicUrl, '_blank');
-                                    }}
-                                  >
-                                    <Download className="w-4 h-4 mr-1" />
-                                    Document {index + 1}
-                                  </Button>
-                                ))}
-                              </div>
-                            </div>
-
-                            {/* Admin Actions */}
-                            <div className="space-y-4">
-                              <div>
-                                <Label>Admin Remarks</Label>
-                                <Textarea
-                                  value={adminRemarks}
-                                  onChange={(e) => setAdminRemarks(e.target.value)}
-                                  placeholder="Add remarks about this request..."
-                                  rows={3}
-                                />
-                              </div>
-
-                              {selectedRequest.status !== 'completed' && (
-                                <div>
-                                  <Label>Upload Completed Document (for completion)</Label>
-                                  <Input
-                                    type="file"
-                                    accept=".pdf"
-                                    onChange={(e) => setCompletedDocumentFile(e.target.files?.[0] || null)}
-                                  />
-                                </div>
-                              )}
-
-                              <div className="flex gap-2">
-                                {selectedRequest.status === 'pending' && (
-                                  <Button
-                                    onClick={() => updateRequestStatus(selectedRequest.id, 'in_review')}
-                                    className="bg-primary"
-                                  >
-                                    <Eye className="w-4 h-4 mr-1" />
-                                    Start Review
-                                  </Button>
-                                )}
-                                
-                                {(selectedRequest.status === 'in_review' || selectedRequest.status === 'pending') && (
-                                  <>
-                                    <Button
-                                      onClick={() => updateRequestStatus(selectedRequest.id, 'completed')}
-                                      disabled={!completedDocumentFile}
-                                      className="bg-success text-success-foreground"
-                                    >
-                                      <Check className="w-4 h-4 mr-1" />
-                                      Complete
-                                    </Button>
-                                    <Button
-                                      onClick={() => updateRequestStatus(selectedRequest.id, 'rejected')}
-                                      variant="destructive"
-                                    >
-                                      <X className="w-4 h-4 mr-1" />
-                                      Reject
-                                    </Button>
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </DialogContent>
-                    </Dialog>
+                          <SelectTrigger className="w-48">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending_payment">Pending Payment</SelectItem>
+                            <SelectItem value="paid">Paid</SelectItem>
+                            <SelectItem value="in_progress">In Progress</SelectItem>
+                            <SelectItem value="completed">Completed</SelectItem>
+                            <SelectItem value="delivered">Delivered</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
-            ))}
+            ))
+          )}
+        </TabsContent>
 
-            {filteredRequests.length === 0 && (
-              <Card>
-                <CardContent className="p-8 text-center">
-                  <Scale className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">No Legal Requests</h3>
-                  <p className="text-muted-foreground">
-                    {statusFilter === 'all' ? 'No legal service requests found' : `No ${statusFilter} requests found`}
-                  </p>
+        <TabsContent value="quotes" className="space-y-4">
+          <div className="grid gap-4">
+            {/* Custom Quote Requests List */}
+            <div className="space-y-4">
+              {customQuoteRequests.length === 0 ? (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <Quote className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">No Custom Quote Requests</h3>
+                    <p className="text-muted-foreground">No custom quote requests have been submitted yet.</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                customQuoteRequests.map((quote) => (
+                  <Card key={quote.id}>
+                    <CardHeader>
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <CardTitle className="flex items-center gap-2">
+                            <Quote className="w-5 h-5" />
+                            Custom {quote.service_type === 'document_verification' ? 'Verification' : 
+                                    quote.service_type === 'document_preparation' ? 'Preparation' : quote.service_type}
+                          </CardTitle>
+                          <div className="flex items-center gap-2 mt-2">
+                            <User className="w-4 h-4 text-muted-foreground" />
+                            <span className="text-sm text-muted-foreground">User ID: {quote.user_id}</span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          {getStatusBadge(quote.status)}
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        <div>
+                          <Label className="text-sm font-medium">Request Details</Label>
+                          <p className="text-sm bg-muted p-2 rounded mt-1">{quote.request_details || 'No details provided'}</p>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium">Documents ({quote.documents_uploaded.length})</Label>
+                          <div className="flex gap-2 mt-1">
+                            {quote.documents_uploaded.map((doc, index) => (
+                              <Button key={index} variant="outline" size="sm">
+                                <Download className="w-3 h-3 mr-1" />
+                                Doc {index + 1}
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium">Submitted</Label>
+                          <p className="text-sm">{new Date(quote.created_at).toLocaleDateString()}</p>
+                        </div>
+
+                        {quote.status === 'pending_custom_quote' && (
+                          <div className="flex gap-2 pt-2">
+                            <Button
+                              variant="outline"
+                              onClick={() => setSelectedQuote(quote)}
+                            >
+                              <DollarSign className="w-4 h-4 mr-2" />
+                              Provide Quote
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
+
+            {/* Quote Form Modal */}
+            {selectedQuote && (
+              <Card className="border-primary">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <DollarSign className="w-5 h-5" />
+                    Provide Custom Quote
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Alert>
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertDescription>
+                      Providing quote for User ID: {selectedQuote.user_id}<br/>
+                      Service: Custom {selectedQuote.service_type === 'document_verification' ? 'Verification' : 
+                                        selectedQuote.service_type === 'document_preparation' ? 'Preparation' : selectedQuote.service_type}<br/>
+                      Documents: {selectedQuote.documents_uploaded.length} files
+                    </AlertDescription>
+                  </Alert>
+
+                  <div>
+                    <Label htmlFor="quote-amount">Quote Amount (₦)</Label>
+                    <Input
+                      id="quote-amount"
+                      type="number"
+                      placeholder="Enter amount in Naira"
+                      value={quoteAmount}
+                      onChange={(e) => setQuoteAmount(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="quote-response">Response Message</Label>
+                    <Textarea
+                      id="quote-response"
+                      placeholder="Explain the quote breakdown, timeline, and any special terms..."
+                      value={quoteResponse}
+                      onChange={(e) => setQuoteResponse(e.target.value)}
+                      rows={4}
+                    />
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={submitCustomQuote}
+                      disabled={processingQuote || !quoteAmount || !quoteResponse.trim()}
+                    >
+                      {processingQuote ? (
+                        "Sending..."
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4 mr-2" />
+                          Send Quote
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedQuote(null);
+                        setQuoteAmount('');
+                        setQuoteResponse('');
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             )}
           </div>
-        </TabsContent>
-
-        <TabsContent value="settings" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Settings className="w-5 h-5" />
-                Legal Services Settings
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {settings.map((setting) => (
-                  <div key={setting.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex-1">
-                      <h4 className="font-medium">{setting.setting_key.replace('_', ' ').toUpperCase()}</h4>
-                      <p className="text-sm text-muted-foreground">{setting.description}</p>
-                    </div>
-                    <div className="w-48">
-                      {setting.setting_key.includes('enabled') ? (
-                        <Select 
-                          value={setting.setting_value} 
-                          onValueChange={(value) => updateSetting(setting.id, value)}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="true">Enabled</SelectItem>
-                            <SelectItem value="false">Disabled</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <Input
-                          value={setting.setting_value}
-                          onChange={(e) => updateSetting(setting.id, e.target.value)}
-                          type={setting.setting_key.includes('price') || setting.setting_key.includes('amount') ? 'number' : 'text'}
-                        />
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
         </TabsContent>
       </Tabs>
     </div>
