@@ -2095,6 +2095,201 @@ export type Database = {
           },
         ]
       }
+      crm_activities: {
+        Row: {
+          activity_type: string
+          agent_id: string
+          created_at: string
+          description: string | null
+          id: string
+          lead_id: string
+          metadata: Json | null
+          title: string
+        }
+        Insert: {
+          activity_type: string
+          agent_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          lead_id: string
+          metadata?: Json | null
+          title: string
+        }
+        Update: {
+          activity_type?: string
+          agent_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          lead_id?: string
+          metadata?: Json | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_activities_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_lead_property_interests: {
+        Row: {
+          created_at: string
+          id: string
+          interest_level: string | null
+          lead_id: string
+          notes: string | null
+          property_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          interest_level?: string | null
+          lead_id: string
+          notes?: string | null
+          property_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          interest_level?: string | null
+          lead_id?: string
+          notes?: string | null
+          property_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_lead_property_interests_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_leads: {
+        Row: {
+          agent_id: string
+          assigned_to: string | null
+          budget_max: number | null
+          budget_min: number | null
+          created_at: string
+          email: string | null
+          id: string
+          location_preference: string | null
+          name: string
+          next_followup_date: string | null
+          notes: string | null
+          phone: string | null
+          priority: Database["public"]["Enums"]["lead_priority"]
+          property_type: string | null
+          source: string | null
+          stage: Database["public"]["Enums"]["lead_stage"]
+          stage_changed_at: string | null
+          tags: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          assigned_to?: string | null
+          budget_max?: number | null
+          budget_min?: number | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          location_preference?: string | null
+          name: string
+          next_followup_date?: string | null
+          notes?: string | null
+          phone?: string | null
+          priority?: Database["public"]["Enums"]["lead_priority"]
+          property_type?: string | null
+          source?: string | null
+          stage?: Database["public"]["Enums"]["lead_stage"]
+          stage_changed_at?: string | null
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          assigned_to?: string | null
+          budget_max?: number | null
+          budget_min?: number | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          location_preference?: string | null
+          name?: string
+          next_followup_date?: string | null
+          notes?: string | null
+          phone?: string | null
+          priority?: Database["public"]["Enums"]["lead_priority"]
+          property_type?: string | null
+          source?: string | null
+          stage?: Database["public"]["Enums"]["lead_stage"]
+          stage_changed_at?: string | null
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_tasks: {
+        Row: {
+          agent_id: string
+          completed: boolean | null
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          lead_id: string
+          priority: Database["public"]["Enums"]["lead_priority"]
+          task_type: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          completed?: boolean | null
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          lead_id: string
+          priority?: Database["public"]["Enums"]["lead_priority"]
+          task_type?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          completed?: boolean | null
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          lead_id?: string
+          priority?: Database["public"]["Enums"]["lead_priority"]
+          task_type?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_tasks_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cross_provider_leaderboard: {
         Row: {
           avg_rating: number | null
@@ -12320,6 +12515,14 @@ export type Database = {
         | "tier_1_basic"
         | "tier_2_business"
         | "tier_3_fully_verified"
+      lead_priority: "low" | "medium" | "high" | "urgent"
+      lead_stage:
+        | "new"
+        | "contacted"
+        | "inspection_scheduled"
+        | "negotiation"
+        | "closed"
+        | "lost"
       loyalty_source:
         | "service_apartment_booking"
         | "rent_payment"
@@ -12518,6 +12721,15 @@ export const Constants = {
         "tier_1_basic",
         "tier_2_business",
         "tier_3_fully_verified",
+      ],
+      lead_priority: ["low", "medium", "high", "urgent"],
+      lead_stage: [
+        "new",
+        "contacted",
+        "inspection_scheduled",
+        "negotiation",
+        "closed",
+        "lost",
       ],
       loyalty_source: [
         "service_apartment_booking",
