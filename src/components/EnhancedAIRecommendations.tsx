@@ -15,7 +15,7 @@ import {
 import { PropertyCard } from "@/components/PropertyCard";
 import { useRecommendations } from "@/hooks/useRecommendations";
 import { useProperties } from "@/hooks/useProperties";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { useWallet } from "@/hooks/useWallet";
 import { 
   Sparkles, 
@@ -36,6 +36,7 @@ import {
   Calendar
 } from "lucide-react";
 import { formatNigerianCurrency, getNigerianStates, getLagosAreas } from "@/services/nigerianVerificationService";
+import { NIGERIAN_PROPERTY_TYPES } from "@/constants/propertyTypes";
 
 interface EnhancedAIRecommendationsProps {
   maxItems?: number;
@@ -52,7 +53,7 @@ export function EnhancedAIRecommendations({
   recommendationType = 'all',
   className = ""
 }: EnhancedAIRecommendationsProps) {
-  const { profile } = useAuth();
+  const { user } = useCustomAuth();
   const { 
     recommendations, 
     userPreferences, 
