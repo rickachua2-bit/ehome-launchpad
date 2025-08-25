@@ -137,6 +137,9 @@ export const useLeads = () => {
       fetchCommissionEscrows();
     }
   }, [user?.id]);
+
+  // Fetch pipeline stages
+  const fetchStages = async () => {
     try {
       // Temporary mock data until migration is complete
       const mockStages = [
@@ -151,6 +154,51 @@ export const useLeads = () => {
       console.error('Error fetching stages:', error);
       toast.error('Failed to load pipeline stages');
     }
+  };
+
+  // Fetch shared leads
+  const fetchSharedLeads = async () => {
+    // Implementation placeholder for shared leads
+    console.log('Fetching shared leads...');
+  };
+
+  // Fetch referral commissions
+  const fetchReferralCommissions = async () => {
+    // Implementation placeholder for referral commissions
+    console.log('Fetching referral commissions...');
+  };
+
+  // Fetch commission escrows
+  const fetchCommissionEscrows = async () => {
+    // Implementation placeholder for commission escrows
+    console.log('Fetching commission escrows...');
+  };
+
+  // Fetch commission settings
+  const fetchCommissionSettings = async () => {
+    // Implementation placeholder for commission settings
+    console.log('Fetching commission settings...');
+  };
+
+  // Create commission escrow
+  const createCommissionEscrow = async (escrowData: any) => {
+    // Implementation placeholder
+    console.log('Creating commission escrow...', escrowData);
+    return null;
+  };
+
+  // Confirm commission deal
+  const confirmCommissionDeal = async (escrowId: string) => {
+    // Implementation placeholder
+    console.log('Confirming commission deal...', escrowId);
+    return null;
+  };
+
+  // Release commission escrow
+  const releaseCommissionEscrow = async (escrowId: string) => {
+    // Implementation placeholder
+    console.log('Releasing commission escrow...', escrowId);
+    return null;
   };
 
   // Fetch leads
@@ -331,10 +379,6 @@ export const useLeads = () => {
   };
 
   useEffect(() => {
-    fetchStages();
-  }, []);
-
-  useEffect(() => {
     if (user?.id) {
       fetchLeads();
     }
@@ -351,7 +395,7 @@ export const useLeads = () => {
     fetchActivities,
     addActivity,
     getLeadsStats: getLeadsStats(),
-    refetch: fetchLeads
+    refetch: fetchLeads,
     createCommissionEscrow,
     confirmCommissionDeal,
     releaseCommissionEscrow,
