@@ -1,0 +1,169 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.0';
+import * as bcrypt from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+interface SignupRequest {
+  name: string;
+  email: string;
+  password: string;
+  role: string;
+  phone?: string;
+  preferred_location?: string;
+  company_name?: string;
+  registration_number?: string;
+  business_type?: string;
+  fleet_size?: number;
+  vehicle_types?: string[];
+  invite_code?: string;
+}
+
+serve(async (req) => {
+  // Handle CORS preflight requests
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  if (req.method !== 'POST') {
+    return new Response('Method not allowed', { 
+      status: 405, 
+      headers: corsHeaders 
+    });
+  }
+
+  try {
+    // Create Supabase client with service role key (bypasses RLS)
+    const supabaseServiceRole = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+
+    const signupData: SignupRequest = await req.json();
+    const { name, email, password, role, ...roleData } = signupData;
+
+    // Validate required fields
+    if (!name || !email || !password || !role) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Missing required fields' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Check if user already exists
+    const { data: existingUser } = await supabaseServiceRole
+      .from('users')
+      .select('email')
+      .eq('email', email.toLowerCase())
+      .single();
+
+    if (existingUser) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'User with this email already exists' }),
+        { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Hash password securely
+    const passwordHash = await bcrypt.hash(password);
+
+    // Prepare user data with role-specific fields
+    const userData: any = {
+      name,
+      email: email.toLowerCase(),
+      password_hash: passwordHash,
+      role: role,
+      is_verified: false,
+      is_active: true,
+      ...roleData
+    };
+
+    // Insert user using service role key (bypasses RLS)
+    const { data: newUser, error: userError } = await supabaseServiceRole
+      .from('users')
+      .insert(userData)
+      .select()
+      .single();
+
+    if (userError) {
+      console.error('User insert error:', userError);
+      return new Response(
+        JSON.stringify({ success: false, error: 'Failed to create user account' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Generate 6-digit OTP
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    
+    // Get OTP settings
+    const { data: authSettings } = await supabaseServiceRole
+      .from('custom_auth_settings')
+      .select('otp_expiry_minutes, max_otp_attempts')
+      .single();
+
+    const expiryMinutes = authSettings?.otp_expiry_minutes || 10;
+    const maxAttempts = authSettings?.max_otp_attempts || 5;
+    const expiresAt = new Date();
+    expiresAt.setMinutes(expiresAt.getMinutes() + expiryMinutes);
+
+    // Store OTP in database
+    const { error: otpError } = await supabaseServiceRole
+      .from('otp_codes')
+      .insert({
+        user_id: newUser.id,
+        email: email.toLowerCase(),
+        otp_code: otpCode,
+        purpose: 'signup',
+        expires_at: expiresAt.toISOString(),
+        max_attempts: maxAttempts
+      });
+
+    if (otpError) {
+      console.error('OTP insert error:', otpError);
+      return new Response(
+        JSON.stringify({ success: false, error: 'Failed to generate verification code' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Send OTP via Custom SMTP
+    const { error: emailError } = await supabaseServiceRole.functions.invoke('otp-smtp-sender', {
+      body: {
+        email: email.toLowerCase(),
+        purpose: 'signup',
+        user_id: newUser.id
+      }
+    });
+
+    if (emailError) {
+      console.error('Email sending error:', emailError);
+      return new Response(
+        JSON.stringify({ success: false, error: 'Failed to send verification email' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    return new Response(
+      JSON.stringify({ 
+        success: true, 
+        message: 'Account created successfully. Please check your email for verification code.',
+        user_id: newUser.id
+      }),
+      { 
+        status: 200, 
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+      }
+    );
+
+  } catch (error: any) {
+    console.error('Signup error:', error);
+    return new Response(
+      JSON.stringify({ success: false, error: error.message || 'Internal server error' }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+});

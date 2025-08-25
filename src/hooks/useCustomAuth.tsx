@@ -124,49 +124,29 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
 
   const signUp = async (name: string, email: string, password: string, role: string = 'end_user', roleData?: RoleSpecificData) => {
     try {
-      // Check if user already exists
-      const { data: existingUser } = await supabase
-        .from('users')
-        .select('email')
-        .eq('email', email.toLowerCase())
-        .single();
+      // Call secure backend signup API
+      const { data, error } = await supabase.functions.invoke('auth-signup', {
+        body: {
+          name,
+          email,
+          password,
+          role,
+          ...roleData
+        }
+      });
 
-      if (existingUser) {
-        return { success: false, error: 'User with this email already exists' };
+      if (error) {
+        return { success: false, error: error.message || 'Signup failed' };
       }
 
-      // Hash password
-      const passwordHash = await hashPassword(password);
-
-      // Prepare user data with role-specific fields
-      const userData: any = {
-        name,
-        email: email.toLowerCase(),
-        password_hash: passwordHash,
-        role: role,
-        is_verified: false,
-        is_active: true,
-        ...roleData
-      };
-
-      // Create user
-      const { data: newUser, error: userError } = await supabase
-        .from('users')
-        .insert(userData)
-        .select()
-        .single();
-
-      if (userError) {
-        return { success: false, error: userError.message };
+      if (!data.success) {
+        return { success: false, error: data.error || 'Signup failed' };
       }
 
-      // Generate and send OTP for email verification
-      const otpResult = await generateOTP(email, 'signup', newUser.id);
-      
       return { 
         success: true, 
         requiresOTP: true,
-        error: otpResult.success ? undefined : otpResult.error
+        message: data.message
       };
     } catch (error: any) {
       return { success: false, error: error.message || 'Signup failed' };
@@ -175,46 +155,31 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
 
   const signIn = async (email: string, password: string) => {
     try {
-      // Get user by email
-      const { data: userData, error: userError } = await supabase
-        .from('users')
-        .select('*')
-        .eq('email', email.toLowerCase())
-        .single();
+      // Call secure backend login API
+      const { data, error } = await supabase.functions.invoke('auth-login', {
+        body: {
+          email,
+          password
+        }
+      });
 
-      if (userError || !userData) {
-        return { success: false, error: 'Invalid email or password' };
+      if (error) {
+        return { success: false, error: error.message || 'Login failed' };
       }
 
-      if (!userData.is_active) {
-        return { success: false, error: 'Account is deactivated' };
+      if (!data.success) {
+        return { success: false, error: data.error || 'Login failed' };
       }
 
-      // Verify password
-      const isValidPassword = await verifyPassword(password, userData.password_hash);
-      
-      if (!isValidPassword) {
-        return { success: false, error: 'Invalid email or password' };
-      }
-
-      // Check if OTP is required for login
-      const { data: authSettings } = await supabase
-        .from('custom_auth_settings')
-        .select('login_otp_enabled')
-        .single();
-
-      if (authSettings?.login_otp_enabled) {
-        // Generate and send OTP
-        const otpResult = await generateOTP(email, 'login', userData.id);
-        
+      if (data.requires_otp) {
         return { 
           success: true, 
           requiresOTP: true,
-          error: otpResult.success ? undefined : otpResult.error
+          message: data.message
         };
       } else {
-        // Direct login without OTP
-        await createUserSession(userData);
+        // Direct login without OTP - create session
+        await createUserSession(data.user);
         return { success: true };
       }
     } catch (error: any) {
@@ -272,24 +237,25 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
 
   const resetPassword = async (email: string) => {
     try {
-      // Check if user exists
-      const { data: userData } = await supabase
-        .from('users')
-        .select('id')
-        .eq('email', email.toLowerCase())
-        .single();
+      // Call secure backend forgot password API
+      const { data, error } = await supabase.functions.invoke('auth-forgot-password', {
+        body: {
+          email
+        }
+      });
 
-      if (!userData) {
-        return { success: false, error: 'No account found with this email' };
+      if (error) {
+        return { success: false, error: error.message || 'Password reset failed' };
       }
 
-      // Generate and send OTP for password reset
-      const otpResult = await generateOTP(email, 'password_reset', userData.id);
-      
+      if (!data.success) {
+        return { success: false, error: data.error || 'Password reset failed' };
+      }
+
       return { 
         success: true, 
         requiresOTP: true,
-        error: otpResult.success ? undefined : otpResult.error
+        message: data.message
       };
     } catch (error: any) {
       return { success: false, error: error.message || 'Password reset failed' };
@@ -349,111 +315,30 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
 
   const verifyOTP = async (email: string, otpCode: string, purpose: string) => {
     try {
-      // Get OTP record
-      const { data: otpData, error: otpError } = await supabase
-        .from('otp_codes')
-        .select('*')
-        .eq('email', email.toLowerCase())
-        .eq('purpose', purpose)
-        .eq('is_used', false)
-        .gt('expires_at', new Date().toISOString())
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single();
+      // Call secure backend OTP verification API
+      const { data, error } = await supabase.functions.invoke('auth-verify-otp', {
+        body: {
+          email,
+          otp_code: otpCode,
+          purpose
+        }
+      });
 
-      if (otpError || !otpData) {
-        return { success: false, error: 'Invalid or expired OTP' };
+      if (error) {
+        return { success: false, error: error.message || 'OTP verification failed' };
       }
 
-      // Check attempts
-      if (otpData.attempts >= otpData.max_attempts) {
-        return { success: false, error: 'Maximum OTP attempts exceeded' };
+      if (!data.success) {
+        return { success: false, error: data.error || 'OTP verification failed' };
       }
-
-      // Verify OTP code
-      if (otpData.otp_code !== otpCode) {
-        // Increment attempts
-        await supabase
-          .from('otp_codes')
-          .update({ attempts: otpData.attempts + 1 })
-          .eq('id', otpData.id);
-
-        return { success: false, error: 'Invalid OTP code' };
-      }
-
-      // Mark OTP as used
-      await supabase
-        .from('otp_codes')
-        .update({ is_used: true })
-        .eq('id', otpData.id);
 
       // Handle different purposes
       if (purpose === 'signup' || purpose === 'login') {
-        // Get user data
-        const { data: userData, error: userError } = await supabase
-          .from('users')
-          .select('*')
-          .eq('email', email.toLowerCase())
-          .single();
-
-        if (userError || !userData) {
-          return { success: false, error: 'User not found' };
+        if (data.user) {
+          // Create session for the verified user
+          await createUserSession(data.user);
+          return { success: true, user: data.user };
         }
-
-        if (purpose === 'signup') {
-          // Mark user as verified
-          await supabase
-            .from('users')
-            .update({ is_verified: true })
-            .eq('id', userData.id);
-
-          userData.is_verified = true;
-          
-          // Trigger automated verification for business roles
-          if (['agent', 'developer', 'vendor', 'logistics_provider'].includes(userData.role)) {
-            try {
-              console.log(`Triggering automated verification for user ${userData.id}`);
-              const { error: verificationError } = await supabase.functions.invoke('automated-document-verification', {
-                body: { 
-                  userId: userData.id,
-                  triggerAutoVerification: true
-                }
-              });
-              
-              if (verificationError) {
-                console.error('Failed to trigger automated verification:', verificationError);
-                // Don't fail the OTP process if verification fails
-              } else {
-                console.log('Automated verification triggered successfully');
-              }
-            } catch (verificationError) {
-              console.error('Exception during automated verification:', verificationError);
-              // Don't fail the OTP process if verification fails
-            }
-          }
-        }
-
-        // Create session
-        await createUserSession(userData);
-
-        // Send tier notification for successful signup
-        if (purpose === 'signup') {
-          try {
-            await supabase.functions.invoke('kyc-tier-notifications', {
-              body: {
-                user_id: userData.id,
-                notification_type: 'upgrade_pending',
-                new_tier: userData.role === 'end_user' ? 'tier_1_basic' : 
-                         userData.role === 'vendor' ? 'tier_2_business_lite' : 'tier_3_verified_business'
-              }
-            });
-          } catch (notificationError) {
-            console.error('Failed to send tier notification:', notificationError);
-            // Don't fail the process if notification fails
-          }
-        }
-        
-        return { success: true, user: userData };
       }
 
       return { success: true };

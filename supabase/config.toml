@@ -108,3 +108,15 @@ verify_jwt = false
 
 [functions.otp-verify]
 verify_jwt = false
+
+[functions.auth-signup]
+verify_jwt = false
+
+[functions.auth-verify-otp]
+verify_jwt = false
+
+[functions.auth-login]
+verify_jwt = false
+
+[functions.auth-forgot-password]
+verify_jwt = false
