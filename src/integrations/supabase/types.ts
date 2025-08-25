@@ -10964,6 +10964,411 @@ export type Database = {
           },
         ]
       }
+      virtual_tour_admin_actions: {
+        Row: {
+          action_metadata: Json | null
+          action_reason: string | null
+          action_type: string
+          admin_id: string
+          created_at: string | null
+          id: string
+          session_id: string
+          target_participant_id: string | null
+        }
+        Insert: {
+          action_metadata?: Json | null
+          action_reason?: string | null
+          action_type: string
+          admin_id: string
+          created_at?: string | null
+          id?: string
+          session_id: string
+          target_participant_id?: string | null
+        }
+        Update: {
+          action_metadata?: Json | null
+          action_reason?: string | null
+          action_type?: string
+          admin_id?: string
+          created_at?: string | null
+          id?: string
+          session_id?: string
+          target_participant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_tour_admin_actions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_tour_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      virtual_tour_chat: {
+        Row: {
+          id: string
+          message_content: string
+          message_metadata: Json | null
+          message_type: string
+          participant_id: string
+          participant_name: string
+          sent_at: string | null
+          session_id: string
+        }
+        Insert: {
+          id?: string
+          message_content: string
+          message_metadata?: Json | null
+          message_type?: string
+          participant_id: string
+          participant_name: string
+          sent_at?: string | null
+          session_id: string
+        }
+        Update: {
+          id?: string
+          message_content?: string
+          message_metadata?: Json | null
+          message_type?: string
+          participant_id?: string
+          participant_name?: string
+          sent_at?: string | null
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_tour_chat_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_tour_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      virtual_tour_notifications: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          is_sent_email: boolean | null
+          is_sent_push: boolean | null
+          message: string
+          notification_metadata: Json | null
+          notification_type: string
+          read_at: string | null
+          recipient_id: string
+          session_id: string
+          title: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_sent_email?: boolean | null
+          is_sent_push?: boolean | null
+          message: string
+          notification_metadata?: Json | null
+          notification_type: string
+          read_at?: string | null
+          recipient_id: string
+          session_id: string
+          title: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_sent_email?: boolean | null
+          is_sent_push?: boolean | null
+          message?: string
+          notification_metadata?: Json | null
+          notification_type?: string
+          read_at?: string | null
+          recipient_id?: string
+          session_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_tour_notifications_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_tour_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      virtual_tour_participants: {
+        Row: {
+          connection_quality: string | null
+          created_at: string | null
+          id: string
+          invitation_sent_at: string | null
+          invitation_status: string
+          is_muted: boolean | null
+          joined_at: string | null
+          left_at: string | null
+          participant_email: string
+          participant_id: string
+          participant_metadata: Json | null
+          participant_name: string
+          participant_role: string
+          peer_id: string | null
+          screen_sharing_active: boolean | null
+          session_id: string
+          updated_at: string | null
+          video_enabled: boolean | null
+        }
+        Insert: {
+          connection_quality?: string | null
+          created_at?: string | null
+          id?: string
+          invitation_sent_at?: string | null
+          invitation_status?: string
+          is_muted?: boolean | null
+          joined_at?: string | null
+          left_at?: string | null
+          participant_email: string
+          participant_id: string
+          participant_metadata?: Json | null
+          participant_name: string
+          participant_role?: string
+          peer_id?: string | null
+          screen_sharing_active?: boolean | null
+          session_id: string
+          updated_at?: string | null
+          video_enabled?: boolean | null
+        }
+        Update: {
+          connection_quality?: string | null
+          created_at?: string | null
+          id?: string
+          invitation_sent_at?: string | null
+          invitation_status?: string
+          is_muted?: boolean | null
+          joined_at?: string | null
+          left_at?: string | null
+          participant_email?: string
+          participant_id?: string
+          participant_metadata?: Json | null
+          participant_name?: string
+          participant_role?: string
+          peer_id?: string | null
+          screen_sharing_active?: boolean | null
+          session_id?: string
+          updated_at?: string | null
+          video_enabled?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_tour_participants_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_tour_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      virtual_tour_recordings: {
+        Row: {
+          accessible_to: string[] | null
+          admin_access_only: boolean | null
+          created_at: string | null
+          download_count: number | null
+          expiry_date: string | null
+          id: string
+          recording_duration_minutes: number | null
+          recording_format: string | null
+          recording_quality: string | null
+          recording_size_bytes: number | null
+          recording_url: string
+          session_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          accessible_to?: string[] | null
+          admin_access_only?: boolean | null
+          created_at?: string | null
+          download_count?: number | null
+          expiry_date?: string | null
+          id?: string
+          recording_duration_minutes?: number | null
+          recording_format?: string | null
+          recording_quality?: string | null
+          recording_size_bytes?: number | null
+          recording_url: string
+          session_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          accessible_to?: string[] | null
+          admin_access_only?: boolean | null
+          created_at?: string | null
+          download_count?: number | null
+          expiry_date?: string | null
+          id?: string
+          recording_duration_minutes?: number | null
+          recording_format?: string | null
+          recording_quality?: string | null
+          recording_size_bytes?: number | null
+          recording_url?: string
+          session_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_tour_recordings_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_tour_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      virtual_tour_sessions: {
+        Row: {
+          actual_end_time: string | null
+          actual_start_time: string | null
+          chat_enabled: boolean | null
+          created_at: string | null
+          duration_minutes: number | null
+          escrow_transaction_id: string | null
+          host_agent_id: string
+          id: string
+          inspection_fee_amount: number | null
+          inspection_fee_required: boolean | null
+          max_participants: number | null
+          payment_reference: string | null
+          payment_status: string | null
+          property_id: string
+          recording_enabled: boolean | null
+          recording_url: string | null
+          scheduled_end_time: string
+          scheduled_start_time: string
+          screen_sharing_enabled: boolean | null
+          session_description: string | null
+          session_metadata: Json | null
+          session_status: string
+          session_title: string
+          session_type: string
+          updated_at: string | null
+        }
+        Insert: {
+          actual_end_time?: string | null
+          actual_start_time?: string | null
+          chat_enabled?: boolean | null
+          created_at?: string | null
+          duration_minutes?: number | null
+          escrow_transaction_id?: string | null
+          host_agent_id: string
+          id?: string
+          inspection_fee_amount?: number | null
+          inspection_fee_required?: boolean | null
+          max_participants?: number | null
+          payment_reference?: string | null
+          payment_status?: string | null
+          property_id: string
+          recording_enabled?: boolean | null
+          recording_url?: string | null
+          scheduled_end_time: string
+          scheduled_start_time: string
+          screen_sharing_enabled?: boolean | null
+          session_description?: string | null
+          session_metadata?: Json | null
+          session_status?: string
+          session_title: string
+          session_type?: string
+          updated_at?: string | null
+        }
+        Update: {
+          actual_end_time?: string | null
+          actual_start_time?: string | null
+          chat_enabled?: boolean | null
+          created_at?: string | null
+          duration_minutes?: number | null
+          escrow_transaction_id?: string | null
+          host_agent_id?: string
+          id?: string
+          inspection_fee_amount?: number | null
+          inspection_fee_required?: boolean | null
+          max_participants?: number | null
+          payment_reference?: string | null
+          payment_status?: string | null
+          property_id?: string
+          recording_enabled?: boolean | null
+          recording_url?: string | null
+          scheduled_end_time?: string
+          scheduled_start_time?: string
+          screen_sharing_enabled?: boolean | null
+          session_description?: string | null
+          session_metadata?: Json | null
+          session_status?: string
+          session_title?: string
+          session_type?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_tour_sessions_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "virtual_tour_sessions_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      virtual_tour_webrtc_signals: {
+        Row: {
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          processed: boolean | null
+          recipient_id: string
+          sender_id: string
+          session_id: string
+          signal_data: Json
+          signal_type: string
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          processed?: boolean | null
+          recipient_id: string
+          sender_id: string
+          session_id: string
+          signal_data: Json
+          signal_type: string
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          processed?: boolean | null
+          recipient_id?: string
+          sender_id?: string
+          session_id?: string
+          signal_data?: Json
+          signal_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_tour_webrtc_signals_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_tour_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wallet_daily_usage: {
         Row: {
           created_at: string
@@ -11339,6 +11744,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      cleanup_expired_virtual_tour_signals: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       cleanup_expired_webrtc_signals: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -11386,6 +11795,17 @@ export type Database = {
           _flagged_by?: string
           _fraud_category: string
           _legal_request_id: string
+        }
+        Returns: string
+      }
+      create_virtual_tour_notification: {
+        Args: {
+          p_message: string
+          p_metadata?: Json
+          p_notification_type: string
+          p_recipient_id: string
+          p_session_id: string
+          p_title: string
         }
         Returns: string
       }

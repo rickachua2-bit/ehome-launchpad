@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { PropertyStatusBadge } from './PropertyStatusBadge';
 import { ReportPropertyModal } from './ReportPropertyModal';
 import { AgentTrustBadge } from './AgentTrustBadge';
+import { VirtualTourButtons } from './virtual-tours/VirtualTourButtons';
 
 interface PropertyCardProps {
   property: Property;
@@ -228,22 +229,33 @@ export const PropertyCard = ({ property }: PropertyCardProps) => {
             </div>
           )}
           
-          <Button 
-            className="w-full" 
-            onClick={(e) => {
-              e.stopPropagation();
-              handleViewDetails();
-            }}
-            disabled={(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status)}
-          >
-            <Eye className="h-4 w-4 mr-2" />
-            {(property as any).property_status && ['rented', 'sold'].includes((property as any).property_status) 
-              ? 'View Details (Unavailable)' 
-              : (property as any).property_status === 'flagged'
-              ? 'Under Review'
-              : 'View Details'
-            }
-          </Button>
+            <div className="space-y-2">
+            <Button 
+              className="w-full" 
+              onClick={(e) => {
+                e.stopPropagation();
+                handleViewDetails();
+              }}
+              disabled={(property as any).property_status && ['rented', 'sold', 'flagged'].includes((property as any).property_status)}
+            >
+              <Eye className="h-4 w-4 mr-2" />
+              {(property as any).property_status && ['rented', 'sold'].includes((property as any).property_status) 
+                ? 'View Details (Unavailable)' 
+                : (property as any).property_status === 'flagged'
+                ? 'Under Review'
+                : 'View Details'
+              }
+            </Button>
+            
+            {/* Virtual Tour Button */}
+            <div onClick={(e) => e.stopPropagation()}>
+              <VirtualTourButtons 
+                propertyId={property.id}
+                propertyTitle={property.title}
+                className="w-full"
+              />
+            </div>
+          </div>
         </div>
       </CardFooter>
     </Card>
