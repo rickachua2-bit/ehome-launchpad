@@ -12112,6 +12112,51 @@ export type Database = {
           },
         ]
       }
+      vendor_signups: {
+        Row: {
+          business_name: string
+          business_permit_url: string | null
+          business_type: string
+          cac_document_url: string | null
+          created_at: string
+          government_id_number: string
+          government_id_type: string
+          id: string
+          tier: string
+          updated_at: string
+          user_id: string | null
+          verification_status: string
+        }
+        Insert: {
+          business_name: string
+          business_permit_url?: string | null
+          business_type: string
+          cac_document_url?: string | null
+          created_at?: string
+          government_id_number: string
+          government_id_type: string
+          id?: string
+          tier?: string
+          updated_at?: string
+          user_id?: string | null
+          verification_status?: string
+        }
+        Update: {
+          business_name?: string
+          business_permit_url?: string | null
+          business_type?: string
+          cac_document_url?: string | null
+          created_at?: string
+          government_id_number?: string
+          government_id_type?: string
+          id?: string
+          tier?: string
+          updated_at?: string
+          user_id?: string | null
+          verification_status?: string
+        }
+        Relationships: []
+      }
       vendor_stock_alerts: {
         Row: {
           alert_threshold: number
@@ -12199,6 +12244,41 @@ export type Database = {
         }
         Relationships: []
       }
+      vendor_welcome_emails: {
+        Row: {
+          created_at: string
+          email: string
+          email_status: string
+          id: string
+          sent_at: string
+          vendor_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          email_status?: string
+          id?: string
+          sent_at?: string
+          vendor_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          email_status?: string
+          id?: string
+          sent_at?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_welcome_emails_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vendors: {
         Row: {
           about_vendor: string | null
@@ -12217,6 +12297,8 @@ export type Database = {
           email: string
           featured_until: string | null
           fulfillment_rate: number | null
+          government_id_number: string | null
+          government_id_type: string | null
           id: string
           is_active: boolean | null
           is_verified: boolean | null
@@ -12232,6 +12314,7 @@ export type Database = {
           subscription_tier: string | null
           tier: Database["public"]["Enums"]["vendor_tier"] | null
           tier_updated_at: string | null
+          tier_upgraded_at: string | null
           total_orders: number | null
           total_reviews: number | null
           total_sales: number | null
@@ -12258,6 +12341,8 @@ export type Database = {
           email: string
           featured_until?: string | null
           fulfillment_rate?: number | null
+          government_id_number?: string | null
+          government_id_type?: string | null
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
@@ -12273,6 +12358,7 @@ export type Database = {
           subscription_tier?: string | null
           tier?: Database["public"]["Enums"]["vendor_tier"] | null
           tier_updated_at?: string | null
+          tier_upgraded_at?: string | null
           total_orders?: number | null
           total_reviews?: number | null
           total_sales?: number | null
@@ -12299,6 +12385,8 @@ export type Database = {
           email?: string
           featured_until?: string | null
           fulfillment_rate?: number | null
+          government_id_number?: string | null
+          government_id_type?: string | null
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
@@ -12314,6 +12402,7 @@ export type Database = {
           subscription_tier?: string | null
           tier?: Database["public"]["Enums"]["vendor_tier"] | null
           tier_updated_at?: string | null
+          tier_upgraded_at?: string | null
           total_orders?: number | null
           total_reviews?: number | null
           total_sales?: number | null

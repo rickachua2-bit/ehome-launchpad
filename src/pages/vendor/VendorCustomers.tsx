@@ -73,7 +73,7 @@ export default function VendorCustomers() {
         .order('total_spent', { ascending: false });
 
       if (error) throw error;
-      setCustomers(data || []);
+      setCustomers((data as VendorCustomer[]) || []);
     } catch (error: any) {
       toast({
         title: "Error fetching customers",

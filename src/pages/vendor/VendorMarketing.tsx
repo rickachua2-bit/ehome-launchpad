@@ -94,7 +94,7 @@ export default function VendorMarketing() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setPromotions(data || []);
+      setPromotions((data as Promotion[]) || []);
     } catch (error: any) {
       toast({
         title: "Error fetching promotions",

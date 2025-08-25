@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { AgentDeveloperSignup } from '@/components/AgentDeveloperSignup';
+import { VendorSignup } from '@/components/VendorSignup';
 
 const Auth = () => {
   const { user, signIn, signUp, resetPassword, loading } = useCustomAuth();
@@ -18,6 +19,7 @@ const Auth = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showAgentDeveloperSignup, setShowAgentDeveloperSignup] = useState(false);
+  const [showVendorSignup, setShowVendorSignup] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -68,9 +70,14 @@ const Auth = () => {
     e.preventDefault();
     setError('');
 
-    // Redirect to agent/developer signup for professional accounts
+    // Redirect to specialized signup for professional accounts
     if (formData.role === 'agent' || formData.role === 'developer') {
       setShowAgentDeveloperSignup(true);
+      return;
+    }
+    
+    if (formData.role === 'vendor') {
+      setShowVendorSignup(true);
       return;
     }
 
@@ -155,6 +162,29 @@ const Auth = () => {
           <AgentDeveloperSignup
             onSuccess={() => setShowAgentDeveloperSignup(false)}
             onCancel={() => setShowAgentDeveloperSignup(false)}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Show Vendor Signup Flow
+  if (showVendorSignup) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 p-4">
+        <div className="w-full max-w-4xl">
+          <Button
+            variant="ghost"
+            onClick={() => setShowVendorSignup(false)}
+            className="mb-4"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Sign In
+          </Button>
+          
+          <VendorSignup
+            onSuccess={() => setShowVendorSignup(false)}
+            onCancel={() => setShowVendorSignup(false)}
           />
         </div>
       </div>
@@ -321,7 +351,7 @@ const Auth = () => {
                       <SelectItem value="end_user">End User</SelectItem>
                       <SelectItem value="agent">Real Estate Agent</SelectItem>
                       <SelectItem value="developer">Developer</SelectItem>
-                      <SelectItem value="vendor">Service Provider</SelectItem>
+                      <SelectItem value="vendor">Vendor/Service Provider</SelectItem>
                       <SelectItem value="logistics_provider">Logistics Provider</SelectItem>
                     </SelectContent>
                   </Select>

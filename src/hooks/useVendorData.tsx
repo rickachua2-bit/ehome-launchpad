@@ -63,9 +63,9 @@ export const useVendorData = () => {
 
       // Fetch wallet balance
       const { data: wallet } = await supabase
-        .from('vendor_wallets')
+        .from('wallets')
         .select('*')
-        .eq('vendor_id', vendor.id)
+        .eq('user_id', user.id)
         .single();
 
       // Fetch products count
@@ -85,10 +85,9 @@ export const useVendorData = () => {
       // Calculate performance metrics
       const { data: completedOrders } = await supabase
         .from('marketplace_orders')
-        .select('created_at, delivered_at')
+        .select('created_at, updated_at')
         .eq('vendor_id', vendor.id)
-        .eq('status', 'delivered')
-        .not('delivered_at', 'is', null);
+        .eq('status', 'delivered');
 
       const fulfillmentRate = completedOrders ? 
         (completedOrders.length / Math.max(vendor.total_orders || 1, 1)) * 100 : 0;
@@ -96,7 +95,7 @@ export const useVendorData = () => {
       const avgDeliveryTime = completedOrders && completedOrders.length > 0 ?
         completedOrders.reduce((acc, order) => {
           const deliveryDays = Math.floor(
-            (new Date(order.delivered_at).getTime() - new Date(order.created_at).getTime()) 
+            (new Date(order.updated_at).getTime() - new Date(order.created_at).getTime()) 
             / (1000 * 60 * 60 * 24)
           );
           return acc + deliveryDays;
@@ -110,8 +109,8 @@ export const useVendorData = () => {
         rating: vendor.rating || 0,
         total_reviews: vendor.total_reviews || 0,
         total_sales: vendor.total_sales || 0,
-        wallet_balance: wallet?.available_balance || 0,
-        escrow_balance: wallet?.escrow_balance || 0,
+        wallet_balance: wallet?.balance || 0,
+        escrow_balance: 0, // Will be fetched from separate escrow system
         products_count: productsCount || 0,
         pending_orders: pendingOrdersCount || 0,
         fulfillment_rate: Math.round(fulfillmentRate),

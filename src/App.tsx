@@ -21,6 +21,7 @@ import AdminAgents from "./pages/admin/AdminAgents";
 import UserDashboard from "./pages/user/UserDashboard";
 import { AgentDashboardLayout } from "@/components/AgentDashboardLayout";
 import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout";
+import { VendorDashboardLayout } from "@/components/VendorDashboardLayout";
 import NotFound from './pages/NotFound';
 import SuperAdminLogin from './pages/SuperAdminLogin';
 import { CreateSuperAdminButton } from '@/components/CreateSuperAdminButton';
@@ -95,6 +96,13 @@ const App = () => (
         <Route path="/dashboard/developer/*" element={
           <CustomProtectedRoute allowedRoles={['developer']}>
             <DeveloperDashboardLayout />
+          </CustomProtectedRoute>
+        } />
+
+        {/* Vendor Dashboard */}
+        <Route path="/dashboard/vendor/*" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorDashboardLayout />
           </CustomProtectedRoute>
         } />
         
