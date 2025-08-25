@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useCustomAuth } from './useCustomAuth';
 
 export interface AgentTrustRating {
   id: string;
@@ -34,7 +34,7 @@ export interface AgentStatusReminder {
 }
 
 export const useAgentTrust = () => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [trustRating, setTrustRating] = useState<AgentTrustRating | null>(null);
   const [reminders, setReminders] = useState<AgentStatusReminder[]>([]);
   const [loading, setLoading] = useState(false);
