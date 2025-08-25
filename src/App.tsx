@@ -23,6 +23,7 @@ import { CreateSuperAdminButton } from "@/components/CreateSuperAdminButton";
 import SuperAdminLogin from "./pages/SuperAdminLogin";
 import Properties from "./pages/Properties";
 import PropertiesListing from "./pages/PropertiesListing";
+import AgentSignup from "./pages/AgentSignup";
 
 const queryClient = new QueryClient();
 
@@ -35,6 +36,7 @@ const App = () => (
         <Route path="/" element={<Homepage />} />
         <Route path="/properties" element={<Properties />} />
         <Route path="/properties/browse" element={<PropertiesListing />} />
+        <Route path="/agent-signup" element={<AgentSignup />} />
         <Route path="/marketplace" element={<MarketplaceShop />} />
         <Route path="/product/:id" element={<ProductDetailPage />} />
         <Route path="/cart" element={<CartPage />} />
