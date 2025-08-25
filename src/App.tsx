@@ -27,6 +27,7 @@ import MarketplaceListings from "./pages/MarketplaceListings";
 import AgentSignup from "./pages/AgentSignup";
 import Inspections from "./pages/Inspections";
 import UserPropertiesByType from "./pages/user/UserPropertiesByType";
+import { HomeServices } from "./pages/HomeServices";
 
 const queryClient = new QueryClient();
 
@@ -37,6 +38,7 @@ const App = () => (
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Homepage />} />
+        <Route path="/services" element={<HomeServices />} />
         <Route path="/properties" element={<Properties />} />
         <Route path="/properties/browse" element={<PropertiesListing />} />
         <Route path="/marketplace/properties" element={<MarketplaceListings />} />
