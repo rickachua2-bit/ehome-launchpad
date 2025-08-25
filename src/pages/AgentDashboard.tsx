@@ -198,7 +198,7 @@ const AgentDashboard = () => {
                     <span>33%</span>
                   </div>
                 </div>
-                <Button variant="outline" size="sm" className="w-full mt-3">
+                <Button variant="outline" size="sm" className="w-full mt-3" onClick={() => navigate('/dashboard/agent/profile')}>
                   Upgrade Tier
                 </Button>
               </CardContent>
@@ -211,7 +211,7 @@ const AgentDashboard = () => {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-2">
                   <Wallet className="h-5 w-5 text-primary" />
-                  <Button variant="ghost" size="sm" className="h-auto p-1">
+                  <Button variant="ghost" size="sm" className="h-auto p-1" onClick={() => navigate('/dashboard/agent/wallet')}>
                     <ArrowUpRight className="h-4 w-4" />
                   </Button>
                 </div>
@@ -275,7 +275,7 @@ const AgentDashboard = () => {
           </Card>
 
           <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
-            <CardContent className="p-6 text-center bg-gradient-to-br from-purple-500 to-purple-600">
+            <CardContent className="p-6 text-center bg-gradient-to-br from-purple-500 to-purple-600" onClick={() => navigate('/dashboard/agent/profile')}>
               <div className="flex flex-col items-center gap-3">
                 <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
                   <Crown className="h-8 w-8 text-white" />
@@ -339,9 +339,9 @@ const AgentDashboard = () => {
                                 {listing.availability || 'pending'}
                               </Badge>
                               <div className="flex gap-1">
-                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                  <Eye className="h-4 w-4" />
-                                </Button>
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => navigate(`/dashboard/properties/${listing.id}`)}>
+                                <Eye className="h-4 w-4" />
+                              </Button>
                               </div>
                             </div>
                             <div>

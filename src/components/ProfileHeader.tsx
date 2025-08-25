@@ -13,6 +13,7 @@ import {
 import { Bell, MessageSquare, Plus, Wallet, Shield, Crown, User, Settings, LogOut, ChevronDown } from "lucide-react";
 import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { KycTierUpgradeWidget } from "./KycTierUpgradeWidget";
+import { useNavigate } from "react-router-dom";
 
 interface ProfileHeaderProps {
   role: "agent" | "developer";
@@ -20,7 +21,8 @@ interface ProfileHeaderProps {
 }
 
 export const ProfileHeader = ({ role, onQuickAction }: ProfileHeaderProps) => {
-  const { user } = useCustomAuth();
+  const { user, signOut } = useCustomAuth();
+  const navigate = useNavigate();
   
   const getRoleConfig = () => {
     if (role === "agent") {
@@ -156,7 +158,7 @@ export const ProfileHeader = ({ role, onQuickAction }: ProfileHeaderProps) => {
             
             {/* Menu Items */}
             <div className="p-2">
-              <DropdownMenuItem className="cursor-pointer p-3">
+              <DropdownMenuItem className="cursor-pointer p-3" onClick={() => navigate(`/dashboard/${role}/profile`)}>
                 <User className="h-4 w-4 mr-3" />
                 <span>Profile Settings</span>
               </DropdownMenuItem>
@@ -166,14 +168,20 @@ export const ProfileHeader = ({ role, onQuickAction }: ProfileHeaderProps) => {
                 <span>Wallet & Earnings</span>
               </DropdownMenuItem>
               
-              <DropdownMenuItem className="cursor-pointer p-3">
+              <DropdownMenuItem className="cursor-pointer p-3" onClick={() => navigate(`/dashboard/${role}/settings`)}>
                 <Settings className="h-4 w-4 mr-3" />
                 <span>Account Settings</span>
               </DropdownMenuItem>
               
               <DropdownMenuSeparator />
               
-              <DropdownMenuItem className="cursor-pointer p-3 text-destructive focus:text-destructive">
+              <DropdownMenuItem 
+                className="cursor-pointer p-3 text-destructive focus:text-destructive" 
+                onClick={async () => {
+                  await signOut();
+                  navigate('/');
+                }}
+              >
                 <LogOut className="h-4 w-4 mr-3" />
                 <span>Sign Out</span>
               </DropdownMenuItem>

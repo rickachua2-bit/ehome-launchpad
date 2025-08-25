@@ -44,13 +44,15 @@ export const ModernStatsCard = ({
   };
 
   return (
-    <Card className={`${className}`}>
+    <Card className={`group cursor-pointer hover:shadow-medium transition-all duration-300 hover:-translate-y-1 ${className}`}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <div className="text-sm font-medium text-muted-foreground">{title}</div>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <div className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">{title}</div>
+        <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+          <Icon className="h-4 w-4 text-primary" />
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
+        <div className="text-2xl font-bold text-foreground group-hover:text-primary transition-colors">{value}</div>
         {getTrendDisplay()}
         {description && (
           <p className="text-xs text-muted-foreground mt-1">{description}</p>

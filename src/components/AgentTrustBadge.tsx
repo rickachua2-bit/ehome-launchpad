@@ -80,8 +80,17 @@ export const AgentTrustBadge = ({
   const badgeWithTooltip = (
     <TooltipProvider>
       <Tooltip>
-        <TooltipTrigger asChild>
-          {badgeElement}
+        <TooltipTrigger>
+          <div className={`
+            ${badgeInfo.bgColor} 
+            ${badgeInfo.color}
+            ${sizeClasses[size].badge}
+            inline-flex items-center gap-1.5 font-medium border-0 rounded-md
+            ${className || ''}
+          `}>
+            <Icon className={sizeClasses[size].icon} />
+            {badgeInfo.name}
+          </div>
         </TooltipTrigger>
         <TooltipContent>
           <div className="space-y-1">

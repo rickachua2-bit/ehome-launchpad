@@ -21,9 +21,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ModernStatsCard } from '@/components/shared/ModernStatsCard';
 import { KycProgressBar } from '@/components/KycProgressBar';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
+import { useNavigate } from 'react-router-dom';
 
 export const DeveloperDashboard = () => {
   const { user } = useCustomAuth();
+  const navigate = useNavigate();
   const { contracts: rentContracts, loading: rentLoading, formatCurrency } = useRentToOwn();
   const { contracts: payContracts, loading: payLoading } = usePayToOwn();
   const [searchTerm, setSearchTerm] = useState('');
@@ -213,7 +215,7 @@ export const DeveloperDashboard = () => {
         {/* Quick Actions - Large Cards */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
-            <CardContent className="p-6 text-center bg-gradient-to-br from-primary to-primary-dark text-white">
+            <CardContent className="p-6 text-center bg-gradient-to-br from-primary to-primary-dark text-white" onClick={() => navigate('/property-form')}>
               <div className="flex flex-col items-center gap-3">
                 <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
                   <Plus className="h-8 w-8" />
@@ -227,7 +229,7 @@ export const DeveloperDashboard = () => {
           </Card>
 
           <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
-            <CardContent className="p-6 text-center bg-gradient-to-br from-accent to-accent/80">
+            <CardContent className="p-6 text-center bg-gradient-to-br from-accent to-accent/80" onClick={() => navigate('/dashboard/developer/contracts')}>
               <div className="flex flex-col items-center gap-3">
                 <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
                   <FileText className="h-8 w-8 text-white" />
@@ -241,7 +243,7 @@ export const DeveloperDashboard = () => {
           </Card>
 
           <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
-            <CardContent className="p-6 text-center bg-gradient-to-br from-blue-500 to-blue-600">
+            <CardContent className="p-6 text-center bg-gradient-to-br from-blue-500 to-blue-600" onClick={() => navigate('/dashboard/developer/analytics')}>
               <div className="flex flex-col items-center gap-3">
                 <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
                   <BarChart3 className="h-8 w-8 text-white" />
@@ -255,7 +257,7 @@ export const DeveloperDashboard = () => {
           </Card>
 
           <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
-            <CardContent className="p-6 text-center bg-gradient-to-br from-purple-500 to-purple-600">
+            <CardContent className="p-6 text-center bg-gradient-to-br from-purple-500 to-purple-600" onClick={() => navigate('/dashboard/developer/profile')}>
               <div className="flex flex-col items-center gap-3">
                 <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
                   <Crown className="h-8 w-8 text-white" />
@@ -381,7 +383,7 @@ export const DeveloperDashboard = () => {
                     <CardTitle className="text-xl">Recent Contracts</CardTitle>
                     <CardDescription>Your latest financing deals</CardDescription>
                   </div>
-                  <Button size="sm">
+                  <Button size="sm" onClick={() => navigate('/property-form')}>
                     <Plus className="h-4 w-4 mr-2" />
                     New Contract
                   </Button>
@@ -426,7 +428,7 @@ export const DeveloperDashboard = () => {
                     <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                     <h3 className="text-lg font-semibold mb-2">No contracts yet</h3>
                     <p className="text-muted-foreground mb-4">Create your first financing contract</p>
-                    <Button>
+                    <Button onClick={() => navigate('/property-form')}>
                       <Plus className="h-4 w-4 mr-2" />
                       New Contract
                     </Button>
