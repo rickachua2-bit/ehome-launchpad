@@ -2979,6 +2979,258 @@ export type Database = {
         }
         Relationships: []
       }
+      dispute_admin_actions: {
+        Row: {
+          action_description: string
+          action_type: string
+          admin_id: string
+          amount_involved: number | null
+          created_at: string
+          dispute_id: string
+          id: string
+          metadata: Json | null
+          new_status: Database["public"]["Enums"]["dispute_status"] | null
+          previous_status: Database["public"]["Enums"]["dispute_status"] | null
+        }
+        Insert: {
+          action_description: string
+          action_type: string
+          admin_id: string
+          amount_involved?: number | null
+          created_at?: string
+          dispute_id: string
+          id?: string
+          metadata?: Json | null
+          new_status?: Database["public"]["Enums"]["dispute_status"] | null
+          previous_status?: Database["public"]["Enums"]["dispute_status"] | null
+        }
+        Update: {
+          action_description?: string
+          action_type?: string
+          admin_id?: string
+          amount_involved?: number | null
+          created_at?: string
+          dispute_id?: string
+          id?: string
+          metadata?: Json | null
+          new_status?: Database["public"]["Enums"]["dispute_status"] | null
+          previous_status?: Database["public"]["Enums"]["dispute_status"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dispute_admin_actions_dispute_id_fkey"
+            columns: ["dispute_id"]
+            isOneToOne: false
+            referencedRelation: "dispute_cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dispute_analytics_summary: {
+        Row: {
+          average_resolution_time_hours: number | null
+          buyer_favor_resolutions: number | null
+          created_at: string
+          escalated_disputes: number | null
+          id: string
+          period_end: string
+          period_start: string
+          resolved_disputes: number | null
+          total_disputes: number | null
+          total_refund_amount: number | null
+          vendor_favor_resolutions: number | null
+        }
+        Insert: {
+          average_resolution_time_hours?: number | null
+          buyer_favor_resolutions?: number | null
+          created_at?: string
+          escalated_disputes?: number | null
+          id?: string
+          period_end: string
+          period_start: string
+          resolved_disputes?: number | null
+          total_disputes?: number | null
+          total_refund_amount?: number | null
+          vendor_favor_resolutions?: number | null
+        }
+        Update: {
+          average_resolution_time_hours?: number | null
+          buyer_favor_resolutions?: number | null
+          created_at?: string
+          escalated_disputes?: number | null
+          id?: string
+          period_end?: string
+          period_start?: string
+          resolved_disputes?: number | null
+          total_disputes?: number | null
+          total_refund_amount?: number | null
+          vendor_favor_resolutions?: number | null
+        }
+        Relationships: []
+      }
+      dispute_attachments: {
+        Row: {
+          created_at: string
+          dispute_id: string
+          file_name: string
+          file_size: number | null
+          file_type: string | null
+          file_url: string
+          id: string
+          uploaded_by_id: string
+          uploaded_by_type: string
+        }
+        Insert: {
+          created_at?: string
+          dispute_id: string
+          file_name: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url: string
+          id?: string
+          uploaded_by_id: string
+          uploaded_by_type: string
+        }
+        Update: {
+          created_at?: string
+          dispute_id?: string
+          file_name?: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string
+          id?: string
+          uploaded_by_id?: string
+          uploaded_by_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dispute_attachments_dispute_id_fkey"
+            columns: ["dispute_id"]
+            isOneToOne: false
+            referencedRelation: "dispute_cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dispute_cases: {
+        Row: {
+          admin_notes: string | null
+          assigned_admin_id: string | null
+          buyer_complaint: string
+          buyer_id: string
+          category: Database["public"]["Enums"]["dispute_category"]
+          created_at: string
+          dispute_id: string
+          escalated_at: string | null
+          escalated_by_admin_id: string | null
+          escrow_released: boolean | null
+          id: string
+          order_id: string
+          priority_level: string | null
+          refund_amount: number | null
+          resolution_type:
+            | Database["public"]["Enums"]["dispute_resolution_type"]
+            | null
+          resolved_at: string | null
+          resolved_by_admin_id: string | null
+          status: Database["public"]["Enums"]["dispute_status"]
+          updated_at: string
+          vendor_id: string
+          vendor_response: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          assigned_admin_id?: string | null
+          buyer_complaint: string
+          buyer_id: string
+          category: Database["public"]["Enums"]["dispute_category"]
+          created_at?: string
+          dispute_id?: string
+          escalated_at?: string | null
+          escalated_by_admin_id?: string | null
+          escrow_released?: boolean | null
+          id?: string
+          order_id: string
+          priority_level?: string | null
+          refund_amount?: number | null
+          resolution_type?:
+            | Database["public"]["Enums"]["dispute_resolution_type"]
+            | null
+          resolved_at?: string | null
+          resolved_by_admin_id?: string | null
+          status?: Database["public"]["Enums"]["dispute_status"]
+          updated_at?: string
+          vendor_id: string
+          vendor_response?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          assigned_admin_id?: string | null
+          buyer_complaint?: string
+          buyer_id?: string
+          category?: Database["public"]["Enums"]["dispute_category"]
+          created_at?: string
+          dispute_id?: string
+          escalated_at?: string | null
+          escalated_by_admin_id?: string | null
+          escrow_released?: boolean | null
+          id?: string
+          order_id?: string
+          priority_level?: string | null
+          refund_amount?: number | null
+          resolution_type?:
+            | Database["public"]["Enums"]["dispute_resolution_type"]
+            | null
+          resolved_at?: string | null
+          resolved_by_admin_id?: string | null
+          status?: Database["public"]["Enums"]["dispute_status"]
+          updated_at?: string
+          vendor_id?: string
+          vendor_response?: string | null
+        }
+        Relationships: []
+      }
+      dispute_timeline: {
+        Row: {
+          created_at: string
+          created_by_id: string | null
+          created_by_type: string
+          dispute_id: string
+          event_description: string
+          event_type: string
+          id: string
+          metadata: Json | null
+        }
+        Insert: {
+          created_at?: string
+          created_by_id?: string | null
+          created_by_type: string
+          dispute_id: string
+          event_description: string
+          event_type: string
+          id?: string
+          metadata?: Json | null
+        }
+        Update: {
+          created_at?: string
+          created_by_id?: string | null
+          created_by_type?: string
+          dispute_id?: string
+          event_description?: string
+          event_type?: string
+          id?: string
+          metadata?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dispute_timeline_dispute_id_fkey"
+            columns: ["dispute_id"]
+            isOneToOne: false
+            referencedRelation: "dispute_cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_delivery_logs: {
         Row: {
           attempt_details: Json | null
@@ -13723,6 +13975,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      log_dispute_event: {
+        Args: {
+          p_created_by_id?: string
+          p_created_by_type: string
+          p_dispute_id: string
+          p_event_description: string
+          p_event_type: string
+          p_metadata?: Json
+        }
+        Returns: string
+      }
       log_vendor_admin_action: {
         Args: {
           p_action_type: string
@@ -13827,6 +14090,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      update_dispute_status: {
+        Args: {
+          p_admin_id: string
+          p_admin_notes?: string
+          p_dispute_id: string
+          p_new_status: Database["public"]["Enums"]["dispute_status"]
+          p_refund_amount?: number
+          p_resolution_type?: Database["public"]["Enums"]["dispute_resolution_type"]
+        }
+        Returns: boolean
+      }
       update_email_provider_status: {
         Args: {
           p_error_message?: string
@@ -13877,6 +14151,27 @@ export type Database = {
         | "property_admin"
         | "support_admin"
         | "content_admin"
+      dispute_category:
+        | "product_quality"
+        | "delivery_issue"
+        | "wrong_item"
+        | "damaged_goods"
+        | "service_issue"
+        | "payment_issue"
+        | "other"
+      dispute_resolution_type:
+        | "full_refund"
+        | "partial_refund"
+        | "replacement"
+        | "store_credit"
+        | "no_action"
+      dispute_status:
+        | "open"
+        | "under_review"
+        | "resolved_buyer_favor"
+        | "resolved_vendor_favor"
+        | "escalated"
+        | "closed"
       escrow_status_type:
         | "none"
         | "created"
@@ -14087,6 +14382,30 @@ export const Constants = {
         "property_admin",
         "support_admin",
         "content_admin",
+      ],
+      dispute_category: [
+        "product_quality",
+        "delivery_issue",
+        "wrong_item",
+        "damaged_goods",
+        "service_issue",
+        "payment_issue",
+        "other",
+      ],
+      dispute_resolution_type: [
+        "full_refund",
+        "partial_refund",
+        "replacement",
+        "store_credit",
+        "no_action",
+      ],
+      dispute_status: [
+        "open",
+        "under_review",
+        "resolved_buyer_favor",
+        "resolved_vendor_favor",
+        "escalated",
+        "closed",
       ],
       escrow_status_type: ["none", "created", "funded", "released", "disputed"],
       kyc_tier: [
