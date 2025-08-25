@@ -2854,6 +2854,129 @@ export type Database = {
           },
         ]
       }
+      legal_custom_quote_requests: {
+        Row: {
+          admin_quote_amount: number | null
+          admin_response: string | null
+          admin_reviewed_at: string | null
+          admin_reviewed_by: string | null
+          created_at: string
+          document_count: number
+          document_details: string
+          expires_at: string | null
+          id: string
+          paid_at: string | null
+          payment_reference: string | null
+          reason_for_request: string
+          service_type: string
+          status: string | null
+          updated_at: string
+          uploaded_documents: string[] | null
+          user_id: string
+        }
+        Insert: {
+          admin_quote_amount?: number | null
+          admin_response?: string | null
+          admin_reviewed_at?: string | null
+          admin_reviewed_by?: string | null
+          created_at?: string
+          document_count: number
+          document_details: string
+          expires_at?: string | null
+          id?: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          reason_for_request: string
+          service_type: string
+          status?: string | null
+          updated_at?: string
+          uploaded_documents?: string[] | null
+          user_id: string
+        }
+        Update: {
+          admin_quote_amount?: number | null
+          admin_response?: string | null
+          admin_reviewed_at?: string | null
+          admin_reviewed_by?: string | null
+          created_at?: string
+          document_count?: number
+          document_details?: string
+          expires_at?: string | null
+          id?: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          reason_for_request?: string
+          service_type?: string
+          status?: string | null
+          updated_at?: string
+          uploaded_documents?: string[] | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      legal_notification_templates: {
+        Row: {
+          action_required: boolean | null
+          action_text_template: string | null
+          action_url_template: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          default_channels: string[] | null
+          detailed_message_template: string | null
+          id: string
+          is_active: boolean | null
+          message_template: string
+          name: string
+          notification_type: string
+          priority: Database["public"]["Enums"]["notification_priority"] | null
+          schedule_offset_days: number | null
+          title_template: string
+          trigger_conditions: Json | null
+          updated_at: string
+        }
+        Insert: {
+          action_required?: boolean | null
+          action_text_template?: string | null
+          action_url_template?: string | null
+          category: string
+          created_at?: string
+          created_by?: string | null
+          default_channels?: string[] | null
+          detailed_message_template?: string | null
+          id?: string
+          is_active?: boolean | null
+          message_template: string
+          name: string
+          notification_type: string
+          priority?: Database["public"]["Enums"]["notification_priority"] | null
+          schedule_offset_days?: number | null
+          title_template: string
+          trigger_conditions?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          action_required?: boolean | null
+          action_text_template?: string | null
+          action_url_template?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          default_channels?: string[] | null
+          detailed_message_template?: string | null
+          id?: string
+          is_active?: boolean | null
+          message_template?: string
+          name?: string
+          notification_type?: string
+          priority?: Database["public"]["Enums"]["notification_priority"] | null
+          schedule_offset_days?: number | null
+          title_template?: string
+          trigger_conditions?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       legal_service_files: {
         Row: {
           created_at: string
@@ -2963,6 +3086,42 @@ export type Database = {
           },
         ]
       }
+      legal_service_pricing: {
+        Row: {
+          created_at: string
+          description: string
+          document_count_tier: string
+          id: string
+          is_active: boolean | null
+          max_documents: number | null
+          price: number
+          service_type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          document_count_tier: string
+          id?: string
+          is_active?: boolean | null
+          max_documents?: number | null
+          price: number
+          service_type: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          document_count_tier?: string
+          id?: string
+          is_active?: boolean | null
+          max_documents?: number | null
+          price?: number
+          service_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       legal_services_pricing: {
         Row: {
           base_price: number
@@ -3005,17 +3164,24 @@ export type Database = {
       legal_services_requests: {
         Row: {
           admin_remarks: string | null
+          admin_response: string | null
           completed_at: string | null
           completed_document_url: string | null
           completion_notes: string | null
           created_at: string
+          custom_quote_amount: number | null
+          custom_quote_reason: string | null
+          custom_quote_status: string | null
           delivery_method: string | null
+          document_count: number | null
           document_type: string
           documents_uploaded: string[]
+          final_amount: number | null
           fraud_detected: boolean | null
           fraud_detected_at: string | null
           fraud_reason: string | null
           id: string
+          is_custom_quote: boolean | null
           payment_reference: string | null
           payment_status: string
           pricing_amount: number
@@ -3030,17 +3196,24 @@ export type Database = {
         }
         Insert: {
           admin_remarks?: string | null
+          admin_response?: string | null
           completed_at?: string | null
           completed_document_url?: string | null
           completion_notes?: string | null
           created_at?: string
+          custom_quote_amount?: number | null
+          custom_quote_reason?: string | null
+          custom_quote_status?: string | null
           delivery_method?: string | null
+          document_count?: number | null
           document_type: string
           documents_uploaded?: string[]
+          final_amount?: number | null
           fraud_detected?: boolean | null
           fraud_detected_at?: string | null
           fraud_reason?: string | null
           id?: string
+          is_custom_quote?: boolean | null
           payment_reference?: string | null
           payment_status?: string
           pricing_amount: number
@@ -3055,17 +3228,24 @@ export type Database = {
         }
         Update: {
           admin_remarks?: string | null
+          admin_response?: string | null
           completed_at?: string | null
           completed_document_url?: string | null
           completion_notes?: string | null
           created_at?: string
+          custom_quote_amount?: number | null
+          custom_quote_reason?: string | null
+          custom_quote_status?: string | null
           delivery_method?: string | null
+          document_count?: number | null
           document_type?: string
           documents_uploaded?: string[]
+          final_amount?: number | null
           fraud_detected?: boolean | null
           fraud_detected_at?: string | null
           fraud_reason?: string | null
           id?: string
+          is_custom_quote?: boolean | null
           payment_reference?: string | null
           payment_status?: string
           pricing_amount?: number
@@ -3928,6 +4108,50 @@ export type Database = {
           website_url?: string | null
         }
         Relationships: []
+      }
+      notification_delivery_log: {
+        Row: {
+          attempted_at: string
+          created_at: string
+          delivered_at: string | null
+          delivery_channel: string
+          delivery_status: Database["public"]["Enums"]["notification_delivery_status"]
+          failure_reason: string | null
+          id: string
+          notification_id: string
+          provider_response: Json | null
+        }
+        Insert: {
+          attempted_at?: string
+          created_at?: string
+          delivered_at?: string | null
+          delivery_channel: string
+          delivery_status: Database["public"]["Enums"]["notification_delivery_status"]
+          failure_reason?: string | null
+          id?: string
+          notification_id: string
+          provider_response?: Json | null
+        }
+        Update: {
+          attempted_at?: string
+          created_at?: string
+          delivered_at?: string | null
+          delivery_channel?: string
+          delivery_status?: Database["public"]["Enums"]["notification_delivery_status"]
+          failure_reason?: string | null
+          id?: string
+          notification_id?: string
+          provider_response?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_delivery_log_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "smart_legal_notifications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notification_preferences: {
         Row: {
@@ -6579,6 +6803,107 @@ export type Database = {
         }
         Relationships: []
       }
+      smart_legal_notifications: {
+        Row: {
+          action_required: boolean | null
+          action_text: string | null
+          action_url: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          delivery_channels: string[] | null
+          detailed_message: string | null
+          dismissed_at: string | null
+          expires_at: string | null
+          id: string
+          is_read: boolean | null
+          is_system_generated: boolean | null
+          message: string
+          metadata: Json | null
+          notification_type: string
+          priority: Database["public"]["Enums"]["notification_priority"] | null
+          read_at: string | null
+          related_entity_id: string | null
+          related_entity_type: string | null
+          scheduled_for: string
+          status:
+            | Database["public"]["Enums"]["notification_delivery_status"]
+            | null
+          template_id: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          action_required?: boolean | null
+          action_text?: string | null
+          action_url?: string | null
+          category: string
+          created_at?: string
+          created_by?: string | null
+          delivery_channels?: string[] | null
+          detailed_message?: string | null
+          dismissed_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_system_generated?: boolean | null
+          message: string
+          metadata?: Json | null
+          notification_type: string
+          priority?: Database["public"]["Enums"]["notification_priority"] | null
+          read_at?: string | null
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          scheduled_for?: string
+          status?:
+            | Database["public"]["Enums"]["notification_delivery_status"]
+            | null
+          template_id?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          action_required?: boolean | null
+          action_text?: string | null
+          action_url?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          delivery_channels?: string[] | null
+          detailed_message?: string | null
+          dismissed_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_system_generated?: boolean | null
+          message?: string
+          metadata?: Json | null
+          notification_type?: string
+          priority?: Database["public"]["Enums"]["notification_priority"] | null
+          read_at?: string | null
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          scheduled_for?: string
+          status?:
+            | Database["public"]["Enums"]["notification_delivery_status"]
+            | null
+          template_id?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "smart_legal_notifications_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "legal_notification_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       smtp_settings: {
         Row: {
           created_at: string
@@ -7251,6 +7576,66 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_legal_notification_preferences: {
+        Row: {
+          created_at: string
+          document_expiry_enabled: boolean | null
+          email_enabled: boolean | null
+          id: string
+          in_app_enabled: boolean | null
+          preferred_email: string | null
+          preferred_phone: string | null
+          quiet_hours_end: string | null
+          quiet_hours_start: string | null
+          reminder_days_before_expiry: number | null
+          service_updates_enabled: boolean | null
+          sms_enabled: boolean | null
+          timezone: string | null
+          transaction_alerts_enabled: boolean | null
+          updated_at: string
+          user_id: string
+          verification_nudges_enabled: boolean | null
+        }
+        Insert: {
+          created_at?: string
+          document_expiry_enabled?: boolean | null
+          email_enabled?: boolean | null
+          id?: string
+          in_app_enabled?: boolean | null
+          preferred_email?: string | null
+          preferred_phone?: string | null
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          reminder_days_before_expiry?: number | null
+          service_updates_enabled?: boolean | null
+          sms_enabled?: boolean | null
+          timezone?: string | null
+          transaction_alerts_enabled?: boolean | null
+          updated_at?: string
+          user_id: string
+          verification_nudges_enabled?: boolean | null
+        }
+        Update: {
+          created_at?: string
+          document_expiry_enabled?: boolean | null
+          email_enabled?: boolean | null
+          id?: string
+          in_app_enabled?: boolean | null
+          preferred_email?: string | null
+          preferred_phone?: string | null
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          reminder_days_before_expiry?: number | null
+          service_updates_enabled?: boolean | null
+          sms_enabled?: boolean | null
+          timezone?: string | null
+          transaction_alerts_enabled?: boolean | null
+          updated_at?: string
+          user_id?: string
+          verification_nudges_enabled?: boolean | null
+        }
+        Relationships: []
       }
       user_location_preferences: {
         Row: {
@@ -9073,6 +9458,13 @@ export type Database = {
         | "logistics"
         | "insurance"
         | "marketplace"
+      notification_delivery_status:
+        | "pending"
+        | "sent"
+        | "delivered"
+        | "failed"
+        | "read"
+      notification_priority: "low" | "medium" | "high" | "critical"
       permission_type: "create" | "read" | "update" | "delete"
     }
     CompositeTypes: {
@@ -9263,6 +9655,14 @@ export const Constants = {
         "insurance",
         "marketplace",
       ],
+      notification_delivery_status: [
+        "pending",
+        "sent",
+        "delivered",
+        "failed",
+        "read",
+      ],
+      notification_priority: ["low", "medium", "high", "critical"],
       permission_type: ["create", "read", "update", "delete"],
     },
   },
