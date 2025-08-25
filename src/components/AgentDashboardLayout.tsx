@@ -8,6 +8,7 @@ import { CRMDashboard } from '@/components/crm/CRMDashboard';
 import PropertyForm from '@/pages/PropertyForm';
 import PropertyDetails from '@/pages/PropertyDetails';
 import AgentAnalytics from '@/pages/AgentAnalytics';
+import AgentInspections from '@/pages/AgentInspections';
 import InspectionDetails from '@/pages/InspectionDetails';
 import { CobrokingMarketplace } from '@/components/crm/CobrokingMarketplace';
 import { ProfileHeader } from "./ProfileHeader";
@@ -61,7 +62,7 @@ export const AgentDashboardLayout = () => {
                 <Route path="add-property" element={<PropertyForm />} />
                 <Route path="properties/:id" element={<PropertyDetails />} />
                 <Route path="properties/edit/:id" element={<PropertyForm />} />
-                <Route path="inspections" element={<div className="p-6"><h2 className="text-2xl font-bold">Inspection Management</h2><p className="text-muted-foreground">Manage your property inspections here.</p></div>} />
+                <Route path="inspections" element={<AgentInspections />} />
                 <Route path="inspections/:id" element={<InspectionDetails />} />
                 <Route path="payments" element={<div className="p-6"><h2 className="text-2xl font-bold">Payments & Earnings</h2><p className="text-muted-foreground">Track your commissions and transactions.</p></div>} />
                 <Route path="analytics" element={<AgentAnalytics />} />
