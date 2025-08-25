@@ -137,7 +137,9 @@ export function CommissionEscrowCard({
             <EscrowCountdown targetDate={escrow.release_date} />
           </div>
         )}
+      </CardContent>
 
+      <CardContent className="space-y-4">
         <div className="flex gap-2">
           {canConfirm && escrow.escrow_status === 'pending' && (
             <Button 
@@ -162,6 +164,7 @@ export function CommissionEscrowCard({
         <div className="text-xs text-muted-foreground border-t pt-2">
           Created: {new Date(escrow.created_at).toLocaleDateString()}
         </div>
+      </CardContent>
     </Card>
   );
 }
