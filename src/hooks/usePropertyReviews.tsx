@@ -50,26 +50,43 @@ export const usePropertyReviews = (propertyId?: string) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch property reviews
+  // Fetch property reviews - using inspection_reviews table for now
   const fetchPropertyReviews = async (propId?: string) => {
     const targetPropertyId = propId || propertyId;
     if (!targetPropertyId) return;
     
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('agent_reviews')
+      // Get inspection reviews for this property
+      const { data: inspectionData, error: inspectionError } = await supabase
+        .from('inspection_reviews')
         .select(`
-          *
+          *,
+          inspection_bookings!inner(property_id)
         `)
-        .eq('property_id', targetPropertyId)
-        .eq('is_approved', true)
-        .eq('is_flagged', false)
+        .eq('inspection_bookings.property_id', targetPropertyId)
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (inspectionError) throw inspectionError;
       
-      const reviews = data || [];
+      // Transform inspection reviews to property review format
+      const reviews = (inspectionData || []).map(review => ({
+        id: review.id,
+        property_id: targetPropertyId,
+        agent_id: review.agent_id,
+        reviewer_id: review.reviewer_id,
+        transaction_id: review.inspection_booking_id,
+        transaction_type: 'inspection',
+        rating: review.rating,
+        comment: review.review_text,
+        is_verified: true,
+        is_flagged: false,
+        is_approved: true,
+        created_at: review.created_at,
+        updated_at: review.updated_at,
+        replies: []
+      }));
+      
       setReviews(reviews as PropertyReview[]);
       
       // Calculate stats
@@ -101,7 +118,7 @@ export const usePropertyReviews = (propertyId?: string) => {
     }
   };
 
-  // Create property review
+  // Create property review - for now, just show a message since we're using existing inspection_reviews
   const createReview = async (reviewData: {
     propertyId: string;
     agentId: string;
@@ -113,44 +130,13 @@ export const usePropertyReviews = (propertyId?: string) => {
     if (!user) throw new Error('User not authenticated');
 
     try {
-      // Check if review already exists
-      const { data: existingReview } = await supabase
-        .from('agent_reviews')
-        .select('id')
-        .eq('property_id', reviewData.propertyId)
-        .eq('reviewer_id', user.id)
-        .single();
-
-      if (existingReview) {
-        throw new Error('You have already reviewed this property');
-      }
-
-      const { data, error } = await supabase
-        .from('agent_reviews')
-        .insert({
-          property_id: reviewData.propertyId,
-          agent_id: reviewData.agentId,
-          reviewer_id: user.id,
-          transaction_id: reviewData.transactionId,
-          transaction_type: reviewData.transactionType,
-          rating: reviewData.rating,
-          comment: reviewData.comment,
-          is_verified: !!reviewData.transactionId,
-          is_approved: true,
-          is_flagged: false
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
+      // For now, just show that the feature is coming soon
       toast({
-        title: "Success",
-        description: "Review submitted successfully",
+        title: "Feature Coming Soon",
+        description: "Property reviews will be available after completing an inspection. Book an inspection to leave a review!",
       });
 
-      fetchPropertyReviews();
-      return data;
+      return null;
     } catch (err) {
       console.error('Error creating review:', err);
       toast({
@@ -163,7 +149,7 @@ export const usePropertyReviews = (propertyId?: string) => {
   };
 
   // Reply to review (for agents)
-  const replyToReview = async (reviewId: string, replyText: string) => {
+  const replyToReview = async (reviewId: string, replyText: string): Promise<void> => {
     if (!user) throw new Error('User not authenticated');
 
     try {
@@ -174,7 +160,6 @@ export const usePropertyReviews = (propertyId?: string) => {
       });
 
       fetchPropertyReviews();
-      return { id: reviewId, reply_text: replyText };
     } catch (err) {
       console.error('Error posting reply:', err);
       toast({
@@ -187,7 +172,7 @@ export const usePropertyReviews = (propertyId?: string) => {
   };
 
   // Report review
-  const reportReview = async (reviewId: string, reason: string, description?: string) => {
+  const reportReview = async (reviewId: string, reason: string, description?: string): Promise<void> => {
     if (!user) throw new Error('User not authenticated');
 
     try {
@@ -196,8 +181,6 @@ export const usePropertyReviews = (propertyId?: string) => {
         title: "Success",
         description: "Review reported successfully",
       });
-
-      return { id: reviewId, reason };
     } catch (err) {
       console.error('Error reporting review:', err);
       toast({
