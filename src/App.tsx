@@ -18,6 +18,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminAgents from "./pages/admin/AdminAgents";
 import UserDashboard from "./pages/user/UserDashboard";
+import { AgentDashboardLayout } from "@/components/AgentDashboardLayout";
+import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout";
 import NotFound from "./pages/NotFound";
 import { CreateSuperAdminButton } from "@/components/CreateSuperAdminButton";
 import SuperAdminLogin from "./pages/SuperAdminLogin";
@@ -65,20 +67,24 @@ const App = () => (
           </div>
         } />
         
-        {/* Dashboard routes */}
+        {/* Dashboard routes - Role-based routing */}
         <Route path="/dashboard" element={
           <CustomProtectedRoute>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <SuperDashboard />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <SuperDashboard />
+          </CustomProtectedRoute>
+        } />
+
+        {/* Agent Dashboard */}
+        <Route path="/dashboard/agent/*" element={
+          <CustomProtectedRoute allowedRoles={['agent']}>
+            <AgentDashboardLayout />
+          </CustomProtectedRoute>
+        } />
+
+        {/* Developer Dashboard */}
+        <Route path="/dashboard/developer/*" element={
+          <CustomProtectedRoute allowedRoles={['developer']}>
+            <DeveloperDashboardLayout />
           </CustomProtectedRoute>
         } />
         
@@ -130,9 +136,9 @@ const App = () => (
           </CustomProtectedRoute>
         } />
         
-        {/* User Dashboard - Unified user experience */}
+        {/* User Dashboard - Only for end users */}
         <Route path="/dashboard/user/*" element={
-          <CustomProtectedRoute>
+          <CustomProtectedRoute allowedRoles={['end_user', 'user']}>
             <UserDashboard />
           </CustomProtectedRoute>
         } />

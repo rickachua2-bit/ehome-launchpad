@@ -21,23 +21,29 @@ export const SuperDashboard = () => {
     );
   }
 
-  // Route to role-specific dashboard
+  // Route to role-specific dashboard with redirects
   const getDashboardComponent = () => {
     if (!user) return <Dashboard />;
 
     switch (user.role) {
       case 'user':
       case 'end_user':
-        return <UserDashboard />;
+        window.location.href = '/dashboard/user';
+        return null;
       case 'agent':
-        return <AgentDashboard />;
+        window.location.href = '/dashboard/agent';
+        return null;
+      case 'developer':
+        window.location.href = '/dashboard/developer';
+        return null;
       case 'vendor':
         return <VendorDashboard />;
       case 'logistics':
         return <LogisticsDashboard />;
       case 'super_admin':
       case 'admin':
-        return <AdminDashboard />;
+        window.location.href = '/admin';
+        return null;
       default:
         return <Dashboard />;
     }

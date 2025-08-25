@@ -227,7 +227,18 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       } else {
         // Direct login without OTP - create session
         await createUserSession(data.user);
-        return { success: true, redirect: '/dashboard/user' };
+        
+        // Role-based redirect for direct login
+        let redirectPath = '/dashboard/user';
+        if (data.user.role === 'agent') {
+          redirectPath = '/dashboard/agent';
+        } else if (data.user.role === 'developer') {
+          redirectPath = '/dashboard/developer';
+        } else if (data.user.role === 'super_admin' || data.user.role === 'admin') {
+          redirectPath = '/admin';
+        }
+        
+        return { success: true, redirect: redirectPath };
       }
     } catch (error: any) {
       console.error('Login error:', error);
@@ -399,7 +410,17 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
             await trustCurrentDevice(data.user.id);
           }
           
-          return { success: true, user: data.user, redirect: '/dashboard/user' };
+          // Role-based redirect
+          let redirectPath = '/dashboard/user';
+          if (data.user.role === 'agent') {
+            redirectPath = '/dashboard/agent';
+          } else if (data.user.role === 'developer') {
+            redirectPath = '/dashboard/developer';
+          } else if (data.user.role === 'super_admin' || data.user.role === 'admin') {
+            redirectPath = '/admin';
+          }
+          
+          return { success: true, user: data.user, redirect: redirectPath };
         }
       }
 
