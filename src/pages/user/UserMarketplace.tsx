@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ShoppingCart, Search, Heart, Star } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const UserMarketplace = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const navigate = useNavigate();
 
   // Mock marketplace products
   const products = [
@@ -67,11 +69,11 @@ const UserMarketplace = () => {
           <p className="text-muted-foreground">Shop for home essentials and furniture</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline">
+          <Button variant="outline" onClick={() => navigate('/dashboard/user/marketplace/wishlist')}>
             <Heart className="h-4 w-4 mr-2" />
             Wishlist
           </Button>
-          <Button>
+          <Button onClick={() => navigate('/dashboard/user/marketplace/cart')}>
             <ShoppingCart className="h-4 w-4 mr-2" />
             Cart (2)
           </Button>
@@ -131,7 +133,7 @@ const UserMarketplace = () => {
               <span>{formatCurrency(735000)}</span>
             </div>
           </div>
-          <Button className="w-full mt-4">
+          <Button className="w-full mt-4" onClick={() => navigate('/dashboard/user/marketplace/checkout')}>
             Proceed to Checkout
           </Button>
         </CardContent>

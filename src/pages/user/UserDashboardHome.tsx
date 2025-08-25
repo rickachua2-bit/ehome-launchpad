@@ -3,16 +3,18 @@ import { Button } from "@/components/ui/button";
 import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { useNigerianWallet } from "@/hooks/useNigerianWallet";
 import { Wallet, Home, Bell, ShoppingCart, Plus, Eye } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const UserDashboardHome = () => {
   const { user } = useCustomAuth();
   const { wallet, formatCurrency } = useNigerianWallet();
+  const navigate = useNavigate();
 
   const quickActions = [
-    { icon: Plus, label: "Fund Wallet", action: () => {}, color: "bg-green-500" },
-    { icon: Home, label: "Pay Rent", action: () => {}, color: "bg-blue-500" },
-    { icon: Eye, label: "Book Inspection", action: () => {}, color: "bg-purple-500" },
-    { icon: ShoppingCart, label: "Browse Marketplace", action: () => {}, color: "bg-orange-500" },
+    { icon: Plus, label: "Fund Wallet", action: () => navigate('/dashboard/user/wallet'), color: "bg-green-500" },
+    { icon: Home, label: "Pay Rent", action: () => navigate('/dashboard/user/rentals'), color: "bg-blue-500" },
+    { icon: Eye, label: "Book Inspection", action: () => navigate('/dashboard/user/properties'), color: "bg-purple-500" },
+    { icon: ShoppingCart, label: "Browse Marketplace", action: () => navigate('/dashboard/user/marketplace'), color: "bg-orange-500" },
   ];
 
   return (

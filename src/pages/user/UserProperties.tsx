@@ -4,10 +4,12 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search, Filter, Heart, MapPin, Bed, Bath, Home } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const UserProperties = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [propertyType, setPropertyType] = useState("all");
+  const navigate = useNavigate();
 
   // Mock properties data
   const properties = [
@@ -49,7 +51,7 @@ const UserProperties = () => {
           <h1 className="text-2xl font-bold">Properties</h1>
           <p className="text-muted-foreground">Search and discover your perfect home</p>
         </div>
-        <Button>
+        <Button onClick={() => navigate('/dashboard/user/properties/favorites')}>
           <Heart className="h-4 w-4 mr-2" />
           View Favorites
         </Button>
@@ -133,7 +135,7 @@ const UserProperties = () => {
                   {formatCurrency(property.price)}
                   {property.type === "Rent" && <span className="text-sm text-muted-foreground">/year</span>}
                 </span>
-                <Button size="sm">View Details</Button>
+                <Button size="sm" onClick={() => navigate(`/dashboard/user/properties/${property.id}`)}>View Details</Button>
               </div>
             </CardContent>
           </Card>
@@ -149,7 +151,7 @@ const UserProperties = () => {
             <p className="text-muted-foreground mb-4">
               Try adjusting your search criteria or browse all available properties
             </p>
-            <Button>Browse All Properties</Button>
+            <Button onClick={() => navigate('/dashboard/user/properties')}>Browse All Properties</Button>
           </CardContent>
         </Card>
       )}

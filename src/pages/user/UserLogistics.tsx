@@ -3,8 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Truck, MapPin, Calendar, Clock, User, Phone, Star } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const UserLogistics = () => {
+  const navigate = useNavigate();
   // Mock bookings data
   const movingBookings = [
     {
@@ -95,15 +97,15 @@ const UserLogistics = () => {
         <TabsContent value="movers" className="space-y-4">
           {/* Quick Actions */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Button className="h-20 flex flex-col items-center justify-center gap-2">
+            <Button className="h-20 flex flex-col items-center justify-center gap-2" onClick={() => navigate('/dashboard/user/logistics/book-movers')}>
               <Truck className="h-6 w-6" />
               <span>Book Movers</span>
             </Button>
-            <Button variant="outline" className="h-20 flex flex-col items-center justify-center gap-2">
+            <Button variant="outline" className="h-20 flex flex-col items-center justify-center gap-2" onClick={() => navigate('/dashboard/user/logistics/track')}>
               <MapPin className="h-6 w-6" />
               <span>Track Moving</span>
             </Button>
-            <Button variant="outline" className="h-20 flex flex-col items-center justify-center gap-2">
+            <Button variant="outline" className="h-20 flex flex-col items-center justify-center gap-2" onClick={() => navigate('/dashboard/user/logistics/schedule')}>
               <Calendar className="h-6 w-6" />
               <span>Schedule Moving</span>
             </Button>
@@ -151,9 +153,9 @@ const UserLogistics = () => {
                   <div className="flex justify-between items-center">
                     <span className="text-lg font-bold text-primary">{formatCurrency(booking.price)}</span>
                     <div className="flex gap-2">
-                      <Button variant="outline">Track Progress</Button>
-                      <Button variant="outline">Contact Provider</Button>
-                      <Button>View Details</Button>
+                      <Button variant="outline" onClick={() => navigate(`/dashboard/user/logistics/track/${booking.id}`)}>Track Progress</Button>
+                      <Button variant="outline" onClick={() => navigate(`/dashboard/user/logistics/contact/${booking.id}`)}>Contact Provider</Button>
+                      <Button onClick={() => navigate(`/dashboard/user/logistics/${booking.id}`)}>View Details</Button>
                     </div>
                   </div>
                 </CardContent>
@@ -168,7 +170,7 @@ const UserLogistics = () => {
                   <p className="text-muted-foreground mb-4">
                     Book professional movers for your next relocation
                   </p>
-                  <Button>Book Movers Now</Button>
+                  <Button onClick={() => navigate('/dashboard/user/logistics/book-movers')}>Book Movers Now</Button>
                 </CardContent>
               </Card>
             )}
@@ -211,10 +213,10 @@ const UserLogistics = () => {
                     <span className="text-lg font-bold text-primary">{formatCurrency(booking.price)}</span>
                     <div className="flex gap-2">
                       {booking.status === 'completed' && (
-                        <Button variant="outline">Rate Service</Button>
+                        <Button variant="outline" onClick={() => navigate(`/dashboard/user/logistics/rate/${booking.id}`)}>Rate Service</Button>
                       )}
-                      <Button variant="outline">Contact Provider</Button>
-                      <Button>View Details</Button>
+                      <Button variant="outline" onClick={() => navigate(`/dashboard/user/logistics/contact/${booking.id}`)}>Contact Provider</Button>
+                      <Button onClick={() => navigate(`/dashboard/user/logistics/service/${booking.id}`)}>View Details</Button>
                     </div>
                   </div>
                 </CardContent>
@@ -236,7 +238,7 @@ const UserLogistics = () => {
                       <div className="text-4xl mb-4">{service.icon}</div>
                       <h3 className="font-semibold text-lg mb-2">{service.name}</h3>
                       <p className="text-muted-foreground mb-4">{service.price}</p>
-                      <Button className="w-full">Book Now</Button>
+                      <Button className="w-full" onClick={() => navigate(`/dashboard/user/logistics/book-service/${service.name.toLowerCase()}`)}>Book Now</Button>
                     </CardContent>
                   </Card>
                 ))}
@@ -256,7 +258,7 @@ const UserLogistics = () => {
                     <h3 className="font-semibold text-lg mb-2">Local Moving</h3>
                     <p className="text-muted-foreground mb-4">Within the same city</p>
                     <p className="text-lg font-bold text-primary mb-4">From ₦50,000</p>
-                    <Button className="w-full">Book Moving Service</Button>
+                    <Button className="w-full" onClick={() => navigate('/dashboard/user/logistics/book-movers?type=local')}>Book Moving Service</Button>
                   </CardContent>
                 </Card>
 
@@ -266,7 +268,7 @@ const UserLogistics = () => {
                     <h3 className="font-semibold text-lg mb-2">Interstate Moving</h3>
                     <p className="text-muted-foreground mb-4">Between different states</p>
                     <p className="text-lg font-bold text-primary mb-4">From ₦150,000</p>
-                    <Button className="w-full">Book Moving Service</Button>
+                    <Button className="w-full" onClick={() => navigate('/dashboard/user/logistics/book-movers?type=interstate')}>Book Moving Service</Button>
                   </CardContent>
                 </Card>
               </div>

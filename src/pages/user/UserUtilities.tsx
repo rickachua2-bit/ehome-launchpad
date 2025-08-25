@@ -5,9 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Zap, Droplets, Wifi, Trash2, Calendar, DollarSign, Clock } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const UserUtilities = () => {
   const [selectedUtility, setSelectedUtility] = useState("");
+  const navigate = useNavigate();
 
   // Mock utility bills data
   const utilityBills = [
@@ -166,9 +168,9 @@ const UserUtilities = () => {
                     </div>
                     <div className="flex gap-2">
                       {bill.status !== 'paid' && (
-                        <Button>Pay Now</Button>
+                        <Button onClick={() => navigate(`/dashboard/user/utilities/pay/${bill.id}`)}>Pay Now</Button>
                       )}
-                      <Button variant="outline">View Details</Button>
+                      <Button variant="outline" onClick={() => navigate(`/dashboard/user/utilities/${bill.id}`)}>View Details</Button>
                     </div>
                   </div>
                 </CardContent>
@@ -214,7 +216,7 @@ const UserUtilities = () => {
                       <Input placeholder="Enter amount" type="number" />
                     </div>
                   </div>
-                  <Button className="w-full">Pay Bill</Button>
+                  <Button className="w-full" onClick={() => navigate('/dashboard/user/wallet')}>Pay Bill</Button>
                 </div>
               )}
             </CardContent>
@@ -260,7 +262,7 @@ const UserUtilities = () => {
                 <p className="text-muted-foreground mb-4">
                   Never miss a payment with our auto-pay feature
                 </p>
-                <Button>Configure Auto-Pay</Button>
+                <Button onClick={() => navigate('/dashboard/user/utilities/auto-pay/setup')}>Configure Auto-Pay</Button>
               </div>
             </CardContent>
           </Card>

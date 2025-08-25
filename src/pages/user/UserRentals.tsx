@@ -3,8 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar, MapPin, DollarSign, FileText, Clock, CheckCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const UserRentals = () => {
+  const navigate = useNavigate();
   // Mock rental data
   const activeRentals = [
     {
@@ -109,8 +111,8 @@ const UserRentals = () => {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button>Pay Rent</Button>
-                    <Button variant="outline">View Details</Button>
+                    <Button onClick={() => navigate('/dashboard/user/wallet')}>Pay Rent</Button>
+                    <Button variant="outline" onClick={() => navigate(`/dashboard/user/rentals/${rental.id}`)}>View Details</Button>
                     <Button variant="outline">Download Receipt</Button>
                   </div>
                 </CardContent>
@@ -124,7 +126,7 @@ const UserRentals = () => {
                 <p className="text-muted-foreground mb-4">
                   You don't have any active rental properties at the moment
                 </p>
-                <Button>Browse Properties</Button>
+                <Button onClick={() => navigate('/dashboard/user/properties')}>Browse Properties</Button>
               </CardContent>
             </Card>
           )}
@@ -176,8 +178,8 @@ const UserRentals = () => {
                     </div>
                   </div>
                   <div className="flex gap-2 mt-4">
-                    <Button>Make Payment</Button>
-                    <Button variant="outline">View Contract</Button>
+                    <Button onClick={() => navigate('/dashboard/user/wallet')}>Make Payment</Button>
+                    <Button variant="outline" onClick={() => navigate(`/dashboard/user/rentals/purchase/${purchase.id}`)}>View Contract</Button>
                   </div>
                 </CardContent>
               </Card>
@@ -190,7 +192,7 @@ const UserRentals = () => {
                 <p className="text-muted-foreground mb-4">
                   You don't have any ongoing property purchases
                 </p>
-                <Button>Browse Properties for Sale</Button>
+                <Button onClick={() => navigate('/dashboard/user/properties?type=sale')}>Browse Properties for Sale</Button>
               </CardContent>
             </Card>
           )}
@@ -246,8 +248,8 @@ const UserRentals = () => {
                     </div>
                   </div>
                   <div className="flex gap-2 mt-4">
-                    <Button>Make Payment</Button>
-                    <Button variant="outline">View Agreement</Button>
+                    <Button onClick={() => navigate('/dashboard/user/wallet')}>Make Payment</Button>
+                    <Button variant="outline" onClick={() => navigate(`/dashboard/user/rentals/rent-to-own/${property.id}`)}>View Agreement</Button>
                   </div>
                 </CardContent>
               </Card>
@@ -260,7 +262,7 @@ const UserRentals = () => {
                 <p className="text-muted-foreground mb-4">
                   Start your path to homeownership with our rent-to-own program
                 </p>
-                <Button>Explore Rent-to-Own</Button>
+                <Button onClick={() => navigate('/dashboard/user/properties?type=rent-to-own')}>Explore Rent-to-Own</Button>
               </CardContent>
             </Card>
           )}
@@ -274,7 +276,7 @@ const UserRentals = () => {
               <p className="text-muted-foreground mb-4">
                 Book furnished apartments for short-term stays
               </p>
-              <Button>Browse Service Apartments</Button>
+              <Button onClick={() => navigate('/dashboard/user/properties?type=service-apartment')}>Browse Service Apartments</Button>
             </CardContent>
           </Card>
         </TabsContent>

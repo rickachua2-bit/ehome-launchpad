@@ -1,8 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Shield } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const UserInsurance = () => {
+  const navigate = useNavigate();
+
   return (
     <div className="space-y-6">
       <div>
@@ -17,7 +20,7 @@ const UserInsurance = () => {
           <p className="text-muted-foreground mb-4">
             Protect your property with our comprehensive insurance plans
           </p>
-          <Button>Browse Insurance Plans</Button>
+          <Button onClick={() => navigate('/dashboard/user/insurance/plans')}>Browse Insurance Plans</Button>
         </CardContent>
       </Card>
     </div>

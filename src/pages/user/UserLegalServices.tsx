@@ -1,8 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Scale } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const UserLegalServices = () => {
+  const navigate = useNavigate();
+
   return (
     <div className="space-y-6">
       <div>
@@ -17,7 +20,7 @@ const UserLegalServices = () => {
           <p className="text-muted-foreground mb-4">
             Get help with property documents and legal verification
           </p>
-          <Button>Request Legal Service</Button>
+          <Button onClick={() => navigate('/dashboard/user/legal/request')}>Request Legal Service</Button>
         </CardContent>
       </Card>
     </div>
