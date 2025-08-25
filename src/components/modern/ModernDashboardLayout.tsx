@@ -15,6 +15,7 @@ import UserUtilities from "@/pages/user/UserUtilities";
 import UserLogistics from "@/pages/user/UserLogistics";
 import UserInsurance from "@/pages/user/UserInsurance";
 import UserLegalServices from "@/pages/user/UserLegalServices";
+import UserLegalHistory from "@/pages/user/UserLegalHistory";
 import { LegalServicesHub } from "@/components/LegalServicesHub";
 import UserWallet from "@/pages/user/UserWallet";
 import UserProfile from "@/pages/user/UserProfile";
@@ -91,6 +92,7 @@ export const ModernDashboardLayout = () => {
                   <Route path="insurance" element={<UserInsurance />} />
                   <Route path="legal" element={<UserLegalServices />} />
                   <Route path="legal/request" element={<LegalServicesHub />} />
+                  <Route path="legal/history" element={<UserLegalHistory />} />
                   <Route path="wallet" element={<UserWallet />} />
                   <Route path="profile" element={<UserProfile />} />
                   <Route path="notifications" element={<UserNotifications />} />

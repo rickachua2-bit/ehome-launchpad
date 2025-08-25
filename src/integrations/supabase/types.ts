@@ -2854,6 +2854,115 @@ export type Database = {
           },
         ]
       }
+      legal_service_files: {
+        Row: {
+          created_at: string
+          download_count: number | null
+          expires_at: string | null
+          file_category: string
+          file_name: string
+          file_path: string
+          file_size_bytes: number | null
+          file_type: string
+          id: string
+          is_final_output: boolean | null
+          metadata: Json | null
+          mime_type: string | null
+          request_id: string
+          updated_at: string
+          upload_source: string | null
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          download_count?: number | null
+          expires_at?: string | null
+          file_category: string
+          file_name: string
+          file_path: string
+          file_size_bytes?: number | null
+          file_type: string
+          id?: string
+          is_final_output?: boolean | null
+          metadata?: Json | null
+          mime_type?: string | null
+          request_id: string
+          updated_at?: string
+          upload_source?: string | null
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          download_count?: number | null
+          expires_at?: string | null
+          file_category?: string
+          file_name?: string
+          file_path?: string
+          file_size_bytes?: number | null
+          file_type?: string
+          id?: string
+          is_final_output?: boolean | null
+          metadata?: Json | null
+          mime_type?: string | null
+          request_id?: string
+          updated_at?: string
+          upload_source?: string | null
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_service_files_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "legal_services_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_service_notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean | null
+          message: string
+          metadata: Json | null
+          notification_type: string
+          request_id: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message: string
+          metadata?: Json | null
+          notification_type: string
+          request_id: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          metadata?: Json | null
+          notification_type?: string
+          request_id?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_service_notifications_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "legal_services_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       legal_services_pricing: {
         Row: {
           base_price: number
@@ -2896,8 +3005,11 @@ export type Database = {
       legal_services_requests: {
         Row: {
           admin_remarks: string | null
+          completed_at: string | null
           completed_document_url: string | null
+          completion_notes: string | null
           created_at: string
+          delivery_method: string | null
           document_type: string
           documents_uploaded: string[]
           fraud_detected: boolean | null
@@ -2912,13 +3024,17 @@ export type Database = {
           request_reference: string
           service_type: string
           status: string
+          total_amount: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
           admin_remarks?: string | null
+          completed_at?: string | null
           completed_document_url?: string | null
+          completion_notes?: string | null
           created_at?: string
+          delivery_method?: string | null
           document_type: string
           documents_uploaded?: string[]
           fraud_detected?: boolean | null
@@ -2933,13 +3049,17 @@ export type Database = {
           request_reference?: string
           service_type: string
           status?: string
+          total_amount?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
           admin_remarks?: string | null
+          completed_at?: string | null
           completed_document_url?: string | null
+          completion_notes?: string | null
           created_at?: string
+          delivery_method?: string | null
           document_type?: string
           documents_uploaded?: string[]
           fraud_detected?: boolean | null
@@ -2954,6 +3074,7 @@ export type Database = {
           request_reference?: string
           service_type?: string
           status?: string
+          total_amount?: number | null
           updated_at?: string
           user_id?: string
         }
@@ -8671,6 +8792,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      generate_secure_download_url: {
+        Args: { expires_in_minutes?: number; file_id: string }
+        Returns: string
+      }
       generate_service_booking_reference: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -8861,6 +8986,10 @@ export type Database = {
       update_expired_featured_listings: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      update_legal_request_status: {
+        Args: { admin_notes?: string; new_status: string; request_id: string }
+        Returns: boolean
       }
       update_property_status_with_log: {
         Args: {
