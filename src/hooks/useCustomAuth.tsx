@@ -136,7 +136,25 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       });
 
       if (error) {
-        return { success: false, error: error.message || 'Signup failed' };
+        console.error('Signup error:', error);
+        // Parse the actual error message from the response body
+        let errorMessage = 'Signup failed';
+        
+        // Try to get the error from the function's response body
+        if (error.context?.body) {
+          try {
+            const errorBody = typeof error.context.body === 'string' 
+              ? JSON.parse(error.context.body) 
+              : error.context.body;
+            errorMessage = errorBody.error || errorMessage;
+          } catch (parseError) {
+            console.error('Error parsing response body:', parseError);
+          }
+        } else {
+          errorMessage = error.message || errorMessage;
+        }
+        
+        return { success: false, error: errorMessage };
       }
 
       if (!data.success) {
@@ -164,14 +182,32 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       });
 
       if (error) {
-        return { success: false, error: error.message || 'Login failed' };
+        console.error('Login error:', error);
+        // Parse the actual error message from the response body
+        let errorMessage = 'Login failed';
+        
+        // Try to get the error from the function's response body
+        if (error.context?.body) {
+          try {
+            const errorBody = typeof error.context.body === 'string' 
+              ? JSON.parse(error.context.body) 
+              : error.context.body;
+            errorMessage = errorBody.error || errorMessage;
+          } catch (parseError) {
+            console.error('Error parsing response body:', parseError);
+          }
+        } else {
+          errorMessage = error.message || errorMessage;
+        }
+        
+        return { success: false, error: errorMessage };
       }
 
       if (!data.success) {
         return { success: false, error: data.error || 'Login failed' };
       }
 
-      if (data.requires_otp) {
+      if (data.requiresOTP) {
         return { 
           success: true, 
           requiresOTP: true,
@@ -245,7 +281,25 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       });
 
       if (error) {
-        return { success: false, error: error.message || 'Password reset failed' };
+        console.error('Password reset error:', error);
+        // Parse the actual error message from the response body
+        let errorMessage = 'Password reset failed';
+        
+        // Try to get the error from the function's response body
+        if (error.context?.body) {
+          try {
+            const errorBody = typeof error.context.body === 'string' 
+              ? JSON.parse(error.context.body) 
+              : error.context.body;
+            errorMessage = errorBody.error || errorMessage;
+          } catch (parseError) {
+            console.error('Error parsing response body:', parseError);
+          }
+        } else {
+          errorMessage = error.message || errorMessage;
+        }
+        
+        return { success: false, error: errorMessage };
       }
 
       if (!data.success) {
