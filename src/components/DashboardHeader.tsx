@@ -64,7 +64,7 @@ export const DashboardHeader = () => {
               <span className="font-medium">
                 {wallet.currency} {wallet.balance.toFixed(2)}
               </span>
-              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => navigate('/wallet')}>
+              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => navigate('/dashboard/user/wallet')}>
                 <Plus className="w-3 h-3" />
               </Button>
             </div>
@@ -76,7 +76,7 @@ export const DashboardHeader = () => {
               variant="ghost" 
               size="sm" 
               className="relative"
-              onClick={() => navigate('/notifications')}
+              onClick={() => navigate('/dashboard/user/notifications')}
             >
               <Bell className="w-5 h-5" />
               {unreadCount > 0 && (
@@ -114,15 +114,15 @@ export const DashboardHeader = () => {
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate('/profile')}>
+              <DropdownMenuItem onClick={() => navigate('/dashboard/user/profile')}>
                 <User className="w-4 h-4 mr-2" />
                 Profile
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate('/wallet')}>
+              <DropdownMenuItem onClick={() => navigate('/dashboard/user/wallet')}>
                 <Wallet className="w-4 h-4 mr-2" />
                 Wallet
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate('/dashboard/profile')}>
+              <DropdownMenuItem onClick={() => navigate('/dashboard/user/profile')}>
                 <Settings className="w-4 h-4 mr-2" />
                 Settings
               </DropdownMenuItem>

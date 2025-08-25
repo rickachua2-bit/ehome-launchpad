@@ -1,6 +1,6 @@
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import Dashboard from '@/pages/Dashboard';
-import BuyerDashboard from '@/pages/BuyerDashboard';
+import UserDashboard from '@/pages/user/UserDashboard';
 import AgentDashboard from '@/pages/AgentDashboard';
 import AdminDashboard from '@/pages/AdminDashboard';
 import LogisticsDashboard from '@/pages/LogisticsDashboard';
@@ -27,7 +27,8 @@ export const SuperDashboard = () => {
 
     switch (user.role) {
       case 'user':
-        return <BuyerDashboard />;
+      case 'end_user':
+        return <UserDashboard />;
       case 'agent':
         return <AgentDashboard />;
       case 'vendor':

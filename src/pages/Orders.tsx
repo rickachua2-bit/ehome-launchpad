@@ -24,7 +24,7 @@ export default function OrdersPage() {
           <div>Loading...</div>
         ) : orders.length === 0 ? (
           <div className="text-muted-foreground">
-            You have no orders yet. <Link to="/marketplace" className="text-primary underline">Shop now</Link>.
+            You have no orders yet. <Link to="/dashboard/user/marketplace" className="text-primary underline">Shop now</Link>.
           </div>
         ) : (
           <div className="space-y-4">
@@ -41,7 +41,7 @@ export default function OrdersPage() {
                   <Badge variant="outline">{o.order_status}</Badge>
                   <Badge variant="outline">{o.payment_status}</Badge>
                   <Button variant="ghost" asChild>
-                    <Link to="/marketplace">Reorder</Link>
+                    <Link to="/dashboard/user/marketplace">Reorder</Link>
                   </Button>
                 </div>
               </div>

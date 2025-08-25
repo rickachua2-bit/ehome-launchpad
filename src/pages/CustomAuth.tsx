@@ -86,7 +86,7 @@ export default function CustomAuth() {
           navigate('/dashboard/logistics');
           break;
         default:
-          navigate('/dashboard');
+          navigate('/dashboard/user');
       }
     }
   }, [user, authLoading, navigate]);
@@ -112,7 +112,8 @@ export default function CustomAuth() {
             // Redirect to password reset form
             navigate('/reset-password', { state: { email: otpState.email } });
           } else {
-            // Login/signup success - redirect handled by useEffect above
+            // Login/signup success - redirect to dashboard
+            navigate('/dashboard/user');
           }
         }}
         onBack={() => setOtpState({ show: false, email: '', purpose: 'login' })}
@@ -270,6 +271,9 @@ export default function CustomAuth() {
           email: formData.email,
           purpose: 'login'
         });
+      } else if (result.success && result.redirect) {
+        // Handle direct login redirect
+        navigate(result.redirect);
       } else if (!result.success) {
         setError(result.error || 'Login failed');
       }

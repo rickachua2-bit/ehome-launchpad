@@ -75,7 +75,7 @@ const ProtectedRoute = ({ children, allowedRoles = [], requiresVerification = fa
       case 'logistics':
         return <Navigate to="/dashboard/logistics" replace />;
       default:
-        return <Navigate to="/dashboard" replace />;
+        return <Navigate to="/dashboard/user" replace />;
     }
   }
 

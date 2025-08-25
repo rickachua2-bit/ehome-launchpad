@@ -39,7 +39,7 @@ interface CustomAuthContextType {
   session: string | null;
   loading: boolean;
   signUp: (name: string, email: string, password: string, role: string, roleData?: RoleSpecificData) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; status?: string; message?: string; redirect?: string; email?: string; user_id?: string }>;
-  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; message?: string; deviceInfo?: any }>;
+  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; message?: string; deviceInfo?: any; redirect?: string }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; message?: string }>;
   verifyOTP: (email: string, otpCode: string, purpose: string) => Promise<{ success: boolean; error?: string; user?: User }>;
@@ -227,7 +227,7 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       } else {
         // Direct login without OTP - create session
         await createUserSession(data.user);
-        return { success: true };
+        return { success: true, redirect: '/dashboard/user' };
       }
     } catch (error: any) {
       console.error('Login error:', error);
@@ -399,7 +399,7 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
             await trustCurrentDevice(data.user.id);
           }
           
-          return { success: true, user: data.user };
+          return { success: true, user: data.user, redirect: '/dashboard/user' };
         }
       }
 

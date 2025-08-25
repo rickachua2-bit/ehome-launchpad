@@ -31,7 +31,7 @@ export const WalletDashboardCard = () => {
   };
 
   return (
-    <Card className="card-elevated hover:shadow-primary/20 transition-all duration-300 cursor-pointer" onClick={() => navigate('/wallet')}>
+    <Card className="card-elevated hover:shadow-primary/20 transition-all duration-300 cursor-pointer" onClick={() => navigate('/dashboard/user/wallet')}>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between text-base">
           <div className="flex items-center gap-2">
@@ -62,7 +62,7 @@ export const WalletDashboardCard = () => {
           <div className="flex gap-2">
             <Button size="sm" className="flex-1" onClick={(e) => {
               e.stopPropagation();
-              navigate('/wallet?action=topup');
+              navigate('/dashboard/user/wallet?action=topup');
             }}>
               <Plus className="w-3 h-3 mr-1" />
               Top Up
@@ -73,7 +73,7 @@ export const WalletDashboardCard = () => {
               className="flex-1"
               onClick={(e) => {
                 e.stopPropagation();
-                navigate('/wallet?action=withdraw');
+                navigate('/dashboard/user/wallet?action=withdraw');
               }}
             >
               Withdraw
