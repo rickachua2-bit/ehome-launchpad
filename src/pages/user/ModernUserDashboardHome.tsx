@@ -128,33 +128,43 @@ export default function ModernUserDashboardHome() {
               </div>
             </motion.div>
             
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                { value: stats.activeContracts, label: "Active Contracts", color: "from-emerald-50 to-emerald-100", textColor: "text-emerald-700" },
-                { value: stats.propertiesViewed, label: "Properties Viewed", color: "from-blue-50 to-blue-100", textColor: "text-blue-700" },
-                { value: stats.totalInvested, label: "Total Invested", color: "from-purple-50 to-purple-100", textColor: "text-purple-700", prefix: "₦" },
-                { value: stats.paymentRate, label: "Payment Rate", color: "from-orange-50 to-orange-100", textColor: "text-orange-700", suffix: "%" },
-              ].map((stat, index) => (
-                <motion.div 
-                  key={index}
-                  className={`text-center p-4 bg-gradient-to-br ${stat.color} rounded-xl`}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                  transition={{ delay: 0.4 + index * 0.1, duration: 0.4, type: "spring", damping: 20, stiffness: 100 }}
-                  whileHover={{ scale: 1.02 }}
-                >
-                  <div className={`text-2xl font-bold ${stat.textColor}`}>
-                    <AnimatedCountUp 
-                      value={stat.value} 
-                      prefix={stat.prefix}
-                      suffix={stat.suffix}
-                      delay={0.6 + index * 0.1}
-                    />
+            {statsLoading ? (
+              <div className="grid grid-cols-2 gap-4">
+                {[...Array(4)].map((_, index) => (
+                  <div key={index} className="animate-pulse">
+                    <div className="h-20 bg-gray-200 rounded-xl"></div>
                   </div>
-                  <div className={`text-xs ${stat.textColor}`}>{stat.label}</div>
-                </motion.div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-4">
+                {[
+                  { value: stats.activeContracts, label: "Active Contracts", color: "from-emerald-50 to-emerald-100", textColor: "text-emerald-700" },
+                  { value: stats.propertiesViewed, label: "Properties Viewed", color: "from-blue-50 to-blue-100", textColor: "text-blue-700" },
+                  { value: stats.totalInvested, label: "Total Invested", color: "from-purple-50 to-purple-100", textColor: "text-purple-700", prefix: "₦" },
+                  { value: stats.paymentRate, label: "Payment Rate", color: "from-orange-50 to-orange-100", textColor: "text-orange-700", suffix: "%" },
+                ].map((stat, index) => (
+                  <motion.div 
+                    key={index}
+                    className={`text-center p-4 bg-gradient-to-br ${stat.color} rounded-xl`}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.4 + index * 0.1, duration: 0.4, type: "spring", damping: 20, stiffness: 100 }}
+                    whileHover={{ scale: 1.02 }}
+                  >
+                    <div className={`text-2xl font-bold ${stat.textColor}`}>
+                      <AnimatedCountUp 
+                        value={stat.value} 
+                        prefix={stat.prefix}
+                        suffix={stat.suffix}
+                        delay={0.6 + index * 0.1}
+                      />
+                    </div>
+                    <div className={`text-xs ${stat.textColor}`}>{stat.label}</div>
+                  </motion.div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </AnimatedCard>
       </div>
