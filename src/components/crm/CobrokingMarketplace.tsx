@@ -225,7 +225,7 @@ export const CobrokingMarketplace = () => {
       <PostRequestModal
         open={showPostModal}
         onClose={() => setShowPostModal(false)}
-        onSubmit={createRequest}
+        onSubmit={async (data) => { await createRequest(data); }}
       />
 
       <ApplicationModal

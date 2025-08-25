@@ -43,12 +43,12 @@ interface ApplicationModalProps {
 }
 
 export const ApplicationModal = ({ open, onClose, request, onSubmit }: ApplicationModalProps) => {
-  const { profile } = useCustomAuth();
+  const { user } = useCustomAuth();
   const { toast } = useToast();
   
   const [formData, setFormData] = useState({
-    applicant_name: profile?.full_name || "",
-    applicant_email: profile?.email || "",
+    applicant_name: user?.name || "",
+    applicant_email: user?.email || "",
     proposed_contribution: "",
     requested_commission_percentage: "",
     experience_description: ""
@@ -93,8 +93,8 @@ export const ApplicationModal = ({ open, onClose, request, onSubmit }: Applicati
       
       // Reset form
       setFormData({
-        applicant_name: profile?.full_name || "",
-        applicant_email: profile?.email || "",
+        applicant_name: user?.name || "",
+        applicant_email: user?.email || "",
         proposed_contribution: "",
         requested_commission_percentage: "",
         experience_description: ""

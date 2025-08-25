@@ -946,6 +946,412 @@ export type Database = {
           },
         ]
       }
+      co_broking_admin_reviews: {
+        Row: {
+          admin_id: string | null
+          application_id: string | null
+          automated_flags: Json | null
+          created_at: string
+          id: string
+          priority_level: string
+          request_id: string | null
+          review_notes: string | null
+          review_status: string
+          review_type: string
+          reviewed_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          admin_id?: string | null
+          application_id?: string | null
+          automated_flags?: Json | null
+          created_at?: string
+          id?: string
+          priority_level?: string
+          request_id?: string | null
+          review_notes?: string | null
+          review_status?: string
+          review_type: string
+          reviewed_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          admin_id?: string | null
+          application_id?: string | null
+          automated_flags?: Json | null
+          created_at?: string
+          id?: string
+          priority_level?: string
+          request_id?: string | null
+          review_notes?: string | null
+          review_status?: string
+          review_type?: string
+          reviewed_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_admin_reviews_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "co_broking_admin_reviews_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_applications: {
+        Row: {
+          applicant_agent_id: string
+          applicant_email: string
+          applicant_name: string
+          application_status: string
+          applied_at: string
+          created_at: string
+          experience_description: string | null
+          id: string
+          metadata: Json | null
+          proposed_contribution: string
+          rejection_reason: string | null
+          request_id: string
+          requested_commission_percentage: number
+          reviewed_at: string | null
+          reviewed_by_agent_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          applicant_agent_id: string
+          applicant_email: string
+          applicant_name: string
+          application_status?: string
+          applied_at?: string
+          created_at?: string
+          experience_description?: string | null
+          id?: string
+          metadata?: Json | null
+          proposed_contribution: string
+          rejection_reason?: string | null
+          request_id: string
+          requested_commission_percentage: number
+          reviewed_at?: string | null
+          reviewed_by_agent_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          applicant_agent_id?: string
+          applicant_email?: string
+          applicant_name?: string
+          application_status?: string
+          applied_at?: string
+          created_at?: string
+          experience_description?: string | null
+          id?: string
+          metadata?: Json | null
+          proposed_contribution?: string
+          rejection_reason?: string | null
+          request_id?: string
+          requested_commission_percentage?: number
+          reviewed_at?: string | null
+          reviewed_by_agent_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_applications_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_call_admin_actions: {
+        Row: {
+          action_metadata: Json | null
+          action_reason: string | null
+          action_type: string
+          admin_id: string
+          call_session_id: string
+          created_at: string | null
+          id: string
+          target_agent_id: string | null
+        }
+        Insert: {
+          action_metadata?: Json | null
+          action_reason?: string | null
+          action_type: string
+          admin_id: string
+          call_session_id: string
+          created_at?: string | null
+          id?: string
+          target_agent_id?: string | null
+        }
+        Update: {
+          action_metadata?: Json | null
+          action_reason?: string | null
+          action_type?: string
+          admin_id?: string
+          call_session_id?: string
+          created_at?: string | null
+          id?: string
+          target_agent_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_call_admin_actions_call_session_id_fkey"
+            columns: ["call_session_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_call_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_call_notifications: {
+        Row: {
+          call_metadata: Json | null
+          call_session_id: string
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          is_sent_email: boolean | null
+          is_sent_push: boolean | null
+          message: string
+          notification_type: string
+          read_at: string | null
+          recipient_id: string
+          title: string
+        }
+        Insert: {
+          call_metadata?: Json | null
+          call_session_id: string
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_sent_email?: boolean | null
+          is_sent_push?: boolean | null
+          message: string
+          notification_type: string
+          read_at?: string | null
+          recipient_id: string
+          title: string
+        }
+        Update: {
+          call_metadata?: Json | null
+          call_session_id?: string
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_sent_email?: boolean | null
+          is_sent_push?: boolean | null
+          message?: string
+          notification_type?: string
+          read_at?: string | null
+          recipient_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_call_notifications_call_session_id_fkey"
+            columns: ["call_session_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_call_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_call_participants: {
+        Row: {
+          agent_email: string
+          agent_id: string
+          agent_name: string
+          call_session_id: string
+          connection_quality: string | null
+          created_at: string | null
+          id: string
+          is_moderator: boolean | null
+          is_muted: boolean | null
+          joined_at: string | null
+          left_at: string | null
+          participant_status: string
+          peer_id: string | null
+          updated_at: string | null
+          video_enabled: boolean | null
+        }
+        Insert: {
+          agent_email: string
+          agent_id: string
+          agent_name: string
+          call_session_id: string
+          connection_quality?: string | null
+          created_at?: string | null
+          id?: string
+          is_moderator?: boolean | null
+          is_muted?: boolean | null
+          joined_at?: string | null
+          left_at?: string | null
+          participant_status?: string
+          peer_id?: string | null
+          updated_at?: string | null
+          video_enabled?: boolean | null
+        }
+        Update: {
+          agent_email?: string
+          agent_id?: string
+          agent_name?: string
+          call_session_id?: string
+          connection_quality?: string | null
+          created_at?: string | null
+          id?: string
+          is_moderator?: boolean | null
+          is_muted?: boolean | null
+          joined_at?: string | null
+          left_at?: string | null
+          participant_status?: string
+          peer_id?: string | null
+          updated_at?: string | null
+          video_enabled?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_call_participants_call_session_id_fkey"
+            columns: ["call_session_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_call_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_call_sessions: {
+        Row: {
+          admin_joined: boolean | null
+          admin_user_id: string | null
+          call_quality_score: number | null
+          call_status: string
+          call_type: string
+          connected_at: string | null
+          created_at: string | null
+          deal_id: string
+          duration_seconds: number | null
+          end_reason: string | null
+          ended_at: string | null
+          id: string
+          initiated_by: string
+          metadata: Json | null
+          network_stats: Json | null
+          recording_enabled: boolean | null
+          recording_url: string | null
+          session_id: string
+          started_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          admin_joined?: boolean | null
+          admin_user_id?: string | null
+          call_quality_score?: number | null
+          call_status?: string
+          call_type: string
+          connected_at?: string | null
+          created_at?: string | null
+          deal_id: string
+          duration_seconds?: number | null
+          end_reason?: string | null
+          ended_at?: string | null
+          id?: string
+          initiated_by: string
+          metadata?: Json | null
+          network_stats?: Json | null
+          recording_enabled?: boolean | null
+          recording_url?: string | null
+          session_id: string
+          started_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          admin_joined?: boolean | null
+          admin_user_id?: string | null
+          call_quality_score?: number | null
+          call_status?: string
+          call_type?: string
+          connected_at?: string | null
+          created_at?: string | null
+          deal_id?: string
+          duration_seconds?: number | null
+          end_reason?: string | null
+          ended_at?: string | null
+          id?: string
+          initiated_by?: string
+          metadata?: Json | null
+          network_stats?: Json | null
+          recording_enabled?: boolean | null
+          recording_url?: string | null
+          session_id?: string
+          started_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_call_sessions_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_call_settings: {
+        Row: {
+          agent_id: string
+          auto_answer: boolean | null
+          available_hours: Json | null
+          blocked_agents: string[] | null
+          call_recording_consent: boolean | null
+          calls_enabled: boolean | null
+          created_at: string | null
+          email_notifications_enabled: boolean | null
+          id: string
+          preferred_call_quality: string | null
+          push_notifications_enabled: boolean | null
+          timezone: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          agent_id: string
+          auto_answer?: boolean | null
+          available_hours?: Json | null
+          blocked_agents?: string[] | null
+          call_recording_consent?: boolean | null
+          calls_enabled?: boolean | null
+          created_at?: string | null
+          email_notifications_enabled?: boolean | null
+          id?: string
+          preferred_call_quality?: string | null
+          push_notifications_enabled?: boolean | null
+          timezone?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          agent_id?: string
+          auto_answer?: boolean | null
+          available_hours?: Json | null
+          blocked_agents?: string[] | null
+          call_recording_consent?: boolean | null
+          calls_enabled?: boolean | null
+          created_at?: string | null
+          email_notifications_enabled?: boolean | null
+          id?: string
+          preferred_call_quality?: string | null
+          push_notifications_enabled?: boolean | null
+          timezone?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       co_broking_deals: {
         Row: {
           commission_collected_at: string | null
@@ -1149,6 +1555,54 @@ export type Database = {
           },
         ]
       }
+      co_broking_marketplace_analytics: {
+        Row: {
+          active_regions: string[] | null
+          agent_id: string
+          avg_commission_earned: number
+          created_at: string
+          id: string
+          last_activity_at: string | null
+          preferred_property_types: string[] | null
+          success_rate: number
+          total_applications_sent: number
+          total_deals_joined: number
+          total_marketplace_earnings: number
+          total_requests_posted: number
+          updated_at: string
+        }
+        Insert: {
+          active_regions?: string[] | null
+          agent_id: string
+          avg_commission_earned?: number
+          created_at?: string
+          id?: string
+          last_activity_at?: string | null
+          preferred_property_types?: string[] | null
+          success_rate?: number
+          total_applications_sent?: number
+          total_deals_joined?: number
+          total_marketplace_earnings?: number
+          total_requests_posted?: number
+          updated_at?: string
+        }
+        Update: {
+          active_regions?: string[] | null
+          agent_id?: string
+          avg_commission_earned?: number
+          created_at?: string
+          id?: string
+          last_activity_at?: string | null
+          preferred_property_types?: string[] | null
+          success_rate?: number
+          total_applications_sent?: number
+          total_deals_joined?: number
+          total_marketplace_earnings?: number
+          total_requests_posted?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       co_broking_participants: {
         Row: {
           accepted_at: string | null
@@ -1217,6 +1671,153 @@ export type Database = {
           },
         ]
       }
+      co_broking_request_views: {
+        Row: {
+          clicked_apply: boolean | null
+          id: string
+          request_id: string
+          view_duration_seconds: number | null
+          viewed_at: string
+          viewer_agent_id: string
+        }
+        Insert: {
+          clicked_apply?: boolean | null
+          id?: string
+          request_id: string
+          view_duration_seconds?: number | null
+          viewed_at?: string
+          viewer_agent_id: string
+        }
+        Update: {
+          clicked_apply?: boolean | null
+          id?: string
+          request_id?: string
+          view_duration_seconds?: number | null
+          viewed_at?: string
+          viewer_agent_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_request_views_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_requests: {
+        Row: {
+          auto_approval_enabled: boolean
+          available_commission_percentage: number
+          budget_max: number | null
+          budget_min: number | null
+          created_at: string
+          current_participants_count: number
+          description: string
+          expires_at: string
+          id: string
+          lead_id: string | null
+          listing_type: string
+          location: string
+          max_participants: number
+          metadata: Json | null
+          posting_agent_commission_percentage: number
+          posting_agent_id: string
+          preferred_agent_criteria: string | null
+          priority_level: string
+          property_details: Json | null
+          property_id: string | null
+          property_type: string
+          request_status: string
+          requirements_description: string | null
+          tags: string[] | null
+          title: string
+          total_commission_amount: number
+          updated_at: string
+        }
+        Insert: {
+          auto_approval_enabled?: boolean
+          available_commission_percentage: number
+          budget_max?: number | null
+          budget_min?: number | null
+          created_at?: string
+          current_participants_count?: number
+          description: string
+          expires_at?: string
+          id?: string
+          lead_id?: string | null
+          listing_type: string
+          location: string
+          max_participants?: number
+          metadata?: Json | null
+          posting_agent_commission_percentage: number
+          posting_agent_id: string
+          preferred_agent_criteria?: string | null
+          priority_level?: string
+          property_details?: Json | null
+          property_id?: string | null
+          property_type: string
+          request_status?: string
+          requirements_description?: string | null
+          tags?: string[] | null
+          title: string
+          total_commission_amount: number
+          updated_at?: string
+        }
+        Update: {
+          auto_approval_enabled?: boolean
+          available_commission_percentage?: number
+          budget_max?: number | null
+          budget_min?: number | null
+          created_at?: string
+          current_participants_count?: number
+          description?: string
+          expires_at?: string
+          id?: string
+          lead_id?: string | null
+          listing_type?: string
+          location?: string
+          max_participants?: number
+          metadata?: Json | null
+          posting_agent_commission_percentage?: number
+          posting_agent_id?: string
+          preferred_agent_criteria?: string | null
+          priority_level?: string
+          property_details?: Json | null
+          property_id?: string | null
+          property_type?: string
+          request_status?: string
+          requirements_description?: string | null
+          tags?: string[] | null
+          title?: string
+          total_commission_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_requests_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "co_broking_requests_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "co_broking_requests_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       co_broking_settings: {
         Row: {
           auto_payout_enabled: boolean
@@ -1255,6 +1856,50 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      co_broking_webrtc_signals: {
+        Row: {
+          call_session_id: string
+          created_at: string | null
+          expires_at: string | null
+          from_agent_id: string
+          id: string
+          processed: boolean | null
+          signal_data: Json
+          signal_type: string
+          to_agent_id: string
+        }
+        Insert: {
+          call_session_id: string
+          created_at?: string | null
+          expires_at?: string | null
+          from_agent_id: string
+          id?: string
+          processed?: boolean | null
+          signal_data: Json
+          signal_type: string
+          to_agent_id: string
+        }
+        Update: {
+          call_session_id?: string
+          created_at?: string | null
+          expires_at?: string | null
+          from_agent_id?: string
+          id?: string
+          processed?: boolean | null
+          signal_data?: Json
+          signal_type?: string
+          to_agent_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_webrtc_signals_call_session_id_fkey"
+            columns: ["call_session_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_call_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       contract_notifications: {
         Row: {
@@ -10694,9 +11339,24 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      cleanup_expired_webrtc_signals: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       confirm_commission_deal: {
         Args: { p_confirming_user_id: string; p_escrow_id: string }
         Returns: boolean
+      }
+      create_call_notification: {
+        Args: {
+          p_call_metadata?: Json
+          p_call_session_id: string
+          p_message: string
+          p_notification_type: string
+          p_recipient_id: string
+          p_title: string
+        }
+        Returns: string
       }
       create_co_broking_activity: {
         Args: {
@@ -10932,6 +11592,10 @@ export type Database = {
           size_sqft: number
           title: string
         }[]
+      }
+      suggest_commission_split: {
+        Args: { p_request_id: string; p_total_participants: number }
+        Returns: Json
       }
       transfer_lead: {
         Args: {

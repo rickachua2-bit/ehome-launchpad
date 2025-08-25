@@ -115,11 +115,25 @@ export const useCobrokingMarketplace = () => {
       const { data, error } = await supabase
         .from('co_broking_requests')
         .insert({
-          ...requestData,
+          title: requestData.title || '',
+          description: requestData.description || '',
+          location: requestData.location || '',
+          property_type: requestData.property_type || '',
+          listing_type: requestData.listing_type || '',
+          budget_min: requestData.budget_min,
+          budget_max: requestData.budget_max,
+          total_commission_amount: requestData.total_commission_amount || 0,
+          available_commission_percentage: requestData.available_commission_percentage || 0,
+          posting_agent_commission_percentage: requestData.posting_agent_commission_percentage || 0,
+          max_participants: requestData.max_participants || 3,
+          requirements_description: requestData.requirements_description,
+          preferred_agent_criteria: requestData.preferred_agent_criteria,
+          tags: requestData.tags,
           posting_agent_id: user.id,
           request_status: 'open',
           current_participants_count: 0,
-          priority_level: 'medium'
+          priority_level: requestData.priority_level || 'medium',
+          auto_approval_enabled: requestData.auto_approval_enabled || false
         })
         .select()
         .single();
@@ -153,9 +167,13 @@ export const useCobrokingMarketplace = () => {
       const { data, error } = await supabase
         .from('co_broking_applications')
         .insert({
-          ...applicationData,
           request_id: requestId,
           applicant_agent_id: user.id,
+          applicant_name: applicationData.applicant_name || '',
+          applicant_email: applicationData.applicant_email || '',
+          proposed_contribution: applicationData.proposed_contribution || '',
+          requested_commission_percentage: applicationData.requested_commission_percentage || 0,
+          experience_description: applicationData.experience_description,
           application_status: 'pending'
         })
         .select()
