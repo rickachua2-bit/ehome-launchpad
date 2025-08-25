@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useCustomAuth } from './useCustomAuth';
 import { toast } from '@/hooks/use-toast';
 
 export interface PropertyStatusReport {
@@ -31,7 +31,7 @@ export interface PropertyStatusLog {
 }
 
 export const usePropertyStatus = () => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [reports, setReports] = useState<PropertyStatusReport[]>([]);
   const [statusLogs, setStatusLogs] = useState<PropertyStatusLog[]>([]);
   const [loading, setLoading] = useState(false);
