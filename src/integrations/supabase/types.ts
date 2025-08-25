@@ -7146,16 +7146,22 @@ export type Database = {
       properties: {
         Row: {
           agent_id: string | null
+          allow_weekend_inspections: boolean | null
           amenities: string[] | null
           availability: string
           bathrooms: number | null
           bedrooms: number | null
           created_at: string
+          custom_availability_days: string[] | null
+          custom_availability_end_time: string | null
+          custom_availability_start_time: string | null
           description: string | null
           featured_until: string | null
           furnishing: string | null
+          has_custom_availability: boolean | null
           id: string
           images: string[] | null
+          inspection_duration_minutes: number | null
           is_featured: boolean | null
           is_newly_built: boolean | null
           is_verified: boolean | null
@@ -7185,16 +7191,22 @@ export type Database = {
         }
         Insert: {
           agent_id?: string | null
+          allow_weekend_inspections?: boolean | null
           amenities?: string[] | null
           availability: string
           bathrooms?: number | null
           bedrooms?: number | null
           created_at?: string
+          custom_availability_days?: string[] | null
+          custom_availability_end_time?: string | null
+          custom_availability_start_time?: string | null
           description?: string | null
           featured_until?: string | null
           furnishing?: string | null
+          has_custom_availability?: boolean | null
           id?: string
           images?: string[] | null
+          inspection_duration_minutes?: number | null
           is_featured?: boolean | null
           is_newly_built?: boolean | null
           is_verified?: boolean | null
@@ -7224,16 +7236,22 @@ export type Database = {
         }
         Update: {
           agent_id?: string | null
+          allow_weekend_inspections?: boolean | null
           amenities?: string[] | null
           availability?: string
           bathrooms?: number | null
           bedrooms?: number | null
           created_at?: string
+          custom_availability_days?: string[] | null
+          custom_availability_end_time?: string | null
+          custom_availability_start_time?: string | null
           description?: string | null
           featured_until?: string | null
           furnishing?: string | null
+          has_custom_availability?: boolean | null
           id?: string
           images?: string[] | null
+          inspection_duration_minutes?: number | null
           is_featured?: boolean | null
           is_newly_built?: boolean | null
           is_verified?: boolean | null
