@@ -11,7 +11,6 @@ import {
   CheckCircle
 } from 'lucide-react';
 import { KycTierBadge } from './KycTierBadge';
-import { useKycValidation } from '@/hooks/useKycValidation';
 import { KycTier } from '@/hooks/useKycTiers';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -33,8 +32,6 @@ export const PropertyListingLimits: React.FC<PropertyListingLimitsProps> = ({
   const [canAddProperty, setCanAddProperty] = useState(true);
   const [currentTier, setCurrentTier] = useState<KycTier>('tier_1_basic');
   const [maxProperties, setMaxProperties] = useState<number | null>(5);
-  
-  const { checkPropertyListingLimit, getTierDisplayName } = useKycValidation();
 
   useEffect(() => {
     if (!currentPropertyCount) {
@@ -92,8 +89,7 @@ export const PropertyListingLimits: React.FC<PropertyListingLimitsProps> = ({
       const { data, error } = await supabase
         .from('properties')
         .select('id')
-        .eq('agent_id', targetUserId)
-        .eq('is_active', true);
+        .eq('agent_id', targetUserId);
 
       if (error) throw error;
       
@@ -106,9 +102,20 @@ export const PropertyListingLimits: React.FC<PropertyListingLimitsProps> = ({
   };
 
   const validatePropertyLimit = async () => {
-    const result = await checkPropertyListingLimit(propertyCount, userId);
-    if (result) {
-      setCanAddProperty(result.allowed);
+    try {
+      const result = await supabase.functions.invoke('kyc-tier-validation', {
+        body: {
+          user_id: userId,
+          validation_type: 'property_listing',
+          current_count: propertyCount
+        }
+      });
+
+      if (result.data) {
+        setCanAddProperty(result.data.allowed);
+      }
+    } catch (error) {
+      console.error('Error validating property limit:', error);
     }
   };
 
@@ -131,6 +138,16 @@ export const PropertyListingLimits: React.FC<PropertyListingLimitsProps> = ({
       default:
         return '';
     }
+  };
+
+  const getTierDisplayName = (tier: KycTier): string => {
+    const names = {
+      'tier_1_basic': 'Tier 1 - Basic',
+      'tier_2_business_lite': 'Tier 2 - Business',
+      'tier_3_verified_business': 'Tier 3 - Fully Verified',
+      'tier_4_enterprise': 'Tier 4 - Enterprise'
+    };
+    return names[tier] || tier;
   };
 
   const getWarningThreshold = (): number => {

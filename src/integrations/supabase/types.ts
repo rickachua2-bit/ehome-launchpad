@@ -2947,6 +2947,42 @@ export type Database = {
           },
         ]
       }
+      kyc_validation_logs: {
+        Row: {
+          amount: number | null
+          created_at: string
+          current_count: number | null
+          current_tier: string
+          id: string
+          limits_applied: Json
+          user_id: string
+          validation_result: boolean
+          validation_type: string
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          current_count?: number | null
+          current_tier: string
+          id?: string
+          limits_applied: Json
+          user_id: string
+          validation_result: boolean
+          validation_type: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          current_count?: number | null
+          current_tier?: string
+          id?: string
+          limits_applied?: Json
+          user_id?: string
+          validation_result?: boolean
+          validation_type?: string
+        }
+        Relationships: []
+      }
       legal_custom_quote_requests: {
         Row: {
           admin_quote_amount: number | null
