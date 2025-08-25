@@ -5,6 +5,7 @@ import { ModernSidebar } from "./ModernSidebar";
 import { BottomNavigation } from "./BottomNavigation";
 import { FloatingActionButton } from "./FloatingActionButton";
 import { useCustomAuth } from "@/hooks/useCustomAuth";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { AnimatedPageTransition } from "./AnimatedPageTransition";
 import ModernUserDashboardHome from "@/pages/user/ModernUserDashboardHome";
 import UserProperties from "@/pages/user/UserProperties";
