@@ -12,6 +12,8 @@ import { CartSidebar } from '@/components/CartSidebar';
 import { CheckoutFlow } from '@/components/CheckoutFlow';
 import { ServiceBookingForm } from '@/components/ServiceBookingForm';
 import { useHomeServices, Service } from '@/hooks/useHomeServices';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 export const HomeServices = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -59,7 +61,9 @@ export const HomeServices = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
+      <Header />
+      
+      {/* Hero Section */}
       <div className="bg-white border-b">
         <div className="container mx-auto px-4 py-6">
           <div className="flex items-center justify-between mb-6">
@@ -374,6 +378,8 @@ export const HomeServices = () => {
           }}
         />
       )}
+      
+      <Footer />
     </div>
   );
 };
