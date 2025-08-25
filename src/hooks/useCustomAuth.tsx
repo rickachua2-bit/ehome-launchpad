@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import bcrypt from 'bcryptjs';
+import { useDeviceManagement } from './useDeviceManagement';
 
 interface User {
   id: string;
@@ -38,13 +39,20 @@ interface CustomAuthContextType {
   session: string | null;
   loading: boolean;
   signUp: (name: string, email: string, password: string, role: string, roleData?: RoleSpecificData) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; status?: string; message?: string; redirect?: string; email?: string; user_id?: string }>;
-  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; message?: string }>;
+  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; message?: string; deviceInfo?: any }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; message?: string }>;
   verifyOTP: (email: string, otpCode: string, purpose: string) => Promise<{ success: boolean; error?: string; user?: User }>;
   generateOTP: (email: string, purpose: string, userId?: string) => Promise<{ success: boolean; error?: string }>;
   resendOTP: (email: string, purpose: string) => Promise<{ success: boolean; error?: string; message?: string; expires_in?: number }>;
   isAuthorized: (allowedRoles: string[]) => boolean;
+  // Device management methods
+  trustCurrentDevice: (userId: string) => Promise<boolean>;
+  fetchUserDevices: (userId: string) => Promise<void>;
+  removeDevice: (userId: string, deviceId: string) => Promise<boolean>;
+  getCurrentDeviceId: () => string;
+  trustedDevices: any[];
+  deviceLoading: boolean;
 }
 
 const CustomAuthContext = createContext<CustomAuthContextType | null>(null);
@@ -57,6 +65,17 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  
+  const {
+    loading: deviceLoading,
+    devices: trustedDevices,
+    registerDevice,
+    checkDeviceTrust,
+    trustCurrentDevice,
+    removeDevice,
+    fetchUserDevices,
+    getCurrentDeviceId
+  } = useDeviceManagement();
 
   useEffect(() => {
     // Check for existing session on mount
@@ -181,7 +200,7 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
 
   const signIn = async (email: string, password: string) => {
     try {
-      // Call secure backend login API
+      // Call secure backend login API (which will handle device registration internally)
       const { data, error } = await supabase.functions.invoke('auth-login', {
         body: {
           email,
@@ -374,6 +393,12 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
         if (data.user) {
           // Create session for the verified user
           await createUserSession(data.user);
+          
+          // Trust the device after successful OTP verification
+          if (purpose === 'login') {
+            await trustCurrentDevice(data.user.id);
+          }
+          
           return { success: true, user: data.user };
         }
       }
@@ -427,7 +452,14 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
     verifyOTP,
     generateOTP,
     resendOTP,
-    isAuthorized
+    isAuthorized,
+    // Device management methods
+    trustCurrentDevice,
+    fetchUserDevices,
+    removeDevice,
+    getCurrentDeviceId,
+    trustedDevices,
+    deviceLoading
   };
 
   return (

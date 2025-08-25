@@ -119,6 +119,39 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_otp_logs: {
+        Row: {
+          action_type: string
+          admin_id: string
+          created_at: string | null
+          id: string
+          metadata: Json | null
+          otp_purpose: string
+          success: boolean | null
+          user_id: string | null
+        }
+        Insert: {
+          action_type: string
+          admin_id: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          otp_purpose: string
+          success?: boolean | null
+          user_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          admin_id?: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          otp_purpose?: string
+          success?: boolean | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       admin_report_logs: {
         Row: {
           created_at: string
@@ -1195,13 +1228,21 @@ export type Database = {
       custom_auth_settings: {
         Row: {
           created_at: string | null
+          device_recognition_enabled: boolean | null
+          device_trust_duration_days: number | null
+          escrow_otp_enabled: boolean | null
           fund_transfer_otp_enabled: boolean | null
           id: string
+          inspection_payment_otp_enabled: boolean | null
           login_otp_enabled: boolean | null
           max_otp_attempts: number | null
+          max_trusted_devices_per_user: number | null
+          min_transaction_amount_for_otp: number | null
+          notify_new_device_login: boolean | null
           otp_expiry_minutes: number | null
           password_reset_otp_enabled: boolean | null
           property_transactions_otp_enabled: boolean | null
+          rent_payment_otp_enabled: boolean | null
           session_expiry_days: number | null
           signup_otp_enabled: boolean | null
           updated_at: string | null
@@ -1210,13 +1251,21 @@ export type Database = {
         }
         Insert: {
           created_at?: string | null
+          device_recognition_enabled?: boolean | null
+          device_trust_duration_days?: number | null
+          escrow_otp_enabled?: boolean | null
           fund_transfer_otp_enabled?: boolean | null
           id?: string
+          inspection_payment_otp_enabled?: boolean | null
           login_otp_enabled?: boolean | null
           max_otp_attempts?: number | null
+          max_trusted_devices_per_user?: number | null
+          min_transaction_amount_for_otp?: number | null
+          notify_new_device_login?: boolean | null
           otp_expiry_minutes?: number | null
           password_reset_otp_enabled?: boolean | null
           property_transactions_otp_enabled?: boolean | null
+          rent_payment_otp_enabled?: boolean | null
           session_expiry_days?: number | null
           signup_otp_enabled?: boolean | null
           updated_at?: string | null
@@ -1225,13 +1274,21 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
+          device_recognition_enabled?: boolean | null
+          device_trust_duration_days?: number | null
+          escrow_otp_enabled?: boolean | null
           fund_transfer_otp_enabled?: boolean | null
           id?: string
+          inspection_payment_otp_enabled?: boolean | null
           login_otp_enabled?: boolean | null
           max_otp_attempts?: number | null
+          max_trusted_devices_per_user?: number | null
+          min_transaction_amount_for_otp?: number | null
+          notify_new_device_login?: boolean | null
           otp_expiry_minutes?: number | null
           password_reset_otp_enabled?: boolean | null
           property_transactions_otp_enabled?: boolean | null
+          rent_payment_otp_enabled?: boolean | null
           session_expiry_days?: number | null
           signup_otp_enabled?: boolean | null
           updated_at?: string | null
@@ -1407,6 +1464,48 @@ export type Database = {
           total_reviews?: number | null
           trust_score?: number | null
           updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      device_notifications: {
+        Row: {
+          created_at: string | null
+          device_id: string
+          device_info: Json | null
+          id: string
+          is_read: boolean | null
+          is_sent_email: boolean | null
+          location_info: Json | null
+          message: string
+          notification_type: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          device_id: string
+          device_info?: Json | null
+          id?: string
+          is_read?: boolean | null
+          is_sent_email?: boolean | null
+          location_info?: Json | null
+          message: string
+          notification_type: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          device_id?: string
+          device_info?: Json | null
+          id?: string
+          is_read?: boolean | null
+          is_sent_email?: boolean | null
+          location_info?: Json | null
+          message?: string
+          notification_type?: string
+          title?: string
           user_id?: string
         }
         Relationships: []
@@ -6533,6 +6632,105 @@ export type Database = {
         }
         Relationships: []
       }
+      transaction_otp_requests: {
+        Row: {
+          attempts: number | null
+          created_at: string | null
+          expires_at: string
+          id: string
+          is_used: boolean | null
+          max_attempts: number | null
+          metadata: Json | null
+          otp_code: string
+          transaction_amount: number | null
+          transaction_reference: string
+          transaction_type: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number | null
+          created_at?: string | null
+          expires_at: string
+          id?: string
+          is_used?: boolean | null
+          max_attempts?: number | null
+          metadata?: Json | null
+          otp_code: string
+          transaction_amount?: number | null
+          transaction_reference: string
+          transaction_type: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number | null
+          created_at?: string | null
+          expires_at?: string
+          id?: string
+          is_used?: boolean | null
+          max_attempts?: number | null
+          metadata?: Json | null
+          otp_code?: string
+          transaction_amount?: number | null
+          transaction_reference?: string
+          transaction_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trusted_devices: {
+        Row: {
+          browser_info: Json | null
+          created_at: string | null
+          device_id: string
+          device_name: string
+          first_login_at: string | null
+          id: string
+          ip_address: unknown | null
+          is_active: boolean | null
+          is_trusted: boolean | null
+          last_login_at: string | null
+          location: string | null
+          login_count: number | null
+          updated_at: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          browser_info?: Json | null
+          created_at?: string | null
+          device_id: string
+          device_name: string
+          first_login_at?: string | null
+          id?: string
+          ip_address?: unknown | null
+          is_active?: boolean | null
+          is_trusted?: boolean | null
+          last_login_at?: string | null
+          location?: string | null
+          login_count?: number | null
+          updated_at?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          browser_info?: Json | null
+          created_at?: string | null
+          device_id?: string
+          device_name?: string
+          first_login_at?: string | null
+          id?: string
+          ip_address?: unknown | null
+          is_active?: boolean | null
+          is_trusted?: boolean | null
+          last_login_at?: string | null
+          location?: string | null
+          login_count?: number | null
+          updated_at?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_documents: {
         Row: {
           api_verification_status: string | null
@@ -8182,6 +8380,14 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      generate_device_fingerprint: {
+        Args: {
+          additional_info?: Json
+          ip_address_param?: unknown
+          user_agent_param: string
+        }
+        Returns: string
+      }
       generate_order_number: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -8282,8 +8488,16 @@ export type Database = {
         Args: { provider_id_param: string; provider_type_param: string }
         Returns: undefined
       }
+      is_device_trusted: {
+        Args: { device_id_param: string; user_id_param: string }
+        Returns: boolean
+      }
       is_super_admin: {
         Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_transaction_otp_required: {
+        Args: { amount?: number; transaction_type: string }
         Returns: boolean
       }
       log_admin_action: {
@@ -8304,6 +8518,18 @@ export type Database = {
       recalculate_agent_trust_with_reviews: {
         Args: { target_agent_id: string }
         Returns: number
+      }
+      register_device_login: {
+        Args: {
+          browser_info_param?: Json
+          device_id_param: string
+          device_name_param: string
+          ip_address_param?: unknown
+          location_param?: string
+          user_agent_param?: string
+          user_id_param: string
+        }
+        Returns: Json
       }
       search_properties_near_location: {
         Args: {
