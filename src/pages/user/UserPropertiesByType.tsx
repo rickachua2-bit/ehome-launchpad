@@ -36,7 +36,7 @@ const UserPropertiesByType = () => {
     propertyType: propertyType !== 'all' ? propertyType : undefined,
     minPrice: minPrice ? Number(minPrice) : undefined,
     maxPrice: maxPrice ? Number(maxPrice) : undefined,
-    bedrooms: bedrooms ? Number(bedrooms) : undefined
+    bedrooms: bedrooms && bedrooms !== 'all' ? Number(bedrooms) : undefined
   });
 
   const getPageTitle = () => {
@@ -177,7 +177,7 @@ const UserPropertiesByType = () => {
                       <SelectValue placeholder="Any" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Any</SelectItem>
+                      <SelectItem value="all">Any</SelectItem>
                       {[1, 2, 3, 4, 5, 6].map((num) => (
                         <SelectItem key={num} value={num.toString()}>
                           {num}+ bedroom{num > 1 ? 's' : ''}

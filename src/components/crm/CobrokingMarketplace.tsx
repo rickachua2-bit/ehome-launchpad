@@ -35,13 +35,13 @@ export const CobrokingMarketplace = () => {
       request.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       request.description.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesLocation = !locationFilter || 
+    const matchesLocation = !locationFilter || locationFilter === "all" ||
       request.location.toLowerCase().includes(locationFilter.toLowerCase());
     
-    const matchesPropertyType = !propertyTypeFilter || 
+    const matchesPropertyType = !propertyTypeFilter || propertyTypeFilter === "all" ||
       request.property_type === propertyTypeFilter;
     
-    const matchesCommission = !commissionFilter || 
+    const matchesCommission = !commissionFilter || commissionFilter === "all" ||
       request.available_commission_percentage >= parseFloat(commissionFilter);
 
     return matchesSearch && matchesLocation && matchesPropertyType && matchesCommission;
@@ -139,7 +139,7 @@ export const CobrokingMarketplace = () => {
             <SelectValue placeholder="Location" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Locations</SelectItem>
+            <SelectItem value="all">All Locations</SelectItem>
             <SelectItem value="lagos">Lagos</SelectItem>
             <SelectItem value="abuja">Abuja</SelectItem>
             <SelectItem value="port harcourt">Port Harcourt</SelectItem>
@@ -152,7 +152,7 @@ export const CobrokingMarketplace = () => {
             <SelectValue placeholder="Property Type" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Types</SelectItem>
+            <SelectItem value="all">All Types</SelectItem>
             <SelectItem value="apartment">Apartment</SelectItem>
             <SelectItem value="house">House</SelectItem>
             <SelectItem value="commercial">Commercial</SelectItem>
@@ -165,7 +165,7 @@ export const CobrokingMarketplace = () => {
             <SelectValue placeholder="Min Commission %" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">Any Commission</SelectItem>
+            <SelectItem value="all">Any Commission</SelectItem>
             <SelectItem value="5">5%+</SelectItem>
             <SelectItem value="10">10%+</SelectItem>
             <SelectItem value="15">15%+</SelectItem>
