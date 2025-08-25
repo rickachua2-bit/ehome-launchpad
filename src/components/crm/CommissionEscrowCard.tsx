@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, Clock, Shield, AlertTriangle, XCircle } from "lucide-react";
-
+import { useEffect, useMemo, useState } from "react";
 interface CommissionEscrow {
   id: string;
   lead_id: string;
@@ -133,7 +133,8 @@ export function CommissionEscrowCard({
 
         {escrow.escrow_status === 'held' && escrow.release_date && (
           <div className="text-xs text-muted-foreground">
-            Auto-release scheduled: {new Date(escrow.release_date).toLocaleDateString()}
+            <div>Auto-release scheduled: {new Date(escrow.release_date).toLocaleString()}</div>
+            <EscrowCountdown targetDate={escrow.release_date} />
           </div>
         )}
 
@@ -161,7 +162,30 @@ export function CommissionEscrowCard({
         <div className="text-xs text-muted-foreground border-t pt-2">
           Created: {new Date(escrow.created_at).toLocaleDateString()}
         </div>
-      </CardContent>
     </Card>
   );
+}
+
+function EscrowCountdown({ targetDate }: { targetDate: string }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000 * 60);
+    return () => clearInterval(t);
+  }, []);
+
+  const text = useMemo(() => {
+    const diff = new Date(targetDate).getTime() - now;
+    if (diff <= 0) return 'Escrow will release shortly';
+    const totalMinutes = Math.floor(diff / 60000);
+    const days = Math.floor(totalMinutes / (60 * 24));
+    const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+    const minutes = totalMinutes % 60;
+    const parts = [] as string[];
+    if (days) parts.push(`${days}d`);
+    if (hours) parts.push(`${hours}h`);
+    parts.push(`${minutes}m`);
+    return `Escrow auto-releases in ${parts.join(' ')}`;
+  }, [now, targetDate]);
+
+  return <div className="mt-1">{text}</div>;
 }
