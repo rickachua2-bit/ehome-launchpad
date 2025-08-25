@@ -3,11 +3,14 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { AgentSidebar } from "./AgentSidebar";
 import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
-import AgentDashboard from "@/pages/AgentDashboard";
+import AgentDashboard from '@/pages/AgentDashboard';
+import { CRMDashboard } from '@/components/crm/CRMDashboard';
+import PropertyForm from '@/pages/PropertyForm';
+import PropertyDetails from '@/pages/PropertyDetails';
+import InspectionDetails from '@/pages/InspectionDetails';
+import { CobrokingMarketplace } from '@/components/crm/CobrokingMarketplace';
 import { ProfileHeader } from "./ProfileHeader";
 import { FloatingActionButton } from "./FloatingActionButton";
-import { CRMDashboard } from "./crm/CRMDashboard";
-import { CobrokingMarketplace } from "./crm/CobrokingMarketplace";
 import { useNavigate } from "react-router-dom";
 
 export const AgentDashboardLayout = () => {
@@ -30,7 +33,7 @@ export const AgentDashboardLayout = () => {
   };
 
   const handleAddProperty = () => {
-    navigate('/property-form');
+    navigate('/dashboard/agent/add-property');
   };
 
   return (
@@ -54,7 +57,11 @@ export const AgentDashboardLayout = () => {
                 <Route path="crm" element={<CRMDashboard />} />
                 <Route path="co-broking" element={<CobrokingMarketplace />} />
                 <Route path="listings" element={<AgentDashboard />} />
+                <Route path="add-property" element={<PropertyForm />} />
+                <Route path="properties/:id" element={<PropertyDetails />} />
+                <Route path="properties/edit/:id" element={<PropertyForm />} />
                 <Route path="inspections" element={<div className="p-6"><h2 className="text-2xl font-bold">Inspection Management</h2><p className="text-muted-foreground">Manage your property inspections here.</p></div>} />
+                <Route path="inspections/:id" element={<InspectionDetails />} />
                 <Route path="payments" element={<div className="p-6"><h2 className="text-2xl font-bold">Payments & Earnings</h2><p className="text-muted-foreground">Track your commissions and transactions.</p></div>} />
                 <Route path="analytics" element={<div className="p-6"><h2 className="text-2xl font-bold">Performance Analytics</h2><p className="text-muted-foreground">View your property performance metrics.</p></div>} />
                 <Route path="wallet" element={<div className="p-6"><h2 className="text-2xl font-bold">Agent Wallet</h2><p className="text-muted-foreground">Manage your funds and withdrawals.</p></div>} />

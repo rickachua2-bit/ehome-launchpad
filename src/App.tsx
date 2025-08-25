@@ -65,11 +65,10 @@ const App = () => (
         <Route path="/auth" element={<CustomAuth />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/super-admin-login" element={<SuperAdminLogin />} />
-        <Route path="/property-form" element={<PropertyForm />} />
-        <Route path="/dashboard/properties/:id" element={<PropertyDetails />} />
-        <Route path="/dashboard/properties/edit/:id" element={<PropertyForm />} />
-        <Route path="/dashboard/agent/inspections/:id" element={<InspectionDetails />} />
-        <Route path="/dashboard/developer/meetings/:id" element={<InspectionDetails />} />
+        {/* Redirect old routes to dashboard routes */}
+        <Route path="/property-form" element={<Navigate to="/dashboard/agent/add-property" replace />} />
+        <Route path="/dashboard/properties/:id" element={<Navigate to="/dashboard/agent/properties/:id" replace />} />
+        <Route path="/dashboard/properties/edit/:id" element={<Navigate to="/dashboard/agent/properties/edit/:id" replace />} />
         <Route path="/create-super-admin" element={
           <div className="min-h-screen bg-background flex items-center justify-center p-4">
             <CreateSuperAdminButton />

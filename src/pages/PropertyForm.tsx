@@ -72,8 +72,7 @@ const PropertyForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/2">
-      <div className="container mx-auto p-4 lg:p-6">
+    <div className="container mx-auto p-4 lg:p-6">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
           <Button 
@@ -245,7 +244,6 @@ const PropertyForm = () => {
           </CardContent>
         </Card>
       </div>
-    </div>
   );
 };
 

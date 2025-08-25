@@ -53,8 +53,7 @@ const InspectionDetails = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/2">
-      <div className="container mx-auto p-4 lg:p-6">
+    <div className="container mx-auto p-4 lg:p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
@@ -252,7 +251,6 @@ const InspectionDetails = () => {
           </div>
         </div>
       </div>
-    </div>
   );
 };
 
