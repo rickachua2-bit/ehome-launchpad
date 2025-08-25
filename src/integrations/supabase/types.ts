@@ -11850,6 +11850,7 @@ export type Database = {
       }
       vendor_reviews: {
         Row: {
+          comment: string | null
           communication_rating: number | null
           created_at: string | null
           delivery_rating: number | null
@@ -11865,8 +11866,11 @@ export type Database = {
           service_quality_rating: number | null
           updated_at: string | null
           vendor_id: string
+          vendor_reply: string | null
+          vendor_reply_date: string | null
         }
         Insert: {
+          comment?: string | null
           communication_rating?: number | null
           created_at?: string | null
           delivery_rating?: number | null
@@ -11882,8 +11886,11 @@ export type Database = {
           service_quality_rating?: number | null
           updated_at?: string | null
           vendor_id: string
+          vendor_reply?: string | null
+          vendor_reply_date?: string | null
         }
         Update: {
+          comment?: string | null
           communication_rating?: number | null
           created_at?: string | null
           delivery_rating?: number | null
@@ -11899,6 +11906,8 @@ export type Database = {
           service_quality_rating?: number | null
           updated_at?: string | null
           vendor_id?: string
+          vendor_reply?: string | null
+          vendor_reply_date?: string | null
         }
         Relationships: [
           {
@@ -11979,6 +11988,8 @@ export type Database = {
           phone: string
           product_limit: number | null
           rating: number | null
+          return_policy: string | null
+          shipping_policy: string | null
           storefront_banner: string | null
           subscription_tier: string | null
           tier: Database["public"]["Enums"]["vendor_tier"] | null
@@ -11989,6 +12000,7 @@ export type Database = {
           trust_score: number | null
           updated_at: string
           user_id: string
+          username: string | null
           verification_documents: Json | null
         }
         Insert: {
@@ -12017,6 +12029,8 @@ export type Database = {
           phone: string
           product_limit?: number | null
           rating?: number | null
+          return_policy?: string | null
+          shipping_policy?: string | null
           storefront_banner?: string | null
           subscription_tier?: string | null
           tier?: Database["public"]["Enums"]["vendor_tier"] | null
@@ -12027,6 +12041,7 @@ export type Database = {
           trust_score?: number | null
           updated_at?: string
           user_id: string
+          username?: string | null
           verification_documents?: Json | null
         }
         Update: {
@@ -12055,6 +12070,8 @@ export type Database = {
           phone?: string
           product_limit?: number | null
           rating?: number | null
+          return_policy?: string | null
+          shipping_policy?: string | null
           storefront_banner?: string | null
           subscription_tier?: string | null
           tier?: Database["public"]["Enums"]["vendor_tier"] | null
@@ -12065,6 +12082,7 @@ export type Database = {
           trust_score?: number | null
           updated_at?: string
           user_id?: string
+          username?: string | null
           verification_documents?: Json | null
         }
         Relationships: []

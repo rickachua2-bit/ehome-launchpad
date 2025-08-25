@@ -9,8 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useVendorStorefront } from '@/hooks/useVendorStorefront';
 import { useHomeServices } from '@/hooks/useHomeServices';
 import { useToast } from '@/hooks/use-toast';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 export default function VendorStorefront() {
   const { username } = useParams<{ username: string }>();
@@ -101,7 +101,7 @@ export default function VendorStorefront() {
     if (selectedCategory && product.category !== selectedCategory) return false;
     if (minPrice && product.price < minPrice) return false;
     if (maxPrice && product.price > maxPrice) return false;
-    return true;
+    return product.is_available;
   });
 
   const sortedProducts = (() => {
@@ -117,7 +117,7 @@ export default function VendorStorefront() {
     }
   })();
 
-  const featuredProducts = products.filter(p => p.is_featured);
+  const featuredProducts = products.filter(p => p.is_featured && p.is_available);
 
   return (
     <div className="min-h-screen bg-background">

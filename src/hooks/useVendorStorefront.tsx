@@ -32,7 +32,7 @@ export interface VendorProduct {
   price: number;
   images: string[];
   category: string;
-  is_active: boolean;
+  is_available: boolean;
   stock_quantity: number;
   is_featured: boolean;
   created_at: string;
@@ -60,13 +60,13 @@ export const useVendorStorefront = (username: string) => {
     try {
       setLoading(true);
       
-      // Fetch vendor profile
+      // Fetch vendor profile  
       const { data: vendorData, error: vendorError } = await supabase
         .from('vendors')
         .select(`
-          id, business_name, username, category, bio, logo_url, 
+          id, business_name, username, business_type, description, logo_url, 
           tier, is_verified, is_active, rating, total_reviews, 
-          total_sales, contact_phone, contact_email, created_at,
+          total_sales, contact_phone, email, created_at,
           shipping_policy, return_policy
         `)
         .eq('username', username)
@@ -81,7 +81,7 @@ export const useVendorStorefront = (username: string) => {
         .from('products')
         .select('*', { count: 'exact', head: true })
         .eq('vendor_id', vendorData.id)
-        .eq('is_active', true);
+        .eq('is_available', true);
 
       // Get fulfilled orders count
       const { count: ordersCount } = await supabase
@@ -92,6 +92,12 @@ export const useVendorStorefront = (username: string) => {
 
       const vendorProfile: VendorStorefront = {
         ...vendorData,
+        bio: vendorData.description || 'No description provided',
+        category: vendorData.business_type || 'General',
+        contact_email: vendorData.email || '',
+        tier: vendorData.tier === 'tier_1_basic' ? 'basic' : 
+              vendorData.tier === 'tier_2_verified' ? 'verified' : 
+              vendorData.tier === 'tier_3_trusted' ? 'trusted' : 'basic',
         products_count: productsCount || 0,
         orders_fulfilled: ordersCount || 0,
         joined_date: vendorData.created_at,
@@ -108,20 +114,31 @@ export const useVendorStorefront = (username: string) => {
         .from('products')
         .select('*')
         .eq('vendor_id', vendorData.id)
-        .eq('is_active', true)
+        .eq('is_available', true)
         .order('is_featured', { ascending: false })
         .order('created_at', { ascending: false });
 
       if (productsError) throw productsError;
-      setProducts(productsData || []);
+      
+      const formattedProducts: VendorProduct[] = (productsData || []).map(product => ({
+        id: product.id,
+        name: product.name,
+        description: product.description,
+        price: product.price,
+        images: product.images || [],
+        category: product.brand || 'General',
+        is_available: product.is_available,
+        stock_quantity: product.stock_quantity,
+        is_featured: product.is_featured,
+        created_at: product.created_at
+      }));
+      
+      setProducts(formattedProducts);
 
       // Fetch vendor reviews
       const { data: reviewsData, error: reviewsError } = await supabase
         .from('vendor_reviews')
-        .select(`
-          id, rating, comment, is_verified, created_at, vendor_reply, vendor_reply_date,
-          user_profiles!inner(full_name)
-        `)
+        .select('*')
         .eq('vendor_id', vendorData.id)
         .eq('is_approved', true)
         .order('created_at', { ascending: false })
@@ -131,10 +148,10 @@ export const useVendorStorefront = (username: string) => {
       
       const formattedReviews: VendorReview[] = (reviewsData || []).map(review => ({
         id: review.id,
-        reviewer_name: review.user_profiles?.full_name || 'Anonymous',
+        reviewer_name: 'Anonymous User',
         rating: review.rating,
-        comment: review.comment,
-        is_verified: review.is_verified,
+        comment: review.comment || review.review_text || '',
+        is_verified: review.is_verified_purchase || false,
         created_at: review.created_at,
         vendor_reply: review.vendor_reply,
         vendor_reply_date: review.vendor_reply_date
@@ -161,7 +178,7 @@ export const useVendorStorefront = (username: string) => {
       if (category && product.category !== category) return false;
       if (minPrice && product.price < minPrice) return false;
       if (maxPrice && product.price > maxPrice) return false;
-      return true;
+      return product.is_available;
     });
   };
 
