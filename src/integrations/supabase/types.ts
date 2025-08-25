@@ -2983,6 +2983,444 @@ export type Database = {
         }
         Relationships: []
       }
+      lead_activities: {
+        Row: {
+          activity_type: string
+          agent_id: string
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_completed: boolean | null
+          lead_id: string
+          metadata: Json | null
+          reminder_at: string | null
+          scheduled_for: string | null
+          title: string
+        }
+        Insert: {
+          activity_type: string
+          agent_id: string
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_completed?: boolean | null
+          lead_id: string
+          metadata?: Json | null
+          reminder_at?: string | null
+          scheduled_for?: string | null
+          title: string
+        }
+        Update: {
+          activity_type?: string
+          agent_id?: string
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_completed?: boolean | null
+          lead_id?: string
+          metadata?: Json | null
+          reminder_at?: string | null
+          scheduled_for?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_activities_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_pipeline_stages: {
+        Row: {
+          color: string | null
+          created_at: string
+          display_order: number
+          id: string
+          is_active: boolean | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          display_order: number
+          id?: string
+          is_active?: boolean | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lead_referral_commissions: {
+        Row: {
+          assignee_agent_id: string
+          commission_amount: number
+          commission_percentage: number
+          commission_status: string | null
+          created_at: string
+          deal_amount: number
+          dispute_reason: string | null
+          id: string
+          lead_id: string
+          paid_at: string | null
+          payment_reference: string | null
+          referrer_agent_id: string
+          resolved_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          assignee_agent_id: string
+          commission_amount: number
+          commission_percentage: number
+          commission_status?: string | null
+          created_at?: string
+          deal_amount: number
+          dispute_reason?: string | null
+          id?: string
+          lead_id: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          referrer_agent_id: string
+          resolved_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          assignee_agent_id?: string
+          commission_amount?: number
+          commission_percentage?: number
+          commission_status?: string | null
+          created_at?: string
+          deal_amount?: number
+          dispute_reason?: string | null
+          id?: string
+          lead_id?: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          referrer_agent_id?: string
+          resolved_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_referral_commissions_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_sharing_notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean | null
+          lead_id: string
+          message: string
+          metadata: Json | null
+          notification_type: string
+          recipient_agent_id: string
+          sender_agent_id: string | null
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          lead_id: string
+          message: string
+          metadata?: Json | null
+          notification_type: string
+          recipient_agent_id: string
+          sender_agent_id?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          lead_id?: string
+          message?: string
+          metadata?: Json | null
+          notification_type?: string
+          recipient_agent_id?: string
+          sender_agent_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_sharing_notifications_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_status_changes: {
+        Row: {
+          agent_id: string
+          created_at: string
+          from_stage_id: string | null
+          id: string
+          lead_id: string
+          reason: string | null
+          to_stage_id: string
+        }
+        Insert: {
+          agent_id: string
+          created_at?: string
+          from_stage_id?: string | null
+          id?: string
+          lead_id: string
+          reason?: string | null
+          to_stage_id: string
+        }
+        Update: {
+          agent_id?: string
+          created_at?: string
+          from_stage_id?: string | null
+          id?: string
+          lead_id?: string
+          reason?: string | null
+          to_stage_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_status_changes_from_stage_id_fkey"
+            columns: ["from_stage_id"]
+            isOneToOne: false
+            referencedRelation: "lead_pipeline_stages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_status_changes_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_status_changes_to_stage_id_fkey"
+            columns: ["to_stage_id"]
+            isOneToOne: false
+            referencedRelation: "lead_pipeline_stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_tags: {
+        Row: {
+          agent_id: string
+          color: string | null
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          agent_id: string
+          color?: string | null
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          agent_id?: string
+          color?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      lead_transfers: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          from_agent_id: string
+          id: string
+          lead_id: string
+          referral_commission_percentage: number | null
+          status: string | null
+          to_agent_id: string
+          transfer_notes: string | null
+          transfer_type: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          from_agent_id: string
+          id?: string
+          lead_id: string
+          referral_commission_percentage?: number | null
+          status?: string | null
+          to_agent_id: string
+          transfer_notes?: string | null
+          transfer_type: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          from_agent_id?: string
+          id?: string
+          lead_id?: string
+          referral_commission_percentage?: number | null
+          status?: string | null
+          to_agent_id?: string
+          transfer_notes?: string | null
+          transfer_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_transfers_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leads: {
+        Row: {
+          agent_id: string
+          budget_max: number | null
+          budget_min: number | null
+          claimed_at: string | null
+          commission_escrow_id: string | null
+          commission_status: string | null
+          conversion_probability: number | null
+          created_at: string
+          current_stage_id: string
+          deal_amount: number | null
+          deal_closed_at: string | null
+          email: string | null
+          estimated_value: number | null
+          has_referral_commission: boolean | null
+          id: string
+          is_shared_to_pool: boolean | null
+          last_contact_date: string | null
+          name: string
+          next_follow_up_date: string | null
+          notes: string | null
+          original_agent_id: string | null
+          phone: string | null
+          priority: string | null
+          property_id: string | null
+          property_of_interest: string | null
+          referral_commission_percentage: number | null
+          referral_notes: string | null
+          referral_status: string | null
+          referrer_agent_id: string | null
+          shared_at: string | null
+          source: string | null
+          tags: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          budget_max?: number | null
+          budget_min?: number | null
+          claimed_at?: string | null
+          commission_escrow_id?: string | null
+          commission_status?: string | null
+          conversion_probability?: number | null
+          created_at?: string
+          current_stage_id: string
+          deal_amount?: number | null
+          deal_closed_at?: string | null
+          email?: string | null
+          estimated_value?: number | null
+          has_referral_commission?: boolean | null
+          id?: string
+          is_shared_to_pool?: boolean | null
+          last_contact_date?: string | null
+          name: string
+          next_follow_up_date?: string | null
+          notes?: string | null
+          original_agent_id?: string | null
+          phone?: string | null
+          priority?: string | null
+          property_id?: string | null
+          property_of_interest?: string | null
+          referral_commission_percentage?: number | null
+          referral_notes?: string | null
+          referral_status?: string | null
+          referrer_agent_id?: string | null
+          shared_at?: string | null
+          source?: string | null
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          budget_max?: number | null
+          budget_min?: number | null
+          claimed_at?: string | null
+          commission_escrow_id?: string | null
+          commission_status?: string | null
+          conversion_probability?: number | null
+          created_at?: string
+          current_stage_id?: string
+          deal_amount?: number | null
+          deal_closed_at?: string | null
+          email?: string | null
+          estimated_value?: number | null
+          has_referral_commission?: boolean | null
+          id?: string
+          is_shared_to_pool?: boolean | null
+          last_contact_date?: string | null
+          name?: string
+          next_follow_up_date?: string | null
+          notes?: string | null
+          original_agent_id?: string | null
+          phone?: string | null
+          priority?: string | null
+          property_id?: string | null
+          property_of_interest?: string | null
+          referral_commission_percentage?: number | null
+          referral_notes?: string | null
+          referral_status?: string | null
+          referrer_agent_id?: string | null
+          shared_at?: string | null
+          source?: string | null
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_commission_escrow_id_fkey"
+            columns: ["commission_escrow_id"]
+            isOneToOne: false
+            referencedRelation: "referral_commission_escrow"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_current_stage_id_fkey"
+            columns: ["current_stage_id"]
+            isOneToOne: false
+            referencedRelation: "lead_pipeline_stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       legal_custom_quote_requests: {
         Row: {
           admin_quote_amount: number | null
@@ -6250,6 +6688,166 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_commission_escrow: {
+        Row: {
+          assignee_id: string
+          commission_amount: number
+          commission_type: string
+          commission_value: number
+          created_at: string
+          deal_amount: number
+          deal_confirmed_by_assignee: boolean
+          deal_confirmed_by_referrer: boolean
+          dispute_reason: string | null
+          disputed_by: string | null
+          escrow_status: string
+          escrow_transaction_id: string | null
+          id: string
+          lead_id: string
+          referrer_id: string
+          release_date: string | null
+          resolution_notes: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          updated_at: string
+          wallet_transaction_id: string | null
+        }
+        Insert: {
+          assignee_id: string
+          commission_amount: number
+          commission_type?: string
+          commission_value: number
+          created_at?: string
+          deal_amount: number
+          deal_confirmed_by_assignee?: boolean
+          deal_confirmed_by_referrer?: boolean
+          dispute_reason?: string | null
+          disputed_by?: string | null
+          escrow_status?: string
+          escrow_transaction_id?: string | null
+          id?: string
+          lead_id: string
+          referrer_id: string
+          release_date?: string | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          updated_at?: string
+          wallet_transaction_id?: string | null
+        }
+        Update: {
+          assignee_id?: string
+          commission_amount?: number
+          commission_type?: string
+          commission_value?: number
+          created_at?: string
+          deal_amount?: number
+          deal_confirmed_by_assignee?: boolean
+          deal_confirmed_by_referrer?: boolean
+          dispute_reason?: string | null
+          disputed_by?: string | null
+          escrow_status?: string
+          escrow_transaction_id?: string | null
+          id?: string
+          lead_id?: string
+          referrer_id?: string
+          release_date?: string | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          updated_at?: string
+          wallet_transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_commission_escrow_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_commission_notifications: {
+        Row: {
+          commission_escrow_id: string
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          metadata: Json
+          notification_type: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          commission_escrow_id: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message: string
+          metadata?: Json
+          notification_type: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          commission_escrow_id?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          metadata?: Json
+          notification_type?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_commission_notifications_commission_escrow_id_fkey"
+            columns: ["commission_escrow_id"]
+            isOneToOne: false
+            referencedRelation: "referral_commission_escrow"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_commission_settings: {
+        Row: {
+          auto_release_enabled: boolean
+          created_at: string
+          default_commission_percentage: number
+          escrow_hold_days: number
+          id: string
+          is_active: boolean
+          max_commission_percentage: number
+          min_commission_percentage: number
+          updated_at: string
+        }
+        Insert: {
+          auto_release_enabled?: boolean
+          created_at?: string
+          default_commission_percentage?: number
+          escrow_hold_days?: number
+          id?: string
+          is_active?: boolean
+          max_commission_percentage?: number
+          min_commission_percentage?: number
+          updated_at?: string
+        }
+        Update: {
+          auto_release_enabled?: boolean
+          created_at?: string
+          default_commission_percentage?: number
+          escrow_hold_days?: number
+          id?: string
+          is_active?: boolean
+          max_commission_percentage?: number
+          min_commission_percentage?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       rent_payments: {
         Row: {
           amount: number
@@ -7116,6 +7714,59 @@ export type Database = {
           vendor_id?: string
         }
         Relationships: []
+      }
+      shared_leads_pool: {
+        Row: {
+          claimed_at: string | null
+          claimed_by_agent_id: string | null
+          commission_percentage: number | null
+          created_at: string
+          description: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          lead_id: string
+          minimum_tier_required: string | null
+          sharing_agent_id: string
+          updated_at: string
+        }
+        Insert: {
+          claimed_at?: string | null
+          claimed_by_agent_id?: string | null
+          commission_percentage?: number | null
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          lead_id: string
+          minimum_tier_required?: string | null
+          sharing_agent_id: string
+          updated_at?: string
+        }
+        Update: {
+          claimed_at?: string | null
+          claimed_by_agent_id?: string | null
+          commission_percentage?: number | null
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          lead_id?: string
+          minimum_tier_required?: string | null
+          sharing_agent_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_leads_pool_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       smart_legal_notifications: {
         Row: {
@@ -9680,6 +10331,10 @@ export type Database = {
         }
         Returns: Json
       }
+      claim_shared_lead: {
+        Args: { p_shared_lead_id: string }
+        Returns: Json
+      }
       cleanup_expired_otp_codes: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -9687,6 +10342,21 @@ export type Database = {
       cleanup_expired_sessions: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      confirm_commission_deal: {
+        Args: { p_confirming_user_id: string; p_escrow_id: string }
+        Returns: boolean
+      }
+      create_commission_escrow: {
+        Args: {
+          p_assignee_id: string
+          p_commission_type?: string
+          p_commission_value?: number
+          p_deal_amount: number
+          p_lead_id: string
+          p_referrer_id: string
+        }
+        Returns: string
       }
       create_fraud_alert: {
         Args: {
@@ -9866,6 +10536,10 @@ export type Database = {
         }
         Returns: Json
       }
+      release_commission_escrow: {
+        Args: { p_escrow_id: string; p_released_by?: string }
+        Returns: boolean
+      }
       search_properties_near_location: {
         Args: {
           bedrooms_param?: number
@@ -9896,6 +10570,16 @@ export type Database = {
           size_sqft: number
           title: string
         }[]
+      }
+      transfer_lead: {
+        Args: {
+          p_commission_percentage?: number
+          p_lead_id: string
+          p_notes?: string
+          p_to_agent_id: string
+          p_transfer_type: string
+        }
+        Returns: Json
       }
       update_agent_trust_badge: {
         Args: { target_agent_id: string }

@@ -11,8 +11,10 @@ export interface Lead {
   phone?: string;
   property_id?: string;
   property_of_interest?: string;
+  property_type?: string;
   budget_min: number;
   budget_max: number;
+  budget?: number;
   current_stage_id: string;
   priority: 'low' | 'medium' | 'high';
   source: 'manual' | 'website_inquiry' | 'inspection_booking' | 'phone_call' | 'referral' | 'social_media';
@@ -24,6 +26,17 @@ export interface Lead {
   estimated_value: number;
   created_at: string;
   updated_at: string;
+  // Referral fields
+  referrer_id?: string;
+  received_from?: string;
+  is_shared?: boolean;
+  shared_at?: string;
+  // Commission escrow fields
+  has_referral_commission?: boolean;
+  commission_escrow_id?: string;
+  deal_amount?: number;
+  deal_closed_at?: string;
+  commission_status?: 'none' | 'pending' | 'in_escrow' | 'paid' | 'disputed';
   stage?: {
     name: string;
     color: string;
@@ -53,15 +66,77 @@ export interface LeadActivity {
   created_at: string;
 }
 
+// Additional interfaces for referral system
+interface SharedLead {
+  id: string;
+  lead_id: string;
+  shared_by: string;
+  shared_at: string;
+  is_claimed: boolean;
+  claimed_by?: string;
+  claimed_at?: string;
+}
+
+interface ReferralCommission {
+  id: string;
+  lead_id: string;
+  referrer_id: string;
+  assignee_id: string;
+  commission_amount: number;
+  status: 'pending' | 'paid' | 'disputed';
+  created_at: string;
+}
+
+// Commission escrow interfaces
+interface CommissionEscrow {
+  id: string;
+  lead_id: string;
+  referrer_id: string;
+  assignee_id: string;
+  deal_amount: number;
+  commission_type: 'percentage' | 'fixed';
+  commission_value: number;
+  commission_amount: number;
+  escrow_status: 'pending' | 'held' | 'released' | 'disputed' | 'cancelled';
+  deal_confirmed_by_referrer: boolean;
+  deal_confirmed_by_assignee: boolean;
+  release_date?: string;
+  created_at: string;
+}
+
+interface CommissionSettings {
+  id: string;
+  min_commission_percentage: number;
+  max_commission_percentage: number;
+  default_commission_percentage: number;
+  escrow_hold_days: number;
+  auto_release_enabled: boolean;
+}
+
 export const useLeads = () => {
   const { user } = useCustomAuth();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [stages, setStages] = useState<LeadPipelineStage[]>([]);
   const [activities, setActivities] = useState<LeadActivity[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sharedLeads, setSharedLeads] = useState<SharedLead[]>([]);
+  const [referralCommissions, setReferralCommissions] = useState<ReferralCommission[]>([]);
+  const [commissionEscrows, setCommissionEscrows] = useState<CommissionEscrow[]>([]);
+  const [commissionSettings, setCommissionSettings] = useState<CommissionSettings | null>(null);
 
-  // Fetch pipeline stages
-  const fetchStages = async () => {
+  useEffect(() => {
+    fetchStages();
+    fetchCommissionSettings();
+  }, []);
+
+  useEffect(() => {
+    if (user?.id) {
+      fetchLeads();
+      fetchSharedLeads();
+      fetchReferralCommissions();
+      fetchCommissionEscrows();
+    }
+  }, [user?.id]);
     try {
       // Temporary mock data until migration is complete
       const mockStages = [
@@ -277,5 +352,11 @@ export const useLeads = () => {
     addActivity,
     getLeadsStats: getLeadsStats(),
     refetch: fetchLeads
+    createCommissionEscrow,
+    confirmCommissionDeal,
+    releaseCommissionEscrow,
+    commissionEscrows,
+    commissionSettings,
+    refreshTransactions: fetchLeads
   };
 };
