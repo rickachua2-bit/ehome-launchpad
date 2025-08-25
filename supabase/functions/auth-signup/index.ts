@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.0';
-import * as bcrypt from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
+import { hash } from "https://deno.land/x/scrypt@v4.2.1/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -68,7 +68,7 @@ serve(async (req) => {
     }
 
     // Hash password securely
-    const passwordHash = await bcrypt.hash(password);
+    const passwordHash = await hash(password);
 
     // Prepare user data with role-specific fields
     const userData: any = {
