@@ -22,6 +22,7 @@ import Payments from "./pages/Payments";
 import Movers from "./pages/Movers";
 import Insurance from "./pages/Insurance";
 import Logistics from "./pages/Logistics";
+import Utilities from "./pages/Utilities";
 import NotFound from "./pages/NotFound";
 import { CreateSuperAdminButton } from "@/components/CreateSuperAdminButton";
 import SuperAdminLogin from "./pages/SuperAdminLogin";
@@ -191,6 +192,22 @@ const App = () => (
                     <Logistics />
                   </main>
                 </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+        
+        <Route path="/utilities" element={
+          <CustomProtectedRoute>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <Utilities />
+                  </main>
+                </div>  
               </div>
             </SidebarProvider>
           </CustomProtectedRoute>
