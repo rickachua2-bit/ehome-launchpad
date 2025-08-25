@@ -7,56 +7,76 @@ import { useNavigate } from "react-router-dom";
 import { MapPin, Bed, Bath, Square, ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { AnimatedButton } from "./AnimatedButton";
 import { AnimatedCard } from "./AnimatedCard";
+import { supabase } from "@/integrations/supabase/client";
 
-const featuredProperties = [
-  {
-    id: 1,
-    title: "Modern 3BR Apartment",
-    location: "Victoria Island, Lagos",
-    price: 2500000,
-    type: "rent",
-    bedrooms: 3,
-    bathrooms: 2,
-    area: 120,
-    image: "/placeholder.svg",
-    featured: true,
-  },
-  {
-    id: 2,
-    title: "Luxury 4BR Duplex",
-    location: "Lekki, Lagos",
-    price: 180000000,
-    type: "sale",
-    bedrooms: 4,
-    bathrooms: 3,
-    area: 200,
-    image: "/placeholder.svg",
-    featured: true,
-  },
-  {
-    id: 3,
-    title: "Cozy 2BR Flat",
-    location: "Ikeja, Lagos",
-    price: 1200000,
-    type: "rent-to-own",
-    bedrooms: 2,
-    bathrooms: 2,
-    area: 85,
-    image: "/placeholder.svg",
-    featured: false,
-  },
-];
+interface Property {
+  id: string;
+  title: string;
+  location: string;
+  price: number;
+  listing_type: string;
+  bedrooms: number;
+  bathrooms: number;
+  size_sqft: number;
+  images: string[];
+  is_featured: boolean;
+}
 
 export const PropertiesWidget = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true });
-  const [favorites, setFavorites] = useState<number[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Load featured properties from database
+  useEffect(() => {
+    const loadFeaturedProperties = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('properties')
+          .select('*')
+          .eq('is_featured', true)
+          .limit(6)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          console.error('Error loading properties:', error);
+          return;
+        }
+
+        // Transform data to match our Property interface
+        const transformedProperties: Property[] = (data || []).map(property => ({
+          id: property.id,
+          title: property.title || 'Property Listing',
+          location: property.location || 'Location not specified',
+          price: property.price || 0,
+          listing_type: property.availability || 'rent', // Use availability instead of listing_type
+          bedrooms: property.bedrooms || 0,
+          bathrooms: property.bathrooms || 0,
+          size_sqft: property.size_sqft || 0,
+          images: property.images || [],
+          is_featured: property.is_featured || false,
+        }));
+
+        setProperties(transformedProperties);
+      } catch (error) {
+        console.error('Error loading properties:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadFeaturedProperties();
+  }, []);
 
   // Auto-scroll functionality
   useEffect(() => {
+    if (properties.length === 0) return;
+
     const interval = setInterval(() => {
       if (scrollRef.current) {
         const maxScroll = scrollRef.current.scrollWidth - scrollRef.current.clientWidth;
@@ -67,13 +87,13 @@ export const PropertiesWidget = () => {
           setCurrentIndex(0);
         } else {
           scrollRef.current.scrollBy({ left: 300, behavior: 'smooth' });
-          setCurrentIndex(prev => (prev + 1) % featuredProperties.length);
+          setCurrentIndex(prev => (prev + 1) % properties.length);
         }
       }
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [properties.length]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-NG', {
@@ -93,7 +113,7 @@ export const PropertiesWidget = () => {
     }
   };
 
-  const toggleFavorite = (propertyId: number) => {
+  const toggleFavorite = (propertyId: string) => {
     setFavorites(prev => 
       prev.includes(propertyId) 
         ? prev.filter(id => id !== propertyId)
@@ -106,9 +126,51 @@ export const PropertiesWidget = () => {
       rent: { label: "For Rent", variant: "default" as const },
       sale: { label: "For Sale", variant: "secondary" as const },
       "rent-to-own": { label: "Rent-to-Own", variant: "outline" as const },
+      "pay-to-own": { label: "Pay-to-Own", variant: "outline" as const },
+      "service-apartment": { label: "Service Apartment", variant: "default" as const },
     };
     return badges[type as keyof typeof badges] || badges.rent;
   };
+
+  if (loading) {
+    return (
+      <Card className="overflow-hidden">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-lg font-semibold">Featured Properties</h3>
+              <p className="text-sm text-muted-foreground">Loading properties...</p>
+            </div>
+          </div>
+          <div className="space-y-4">
+            <div className="animate-pulse h-32 bg-muted rounded-lg"></div>
+            <div className="animate-pulse h-32 bg-muted rounded-lg"></div>
+            <div className="animate-pulse h-32 bg-muted rounded-lg"></div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (properties.length === 0) {
+    return (
+      <Card className="overflow-hidden">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-lg font-semibold">Featured Properties</h3>
+              <p className="text-sm text-muted-foreground">No featured properties available</p>
+            </div>
+          </div>
+          <div className="text-center py-8 text-muted-foreground">
+            <Square className="h-12 w-12 mx-auto mb-2 opacity-50" />
+            <p>No properties found.</p>
+            <p className="text-sm">Check back later for new listings.</p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <motion.div
@@ -155,8 +217,8 @@ export const PropertiesWidget = () => {
             className="flex space-x-4 overflow-x-auto scrollbar-hide pb-2"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {featuredProperties.map((property, index) => {
-              const badge = getPropertyTypeBadge(property.type);
+            {properties.map((property, index) => {
+              const badge = getPropertyTypeBadge(property.listing_type || 'rent');
               return (
                 <motion.div
                   key={property.id}
@@ -216,22 +278,22 @@ export const PropertiesWidget = () => {
                       <div className="flex items-center space-x-3">
                         <div className="flex items-center">
                           <Bed className="h-3 w-3 mr-1" />
-                          {property.bedrooms}
+                          {property.bedrooms || 0}
                         </div>
                         <div className="flex items-center">
                           <Bath className="h-3 w-3 mr-1" />
-                          {property.bathrooms}
+                          {property.bathrooms || 0}
                         </div>
                         <div className="flex items-center">
                           <Square className="h-3 w-3 mr-1" />
-                          {property.area}m²
+                          {property.size_sqft || 0}m²
                         </div>
                       </div>
                     </div>
                     
                     <div className="text-lg font-bold text-emerald-600">
                       {formatCurrency(property.price)}
-                      {property.type === 'rent' && <span className="text-xs text-muted-foreground">/month</span>}
+                      {property.listing_type === 'rent' && <span className="text-xs text-muted-foreground">/month</span>}
                     </div>
                   </div>
                 </motion.div>
@@ -254,22 +316,24 @@ export const PropertiesWidget = () => {
           </motion.div>
 
           {/* Progress indicators */}
-          <div className="flex justify-center space-x-2 mt-4">
-            {featuredProperties.map((_, index) => (
-              <motion.div
-                key={index}
-                className={`w-2 h-2 rounded-full ${
-                  index === currentIndex % featuredProperties.length 
-                    ? 'bg-emerald-500' 
-                    : 'bg-muted'
-                }`}
-                animate={{ 
-                  scale: index === currentIndex % featuredProperties.length ? 1.2 : 1 
-                }}
-                transition={{ duration: 0.2 }}
-              />
-            ))}
-          </div>
+          {properties.length > 1 && (
+            <div className="flex justify-center space-x-2 mt-4">
+              {properties.map((_, index) => (
+                <motion.div
+                  key={index}
+                  className={`w-2 h-2 rounded-full ${
+                    index === currentIndex % properties.length 
+                      ? 'bg-emerald-500' 
+                      : 'bg-muted'
+                  }`}
+                  animate={{ 
+                    scale: index === currentIndex % properties.length ? 1.2 : 1 
+                  }}
+                  transition={{ duration: 0.2 }}
+                />
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </motion.div>

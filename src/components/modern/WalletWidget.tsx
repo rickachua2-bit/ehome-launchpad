@@ -86,15 +86,17 @@ export const WalletWidget = () => {
                   "₦••••••"
                 )}
               </div>
-              <motion.div 
-                className="flex items-center space-x-2 text-emerald-100"
-                initial={{ opacity: 0, x: -10 }}
-                animate={isInView ? { opacity: 1, x: 0 } : {}}
-                transition={{ delay: 1, duration: 0.5 }}
-              >
-                <TrendingUp className="h-4 w-4" />
-                <span className="text-sm">+12.5% this month</span>
-              </motion.div>
+              {wallet && wallet.balance > 0 && (
+                <motion.div 
+                  className="flex items-center space-x-2 text-emerald-100"
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={isInView ? { opacity: 1, x: 0 } : {}}
+                  transition={{ delay: 1, duration: 0.5 }}
+                >
+                  <TrendingUp className="h-4 w-4" />
+                  <span className="text-sm">Wallet active</span>
+                </motion.div>
+              )}
             </div>
 
             {/* Quick Actions */}

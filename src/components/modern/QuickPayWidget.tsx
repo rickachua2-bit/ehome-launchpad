@@ -75,22 +75,12 @@ export const QuickPayWidget = () => {
           ))}
         </div>
 
-        {/* Recent Transaction */}
+        {/* Info Card */}
         <div className="mt-4 p-3 bg-muted/30 rounded-lg">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="p-1.5 bg-emerald-100 rounded-full">
-                <Smartphone className="h-4 w-4 text-emerald-600" />
-              </div>
-              <div>
-                <p className="text-sm font-medium">MTN Airtime</p>
-                <p className="text-xs text-muted-foreground">2 hours ago</p>
-              </div>
-            </div>
-            <div className="text-right">
-              <p className="text-sm font-medium">₦1,000</p>
-              <p className="text-xs text-emerald-600">Successful</p>
-            </div>
+          <div className="text-center">
+            <p className="text-sm text-muted-foreground">
+              Pay bills, buy airtime, and manage utilities seamlessly
+            </p>
           </div>
         </div>
       </CardContent>

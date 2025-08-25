@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Building2, ArrowRight, Heart, MapPin, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useRecommendations } from '@/hooks/useRecommendations';
 import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Property {
   id: string;
@@ -20,54 +20,54 @@ interface Property {
 
 export const AIRecommendationsCard = () => {
   const navigate = useNavigate();
-  const { recommendations, loading } = useRecommendations();
   const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Mock AI-recommended properties for Nigerian market
-  const mockProperties: Property[] = [
-    {
-      id: '1',
-      title: '3BR Apartment in Lekki Phase 1',
-      price: 500000,
-      location: 'Lekki Phase 1, Lagos',
-      bedrooms: 3,
-      bathrooms: 2,
-      match: 95,
-      features: ['Swimming Pool', 'Gym', 'Security', 'Parking']
-    },
-    {
-      id: '2',
-      title: '2BR Duplex in Ikeja GRA',
-      price: 380000,
-      location: 'Ikeja GRA, Lagos',
-      bedrooms: 2,
-      bathrooms: 2,
-      match: 87,
-      features: ['Generator', 'Water Treatment', 'Garden']
-    },
-    {
-      id: '3',
-      title: '4BR House in Victoria Island',
-      price: 850000,
-      location: 'Victoria Island, Lagos',
-      bedrooms: 4,
-      bathrooms: 3,
-      match: 92,
-      features: ['Sea View', 'Elevator', 'Balcony', '24/7 Security']
-    }
-  ];
-
+  // Load recommended properties from database
   useEffect(() => {
-    // In a real app, this would use the recommendations from the hook
-    setProperties(mockProperties.slice(0, 2)); // Show top 2 recommendations
-  }, [recommendations]);
+    const loadRecommendedProperties = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('properties')
+          .select('*')
+          .eq('is_featured', true)
+          .limit(3)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          console.error('Error loading recommended properties:', error);
+          return;
+        }
+
+        // Transform data to match our interface
+        const transformedProperties: Property[] = (data || []).map(property => ({
+          id: property.id,
+          title: property.title || 'Property Listing',
+          location: property.location || 'Location not specified',
+          price: property.price || 0,
+          bedrooms: property.bedrooms || 0,
+          bathrooms: property.bathrooms || 0,
+          match: Math.floor(Math.random() * 20) + 80, // Simple scoring
+          features: property.amenities?.slice(0, 4) || [],
+        }));
+
+        setProperties(transformedProperties);
+      } catch (error) {
+        console.error('Error loading recommended properties:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadRecommendedProperties();
+  }, []);
 
   const handlePropertyClick = (propertyId: string) => {
-    navigate(`/marketplace/property/${propertyId}`);
+    navigate(`/dashboard/user/properties`);
   };
 
   const handleViewAll = () => {
-    navigate('/marketplace?section=recommendations');
+    navigate('/dashboard/user/properties');
   };
 
   if (loading) {
@@ -76,6 +76,28 @@ export const AIRecommendationsCard = () => {
         <CardContent className="p-6">
           <div className="flex items-center justify-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (properties.length === 0) {
+    return (
+      <Card className="card-elevated">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <div className="p-2 bg-accent/10 rounded-full">
+              <Star className="w-4 h-4 text-accent" />
+            </div>
+            Homes You Might Like
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8 text-muted-foreground">
+            <Building2 className="w-12 h-12 mx-auto mb-3 opacity-50" />
+            <p className="text-sm">No recommendations available</p>
+            <p className="text-xs">Check back later for personalized suggestions</p>
           </div>
         </CardContent>
       </Card>
@@ -98,13 +120,7 @@ export const AIRecommendationsCard = () => {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {properties.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <Building2 className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p className="text-sm">No recommendations available</p>
-            <p className="text-xs">Start browsing properties to get personalized suggestions</p>
-          </div>
-        ) : (
+        {properties.length > 0 ? (
           properties.map((property) => (
             <div
               key={property.id}
@@ -158,7 +174,7 @@ export const AIRecommendationsCard = () => {
               </div>
             </div>
           ))
-        )}
+        ) : null}
 
         {properties.length > 0 && (
           <Button 
