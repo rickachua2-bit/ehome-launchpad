@@ -905,6 +905,357 @@ export type Database = {
           },
         ]
       }
+      co_broking_activity_log: {
+        Row: {
+          activity_description: string | null
+          activity_title: string
+          activity_type: string
+          agent_id: string
+          created_at: string
+          deal_id: string
+          id: string
+          metadata: Json | null
+        }
+        Insert: {
+          activity_description?: string | null
+          activity_title: string
+          activity_type: string
+          agent_id: string
+          created_at?: string
+          deal_id: string
+          id?: string
+          metadata?: Json | null
+        }
+        Update: {
+          activity_description?: string | null
+          activity_title?: string
+          activity_type?: string
+          agent_id?: string
+          created_at?: string
+          deal_id?: string
+          id?: string
+          metadata?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_activity_log_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_deals: {
+        Row: {
+          commission_collected_at: string | null
+          created_at: string
+          deal_closed_at: string | null
+          deal_description: string | null
+          deal_status: string
+          deal_title: string
+          deal_value: number | null
+          escrow_status: string
+          escrow_transaction_id: string | null
+          id: string
+          initiating_agent_id: string
+          lead_id: string | null
+          metadata: Json | null
+          property_id: string | null
+          total_commission_amount: number
+          updated_at: string
+        }
+        Insert: {
+          commission_collected_at?: string | null
+          created_at?: string
+          deal_closed_at?: string | null
+          deal_description?: string | null
+          deal_status?: string
+          deal_title: string
+          deal_value?: number | null
+          escrow_status?: string
+          escrow_transaction_id?: string | null
+          id?: string
+          initiating_agent_id: string
+          lead_id?: string | null
+          metadata?: Json | null
+          property_id?: string | null
+          total_commission_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          commission_collected_at?: string | null
+          created_at?: string
+          deal_closed_at?: string | null
+          deal_description?: string | null
+          deal_status?: string
+          deal_title?: string
+          deal_value?: number | null
+          escrow_status?: string
+          escrow_transaction_id?: string | null
+          id?: string
+          initiating_agent_id?: string
+          lead_id?: string | null
+          metadata?: Json | null
+          property_id?: string | null
+          total_commission_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_deals_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "co_broking_deals_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "co_broking_deals_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_disputes: {
+        Row: {
+          admin_notes: string | null
+          assigned_admin_id: string | null
+          created_at: string
+          current_status: string
+          deal_id: string
+          dispute_description: string
+          dispute_title: string
+          dispute_type: string
+          disputed_commission_amount: number | null
+          id: string
+          initiated_by_agent_id: string
+          priority_level: string
+          proposed_resolution: string | null
+          resolution_date: string | null
+          resolution_details: string | null
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          assigned_admin_id?: string | null
+          created_at?: string
+          current_status?: string
+          deal_id: string
+          dispute_description: string
+          dispute_title: string
+          dispute_type: string
+          disputed_commission_amount?: number | null
+          id?: string
+          initiated_by_agent_id: string
+          priority_level?: string
+          proposed_resolution?: string | null
+          resolution_date?: string | null
+          resolution_details?: string | null
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          assigned_admin_id?: string | null
+          created_at?: string
+          current_status?: string
+          deal_id?: string
+          dispute_description?: string
+          dispute_title?: string
+          dispute_type?: string
+          disputed_commission_amount?: number | null
+          id?: string
+          initiated_by_agent_id?: string
+          priority_level?: string
+          proposed_resolution?: string | null
+          resolution_date?: string | null
+          resolution_details?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_disputes_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_escrow_transactions: {
+        Row: {
+          actual_release_date: string | null
+          created_at: string
+          deal_id: string
+          escrow_type: string
+          id: string
+          metadata: Json | null
+          payment_provider: string | null
+          payment_reference: string | null
+          processed_by_user_id: string | null
+          processing_fee: number | null
+          scheduled_release_date: string | null
+          transaction_amount: number
+          transaction_status: string
+          updated_at: string
+        }
+        Insert: {
+          actual_release_date?: string | null
+          created_at?: string
+          deal_id: string
+          escrow_type: string
+          id?: string
+          metadata?: Json | null
+          payment_provider?: string | null
+          payment_reference?: string | null
+          processed_by_user_id?: string | null
+          processing_fee?: number | null
+          scheduled_release_date?: string | null
+          transaction_amount: number
+          transaction_status?: string
+          updated_at?: string
+        }
+        Update: {
+          actual_release_date?: string | null
+          created_at?: string
+          deal_id?: string
+          escrow_type?: string
+          id?: string
+          metadata?: Json | null
+          payment_provider?: string | null
+          payment_reference?: string | null
+          processed_by_user_id?: string | null
+          processing_fee?: number | null
+          scheduled_release_date?: string | null
+          transaction_amount?: number
+          transaction_status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_escrow_transactions_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_participants: {
+        Row: {
+          accepted_at: string | null
+          agent_email: string
+          agent_id: string
+          agent_name: string
+          commission_amount: number
+          commission_percentage: number
+          created_at: string
+          deal_id: string
+          id: string
+          invited_at: string
+          participation_status: string
+          payout_amount: number | null
+          payout_date: string | null
+          payout_status: string
+          role_type: string
+          updated_at: string
+          wallet_transaction_id: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          agent_email: string
+          agent_id: string
+          agent_name: string
+          commission_amount?: number
+          commission_percentage: number
+          created_at?: string
+          deal_id: string
+          id?: string
+          invited_at?: string
+          participation_status?: string
+          payout_amount?: number | null
+          payout_date?: string | null
+          payout_status?: string
+          role_type?: string
+          updated_at?: string
+          wallet_transaction_id?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          agent_email?: string
+          agent_id?: string
+          agent_name?: string
+          commission_amount?: number
+          commission_percentage?: number
+          created_at?: string
+          deal_id?: string
+          id?: string
+          invited_at?: string
+          participation_status?: string
+          payout_amount?: number | null
+          payout_date?: string | null
+          payout_status?: string
+          role_type?: string
+          updated_at?: string
+          wallet_transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_broking_participants_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "co_broking_deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_broking_settings: {
+        Row: {
+          auto_payout_enabled: boolean
+          created_at: string
+          dispute_resolution_sla_hours: number
+          escrow_hold_days: number
+          id: string
+          max_participants_per_deal: number
+          min_commission_percentage: number
+          minimum_deal_value: number
+          platform_fee_percentage: number
+          updated_at: string
+        }
+        Insert: {
+          auto_payout_enabled?: boolean
+          created_at?: string
+          dispute_resolution_sla_hours?: number
+          escrow_hold_days?: number
+          id?: string
+          max_participants_per_deal?: number
+          min_commission_percentage?: number
+          minimum_deal_value?: number
+          platform_fee_percentage?: number
+          updated_at?: string
+        }
+        Update: {
+          auto_payout_enabled?: boolean
+          created_at?: string
+          dispute_resolution_sla_hours?: number
+          escrow_hold_days?: number
+          id?: string
+          max_participants_per_deal?: number
+          min_commission_percentage?: number
+          minimum_deal_value?: number
+          platform_fee_percentage?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contract_notifications: {
         Row: {
           contract_id: string
@@ -10346,6 +10697,17 @@ export type Database = {
       confirm_commission_deal: {
         Args: { p_confirming_user_id: string; p_escrow_id: string }
         Returns: boolean
+      }
+      create_co_broking_activity: {
+        Args: {
+          p_activity_type: string
+          p_agent_id: string
+          p_deal_id: string
+          p_description?: string
+          p_metadata?: Json
+          p_title: string
+        }
+        Returns: string
       }
       create_commission_escrow: {
         Args: {
