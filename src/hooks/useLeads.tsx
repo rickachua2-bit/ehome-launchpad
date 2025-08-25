@@ -84,8 +84,8 @@ export const useLeads = () => {
 
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('leads')
+      const { data, error } = await (supabase as any)
+        .from('leads' as any)
         .select(`
           *,
           stage:lead_pipeline_stages(name, color)
@@ -94,7 +94,7 @@ export const useLeads = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setLeads(data || []);
+      setLeads((data as unknown as Lead[]) || []);
     } catch (error) {
       console.error('Error fetching leads:', error);
       toast.error('Failed to load leads');
@@ -106,14 +106,14 @@ export const useLeads = () => {
   // Fetch activities for a lead
   const fetchActivities = async (leadId: string) => {
     try {
-      const { data, error } = await supabase
-        .from('lead_activities')
+      const { data, error } = await (supabase as any)
+        .from('lead_activities' as any)
         .select('*')
         .eq('lead_id', leadId)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setActivities(data || []);
+      setActivities((data as unknown as LeadActivity[]) || []);
     } catch (error) {
       console.error('Error fetching activities:', error);
       toast.error('Failed to load activities');
@@ -125,8 +125,8 @@ export const useLeads = () => {
     if (!user?.id) return null;
 
     try {
-      const { data, error } = await supabase
-        .from('leads')
+      const { data, error } = await (supabase as any)
+        .from('leads' as any)
         .insert({
           ...leadData,
           agent_id: user.id,
@@ -146,9 +146,9 @@ export const useLeads = () => {
 
       if (error) throw error;
       
-      setLeads(prev => [data, ...prev]);
+      setLeads(prev => [ (data as unknown as Lead), ...prev]);
       toast.success('Lead created successfully');
-      return data;
+      return data as unknown as Lead;
     } catch (error) {
       console.error('Error creating lead:', error);
       toast.error('Failed to create lead');
@@ -159,8 +159,8 @@ export const useLeads = () => {
   // Update lead
   const updateLead = async (leadId: string, updates: Partial<Lead>) => {
     try {
-      const { data, error } = await supabase
-        .from('leads')
+      const { data, error } = await (supabase as any)
+        .from('leads' as any)
         .update(updates)
         .eq('id', leadId)
         .select(`
@@ -171,9 +171,9 @@ export const useLeads = () => {
 
       if (error) throw error;
 
-      setLeads(prev => prev.map(lead => lead.id === leadId ? data : lead));
+      setLeads(prev => prev.map(lead => lead.id === leadId ? (data as unknown as Lead) : lead));
       toast.success('Lead updated successfully');
-      return data;
+      return data as unknown as Lead;
     } catch (error) {
       console.error('Error updating lead:', error);
       toast.error('Failed to update lead');
@@ -184,8 +184,8 @@ export const useLeads = () => {
   // Delete lead
   const deleteLead = async (leadId: string) => {
     try {
-      const { error } = await supabase
-        .from('leads')
+      const { error } = await (supabase as any)
+        .from('leads' as any)
         .delete()
         .eq('id', leadId);
 
@@ -206,8 +206,8 @@ export const useLeads = () => {
     if (!user?.id) return null;
 
     try {
-      const { data, error } = await supabase
-        .from('lead_activities')
+      const { data, error } = await (supabase as any)
+        .from('lead_activities' as any)
         .insert({
           ...activityData,
           agent_id: user.id,
@@ -219,9 +219,9 @@ export const useLeads = () => {
 
       if (error) throw error;
 
-      setActivities(prev => [data, ...prev]);
+      setActivities(prev => [ (data as unknown as LeadActivity), ...prev]);
       toast.success('Activity added successfully');
-      return data;
+      return data as unknown as LeadActivity;
     } catch (error) {
       console.error('Error adding activity:', error);
       toast.error('Failed to add activity');
