@@ -60,16 +60,99 @@ serve(async (req) => {
     console.log('Checking for existing user...');
     const { data: existingUser } = await supabaseServiceRole
       .from('users')
-      .select('email')
+      .select('email, is_verified')
       .eq('email', email.toLowerCase())
       .single();
 
     if (existingUser) {
-      console.log('User already exists');
-      return new Response(
-        JSON.stringify({ success: false, error: 'User with this email already exists' }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      console.log('User already exists:', { email: existingUser.email, is_verified: existingUser.is_verified });
+      
+      if (existingUser.is_verified) {
+        // User is already verified - they should log in instead
+        return new Response(
+          JSON.stringify({ 
+            success: false, 
+            error: 'Email already registered. Please log in instead.' 
+          }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      } else {
+        // User exists but not verified - resend OTP and redirect to verification
+        console.log('User exists but not verified, resending OTP...');
+        
+        // Generate new OTP
+        const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+        
+        // Get OTP settings
+        const { data: authSettings } = await supabaseServiceRole
+          .from('custom_auth_settings')
+          .select('otp_expiry_minutes, max_otp_attempts')
+          .single();
+
+        const expiryMinutes = authSettings?.otp_expiry_minutes || 10;
+        const maxAttempts = authSettings?.max_otp_attempts || 5;
+        const expiresAt = new Date();
+        expiresAt.setMinutes(expiresAt.getMinutes() + expiryMinutes);
+
+        // Clear any existing OTP codes for this email
+        await supabaseServiceRole
+          .from('otp_codes')
+          .delete()
+          .eq('email', email.toLowerCase());
+
+        // Store new OTP in database
+        const { error: otpError } = await supabaseServiceRole
+          .from('otp_codes')
+          .insert({
+            user_id: null, // We'll get the user_id from the existing user
+            email: email.toLowerCase(),
+            otp_code: otpCode,
+            purpose: 'signup',
+            expires_at: expiresAt.toISOString(),
+            max_attempts: maxAttempts
+          });
+
+        if (otpError) {
+          console.error('OTP insert error:', otpError);
+          return new Response(
+            JSON.stringify({ success: false, error: 'Failed to generate verification code' }),
+            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        // Send OTP via Custom SMTP
+        console.log('Sending OTP email for existing unverified user...');
+        const { error: emailError } = await supabaseServiceRole.functions.invoke('otp-smtp-sender', {
+          body: {
+            email: email.toLowerCase(),
+            purpose: 'signup',
+            user_id: null
+          }
+        });
+
+        if (emailError) {
+          console.error('Email sending error:', emailError);
+          return new Response(
+            JSON.stringify({ success: false, error: 'Failed to send verification email' }),
+            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        return new Response(
+          JSON.stringify({ 
+            success: true, 
+            requiresOTP: true,
+            status: 'success',
+            message: 'Account found but not verified. OTP sent to your email.',
+            redirect: '/verify-otp',
+            email: email.toLowerCase()
+          }),
+          { 
+            status: 200, 
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+          }
+        );
+      }
     }
 
     // Hash password securely
@@ -161,7 +244,10 @@ serve(async (req) => {
       JSON.stringify({ 
         success: true, 
         requiresOTP: true,
-        message: 'Account created successfully. Please check your email for verification code.',
+        status: 'success',
+        message: 'Account created. OTP sent to your email.',
+        redirect: '/verify-otp',
+        email: email.toLowerCase(),
         user_id: newUser.id
       }),
       { 

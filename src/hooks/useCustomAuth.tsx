@@ -37,10 +37,10 @@ interface CustomAuthContextType {
   user: User | null;
   session: string | null;
   loading: boolean;
-  signUp: (name: string, email: string, password: string, role: string, roleData?: RoleSpecificData) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean }>;
-  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean }>;
+  signUp: (name: string, email: string, password: string, role: string, roleData?: RoleSpecificData) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; status?: string; message?: string; redirect?: string; email?: string; user_id?: string }>;
+  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; message?: string }>;
   signOut: () => Promise<void>;
-  resetPassword: (email: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean }>;
+  resetPassword: (email: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; message?: string }>;
   verifyOTP: (email: string, otpCode: string, purpose: string) => Promise<{ success: boolean; error?: string; user?: User }>;
   generateOTP: (email: string, purpose: string, userId?: string) => Promise<{ success: boolean; error?: string }>;
   isAuthorized: (allowedRoles: string[]) => boolean;
@@ -148,7 +148,11 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       return { 
         success: true, 
         requiresOTP: data.requiresOTP || true,
-        message: data.message
+        status: data.status,
+        message: data.message,
+        redirect: data.redirect,
+        email: data.email,
+        user_id: data.user_id
       };
     } catch (error: any) {
       console.error('Signup error:', error);

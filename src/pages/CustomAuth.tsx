@@ -190,6 +190,13 @@ export default function CustomAuth() {
       
       if (result.success && result.requiresOTP) {
         console.log('✅ Success! Redirecting to OTP...');
+        
+        // Show success toast
+        toast({
+          title: "Account Created!",
+          description: result.message || "Please check your email for the verification code.",
+        });
+        
         // Store document upload info for after OTP verification
         if (requiresDocuments && documentUpload.documents.length > 0) {
           localStorage.setItem('pendingDocumentUpload', JSON.stringify({
@@ -201,9 +208,12 @@ export default function CustomAuth() {
           }));
         }
 
+        // Use the email from the response if available, otherwise use form email
+        const emailForOTP = result.email || formData.email;
+        
         setOtpState({
           show: true,
-          email: formData.email,
+          email: emailForOTP,
           purpose: 'signup'
         });
       } else if (!result.success) {
