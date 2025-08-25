@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { PROPERTY_TYPE_OPTIONS } from '@/constants/propertyTypes';
+import { NigerianLocationSearch } from '@/components/NigerianLocationSearch';
 
 const PropertiesListing = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -61,17 +62,16 @@ const PropertiesListing = () => {
             </p>
           </div>
           
-          {/* Search Bar */}
+          {/* Enhanced Nigerian Location Search */}
           <div className="max-w-4xl mx-auto">
             <div className="flex flex-col md:flex-row gap-4 mb-6">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
-                <Input
-                  type="text"
-                  placeholder="Search by location or property name..."
+              <div className="flex-1">
+                <NigerianLocationSearch
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-12"
+                  onChange={setSearchTerm}
+                  placeholder="Search by Nigerian state, city, or area (e.g., Lagos, Abuja, Port Harcourt)..."
+                  className="w-full"
+                  showStateInfo={true}
                 />
               </div>
               <Select value={propertyType} onValueChange={setPropertyType}>
