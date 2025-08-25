@@ -9317,6 +9317,94 @@ export type Database = {
         }
         Relationships: []
       }
+      transaction_otps: {
+        Row: {
+          attempts: number | null
+          created_at: string
+          escrow_transaction_id: string | null
+          expires_at: string
+          id: string
+          is_used: boolean | null
+          max_attempts: number | null
+          otp_code: string
+          otp_type: string
+          user_id: string
+          verified_at: string | null
+        }
+        Insert: {
+          attempts?: number | null
+          created_at?: string
+          escrow_transaction_id?: string | null
+          expires_at: string
+          id?: string
+          is_used?: boolean | null
+          max_attempts?: number | null
+          otp_code: string
+          otp_type: string
+          user_id: string
+          verified_at?: string | null
+        }
+        Update: {
+          attempts?: number | null
+          created_at?: string
+          escrow_transaction_id?: string | null
+          expires_at?: string
+          id?: string
+          is_used?: boolean | null
+          max_attempts?: number | null
+          otp_code?: string
+          otp_type?: string
+          user_id?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transaction_otps_escrow_transaction_id_fkey"
+            columns: ["escrow_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "escrow_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      transaction_receipts: {
+        Row: {
+          created_at: string
+          email_sent_at: string | null
+          escrow_transaction_id: string | null
+          id: string
+          pdf_url: string | null
+          receipt_data: Json
+          receipt_number: string
+        }
+        Insert: {
+          created_at?: string
+          email_sent_at?: string | null
+          escrow_transaction_id?: string | null
+          id?: string
+          pdf_url?: string | null
+          receipt_data: Json
+          receipt_number: string
+        }
+        Update: {
+          created_at?: string
+          email_sent_at?: string | null
+          escrow_transaction_id?: string | null
+          id?: string
+          pdf_url?: string | null
+          receipt_data?: Json
+          receipt_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transaction_receipts_escrow_transaction_id_fkey"
+            columns: ["escrow_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "escrow_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trusted_devices: {
         Row: {
           browser_info: Json | null
@@ -9699,6 +9787,63 @@ export type Database = {
           total_points_earned?: number | null
           total_points_redeemed?: number | null
           total_referrals?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_payment_methods: {
+        Row: {
+          account_number_masked: string | null
+          bank_name: string | null
+          card_brand: string | null
+          created_at: string
+          exp_month: number | null
+          exp_year: number | null
+          id: string
+          is_active: boolean | null
+          is_default: boolean | null
+          last_four: string | null
+          method_type: string
+          provider: string
+          provider_authorization_code: string | null
+          provider_customer_code: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_number_masked?: string | null
+          bank_name?: string | null
+          card_brand?: string | null
+          created_at?: string
+          exp_month?: number | null
+          exp_year?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          last_four?: string | null
+          method_type: string
+          provider: string
+          provider_authorization_code?: string | null
+          provider_customer_code?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_number_masked?: string | null
+          bank_name?: string | null
+          card_brand?: string | null
+          created_at?: string
+          exp_month?: number | null
+          exp_year?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          last_four?: string | null
+          method_type?: string
+          provider?: string
+          provider_authorization_code?: string | null
+          provider_customer_code?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -10148,6 +10293,45 @@ export type Database = {
           verification_type?: string
           verified_at?: string | null
           verified_by?: string | null
+        }
+        Relationships: []
+      }
+      user_wallets: {
+        Row: {
+          available_balance: number
+          created_at: string
+          currency: string
+          escrow_balance: number
+          id: string
+          pin_enabled: boolean | null
+          pin_hash: string | null
+          total_balance: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          available_balance?: number
+          created_at?: string
+          currency?: string
+          escrow_balance?: number
+          id?: string
+          pin_enabled?: boolean | null
+          pin_hash?: string | null
+          total_balance?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          available_balance?: number
+          created_at?: string
+          currency?: string
+          escrow_balance?: number
+          id?: string
+          pin_enabled?: boolean | null
+          pin_hash?: string | null
+          total_balance?: number | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -11484,10 +11668,18 @@ export type Database = {
           admin_notes: string | null
           amount: number
           bank_account_details: Json | null
+          bank_details: Json | null
+          created_at: string | null
           id: string
+          net_amount: number | null
+          otp_verified: boolean | null
+          paystack_recipient_code: string | null
+          paystack_transfer_code: string | null
           processed_at: string | null
+          processing_fee: number | null
           requested_at: string
           status: string
+          updated_at: string | null
           user_id: string
           wallet_id: string
         }
@@ -11495,10 +11687,18 @@ export type Database = {
           admin_notes?: string | null
           amount: number
           bank_account_details?: Json | null
+          bank_details?: Json | null
+          created_at?: string | null
           id?: string
+          net_amount?: number | null
+          otp_verified?: boolean | null
+          paystack_recipient_code?: string | null
+          paystack_transfer_code?: string | null
           processed_at?: string | null
+          processing_fee?: number | null
           requested_at?: string
           status?: string
+          updated_at?: string | null
           user_id: string
           wallet_id: string
         }
@@ -11506,10 +11706,18 @@ export type Database = {
           admin_notes?: string | null
           amount?: number
           bank_account_details?: Json | null
+          bank_details?: Json | null
+          created_at?: string | null
           id?: string
+          net_amount?: number | null
+          otp_verified?: boolean | null
+          paystack_recipient_code?: string | null
+          paystack_transfer_code?: string | null
           processed_at?: string | null
+          processing_fee?: number | null
           requested_at?: string
           status?: string
+          updated_at?: string | null
           user_id?: string
           wallet_id?: string
         }
@@ -11825,6 +12033,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      generate_receipt_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       generate_referral_code: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -11838,6 +12050,10 @@ export type Database = {
         Returns: string
       }
       generate_session_token: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_transaction_reference: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
