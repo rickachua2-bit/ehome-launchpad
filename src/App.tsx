@@ -18,6 +18,7 @@ import OrdersPage from "./pages/Orders";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminAgents from "./pages/admin/AdminAgents";
+import SuperAdminVendors from "./pages/admin/SuperAdminVendors";
 import UserDashboard from "./pages/user/UserDashboard";
 import { AgentDashboardLayout } from "@/components/AgentDashboardLayout";
 import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout";

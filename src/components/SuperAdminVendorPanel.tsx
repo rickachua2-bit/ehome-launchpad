@@ -33,18 +33,18 @@ import { VendorAnalyticsDashboard } from './VendorAnalyticsDashboard';
 interface Vendor {
   id: string;
   business_name: string;
-  contact_person: string;
+  contact_person?: string;
   email: string;
   phone: string;
   business_type: string;
-  rating: number;
-  total_reviews: number;
+  rating?: number;
+  total_reviews?: number;
   created_at: string;
   updated_at: string;
   is_verified: boolean;
   is_active: boolean;
-  tier: 'tier_1_basic' | 'tier_2_verified' | 'tier_3_trusted';
-  kyc_status: 'pending' | 'verified' | 'rejected';
+  subscription_tier: string;
+  kyc_status?: 'pending' | 'verified' | 'rejected';
   government_id_type?: string;
   government_id_number?: string;
   address?: string;
@@ -74,10 +74,7 @@ export function SuperAdminVendorPanel() {
       setLoading(true);
       const { data, error } = await supabase
         .from('vendors')
-        .select(`
-          *,
-          products!inner(count)
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -91,11 +88,16 @@ export function SuperAdminVendorPanel() {
             .eq('vendor_id', vendor.id)
             .eq('is_available', true);
           
-          return { ...vendor, products_count: count || 0 };
+          return { 
+            ...vendor, 
+            products_count: count || 0,
+            kyc_status: 'pending' as const,
+            contact_person: vendor.contact_person || vendor.business_name
+          };
         })
       );
 
-      setVendors(vendorsWithCounts);
+      setVendors(vendorsWithCounts as Vendor[]);
     } catch (error) {
       console.error('Error fetching vendors:', error);
       toast({
@@ -115,7 +117,7 @@ export function SuperAdminVendorPanel() {
       const { error } = await supabase
         .from('vendors')
         .update({ 
-          tier: newTier,
+          subscription_tier: newTier,
           tier_upgraded_at: new Date().toISOString(),
           updated_at: new Date().toISOString() 
         })
@@ -139,7 +141,7 @@ export function SuperAdminVendorPanel() {
 
       setVendors(prevVendors =>
         prevVendors.map(vendor =>
-          vendor.id === vendorId ? { ...vendor, tier: newTier as any } : vendor
+          vendor.id === vendorId ? { ...vendor, subscription_tier: newTier } : vendor
         )
       );
 
@@ -256,7 +258,7 @@ export function SuperAdminVendorPanel() {
     const matchesStatus = statusFilter === 'all' || 
                          (statusFilter === 'active' && vendor.is_active) ||
                          (statusFilter === 'suspended' && !vendor.is_active);
-    const matchesTier = tierFilter === 'all' || vendor.tier === tierFilter;
+    const matchesTier = tierFilter === 'all' || vendor.subscription_tier === tierFilter;
     const matchesKyc = kycFilter === 'all' || vendor.kyc_status === kycFilter;
     return matchesSearch && matchesStatus && matchesTier && matchesKyc;
   });
@@ -303,9 +305,9 @@ export function SuperAdminVendorPanel() {
     suspendedVendors: vendors.filter(v => !v.is_active).length,
     verifiedVendors: vendors.filter(v => v.kyc_status === 'verified').length,
     pendingVendors: vendors.filter(v => v.kyc_status === 'pending').length,
-    tier1Count: vendors.filter(v => v.tier === 'tier_1_basic').length,
-    tier2Count: vendors.filter(v => v.tier === 'tier_2_verified').length,
-    tier3Count: vendors.filter(v => v.tier === 'tier_3_trusted').length,
+    tier1Count: vendors.filter(v => v.subscription_tier === 'tier_1_basic').length,
+    tier2Count: vendors.filter(v => v.subscription_tier === 'tier_2_verified').length,
+    tier3Count: vendors.filter(v => v.subscription_tier === 'tier_3_trusted').length,
     averageRating: vendors.length > 0 ? (vendors.reduce((sum, v) => sum + (v.rating || 0), 0) / vendors.length).toFixed(1) : '0.0',
     totalProducts: vendors.reduce((sum, v) => sum + (v.products_count || 0), 0)
   };
@@ -470,9 +472,9 @@ export function SuperAdminVendorPanel() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredVendors.map((vendor) => {
-                      const tierBadge = getTierBadge(vendor.tier);
-                      const kycBadge = getKycBadge(vendor.kyc_status);
+                  {filteredVendors.map((vendor) => {
+                      const tierBadge = getTierBadge(vendor.subscription_tier);
+                      const kycBadge = getKycBadge(vendor.kyc_status || 'pending');
                       const KycIcon = kycBadge.icon;
                       
                       return (
@@ -500,10 +502,10 @@ export function SuperAdminVendorPanel() {
                           <TableCell>
                             <div>
                               <p className="font-medium">{vendor.products_count || 0}</p>
-                              <p className="text-xs text-muted-foreground">
-                                Max: {vendor.tier === 'tier_1_basic' ? '20' : 
-                                     vendor.tier === 'tier_2_verified' ? '50' : '∞'}
-                              </p>
+                               <p className="text-xs text-muted-foreground">
+                                 Max: {vendor.subscription_tier === 'tier_1_basic' ? '20' : 
+                                      vendor.subscription_tier === 'tier_2_verified' ? '50' : '∞'}
+                               </p>
                             </div>
                           </TableCell>
                           <TableCell>
@@ -531,38 +533,38 @@ export function SuperAdminVendorPanel() {
                           <TableCell className="text-right">
                             <div className="flex items-center justify-end gap-2">
                               {/* Tier Management */}
-                              <div className="flex gap-1">
-                                {vendor.tier !== 'tier_3_trusted' && (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => handleTierChange(
-                                      vendor.id, 
-                                      vendor.tier === 'tier_1_basic' ? 'tier_2_verified' : 'tier_3_trusted',
-                                      vendor.tier
-                                    )}
-                                    disabled={processingAction === vendor.id}
-                                    className="h-8 px-2"
-                                  >
-                                    <ArrowUp className="w-3 h-3" />
-                                  </Button>
-                                )}
-                                {vendor.tier !== 'tier_1_basic' && (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => handleTierChange(
-                                      vendor.id, 
-                                      vendor.tier === 'tier_3_trusted' ? 'tier_2_verified' : 'tier_1_basic',
-                                      vendor.tier
-                                    )}
-                                    disabled={processingAction === vendor.id}
-                                    className="h-8 px-2"
-                                  >
-                                    <ArrowDown className="w-3 h-3" />
-                                  </Button>
-                                )}
-                              </div>
+                               <div className="flex gap-1">
+                                 {vendor.subscription_tier !== 'tier_3_trusted' && (
+                                   <Button
+                                     size="sm"
+                                     variant="outline"
+                                     onClick={() => handleTierChange(
+                                       vendor.id, 
+                                       vendor.subscription_tier === 'tier_1_basic' ? 'tier_2_verified' : 'tier_3_trusted',
+                                       vendor.subscription_tier
+                                     )}
+                                     disabled={processingAction === vendor.id}
+                                     className="h-8 px-2"
+                                   >
+                                     <ArrowUp className="w-3 h-3" />
+                                   </Button>
+                                 )}
+                                 {vendor.subscription_tier !== 'tier_1_basic' && (
+                                   <Button
+                                     size="sm"
+                                     variant="outline"
+                                     onClick={() => handleTierChange(
+                                       vendor.id, 
+                                       vendor.subscription_tier === 'tier_3_trusted' ? 'tier_2_verified' : 'tier_1_basic',
+                                       vendor.subscription_tier
+                                     )}
+                                     disabled={processingAction === vendor.id}
+                                     className="h-8 px-2"
+                                   >
+                                     <ArrowDown className="w-3 h-3" />
+                                   </Button>
+                                 )}
+                               </div>
 
                               {/* KYC Status */}
                               {vendor.kyc_status === 'pending' && (

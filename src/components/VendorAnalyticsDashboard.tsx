@@ -66,14 +66,14 @@ export function VendorAnalyticsDashboard() {
       // Calculate analytics
       const totalVendors = vendors?.length || 0;
       const activeVendors = vendors?.filter(v => v.is_active).length || 0;
-      const verifiedVendors = vendors?.filter(v => v.kyc_status === 'verified').length || 0;
+      const verifiedVendors = vendors?.filter(v => v.is_verified).length || 0;
       const suspendedVendors = vendors?.filter(v => !v.is_active).length || 0;
 
       // Tier distribution
       const tierCounts = {
-        'tier_1_basic': vendors?.filter(v => v.tier === 'tier_1_basic').length || 0,
-        'tier_2_verified': vendors?.filter(v => v.tier === 'tier_2_verified').length || 0,
-        'tier_3_trusted': vendors?.filter(v => v.tier === 'tier_3_trusted').length || 0,
+        'tier_1_basic': vendors?.filter(v => v.subscription_tier === 'tier_1_basic').length || 0,
+        'tier_2_verified': vendors?.filter(v => v.subscription_tier === 'tier_2_verified').length || 0,
+        'tier_3_trusted': vendors?.filter(v => v.subscription_tier === 'tier_3_trusted').length || 0,
       };
 
       const tierDistribution = [
@@ -84,9 +84,9 @@ export function VendorAnalyticsDashboard() {
 
       // KYC distribution
       const kycCounts = {
-        pending: vendors?.filter(v => v.kyc_status === 'pending').length || 0,
-        verified: vendors?.filter(v => v.kyc_status === 'verified').length || 0,
-        rejected: vendors?.filter(v => v.kyc_status === 'rejected').length || 0,
+        pending: vendors?.filter(v => !v.is_verified).length || 0,
+        verified: vendors?.filter(v => v.is_verified).length || 0,
+        rejected: 0, // No rejected field in current schema
       };
 
       const kycDistribution = [
