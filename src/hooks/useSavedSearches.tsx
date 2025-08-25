@@ -3,11 +3,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useToast } from '@/hooks/use-toast';
 
-interface SavedSearch {
+export interface SavedSearch {
   id: string;
   user_id: string;
   search_name: string;
-  search_filters: any;
+  filters: any; // Changed from search_filters to match component usage
   search_lat?: number;
   search_lng?: number;
   search_radius?: number;
@@ -18,9 +18,9 @@ interface SavedSearch {
   updated_at: string;
 }
 
-interface CreateSavedSearchData {
+export interface CreateSavedSearchData {
   search_name: string;
-  search_filters: any;
+  filters: any; // Changed from search_filters to match component usage
   search_lat?: number;
   search_lng?: number;
   search_radius?: number;
@@ -51,7 +51,12 @@ export const useSavedSearches = () => {
 
       if (fetchError) throw fetchError;
 
-      setSavedSearches(data || []);
+      // Map search_filters to filters for component compatibility
+      const mappedData = (data || []).map(item => ({
+        ...item,
+        filters: item.search_filters
+      }));
+      setSavedSearches(mappedData);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch saved searches';
       setError(errorMessage);
@@ -78,6 +83,7 @@ export const useSavedSearches = () => {
         .from('saved_searches')
         .insert({
           ...searchData,
+          search_filters: searchData.filters, // Map filters to search_filters for database
           user_id: user.id
         })
         .select()
@@ -85,14 +91,18 @@ export const useSavedSearches = () => {
 
       if (createError) throw createError;
 
-      setSavedSearches(prev => [data, ...prev]);
+      const mappedResult = {
+        ...data,
+        filters: data.search_filters
+      };
+      setSavedSearches(prev => [mappedResult, ...prev]);
       
       toast({
         title: "Search Saved",
         description: `"${searchData.search_name}" has been saved to your searches.`
       });
-
-      return data;
+      
+      return mappedResult;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to save search';
       setError(errorMessage);
@@ -198,7 +208,7 @@ export const useSavedSearches = () => {
   // Execute a saved search
   const executeSavedSearch = (search: SavedSearch) => {
     return {
-      filters: search.search_filters,
+      filters: search.filters,
       location: search.search_lat && search.search_lng ? {
         lat: search.search_lat,
         lng: search.search_lng
@@ -224,7 +234,9 @@ export const useSavedSearches = () => {
     createSavedSearch,
     updateSavedSearch,
     deleteSavedSearch,
+    deleteSearch: deleteSavedSearch, // Alias for component compatibility
     toggleNotifications,
+    updateNotificationSettings: toggleNotifications, // Alias for component compatibility
     executeSavedSearch
   };
 };

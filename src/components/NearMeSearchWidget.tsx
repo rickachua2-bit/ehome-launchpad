@@ -77,7 +77,7 @@ export const NearMeSearchWidget = ({
     
     await createSavedSearch({
       search_name: name,
-      search_filters: filters,
+      filters: filters,
       search_lat: userLocation?.lat,
       search_lng: userLocation?.lng,
       search_radius: radius,

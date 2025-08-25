@@ -123,7 +123,6 @@ export const SavedSearches = ({ onApplySearch }: SavedSearchesProps) => {
                   <div className="flex items-center gap-1">
                     <Bell className="h-3 w-3" />
                     <Switch
-                      size="sm"
                       checked={search.notification_enabled}
                       onCheckedChange={(enabled) => handleNotificationToggle(search.id, enabled)}
                     />
