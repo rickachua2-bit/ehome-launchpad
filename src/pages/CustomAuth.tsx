@@ -311,85 +311,162 @@ export default function CustomAuth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-primary">
-            Welcome to eHomes
-          </CardTitle>
-          <p className="text-muted-foreground">
-            Your trusted real estate platform
-          </p>
-        </CardHeader>
+    <div className="auth-split-screen">
+      {/* Left Side - Branding & Services */}
+      <div className="auth-branding-side">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary-dark/90 to-foreground/90"></div>
         
-        <CardContent>
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="signin">Sign In</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
-              <TabsTrigger value="reset">Reset</TabsTrigger>
-            </TabsList>
-
-            {error && (
-              <Alert variant="destructive" className="mt-4">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-
-            <TabsContent value="signin" className="space-y-4">
-              <form onSubmit={handleSignIn} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="signin-email">Email</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="signin-email"
-                      type="email"
-                      placeholder="Enter your email"
-                      value={formData.email}
-                      onChange={(e) => updateFormData('email', e.target.value)}
-                      className="pl-10"
-                      disabled={loading}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="signin-password">Password</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="signin-password"
-                      type="password"
-                      placeholder="Enter your password"
-                      value={formData.password}
-                      onChange={(e) => updateFormData('password', e.target.value)}
-                      className="pl-10"
-                      disabled={loading}
-                    />
-                  </div>
-                </div>
-
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Signing In...
-                    </>
-                  ) : (
-                    'Sign In'
-                  )}
-                </Button>
-              </form>
-
-              <div className="text-center text-sm text-muted-foreground">
-                <p>Test Admin Credentials:</p>
-                <p className="font-mono">admin@ehomes.ng / admin123456</p>
+        {/* Floating Background Icons */}
+        <div className="auth-floating-icon top-10 left-10 text-6xl" style={{ animationDelay: '0s' }}>🏠</div>
+        <div className="auth-floating-icon top-32 right-20 text-4xl" style={{ animationDelay: '2s' }}>🛒</div>
+        <div className="auth-floating-icon bottom-32 left-16 text-5xl" style={{ animationDelay: '4s' }}>⚖️</div>
+        <div className="auth-floating-icon bottom-10 right-10 text-4xl" style={{ animationDelay: '1s' }}>🛡️</div>
+        
+        <div className="relative z-10 flex flex-col justify-center h-full p-12 text-white">
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold mb-4">eHomes</h1>
+            <p className="text-xl opacity-90 mb-2">The Future of Real Estate Living</p>
+            <p className="text-lg opacity-75">Find your dream property, pay rent securely, shop home essentials, and more.</p>
+          </div>
+          
+          <div className="auth-service-grid">
+            <div className="auth-service-item">
+              <div className="text-2xl">🏡</div>
+              <div>
+                <p className="font-medium">Properties</p>
+                <p className="text-sm opacity-75">Buy, Rent, Rent-to-Own</p>
               </div>
-            </TabsContent>
+            </div>
+            <div className="auth-service-item">
+              <div className="text-2xl">🛒</div>
+              <div>
+                <p className="font-medium">Marketplace</p>
+                <p className="text-sm opacity-75">Furniture & Appliances</p>
+              </div>
+            </div>
+            <div className="auth-service-item">
+              <div className="text-2xl">⚖️</div>
+              <div>
+                <p className="font-medium">Legal Services</p>
+                <p className="text-sm opacity-75">Document Verification</p>
+              </div>
+            </div>
+            <div className="auth-service-item">
+              <div className="text-2xl">🛡️</div>
+              <div>
+                <p className="font-medium">Insurance</p>
+                <p className="text-sm opacity-75">Protect Your Assets</p>
+              </div>
+            </div>
+            <div className="auth-service-item">
+              <div className="text-2xl">🚚</div>
+              <div>
+                <p className="font-medium">Logistics</p>
+                <p className="text-sm opacity-75">Moving & Delivery</p>
+              </div>
+            </div>
+            <div className="auth-service-item">
+              <div className="text-2xl">💳</div>
+              <div>
+                <p className="font-medium">Wallet</p>
+                <p className="text-sm opacity-75">Secure Payments</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="mt-8 pt-8 border-t border-white/20">
+            <p className="text-sm opacity-75">Trusted by Agents, Developers, Renters, and Homeowners across Nigeria</p>
+            <p className="text-xs opacity-60 mt-2">🔒 Your data is protected with bank-grade encryption</p>
+          </div>
+        </div>
+      </div>
 
-            <TabsContent value="signup" className="space-y-4">
-              <form onSubmit={handleSignUp} className="space-y-4">
+      {/* Right Side - Form */}
+      <div className="auth-form-side">
+        <Card className="w-full max-w-md shadow-large">
+          <CardHeader className="text-center pb-4">
+            <CardTitle className="text-2xl font-bold text-foreground mb-2">
+              {activeTab === 'signin' ? 'Welcome Back' : activeTab === 'signup' ? 'Join eHomes' : 'Reset Password'}
+            </CardTitle>
+            <p className="text-muted-foreground">
+              {activeTab === 'signin' ? 'Sign in to access your dashboard' : 
+               activeTab === 'signup' ? 'Create your account to get started' : 
+               'Enter your email to reset password'}
+            </p>
+          </CardHeader>
+          <CardContent>
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="grid w-full grid-cols-3 mb-6">
+                <TabsTrigger value="signin" className="text-sm">Sign In</TabsTrigger>
+                <TabsTrigger value="signup" className="text-sm">Sign Up</TabsTrigger>
+                <TabsTrigger value="reset" className="text-sm">Reset</TabsTrigger>
+              </TabsList>
+
+              {error && (
+                <Alert variant="destructive" className="mb-4">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+
+              <TabsContent value="signin" className="space-y-4">
+                <form onSubmit={handleSignIn} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signin-email">Email Address</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="signin-email"
+                        type="email"
+                        placeholder="Enter your email"
+                        value={formData.email}
+                        onChange={(e) => updateFormData('email', e.target.value)}
+                        className="pl-10"
+                        disabled={loading}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="signin-password">Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="signin-password"
+                        type="password"
+                        placeholder="Enter your password"
+                        value={formData.password}
+                        onChange={(e) => updateFormData('password', e.target.value)}
+                        className="pl-10"
+                        disabled={loading}
+                      />
+                    </div>
+                  </div>
+
+                  <Button type="submit" className="w-full btn-primary" disabled={loading}>
+                    {loading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Signing In...
+                      </>
+                    ) : (
+                      'Sign In to Dashboard'
+                    )}
+                  </Button>
+                </form>
+
+                <div className="text-center space-y-2">
+                  <p className="text-sm">New here? <button type="button" onClick={() => setActiveTab('signup')} className="text-primary font-medium hover:underline">Create an account</button></p>
+                  <p className="text-sm">Forgot password? <button type="button" onClick={() => setActiveTab('reset')} className="text-primary font-medium hover:underline">Reset it here</button></p>
+                  
+                  <div className="mt-4 pt-4 border-t border-muted">
+                    <p className="text-xs text-muted-foreground">Test Admin Credentials:</p>
+                    <p className="text-xs font-mono text-muted-foreground">admin@ehomes.ng / admin123456</p>
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="signup" className="space-y-4">
+                <form onSubmit={handleSignUp} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="signup-name">Full Name</Label>
                   <div className="relative">
@@ -507,17 +584,21 @@ export default function CustomAuth() {
                   onRemoveDocument={documentUpload.removeDocument}
                 />
 
-                <Button type="submit" className="w-full" disabled={loading}>
+                <Button type="submit" className="w-full btn-primary" disabled={loading}>
                   {loading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Creating Account...
                     </>
                   ) : (
-                    'Create Account'
+                    'Create My Account & Get Started'
                   )}
                 </Button>
               </form>
+              
+              <div className="text-center">
+                <p className="text-sm">Already have an account? <button onClick={() => setActiveTab('signin')} className="text-primary font-medium hover:underline">Sign in here</button></p>
+              </div>
             </TabsContent>
 
             <TabsContent value="reset" className="space-y-4">
@@ -563,7 +644,8 @@ export default function CustomAuth() {
             </TabsContent>
           </Tabs>
         </CardContent>
-      </Card>
+        </Card>
+      </div>
     </div>
   );
 }

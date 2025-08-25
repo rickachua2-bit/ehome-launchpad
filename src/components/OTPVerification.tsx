@@ -169,23 +169,65 @@ export const OTPVerification = ({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-secondary/20 p-4">
-      <Card className="w-full max-w-md mx-auto">
-        <CardHeader className="text-center space-y-4">
-          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-primary to-primary-glow rounded-full flex items-center justify-center">
-            <Shield className="w-8 h-8 text-primary-foreground" />
+    <div className="auth-split-screen">
+      {/* Left Side - OTP Security Visual */}
+      <div className="auth-branding-side">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary-dark/90 to-foreground/90"></div>
+        
+        {/* Floating Icons with Animation */}
+        <div className="auth-floating-icon top-10 left-10 text-6xl" style={{ animationDelay: '0s' }}>📱</div>
+        <div className="auth-floating-icon top-32 right-20 text-4xl" style={{ animationDelay: '2s' }}>✉️</div>
+        <div className="auth-floating-icon bottom-32 left-16 text-5xl" style={{ animationDelay: '4s' }}>🔐</div>
+        <div className="auth-floating-icon bottom-10 right-10 text-4xl" style={{ animationDelay: '1s' }}>🏠</div>
+        
+        <div className="relative z-10 flex flex-col justify-center h-full p-12 text-white">
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold mb-4">Secure Verification</h1>
+            <p className="text-xl opacity-90 mb-4">Protecting Your Home Journey</p>
+            <p className="text-lg opacity-75">Enter the 6-digit OTP sent to your email to continue. We're protecting your journey with secure verification.</p>
           </div>
-          <div>
-            <CardTitle className="text-2xl font-bold">Verify Your Identity</CardTitle>
-            <CardDescription className="text-center mt-2">
-              We've sent a 6-digit verification code to
-            </CardDescription>
-            <div className="flex items-center justify-center gap-2 mt-2 p-2 bg-secondary/50 rounded-lg">
-              <Mail className="w-4 h-4 text-muted-foreground" />
-              <span className="font-medium text-sm">{email}</span>
+          
+          <div className="flex items-center justify-center mb-8">
+            <div className="w-72 h-56 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 flex flex-col items-center justify-center p-6">
+              <div className="text-center mb-6">
+                <div className="text-5xl mb-3 animate-bounce-subtle">👨‍👩‍👧‍👦</div>
+                <p className="font-medium">Family Unlocking</p>
+                <p className="text-sm opacity-75">Their New Home</p>
+              </div>
+              <div className="w-full border-t border-white/20 pt-4">
+                <div className="text-center">
+                  <div className="text-3xl mb-2">📋</div>
+                  <p className="text-xs opacity-75">Secure Document Signing</p>
+                </div>
+              </div>
             </div>
           </div>
-        </CardHeader>
+          
+          <div className="pt-8 border-t border-white/20">
+            <p className="text-sm opacity-75">🔒 Never share your verification code with anyone</p>
+            <p className="text-xs opacity-60 mt-2">eHomes will never ask for your OTP via phone or email</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Right Side - OTP Form */}
+      <div className="auth-form-side">
+        <Card className="w-full max-w-md shadow-large">
+          <CardHeader className="text-center space-y-4 pb-4">
+            <div className="mx-auto w-16 h-16 bg-gradient-to-br from-primary to-primary-dark rounded-full flex items-center justify-center">
+              <Shield className="w-8 h-8 text-white" />
+            </div>
+            <div>
+              <CardTitle className="text-2xl font-bold">Verify Your Account</CardTitle>
+              <CardDescription className="text-center mt-2">
+                We've sent a 6-digit verification code to
+              </CardDescription>
+              <div className="flex items-center justify-center gap-2 mt-3 p-3 bg-primary/5 border border-primary/20 rounded-lg">
+                <Mail className="w-4 w-4 text-primary" />
+                <span className="font-medium text-sm text-primary">{email}</span>
+              </div>
+            </div>
+          </CardHeader>
         
         <CardContent className="space-y-6">
           <div className="space-y-4">
@@ -275,7 +317,8 @@ export const OTPVerification = ({
             <p>eHomes will never ask for your OTP via phone or email</p>
           </div>
         </CardContent>
-      </Card>
+        </Card>
+      </div>
     </div>
   );
 };
