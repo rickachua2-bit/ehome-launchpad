@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useNigerianWallet } from '@/hooks/useNigerianWallet';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { 
   Wallet, 
   Plus, 
@@ -26,7 +26,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 
 export const NigerianWalletDashboard = () => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const {
     wallet,
     transactions,

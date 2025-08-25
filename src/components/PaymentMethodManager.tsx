@@ -15,7 +15,7 @@ import {
   EyeOff
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { toast } from 'sonner';
 
 interface PaymentMethod {
@@ -43,7 +43,7 @@ export const PaymentMethodManager = ({
   providerId, 
   onPaymentMethodAdded 
 }: PaymentMethodManagerProps) => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddDialog, setShowAddDialog] = useState(false);

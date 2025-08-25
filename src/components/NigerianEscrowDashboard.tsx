@@ -46,7 +46,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useEscrow } from "@/hooks/useEscrow";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { EscrowTransactionDetail } from "@/components/EscrowTransactionDetail";
 import { DisputeForm } from "@/components/DisputeForm";
 import { EscrowPaymentFlow } from "@/components/EscrowPaymentFlow";
@@ -61,7 +61,7 @@ export function NigerianEscrowDashboard({
   userRole = 'end_user', 
   showCreateButton = true 
 }: NigerianEscrowDashboardProps) {
-  const { profile } = useAuth();
+  const { user: profile } = useCustomAuth();
   const { 
     transactions, 
     loading, 
@@ -152,7 +152,7 @@ export function NigerianEscrowDashboard({
 
   const getTransactionRole = (transaction: any): 'payer' | 'payee' => {
     if (!profile) return 'payer'; // Default fallback
-    return transaction.payer_id === profile.user_id ? 'payer' : 'payee';
+    return transaction.payer_id === profile.id ? 'payer' : 'payee';
   };
 
   const canConfirm = (transaction: any) => {

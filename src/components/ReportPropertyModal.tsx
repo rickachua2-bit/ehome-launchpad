@@ -7,7 +7,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Flag, AlertTriangle } from 'lucide-react';
 import { usePropertyStatus } from '@/hooks/usePropertyStatus';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 
 interface ReportPropertyModalProps {
   propertyId: string;
@@ -16,7 +16,7 @@ interface ReportPropertyModalProps {
 }
 
 export const ReportPropertyModal = ({ propertyId, propertyTitle, trigger }: ReportPropertyModalProps) => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const { createReport } = usePropertyStatus();
   const [open, setOpen] = useState(false);
   const [reportType, setReportType] = useState<'unavailable' | 'wrong_price' | 'wrong_details' | 'rented' | 'sold'>('unavailable');

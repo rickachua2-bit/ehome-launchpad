@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
 import { useNigerianSubscriptions } from '@/hooks/useNigerianSubscriptions';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { 
   Crown, 
   Star, 
@@ -26,7 +26,7 @@ import { format, addMonths, addDays } from 'date-fns';
 import { toast } from 'sonner';
 
 export const NigerianSubscriptionDashboard = () => {
-  const { user, profile } = useAuth();
+  const { user } = useCustomAuth();
   const {
     subscriptionTiers,
     userSubscription,
@@ -146,7 +146,7 @@ export const NigerianSubscriptionDashboard = () => {
     );
   }
 
-  if (!user || !profile) {
+  if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Card className="w-full max-w-md">
@@ -162,7 +162,7 @@ export const NigerianSubscriptionDashboard = () => {
 
   const status = getSubscriptionStatus();
   const remainingDays = getRemainingDays();
-  const RoleIcon = roleIcons[profile.primary_role as keyof typeof roleIcons] || Users;
+  const RoleIcon = roleIcons[user.role as keyof typeof roleIcons] || Users;
 
   return (
     <div className="min-h-screen bg-background p-4">
@@ -173,7 +173,7 @@ export const NigerianSubscriptionDashboard = () => {
             <h1 className="text-3xl font-bold">Subscription Management</h1>
             <p className="text-muted-foreground flex items-center gap-2 mt-1">
               <RoleIcon className="w-4 h-4" />
-              {getRoleDisplayName(profile.primary_role)}
+              {getRoleDisplayName(user.role)}
             </p>
           </div>
           <Button variant="outline" onClick={refreshSubscriptions}>
@@ -263,7 +263,7 @@ export const NigerianSubscriptionDashboard = () => {
               <Crown className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
               <h3 className="text-lg font-semibold mb-2">No Active Subscription</h3>
               <p className="text-muted-foreground mb-4">
-                Choose a plan to unlock premium features for your {getRoleDisplayName(profile.primary_role)} account
+                Choose a plan to unlock premium features for your {getRoleDisplayName(user.role)} account
               </p>
               <Button 
                 onClick={() => {
