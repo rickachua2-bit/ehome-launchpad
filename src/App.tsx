@@ -138,6 +138,22 @@ const App = () => (
           </CustomProtectedRoute>
         } />
         
+        <Route path="/admin/vendors" element={
+          <CustomProtectedRoute allowedRoles={['super_admin']}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <SuperAdminVendors />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+        
         <Route path="/admin/agents" element={
           <CustomProtectedRoute allowedRoles={['super_admin']}>
             <SidebarProvider>

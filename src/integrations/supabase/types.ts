@@ -11803,6 +11803,95 @@ export type Database = {
           },
         ]
       }
+      vendor_admin_actions: {
+        Row: {
+          action_type: string
+          admin_id: string
+          created_at: string
+          id: string
+          metadata: Json | null
+          new_value: string | null
+          notes: string | null
+          previous_value: string | null
+          vendor_id: string
+        }
+        Insert: {
+          action_type: string
+          admin_id: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          new_value?: string | null
+          notes?: string | null
+          previous_value?: string | null
+          vendor_id: string
+        }
+        Update: {
+          action_type?: string
+          admin_id?: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          new_value?: string | null
+          notes?: string | null
+          previous_value?: string | null
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_admin_actions_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendor_analytics_summary: {
+        Row: {
+          active_vendors: number | null
+          created_at: string
+          date: string
+          id: string
+          pending_vendors: number | null
+          suspended_vendors: number | null
+          tier_1_count: number | null
+          tier_2_count: number | null
+          tier_3_count: number | null
+          total_products: number | null
+          total_revenue: number | null
+          total_vendors: number | null
+        }
+        Insert: {
+          active_vendors?: number | null
+          created_at?: string
+          date?: string
+          id?: string
+          pending_vendors?: number | null
+          suspended_vendors?: number | null
+          tier_1_count?: number | null
+          tier_2_count?: number | null
+          tier_3_count?: number | null
+          total_products?: number | null
+          total_revenue?: number | null
+          total_vendors?: number | null
+        }
+        Update: {
+          active_vendors?: number | null
+          created_at?: string
+          date?: string
+          id?: string
+          pending_vendors?: number | null
+          suspended_vendors?: number | null
+          tier_1_count?: number | null
+          tier_2_count?: number | null
+          tier_3_count?: number | null
+          total_products?: number | null
+          total_revenue?: number | null
+          total_vendors?: number | null
+        }
+        Relationships: []
+      }
       vendor_customers: {
         Row: {
           created_at: string | null
@@ -11927,6 +12016,62 @@ export type Database = {
           },
           {
             foreignKeyName: "vendor_disputes_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendor_documents: {
+        Row: {
+          created_at: string
+          document_name: string
+          document_type: string
+          document_url: string
+          file_size: number | null
+          id: string
+          mime_type: string | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          updated_at: string
+          vendor_id: string
+          verification_status: string
+        }
+        Insert: {
+          created_at?: string
+          document_name: string
+          document_type: string
+          document_url: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          vendor_id: string
+          verification_status?: string
+        }
+        Update: {
+          created_at?: string
+          document_name?: string
+          document_type?: string
+          document_url?: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          vendor_id?: string
+          verification_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_documents_vendor_id_fkey"
             columns: ["vendor_id"]
             isOneToOne: false
             referencedRelation: "vendors"
@@ -13577,6 +13722,18 @@ export type Database = {
           _target_type?: string
         }
         Returns: undefined
+      }
+      log_vendor_admin_action: {
+        Args: {
+          p_action_type: string
+          p_admin_id: string
+          p_metadata?: Json
+          p_new_value?: string
+          p_notes?: string
+          p_previous_value?: string
+          p_vendor_id: string
+        }
+        Returns: string
       }
       notify_admin_alert: {
         Args: { payload: Json }
