@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { motion, useInView } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,6 +8,10 @@ import { useNavigate } from "react-router-dom";
 import { WalletWidget } from "@/components/modern/WalletWidget";
 import { PropertiesWidget } from "@/components/modern/PropertiesWidget";
 import { QuickPayWidget } from "@/components/modern/QuickPayWidget";
+import { AnimatedCard } from "@/components/modern/AnimatedCard";
+import { AnimatedButton } from "@/components/modern/AnimatedButton";
+import { AnimatedProgress, AnimatedCountUp } from "@/components/modern/AnimatedProgress";
+import { WalletSkeleton, QuickStatsSkeleton, ActivitySkeleton } from "@/components/modern/SkeletonLoader";
 import { 
   Calendar, 
   Clock, 
@@ -20,10 +25,21 @@ import {
   ArrowRight,
   Bell
 } from "lucide-react";
+import { useRef } from "react";
 
 export default function ModernUserDashboardHome() {
   const { user } = useCustomAuth();
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(true);
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { once: true });
+
+  // Simulate loading state
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
   const [recentActivity] = useState([
     {
       type: "payment",
@@ -105,70 +121,115 @@ export default function ModernUserDashboardHome() {
     },
   ];
 
+  if (isLoading) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <WalletSkeleton />
+          <QuickStatsSkeleton />
+        </div>
+        <ActivitySkeleton />
+        <ActivitySkeleton />
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Top Row - Wallet and Properties */}
+    <motion.div 
+      ref={containerRef}
+      className="space-y-6"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5 }}
+    >
+      {/* Top Row - Wallet and Quick Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <WalletWidget />
-        <Card className="hover:shadow-lg transition-all duration-300">
+        
+        <AnimatedCard hover delay={0.2}>
           <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-6">
+            <motion.div 
+              className="flex items-center justify-between mb-6"
+              initial={{ opacity: 0, x: -20 }}
+              animate={isInView ? { opacity: 1, x: 0 } : {}}
+              transition={{ delay: 0.3, duration: 0.5 }}
+            >
               <div>
                 <h3 className="text-lg font-semibold">Quick Stats</h3>
                 <p className="text-sm text-muted-foreground">Your activity overview</p>
               </div>
               <div className="flex items-center space-x-1 text-xs text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">
-                <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                <motion.div 
+                  className="w-2 h-2 bg-emerald-500 rounded-full"
+                  animate={{ scale: [1, 1.2, 1], opacity: [1, 0.7, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                />
                 <span>Live</span>
               </div>
-            </div>
+            </motion.div>
             
             <div className="grid grid-cols-2 gap-4">
-              <div className="text-center p-4 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl">
-                <div className="text-2xl font-bold text-emerald-700">3</div>
-                <div className="text-xs text-emerald-600">Active Contracts</div>
-              </div>
-              <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl">
-                <div className="text-2xl font-bold text-blue-700">12</div>
-                <div className="text-xs text-blue-600">Properties Viewed</div>
-              </div>
-              <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl">
-                <div className="text-2xl font-bold text-purple-700">₦5.2M</div>
-                <div className="text-xs text-purple-600">Total Invested</div>
-              </div>
-              <div className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl">
-                <div className="text-2xl font-bold text-orange-700">94%</div>
-                <div className="text-xs text-orange-600">Payment Rate</div>
-              </div>
+              {[
+                { value: 3, label: "Active Contracts", color: "from-emerald-50 to-emerald-100", textColor: "text-emerald-700" },
+                { value: 12, label: "Properties Viewed", color: "from-blue-50 to-blue-100", textColor: "text-blue-700" },
+                { value: 5200000, label: "Total Invested", color: "from-purple-50 to-purple-100", textColor: "text-purple-700", prefix: "₦" },
+                { value: 94, label: "Payment Rate", color: "from-orange-50 to-orange-100", textColor: "text-orange-700", suffix: "%" },
+              ].map((stat, index) => (
+                <motion.div 
+                  key={index}
+                  className={`text-center p-4 bg-gradient-to-br ${stat.color} rounded-xl`}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={isInView ? { opacity: 1, scale: 1 } : {}}
+                  transition={{ delay: 0.4 + index * 0.1, duration: 0.4, type: "spring" }}
+                  whileHover={{ scale: 1.05 }}
+                >
+                  <div className={`text-2xl font-bold ${stat.textColor}`}>
+                    <AnimatedCountUp 
+                      value={stat.value} 
+                      prefix={stat.prefix}
+                      suffix={stat.suffix}
+                      delay={0.6 + index * 0.1}
+                    />
+                  </div>
+                  <div className={`text-xs ${stat.textColor}`}>{stat.label}</div>
+                </motion.div>
+              ))}
             </div>
           </CardContent>
-        </Card>
+        </AnimatedCard>
       </div>
 
       {/* Properties Widget */}
       <PropertiesWidget />
 
-      {/* Middle Row - Upcoming Payments */}
-      <Card className="hover:shadow-lg transition-all duration-300">
+      {/* Upcoming Payments */}
+      <AnimatedCard delay={0.4}>
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-lg font-semibold">Upcoming Payments</h3>
               <p className="text-sm text-muted-foreground">Stay on top of your bills</p>
             </div>
-            <Button
+            <AnimatedButton
               variant="ghost"
               size="sm"
               className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
               onClick={() => navigate('/dashboard/user/rentals')}
             >
               View All <ArrowRight className="h-4 w-4 ml-1" />
-            </Button>
+            </AnimatedButton>
           </div>
 
           <div className="space-y-4">
             {upcomingPayments.map((payment, index) => (
-              <div key={index} className="p-4 border rounded-xl hover:shadow-sm transition-all duration-200">
+              <motion.div 
+                key={index} 
+                className="p-4 border rounded-xl hover:shadow-sm transition-all duration-200"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.5 + index * 0.1 }}
+                whileHover={{ scale: 1.02 }}
+              >
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <h4 className="font-medium">{payment.title}</h4>
@@ -180,32 +241,24 @@ export default function ModernUserDashboardHome() {
                   </div>
                 </div>
                 
-                <div className="space-y-2">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-muted-foreground">Payment Progress</span>
-                    <span className="font-medium">{payment.progress}%</span>
-                  </div>
-                  <div className="w-full bg-muted rounded-full h-2">
-                    <div 
-                      className={`h-2 rounded-full transition-all duration-500 ${
-                        payment.status === 'due_soon' ? 'bg-orange-500' : 'bg-emerald-500'
-                      }`}
-                      style={{ width: `${payment.progress}%` }}
-                    ></div>
-                  </div>
-                </div>
-              </div>
+                <AnimatedProgress
+                  value={payment.progress}
+                  max={100}
+                  showLabel
+                  color={payment.status === 'due_soon' ? 'warning' : 'primary'}
+                  delay={0.7 + index * 0.1}
+                />
+              </motion.div>
             ))}
           </div>
         </CardContent>
-      </Card>
+      </AnimatedCard>
 
       {/* Quick Pay and Services Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <QuickPayWidget />
         
-        {/* Service Status Cards */}
-        <Card className="hover:shadow-lg transition-all duration-300">
+        <AnimatedCard delay={0.6}>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -216,15 +269,23 @@ export default function ModernUserDashboardHome() {
 
             <div className="space-y-3">
               {serviceWidgets.map((service, index) => (
-                <div
+                <motion.div
                   key={index}
                   className="flex items-center justify-between p-3 border rounded-lg hover:shadow-sm transition-all duration-200 cursor-pointer hover:border-emerald-200"
                   onClick={service.action}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.7 + index * 0.1 }}
+                  whileHover={{ scale: 1.02, x: 5 }}
+                  whileTap={{ scale: 0.98 }}
                 >
                   <div className="flex items-center space-x-3">
-                    <div className={`p-2 rounded-lg ${service.bgColor}`}>
+                    <motion.div 
+                      className={`p-2 rounded-lg ${service.bgColor}`}
+                      whileHover={{ rotate: 10, scale: 1.1 }}
+                    >
                       <service.icon className={`h-4 w-4 ${service.color}`} />
-                    </div>
+                    </motion.div>
                     <div>
                       <p className="font-medium text-sm">{service.title}</p>
                       <p className="text-xs text-muted-foreground">{service.description}</p>
@@ -236,41 +297,51 @@ export default function ModernUserDashboardHome() {
                     </Badge>
                     <ArrowRight className="h-4 w-4 text-muted-foreground" />
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </CardContent>
-        </Card>
+        </AnimatedCard>
       </div>
 
       {/* Recent Activity */}
-      <Card className="hover:shadow-lg transition-all duration-300">
+      <AnimatedCard delay={0.8}>
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-lg font-semibold">Recent Activity</h3>
               <p className="text-sm text-muted-foreground">Your latest transactions</p>
             </div>
-            <Button
+            <AnimatedButton
               variant="ghost"
               size="sm"
               className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
               onClick={() => navigate('/dashboard/user/wallet')}
             >
               View All <ArrowRight className="h-4 w-4 ml-1" />
-            </Button>
+            </AnimatedButton>
           </div>
 
           <div className="space-y-3">
             {recentActivity.map((activity, index) => (
-              <div key={index} className="flex items-center space-x-4 p-3 hover:bg-muted/30 rounded-lg transition-colors duration-200">
-                <div className={`p-2 rounded-full ${
-                  activity.status === 'success' ? 'bg-green-100' : 'bg-orange-100'
-                }`}>
+              <motion.div 
+                key={index} 
+                className="flex items-center space-x-4 p-3 hover:bg-muted/30 rounded-lg transition-colors duration-200"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.9 + index * 0.1 }}
+                whileHover={{ scale: 1.02, backgroundColor: "rgba(16, 185, 129, 0.05)" }}
+              >
+                <motion.div 
+                  className={`p-2 rounded-full ${
+                    activity.status === 'success' ? 'bg-green-100' : 'bg-orange-100'
+                  }`}
+                  whileHover={{ scale: 1.1, rotate: 5 }}
+                >
                   <activity.icon className={`h-4 w-4 ${
                     activity.status === 'success' ? 'text-green-600' : 'text-orange-600'
                   }`} />
-                </div>
+                </motion.div>
                 
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
@@ -284,11 +355,11 @@ export default function ModernUserDashboardHome() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </CardContent>
-      </Card>
-    </div>
+      </AnimatedCard>
+    </motion.div>
   );
 }

@@ -5,7 +5,7 @@ import { ModernSidebar } from "./ModernSidebar";
 import { BottomNavigation } from "./BottomNavigation";
 import { FloatingActionButton } from "./FloatingActionButton";
 import { useCustomAuth } from "@/hooks/useCustomAuth";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { AnimatedPageTransition } from "./AnimatedPageTransition";
 import ModernUserDashboardHome from "@/pages/user/ModernUserDashboardHome";
 import UserProperties from "@/pages/user/UserProperties";
 import UserRentals from "@/pages/user/UserRentals";
@@ -76,24 +76,26 @@ export const ModernDashboardLayout = () => {
 
           {/* Main Content */}
           <main className={`flex-1 overflow-auto ${isMobile ? 'pb-20' : ''}`}>
-            <div className="container mx-auto p-4 lg:p-6 animate-fade-in">
-              <Routes>
-                <Route index element={<ModernUserDashboardHome />} />
-                <Route path="home" element={<ModernUserDashboardHome />} />
-                <Route path="properties" element={<UserProperties />} />
-                <Route path="rentals" element={<UserRentals />} />
-                <Route path="marketplace" element={<UserMarketplace />} />
-                <Route path="utilities" element={<UserUtilities />} />
-                <Route path="logistics" element={<UserLogistics />} />
-                <Route path="insurance" element={<UserInsurance />} />
-                <Route path="legal" element={<UserLegalServices />} />
-                <Route path="wallet" element={<UserWallet />} />
-                <Route path="profile" element={<UserProfile />} />
-                <Route path="notifications" element={<UserNotifications />} />
-                <Route path="messages" element={<UserMessages />} />
-                <Route path="appointments" element={<UserAppointments />} />
-                <Route path="*" element={<Navigate to="/dashboard/user" replace />} />
-              </Routes>
+            <div className="container mx-auto p-4 lg:p-6">
+              <AnimatedPageTransition>
+                <Routes>
+                  <Route index element={<ModernUserDashboardHome />} />
+                  <Route path="home" element={<ModernUserDashboardHome />} />
+                  <Route path="properties" element={<UserProperties />} />
+                  <Route path="rentals" element={<UserRentals />} />
+                  <Route path="marketplace" element={<UserMarketplace />} />
+                  <Route path="utilities" element={<UserUtilities />} />
+                  <Route path="logistics" element={<UserLogistics />} />
+                  <Route path="insurance" element={<UserInsurance />} />
+                  <Route path="legal" element={<UserLegalServices />} />
+                  <Route path="wallet" element={<UserWallet />} />
+                  <Route path="profile" element={<UserProfile />} />
+                  <Route path="notifications" element={<UserNotifications />} />
+                  <Route path="messages" element={<UserMessages />} />
+                  <Route path="appointments" element={<UserAppointments />} />
+                  <Route path="*" element={<Navigate to="/dashboard/user" replace />} />
+                </Routes>
+              </AnimatedPageTransition>
             </div>
           </main>
         </div>
