@@ -32,6 +32,7 @@ import { ReportPropertyModal } from '@/components/ReportPropertyModal';
 import { PropertyListingTypeDetails } from '@/components/PropertyListingTypeDetails';
 import PropertyMapDetail from '@/components/PropertyMapDetail';
 import { SharePropertyButton } from '@/components/SharePropertyButton';
+import { PropertyReviewsSection } from '@/components/PropertyReviewsSection';
 
 // Fix for Cube import cache issue - force rebuild
 
@@ -361,6 +362,14 @@ const PropertyDetail = () => {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Property Reviews Section */}
+            <PropertyReviewsSection
+              propertyId={property.id}
+              agentId={property.agent_id}
+              propertyTitle={property.title}
+              canUserReply={false}
+            />
           </div>
 
           {/* Sidebar */}
