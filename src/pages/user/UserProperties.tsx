@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useProperties } from "@/hooks/useProperties";
 import { AdvancedPropertyFilters } from "@/components/AdvancedPropertyFilters";
 import { PropertyFilters } from "@/hooks/useProperties";
+import { PropertyRecommendationCarousel } from "@/components/PropertyRecommendationCarousel";
 
 const UserProperties = () => {
   const navigate = useNavigate();
