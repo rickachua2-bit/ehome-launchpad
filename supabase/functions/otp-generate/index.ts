@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.56.0";
-
+import { hash } from "https://deno.land/x/scrypt@v4.2.1/mod.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -80,17 +80,21 @@ serve(async (req) => {
 
     // Generate new OTP
     const otpCode = generateOTP();
-    const expiresAt = new Date(Date.now() + settings.otp_expiry_minutes * 60 * 1000);
+    const hashedCode = await hash(otpCode);
+    const expiryMinutes = settings.otp_expiry_minutes || 5;
+    const expiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
 
-    // Store OTP in database
+    // Store OTP in database (hashed)
     const { data: otpRecord, error: insertError } = await supabase
       .from('otp_verifications')
       .insert({
         user_id: user_id || null,
         email,
-        otp_code: otpCode,
+        otp_code: hashedCode,
         purpose,
         expires_at: expiresAt.toISOString(),
+        attempts: 0,
+        is_used: false,
         max_attempts: settings.max_attempts
       })
       .select()
@@ -130,7 +134,7 @@ serve(async (req) => {
               </div>
               <div style="background-color: #fef3c7; border-left: 4px solid #f59e0b; padding: 16px; border-radius: 0 8px 8px 0; margin: 24px 0;">
                 <p style="margin: 0; color: #92400e; font-size: 14px; font-weight: 500;">
-                  ⚠️ <strong>Security Notice:</strong> This code expires in ${settings.otp_expiry_minutes} minutes. Never share this code with anyone.
+                  ⚠️ <strong>Security Notice:</strong> This code expires in ${expiryMinutes} minutes. Never share this code with anyone.
                 </p>
               </div>
               <div style="margin-top: 40px; padding-top: 24px; border-top: 2px solid #f3f4f6;">
@@ -165,6 +169,16 @@ serve(async (req) => {
       }
     });
 
+    if (emailError) {
+      console.error(`OTP email sending failed for ${email} [${purpose}] at ${new Date().toISOString()}:`, emailError);
+      return new Response(
+        JSON.stringify({ success: false, error: 'Unable to send OTP. Please try again.' }),
+        { status: 500, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+      );
+    }
+
+    console.log(`OTP sent successfully for ${email} [${purpose}] at ${new Date().toISOString()}`);
+
 function getPurposeDisplayName(purpose: string): string {
   const purposes = {
     'signup': 'Account Verification',
@@ -187,7 +201,7 @@ function getPurposeDisplayName(purpose: string): string {
       JSON.stringify({ 
         success: true, 
         message: 'OTP sent successfully',
-        expires_in_minutes: settings.otp_expiry_minutes,
+        expires_in_minutes: expiryMinutes,
         otp_id: otpRecord.id
       }),
       { 

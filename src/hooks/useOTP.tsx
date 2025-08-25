@@ -56,13 +56,9 @@ export const useOTP = () => {
     setLoading(true);
     
     try {
-      // Call the new direct SMTP OTP sender
-      const { data, error } = await supabase.functions.invoke('otp-smtp-sender', {
-        body: {
-          email,
-          purpose,
-          user_id
-        }
+      // Generate and send OTP via unified generator
+      const { data, error } = await supabase.functions.invoke('otp-generate', {
+        body: { email, purpose, user_id }
       });
 
       if (error || !data.success) {
