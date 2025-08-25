@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from '@/hooks/use-toast';
 import { 
   Mail, 
   Phone, 
@@ -138,10 +139,10 @@ const Contact = () => {
   ];
 
   const socialLinks = [
-    { icon: Facebook, url: '#', label: 'Facebook' },
-    { icon: Twitter, url: '#', label: 'Twitter' },
-    { icon: Instagram, url: '#', label: 'Instagram' },
-    { icon: Linkedin, url: '#', label: 'LinkedIn' }
+    { icon: Facebook, url: 'https://facebook.com/ehomes.ng', label: 'Facebook' },
+    { icon: Twitter, url: 'https://twitter.com/ehomes_ng', label: 'Twitter' },
+    { icon: Instagram, url: 'https://instagram.com/ehomes.ng', label: 'Instagram' },
+    { icon: Linkedin, url: 'https://linkedin.com/company/ehomes-ng', label: 'LinkedIn' }
   ];
 
   const handleInputChange = (field: string, value: string) => {
@@ -150,8 +151,76 @@ const Contact = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle form submission
-    console.log('Form submitted:', formData);
+    
+    // Simulate form submission
+    toast({
+      title: "Message Sent!",
+      description: `Thank you ${formData.firstName}! We'll get back to you within 24 hours.`,
+    });
+    
+    // Reset form
+    setFormData({
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      department: '',
+      subject: '',
+      message: ''
+    });
+  };
+
+  const handleContactMethodClick = (method: any) => {
+    switch (method.title) {
+      case 'Email Support':
+        window.open(`mailto:${method.primary}?subject=eHomes Support Request`, '_self');
+        break;
+      case 'Phone Support':
+        window.open(`tel:${method.primary.replace(/\s/g, '').replace(/\(/g, '').replace(/\)/g, '')}`, '_self');
+        break;
+      case 'Live Chat':
+        window.open('https://wa.me/2349012345678?text=Hello%2C%20I%20need%20help%20with%20eHomes%20services', '_blank');
+        break;
+      case 'Office Visit':
+        toast({
+          title: "Office Visit",
+          description: "Please call ahead to schedule an appointment during business hours.",
+        });
+        break;
+    }
+  };
+
+  const handleSocialClick = (url: string, label: string) => {
+    window.open(url, '_blank');
+    toast({
+      title: `Opening ${label}`,
+      description: `Redirecting to our ${label} page...`,
+    });
+  };
+
+  const handlePhoneClick = (phone: string) => {
+    const cleanPhone = phone.replace(/\s/g, '').replace(/\(/g, '').replace(/\)/g, '');
+    window.open(`tel:${cleanPhone}`, '_self');
+  };
+
+  const handleEmailClick = (email: string) => {
+    window.open(`mailto:${email}?subject=eHomes Inquiry`, '_self');
+  };
+
+  const handleViewAllFAQs = () => {
+    toast({
+      title: "FAQ Section",
+      description: "Loading complete FAQ section...",
+    });
+    // In a real app, this would navigate to a dedicated FAQ page
+  };
+
+  const handleEmergencyHotline = () => {
+    window.open('tel:+2349012345678', '_self');
+  };
+
+  const handleLiveChatSupport = () => {
+    window.open('https://wa.me/2349012345678?text=Emergency%20Support%20Needed%20-%20Please%20assist%20me%20urgently', '_blank');
   };
 
   return (
@@ -210,7 +279,11 @@ const Contact = () => {
           
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {contactMethods.map((method, index) => (
-              <Card key={index} className="hover:shadow-lg transition-all duration-300 group cursor-pointer">
+              <Card 
+                key={index} 
+                className="hover:shadow-lg transition-all duration-300 group cursor-pointer"
+                onClick={() => handleContactMethodClick(method)}
+              >
                 <CardHeader className="text-center">
                   <div className="w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                     <method.icon className="w-8 h-8 text-white" />
@@ -369,11 +442,21 @@ const Contact = () => {
                       <div className="space-y-1 text-sm">
                         <div className="flex items-center gap-2">
                           <Phone className="w-3 h-3" />
-                          {office.phone}
+                          <button 
+                            onClick={() => handlePhoneClick(office.phone)}
+                            className="text-primary hover:underline cursor-pointer"
+                          >
+                            {office.phone}
+                          </button>
                         </div>
                         <div className="flex items-center gap-2">
                           <Mail className="w-3 h-3" />
-                          {office.email}
+                          <button 
+                            onClick={() => handleEmailClick(office.email)}
+                            className="text-primary hover:underline cursor-pointer"
+                          >
+                            {office.email}
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -422,7 +505,13 @@ const Contact = () => {
                 <CardContent>
                   <div className="grid grid-cols-2 gap-3">
                     {socialLinks.map((social, index) => (
-                      <Button key={index} variant="outline" size="sm" className="justify-start">
+                      <Button 
+                        key={index} 
+                        variant="outline" 
+                        size="sm" 
+                        className="justify-start"
+                        onClick={() => handleSocialClick(social.url, social.label)}
+                      >
                         <social.icon className="w-4 h-4 mr-2" />
                         {social.label}
                       </Button>
@@ -459,7 +548,7 @@ const Contact = () => {
           
           <div className="text-center mt-8">
             <p className="text-muted-foreground mb-4">Can't find what you're looking for?</p>
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleViewAllFAQs}>
               View All FAQs
               <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
@@ -477,11 +566,21 @@ const Contact = () => {
             For urgent matters or emergency support, our team is available 24/7
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" variant="secondary" className="min-w-[200px]">
+            <Button 
+              size="lg" 
+              variant="secondary" 
+              className="min-w-[200px]"
+              onClick={handleEmergencyHotline}
+            >
               <Phone className="mr-2 w-5 h-5" />
               Emergency Hotline
             </Button>
-            <Button size="lg" variant="outline" className="min-w-[200px] border-white text-white hover:bg-white hover:text-primary">
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className="min-w-[200px] border-white text-white hover:bg-white hover:text-primary"
+              onClick={handleLiveChatSupport}
+            >
               <MessageSquare className="mr-2 w-5 h-5" />
               Live Chat Support
             </Button>
