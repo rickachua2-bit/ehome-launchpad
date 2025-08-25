@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
 import { 
   Zap, 
   Smartphone, 
@@ -21,46 +22,64 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
 const Utilities = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const handleUtilityService = (serviceName: string, serviceType: string) => {
+    toast({
+      title: `${serviceName} Service`,
+      description: `Redirecting you to ${serviceName.toLowerCase()} payment portal...`,
+    });
+    
+    // Navigate to a general utility payment page or specific service
+    navigate('/payments', { state: { service: serviceType, title: serviceName } });
+  };
+
   const utilityServices = [
     {
       icon: Zap,
       title: 'Electricity Bills',
       description: 'Pay NEPA/Electricity bills instantly',
       providers: ['AEDC', 'EKEDC', 'IBEDC', 'KEDCO'],
-      color: 'yellow-500',
-      href: '/utilities/electricity'
+      colorClass: 'text-warning',
+      bgClass: 'from-warning/10 to-warning/20 group-hover:from-warning/20 group-hover:to-warning/30',
+      type: 'electricity'
     },
     {
       icon: Smartphone,
       title: 'Airtime & Data',
       description: 'Top up airtime and buy data bundles',
       providers: ['MTN', 'Glo', 'Airtel', '9Mobile'],
-      color: 'blue-500',
-      href: '/utilities/airtime'
+      colorClass: 'text-info',
+      bgClass: 'from-info/10 to-info/20 group-hover:from-info/20 group-hover:to-info/30',
+      type: 'airtime'
     },
     {
       icon: Tv,
       title: 'TV Subscriptions',
       description: 'Renew cable and satellite TV subscriptions',
       providers: ['DSTV', 'GOTv', 'StarTimes', 'MyTV'],
-      color: 'purple-500',
-      href: '/utilities/tv'
+      colorClass: 'text-secondary',
+      bgClass: 'from-secondary/10 to-secondary/20 group-hover:from-secondary/20 group-hover:to-secondary/30',
+      type: 'tv'
     },
     {
       icon: Wifi,
       title: 'Internet Services',
       description: 'Pay for broadband and fiber internet',
       providers: ['Spectranet', 'Swift', 'Smile', 'InterC'],
-      color: 'green-500',
-      href: '/utilities/internet'
+      colorClass: 'text-success',
+      bgClass: 'from-success/10 to-success/20 group-hover:from-success/20 group-hover:to-success/30',
+      type: 'internet'
     },
     {
       icon: Gamepad2,
       title: 'Betting Top-ups',
       description: 'Fund betting accounts securely',
       providers: ['Bet9ja', 'SportyBet', 'NairaBet', 'BetKing'],
-      color: 'red-500',
-      href: '/utilities/betting'
+      colorClass: 'text-destructive',
+      bgClass: 'from-destructive/10 to-destructive/20 group-hover:from-destructive/20 group-hover:to-destructive/30',
+      type: 'betting'
     }
   ];
 
@@ -137,18 +156,21 @@ const Utilities = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/utilities/electricity">
-                <Button className="btn-hero">
-                  <Zap className="w-5 h-5 mr-2" />
-                  Pay Electricity Bill
-                </Button>
-              </Link>
-              <Link to="/utilities/airtime">
-                <Button variant="outline" className="btn-outline-primary">
-                  <Smartphone className="w-5 h-5 mr-2" />
-                  Buy Airtime & Data
-                </Button>
-              </Link>
+              <Button 
+                className="px-8 py-4 text-lg"
+                onClick={() => handleUtilityService('Electricity Bills', 'electricity')}
+              >
+                <Zap className="w-5 h-5 mr-2" />
+                Pay Electricity Bill
+              </Button>
+              <Button 
+                variant="outline" 
+                className="px-8 py-4 text-lg"
+                onClick={() => handleUtilityService('Airtime & Data', 'airtime')}
+              >
+                <Smartphone className="w-5 h-5 mr-2" />
+                Buy Airtime & Data
+              </Button>
             </div>
           </div>
         </div>
@@ -168,10 +190,14 @@ const Utilities = () => {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {utilityServices.map((service, index) => (
-              <Card key={index} className="card-property group cursor-pointer h-full">
+              <Card 
+                key={index} 
+                className="hover:shadow-lg transition-all duration-300 group cursor-pointer h-full"
+                onClick={() => handleUtilityService(service.title, service.type)}
+              >
                 <CardHeader className="text-center">
-                  <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-${service.color}/10 to-${service.color}/20 flex items-center justify-center group-hover:from-${service.color}/20 group-hover:to-${service.color}/30 transition-all duration-300`}>
-                    <service.icon className={`w-8 h-8 text-${service.color}`} />
+                  <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br ${service.bgClass} flex items-center justify-center transition-all duration-300`}>
+                    <service.icon className={`w-8 h-8 ${service.colorClass}`} />
                   </div>
                   <CardTitle className="text-xl group-hover:text-primary transition-colors">
                     {service.title}
@@ -189,12 +215,16 @@ const Utilities = () => {
                       ))}
                     </div>
                   </div>
-                  <Link to={service.href} className="block">
-                    <Button className="w-full group-hover:bg-primary group-hover:text-white transition-all">
-                      Pay {service.title}
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </Link>
+                  <Button 
+                    className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-all"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleUtilityService(service.title, service.type);
+                    }}
+                  >
+                    Pay {service.title}
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
                 </CardContent>
               </Card>
             ))}
