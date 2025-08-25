@@ -52,7 +52,7 @@ serve(async (req) => {
     if (!name || !email || !password || !role) {
       return new Response(
         JSON.stringify({ success: false, error: 'Missing required fields' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -68,7 +68,7 @@ serve(async (req) => {
       console.log('User already exists');
       return new Response(
         JSON.stringify({ success: false, error: 'User with this email already exists' }),
-        { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -99,7 +99,7 @@ serve(async (req) => {
       console.error('User insert error:', userError);
       return new Response(
         JSON.stringify({ success: false, error: 'Failed to create user account' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -134,7 +134,7 @@ serve(async (req) => {
       console.error('OTP insert error:', otpError);
       return new Response(
         JSON.stringify({ success: false, error: 'Failed to generate verification code' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -152,7 +152,7 @@ serve(async (req) => {
       console.error('Email sending error:', emailError);
       return new Response(
         JSON.stringify({ success: false, error: 'Failed to send verification email' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -174,7 +174,7 @@ serve(async (req) => {
     console.error('Signup error:', error);
     return new Response(
       JSON.stringify({ success: false, error: error.message || 'Internal server error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });

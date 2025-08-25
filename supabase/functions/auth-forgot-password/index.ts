@@ -36,7 +36,7 @@ serve(async (req) => {
     if (!email) {
       return new Response(
         JSON.stringify({ success: false, error: 'Email is required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -61,7 +61,7 @@ serve(async (req) => {
     if (!userData.is_active) {
       return new Response(
         JSON.stringify({ success: false, error: 'Account is deactivated' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -95,7 +95,7 @@ serve(async (req) => {
       console.error('OTP insert error:', otpError);
       return new Response(
         JSON.stringify({ success: false, error: 'Failed to generate verification code' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -112,7 +112,7 @@ serve(async (req) => {
       console.error('Email sending error:', emailError);
       return new Response(
         JSON.stringify({ success: false, error: 'Failed to send recovery email' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -129,7 +129,7 @@ serve(async (req) => {
     console.error('Password reset error:', error);
     return new Response(
       JSON.stringify({ success: false, error: error.message || 'Internal server error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });

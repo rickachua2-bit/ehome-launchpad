@@ -38,7 +38,7 @@ serve(async (req) => {
     if (!email || !password) {
       return new Response(
         JSON.stringify({ success: false, error: 'Missing email or password' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -52,14 +52,14 @@ serve(async (req) => {
     if (userError || !userData) {
       return new Response(
         JSON.stringify({ success: false, error: 'Invalid email or password' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     if (!userData.is_active) {
       return new Response(
         JSON.stringify({ success: false, error: 'Account is deactivated' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -69,7 +69,7 @@ serve(async (req) => {
     if (!isValidPassword) {
       return new Response(
         JSON.stringify({ success: false, error: 'Invalid email or password' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -110,7 +110,7 @@ serve(async (req) => {
         console.error('OTP insert error:', otpError);
         return new Response(
           JSON.stringify({ success: false, error: 'Failed to generate verification code' }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
 
@@ -127,7 +127,7 @@ serve(async (req) => {
         console.error('Email sending error:', emailError);
         return new Response(
           JSON.stringify({ success: false, error: 'Failed to send verification email' }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
 
@@ -156,7 +156,7 @@ serve(async (req) => {
     console.error('Login error:', error);
     return new Response(
       JSON.stringify({ success: false, error: error.message || 'Internal server error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });
