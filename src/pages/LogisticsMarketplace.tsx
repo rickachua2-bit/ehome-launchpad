@@ -182,7 +182,7 @@ export default function LogisticsMarketplace() {
                   <SelectValue placeholder="Select location" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All locations</SelectItem>
+                  <SelectItem value="all">All locations</SelectItem>
                   {nigerianStates.map(state => (
                     <SelectItem key={state} value={state}>{state}</SelectItem>
                   ))}
@@ -194,7 +194,7 @@ export default function LogisticsMarketplace() {
                   <SelectValue placeholder="Vehicle type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All vehicles</SelectItem>
+                  <SelectItem value="all">All vehicles</SelectItem>
                   {vehicleTypes.map(type => (
                     <SelectItem key={type.id} value={type.id}>
                       <div className="flex items-center gap-2">

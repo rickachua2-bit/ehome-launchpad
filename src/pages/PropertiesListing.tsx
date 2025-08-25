@@ -12,14 +12,14 @@ import { Badge } from '@/components/ui/badge';
 
 const PropertiesListing = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [propertyType, setPropertyType] = useState('');
+  const [propertyType, setPropertyType] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState<PropertyFiltersType>({});
   
   const { properties, loading, error } = useProperties(filters);
 
   const propertyTypes = [
-    { value: '', label: 'All Types' },
+    { value: 'all', label: 'All Types' },
     { value: 'apartment', label: 'Apartment' },
     { value: 'house', label: 'House' },
     { value: 'condo', label: 'Condo' },
@@ -32,7 +32,7 @@ const PropertiesListing = () => {
       property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       property.location.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesType = !propertyType || property.property_type === propertyType;
+    const matchesType = propertyType === 'all' || property.property_type === propertyType;
     
     return matchesSearch && matchesType;
   });
@@ -44,7 +44,7 @@ const PropertiesListing = () => {
   const handleClearFilters = () => {
     setFilters({});
     setSearchTerm('');
-    setPropertyType('');
+    setPropertyType('all');
   };
 
   return (

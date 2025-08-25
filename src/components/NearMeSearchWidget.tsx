@@ -172,7 +172,7 @@ export const NearMeSearchWidget = ({
                     <SelectValue placeholder="Any Type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Any Type</SelectItem>
+                    <SelectItem value="any">Any Type</SelectItem>
                     <SelectItem value="apartment">Apartment</SelectItem>
                     <SelectItem value="house">House</SelectItem>
                     <SelectItem value="duplex">Duplex</SelectItem>
@@ -191,7 +191,7 @@ export const NearMeSearchWidget = ({
                     <SelectValue placeholder="Any Listing" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Any Listing</SelectItem>
+                    <SelectItem value="any">Any Listing</SelectItem>
                     <SelectItem value="for_rent">For Rent</SelectItem>
                     <SelectItem value="for_sale">For Sale</SelectItem>
                     <SelectItem value="service_apartment">Service Apartment</SelectItem>
@@ -231,7 +231,7 @@ export const NearMeSearchWidget = ({
                     <SelectValue placeholder="Any" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Any</SelectItem>
+                    <SelectItem value="any">Any</SelectItem>
                     <SelectItem value="1">1+</SelectItem>
                     <SelectItem value="2">2+</SelectItem>
                     <SelectItem value="3">3+</SelectItem>
