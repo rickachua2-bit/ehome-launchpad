@@ -178,7 +178,7 @@ export const AgentDeveloperSignup: React.FC<AgentDeveloperSignupProps> = ({
           <div className="flex items-center justify-center gap-2 mt-4">
             <Badge variant="outline" className="flex items-center gap-1">
               <Shield className="w-3 h-3" />
-              KYC Tier 1 - Basic Verification
+              Start with Tier 1 - Basic Verification
             </Badge>
           </div>
         </CardHeader>

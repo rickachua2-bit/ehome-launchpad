@@ -31,8 +31,8 @@ export const useDocumentUpload = (): UseDocumentUploadReturn => {
       case 'agent':
       case 'developer':
         return [
-          { type: 'cac_certificate', label: 'CAC Certificate / Business Registration', required: true },
-          { type: 'id_card', label: 'ID Card (NIN, Driver\'s License, Passport)', required: true }
+          { type: 'nin_slip', label: 'Government ID (NIN, Driver\'s License, Passport)', required: true },
+          { type: 'cac_certificate', label: 'CAC Certificate / Business Registration (Optional)', required: false }
         ];
       case 'vendor':
         return [

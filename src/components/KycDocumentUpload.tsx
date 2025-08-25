@@ -52,7 +52,7 @@ const documentRequirements: DocumentRequirement[] = [
   {
     type: 'cac_certificate',
     label: 'CAC Certificate',
-    description: 'Corporate Affairs Commission Certificate',
+    description: 'Corporate Affairs Commission Certificate (Optional at signup)',
     icon: Building,
     required: false,
     tier: 'tier_2_business_lite',
@@ -61,7 +61,7 @@ const documentRequirements: DocumentRequirement[] = [
   {
     type: 'proof_of_address',
     label: 'Proof of Office Address',
-    description: 'Utility bill, lease agreement, or official address proof',
+    description: 'Utility bill, lease agreement, or official address proof (Optional at signup)',
     icon: MapPin,
     required: false,
     tier: 'tier_2_business_lite',
@@ -324,8 +324,17 @@ export const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({
 
         {/* Document Uploads */}
         <div className="space-y-4">
-          <h4 className="font-medium">Required Documents</h4>
+          <h4 className="font-medium">
+            {isSignupFlow ? 'Document Upload' : 'Required Documents'}
+          </h4>
           {relevantDocuments.map(renderDocumentUpload)}
+          
+          {isSignupFlow && relevantDocuments.filter(doc => !doc.required).length > 0 && (
+            <div className="mt-6 space-y-4">
+              <h4 className="font-medium text-muted-foreground">Optional - Upload Later to Unlock More Features</h4>
+              {documentRequirements.filter(doc => !doc.required).map(renderDocumentUpload)}
+            </div>
+          )}
         </div>
 
         {/* Additional Information for Higher Tiers */}
