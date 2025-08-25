@@ -129,7 +129,7 @@ export function DisputeAnalyticsDashboard() {
         count
       }));
 
-      // Top vendor disputes (mock data)
+      // Top vendor disputes (mock data) 
       const vendorDisputes = disputes?.reduce((acc, d) => {
         const vendorName = d.vendor?.business_name || 'Unknown Vendor';
         if (!acc[vendorName]) {

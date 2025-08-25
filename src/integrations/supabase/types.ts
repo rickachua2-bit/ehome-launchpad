@@ -3188,7 +3188,15 @@ export type Database = {
           vendor_id?: string
           vendor_response?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "fk_dispute_vendor"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       dispute_timeline: {
         Row: {

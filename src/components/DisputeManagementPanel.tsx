@@ -77,20 +77,29 @@ export function DisputeManagementPanel() {
         .from('dispute_cases')
         .select(`
           *,
-          buyer:buyer_id(email, full_name),
-          vendor:vendor_id(email, business_name)
+          vendor:vendor_id(id, email, business_name)
         `)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
       
-      const disputesWithDetails = (data || []).map(dispute => ({
-        ...dispute,
-        buyer_name: dispute.buyer?.full_name || 'Unknown Buyer',
-        buyer_email: dispute.buyer?.email || '',
-        vendor_name: dispute.vendor?.business_name || 'Unknown Vendor',
-        vendor_email: dispute.vendor?.email || '',
-        order_total: Math.floor(Math.random() * 50000) + 1000 // Mock data
+      // Get buyer details from profiles table since buyer_id should reference auth.users.id
+      const disputesWithDetails = await Promise.all((data || []).map(async (dispute: any) => {
+        // Get buyer info from profiles table (profiles.user_id should match dispute.buyer_id)
+        const { data: buyerProfile } = await supabase
+          .from('profiles')
+          .select('full_name, user_id')
+          .eq('user_id', dispute.buyer_id)
+          .single();
+
+        return {
+          ...dispute,
+          buyer_name: buyerProfile?.full_name || 'Unknown Buyer',
+          buyer_email: `user-${dispute.buyer_id.slice(0, 8)}@example.com`, // Mock email since we can't access auth.users
+          vendor_name: dispute.vendor?.business_name || 'Unknown Vendor',
+          vendor_email: dispute.vendor?.email || '',
+          order_total: Math.floor(Math.random() * 50000) + 1000 // Mock data
+        };
       }));
 
       setDisputes(disputesWithDetails);
@@ -115,10 +124,10 @@ export function DisputeManagementPanel() {
 
       const { error } = await supabase.rpc('update_dispute_status', {
         p_dispute_id: disputeId,
-        p_new_status: newStatus,
+        p_new_status: newStatus as any,
         p_admin_id: user.id,
         p_admin_notes: adminNotes,
-        p_resolution_type: resolutionType,
+        p_resolution_type: resolutionType as any,
         p_refund_amount: refundAmount
       });
 
