@@ -31,10 +31,10 @@ import {
   Settings,
   Wrench
 } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 
 const LogisticsDashboard = () => {
-  const { profile } = useAuth();
+  const { user } = useCustomAuth();
   const location = useLocation();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('fleet');
@@ -217,7 +217,7 @@ const LogisticsDashboard = () => {
       <div className="space-y-2">
         <h1 className="text-3xl font-bold">Logistics Dashboard</h1>
         <p className="text-muted-foreground">
-          Welcome back, {profile?.full_name}! Manage your fleet and track your moving services.
+          Welcome back, {user?.name || 'Provider'}! Manage your fleet and track your moving services.
         </p>
       </div>
 

@@ -21,7 +21,7 @@ import {
   CheckCircle
 } from 'lucide-react';
 import { useCrossProviderLeaderboard, CrossProviderLeaderboardEntry } from '@/hooks/useCrossProviderLeaderboard';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 
 interface Props {
   providerType: 'agent' | 'vendor' | 'logistics' | 'service' | 'developer';
@@ -29,7 +29,7 @@ interface Props {
 }
 
 export function CrossProviderRankingDashboard({ providerType, providerId }: Props) {
-  const { profile } = useAuth();
+  const { user } = useCustomAuth();
   const {
     notifications,
     loading,
@@ -47,7 +47,7 @@ export function CrossProviderRankingDashboard({ providerType, providerId }: Prop
   const loadMyRanking = async () => {
     if (!providerId && providerType === 'agent') {
       // For agents, use auth.uid as provider_id
-      const ranking = await fetchMyRanking(profile?.user_id || '', providerType);
+      const ranking = await fetchMyRanking(user?.id || '', providerType);
       setMyRanking(ranking as CrossProviderLeaderboardEntry);
     } else if (providerId) {
       const ranking = await fetchMyRanking(providerId, providerType);
@@ -59,11 +59,11 @@ export function CrossProviderRankingDashboard({ providerType, providerId }: Prop
   useEffect(() => {
     loadMyRanking();
     fetchNotifications();
-  }, [providerId, providerType, profile?.user_id]);
+  }, [providerId, providerType, user?.id]);
 
   const myNotifications = notifications.filter(n => 
     n.provider_type === providerType && 
-    (providerId ? n.provider_id === providerId : n.provider_id === profile?.user_id)
+    (providerId ? n.provider_id === providerId : n.provider_id === user?.id)
   );
 
   const getImprovementTips = () => {

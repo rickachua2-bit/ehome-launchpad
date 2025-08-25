@@ -11,7 +11,7 @@ import {
   X
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { toast } from 'sonner';
 
 interface SimpleNotification {
@@ -34,7 +34,7 @@ export const SubscriptionNotifications = ({
   providerId, 
   showAll = false 
 }: SubscriptionNotificationsProps) => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [notifications, setNotifications] = useState<SimpleNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);

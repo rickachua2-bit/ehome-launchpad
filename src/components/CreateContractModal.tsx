@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useRentToOwn } from '@/hooks/useRentToOwn';
 import { usePayToOwn } from '@/hooks/usePayToOwn';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { Home, Calendar, DollarSign } from 'lucide-react';
 
 interface CreateContractModalProps {
@@ -27,7 +27,7 @@ export const CreateContractModal = ({
   propertyValue, 
   developerId 
 }: CreateContractModalProps) => {
-  const { profile } = useAuth();
+  const { user } = useCustomAuth();
   const { createRentToOwnContract } = useRentToOwn();
   const { createPayToOwnContract } = usePayToOwn();
   
@@ -50,7 +50,7 @@ export const CreateContractModal = ({
   });
 
   const handleCreateRentToOwn = async () => {
-    if (!profile?.id) return;
+    if (!user?.id) return;
     
     setLoading(true);
     try {
@@ -73,7 +73,7 @@ export const CreateContractModal = ({
   };
 
   const handleCreatePayToOwn = async () => {
-    if (!profile?.id) return;
+    if (!user?.id) return;
     
     setLoading(true);
     try {

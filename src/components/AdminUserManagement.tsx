@@ -50,7 +50,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 
 interface User {
   id: string;
@@ -91,7 +91,7 @@ export function AdminUserManagement() {
     role: ""
   });
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
 
   // Fetch users from Supabase
   useEffect(() => {

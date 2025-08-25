@@ -23,7 +23,7 @@ import {
   Flag,
   Shield
 } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { AgentPropertyStatusManager } from '@/components/AgentPropertyStatusManager';
 import { AgentTrustBadge } from '@/components/AgentTrustBadge';
 import { useAgentTrust } from '@/hooks/useAgentTrust';
@@ -32,7 +32,7 @@ import { ProviderSubscriptionManagement } from '@/components/ProviderSubscriptio
 import { supabase } from '@/integrations/supabase/client';
 
 const AgentDashboard = () => {
-  const { profile } = useAuth();
+  const { user } = useCustomAuth();
   const navigate = useNavigate();
   const { getPendingRemindersCount, getOverdueRemindersCount } = useAgentTrust();
   const { properties, loading: propertiesLoading } = useProperties();
@@ -51,13 +51,13 @@ const AgentDashboard = () => {
     const loadAgentData = async () => {
       try {
         // Get agent's properties
-        const agentProperties = properties?.filter(p => p.agent_id === profile?.user_id) || [];
+        const agentProperties = properties?.filter(p => p.agent_id === user?.id) || [];
         
         // Get conversation data for inquiries
         const { data: conversations } = await supabase
           .from('conversations')
           .select('*')
-          .or(`participant_1_id.eq.${profile?.user_id},participant_2_id.eq.${profile?.user_id}`)
+          .or(`participant_1_id.eq.${user?.id},participant_2_id.eq.${user?.id}`)
           .order('created_at', { ascending: false })
           .limit(10);
 
@@ -77,12 +77,12 @@ const AgentDashboard = () => {
       }
     };
 
-    if (profile?.user_id) {
+    if (user?.id) {
       loadAgentData();
     }
-  }, [profile, properties]);
+  }, [user, properties]);
 
-  const myListings = properties?.filter(p => p.agent_id === profile?.user_id) || [];
+  const myListings = properties?.filter(p => p.agent_id === user?.id) || [];
 
   const statsCards = [
     {
@@ -140,7 +140,7 @@ const AgentDashboard = () => {
           <div>
             <h1 className="text-3xl font-bold">Agent Dashboard</h1>
             <p className="text-muted-foreground">
-              Welcome back, {profile?.full_name}! Manage your property listings and grow your business.
+              Welcome back, {user?.name || 'Agent'}! Manage your property listings and grow your business.
             </p>
           </div>
           <div className="flex items-center gap-4">
@@ -190,7 +190,7 @@ const AgentDashboard = () => {
       {/* Subscription Management */}
       <ProviderSubscriptionManagement
         providerType="agent"
-        providerId={profile?.user_id || ''}
+        providerId={user?.id || ''}
         currentUploads={myListings.length}
       />
 

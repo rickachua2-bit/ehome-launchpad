@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { Bell, Check, Trash2, MessageCircle, Calendar, DollarSign, AlertCircle, Settings, Flag } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { AgentStatusReminders } from "@/components/AgentStatusReminders";
@@ -23,13 +23,13 @@ interface Notification {
 }
 
 const Notifications = () => {
-  const { user, profile } = useAuth();
+  const { user } = useCustomAuth();
   const { toast } = useToast();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Check if user is an agent
-  const isAgent = profile?.primary_role === 'agent' || profile?.primary_role === 'admin';
+  const isAgent = user?.role === 'agent' || user?.role === 'admin';
 
   const fetchNotifications = async () => {
     if (!user) return;

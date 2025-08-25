@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { Calendar, Clock, DollarSign, Wallet, CreditCard, MapPin, User } from "lucide-react";
 import { format } from "date-fns";
 
@@ -41,7 +41,7 @@ export const InspectionBookingWidget = ({
   isOpen,
   onClose
 }: InspectionBookingWidgetProps) => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const { toast } = useToast();
   const [inspectionFee, setInspectionFee] = useState<InspectionFee | null>(null);
   const [walletBalance, setWalletBalance] = useState<WalletBalance | null>(null);

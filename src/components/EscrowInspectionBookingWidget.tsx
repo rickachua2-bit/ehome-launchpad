@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { Calendar, Clock, DollarSign, Wallet, CreditCard, MapPin, Shield, AlertCircle, Info } from "lucide-react";
 import { format } from "date-fns";
 
@@ -42,7 +42,7 @@ export const EscrowInspectionBookingWidget = ({
   isOpen,
   onClose
 }: EscrowInspectionBookingWidgetProps) => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const { toast } = useToast();
   const [inspectionFee, setInspectionFee] = useState<InspectionFee | null>(null);
   const [walletBalance, setWalletBalance] = useState<WalletBalance | null>(null);

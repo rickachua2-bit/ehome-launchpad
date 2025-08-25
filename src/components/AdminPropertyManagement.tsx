@@ -50,7 +50,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { useProperties } from "@/hooks/useProperties";
 
 import { useProviderSubscriptions } from "@/hooks/useProviderSubscriptions";
@@ -70,7 +70,7 @@ export function AdminPropertyManagement() {
   });
   
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const { properties, loading, refetch } = useProperties();
 
   useEffect(() => {

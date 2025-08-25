@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { PropertyListingCard } from '@/components/PropertyListingCard';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { 
   Home, 
   TrendingUp, 
@@ -154,13 +154,13 @@ const mockUserProperties = {
 };
 
 export const UserPropertyDashboard = () => {
-  const { profile } = useAuth();
+  const { user } = useCustomAuth();
   const [showCelebration, setShowCelebration] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
 
-  const user = {
-    name: profile?.full_name || "User",
-    firstName: profile?.full_name?.split(' ')[0] || "User"
+  const userInfo = {
+    name: user?.name || "User",
+    firstName: user?.name?.split(' ')[0] || "User"
   };
 
   // Calculate stats

@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { Calendar, Clock, DollarSign, MapPin, User, Phone, MessageCircle, CheckCircle, XCircle, AlertCircle } from "lucide-react";
 import { format, isAfter, parseISO } from "date-fns";
 
@@ -46,21 +46,21 @@ interface InspectionBooking {
 }
 
 export const InspectionBookingsList = () => {
-  const { user, profile } = useAuth();
+  const { user } = useCustomAuth();
   const { toast } = useToast();
   const [bookings, setBookings] = useState<InspectionBooking[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedBooking, setSelectedBooking] = useState<InspectionBooking | null>(null);
 
   const fetchBookings = async () => {
-    if (!user || !profile) return;
+    if (!user) return;
 
     setLoading(true);
     try {
       const { data, error } = await supabase
         .from('inspection_bookings')
         .select('*')
-        .eq(profile.primary_role === 'agent' || profile.primary_role === 'admin' ? 'agent_id' : 'user_id', user.id)
+        .eq(user?.role === 'agent' || user?.role === 'admin' ? 'agent_id' : 'user_id', user.id)
         .order('scheduled_date', { ascending: true });
 
       if (error) throw error;
@@ -79,7 +79,7 @@ export const InspectionBookingsList = () => {
 
   useEffect(() => {
     fetchBookings();
-  }, [user, profile]);
+  }, [user]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -168,7 +168,7 @@ export const InspectionBookingsList = () => {
   };
 
   const canManageBooking = (booking: InspectionBooking) => {
-    return profile?.primary_role === 'agent' || profile?.primary_role === 'admin' || booking.user_id === user?.id;
+    return user?.role === 'agent' || user?.role === 'admin' || booking.user_id === user?.id;
   };
 
   const upcomingBookings = bookings.filter(booking => {
@@ -193,7 +193,7 @@ export const InspectionBookingsList = () => {
 
   const BookingCard = ({ booking }: { booking: InspectionBooking }) => {
     const dateTime = formatDateTime(booking.scheduled_date, booking.scheduled_time);
-    const isUserView = profile?.primary_role !== 'agent' && profile?.primary_role !== 'admin';
+    const isUserView = user?.role !== 'agent' && user?.role !== 'admin';
     const contactPerson = isUserView ? booking.agent_profile : booking.user_profile;
     const contactLabel = isUserView ? 'Agent' : 'Client';
 
@@ -332,7 +332,7 @@ export const InspectionBookingsList = () => {
             Inspection Bookings
           </CardTitle>
           <CardDescription>
-            {profile?.primary_role === 'agent' || profile?.primary_role === 'admin' 
+             {user?.role === 'agent' || user?.role === 'admin' 
               ? "Manage inspection bookings for your properties"
               : "View and manage your scheduled property inspections"
             }
@@ -359,10 +359,10 @@ export const InspectionBookingsList = () => {
                 <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-lg font-medium mb-2">No Upcoming Inspections</h3>
                 <p className="text-muted-foreground">
-                  {profile?.primary_role === 'agent' || profile?.primary_role === 'admin'
-                    ? "No upcoming inspection bookings for your properties."
-                    : "You don't have any upcoming property inspections scheduled."
-                  }
+                   {user?.role === 'agent' || user?.role === 'admin'
+                     ? "No upcoming inspection bookings for your properties."
+                     : "You don't have any upcoming property inspections scheduled."
+                   }
                 </p>
               </CardContent>
             </Card>

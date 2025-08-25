@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { CalendarIcon, Clock, User, MapPin } from 'lucide-react';
 import { format, addDays } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useInspections } from '@/hooks/useInspections';
 import { useAgentAvailability, type AvailableSlot } from '@/hooks/useAgentAvailability';
 import { toast } from '@/hooks/use-toast';
@@ -32,7 +32,7 @@ export const AvailabilityBasedBookingWidget = ({
   inspectionFee = 0,
   onClose
 }: AvailabilityBasedBookingWidgetProps) => {
-  const { profile } = useAuth();
+  const { user } = useCustomAuth();
   const { createInspectionBooking } = useInspections();
   const { getAvailableSlots } = useAgentAvailability();
   
@@ -71,7 +71,7 @@ export const AvailabilityBasedBookingWidget = ({
   };
 
   const handleBooking = async () => {
-    if (!selectedDate || !selectedSlot || !profile?.id) return;
+    if (!selectedDate || !selectedSlot || !user?.id) return;
 
     setLoading(true);
     try {

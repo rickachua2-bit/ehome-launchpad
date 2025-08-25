@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { Calendar, Clock, DollarSign, MapPin, Shield, CheckCircle, XCircle, AlertTriangle, MessageCircle, Ban } from "lucide-react";
 import { format, isAfter, parseISO, differenceInHours } from "date-fns";
 
@@ -38,7 +38,7 @@ interface EscrowBooking {
 }
 
 export const EscrowBookingManagement = () => {
-  const { user, profile } = useAuth();
+  const { user } = useCustomAuth();
   const { toast } = useToast();
   const [bookings, setBookings] = useState<EscrowBooking[]>([]);
   const [loading, setLoading] = useState(false);
@@ -53,7 +53,7 @@ export const EscrowBookingManagement = () => {
   });
 
   const fetchBookings = async () => {
-    if (!user || !profile) return;
+    if (!user) return;
 
     setLoading(true);
     try {
@@ -64,7 +64,7 @@ export const EscrowBookingManagement = () => {
         .order('scheduled_date', { ascending: true });
 
       // Filter based on user role
-      if (profile.primary_role === 'agent' || profile.primary_role === 'admin') {
+      if (user?.role === 'agent' || user?.role === 'admin') {
         query = query.eq('agent_id', user.id);
       } else {
         query = query.eq('user_id', user.id);
@@ -88,7 +88,7 @@ export const EscrowBookingManagement = () => {
 
   useEffect(() => {
     fetchBookings();
-  }, [user, profile]);
+  }, [user]);
 
   const handleEscrowAction = async (action: 'confirm_completion' | 'cancel_booking' | 'raise_dispute', bookingId: string, additionalData?: any) => {
     setActionLoading(bookingId);
@@ -205,7 +205,7 @@ export const EscrowBookingManagement = () => {
 
   const BookingCard = ({ booking }: { booking: EscrowBooking }) => {
     const dateTime = formatDateTime(booking.scheduled_date, booking.scheduled_time);
-    const isUserView = profile?.primary_role !== 'agent' && profile?.primary_role !== 'admin';
+    const isUserView = user?.role !== 'agent' && user?.role !== 'admin';
     const canComplete = booking.booking_status === 'scheduled' && !booking.dispute_raised;
     const canCancel = booking.booking_status === 'scheduled' && !booking.completion_confirmed_by_user && !booking.completion_confirmed_by_agent;
     const canDispute = booking.booking_status === 'scheduled' && !booking.dispute_raised;

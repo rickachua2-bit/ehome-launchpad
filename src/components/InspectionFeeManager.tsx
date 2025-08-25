@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { Settings, DollarSign, Eye, Edit3, Plus } from "lucide-react";
 import { format } from "date-fns";
 
@@ -37,7 +37,7 @@ interface Property {
 }
 
 export const InspectionFeeManager = () => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const { toast } = useToast();
   const [inspectionFees, setInspectionFees] = useState<InspectionFee[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);

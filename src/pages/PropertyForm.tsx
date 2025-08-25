@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useAgentSubscription } from '@/hooks/useAgentSubscription';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -72,7 +72,7 @@ interface PropertyFormData {
 const PropertyForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const { toast } = useToast();
   const { checkSubscriptionLimit, canAddProperty } = useAgentSubscription();
   const [loading, setLoading] = useState(false);

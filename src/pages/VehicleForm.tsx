@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Truck, Car, Bike, Package } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 
 interface VehicleFormData {
   name: string;
@@ -28,7 +28,7 @@ interface VehicleFormData {
 const VehicleForm = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<VehicleFormData>({
     name: '',

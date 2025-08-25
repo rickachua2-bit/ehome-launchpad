@@ -19,13 +19,13 @@ import {
   TrendingUp,
   ArrowRight
 } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useProperties } from '@/hooks/useProperties';
 import { useWallet } from '@/hooks/useWallet';
 import { supabase } from '@/integrations/supabase/client';
 
 const BuyerDashboard = () => {
-  const { profile } = useAuth();
+  const { user } = useCustomAuth();
   const { properties } = useProperties();
   const { wallet } = useWallet();
   const [searchQuery, setSearchQuery] = useState('');
@@ -46,13 +46,13 @@ const BuyerDashboard = () => {
         const { data: favorites } = await supabase
           .from('user_favorites')
           .select('*, properties(*)')
-          .eq('user_id', profile?.user_id);
+          .eq('user_id', user?.id);
 
         // Get user's conversations for message count
         const { data: conversations } = await supabase
           .from('conversations')
           .select('*')
-          .or(`participant_1_id.eq.${profile?.user_id},participant_2_id.eq.${profile?.user_id}`);
+          .or(`participant_1_id.eq.${user?.id},participant_2_id.eq.${user?.id}`);
 
         const favoriteProperties = favorites?.map(f => f.properties) || [];
         
@@ -71,10 +71,10 @@ const BuyerDashboard = () => {
       }
     };
 
-    if (profile?.user_id) {
+    if (user?.id) {
       loadBuyerData();
     }
-  }, [profile]);
+  }, [user]);
 
   const quickActions = [
     {
@@ -152,7 +152,7 @@ const BuyerDashboard = () => {
     <div className="space-y-6 p-6">
       {/* Welcome Section */}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">Welcome back, {profile?.full_name}!</h1>
+        <h1 className="text-3xl font-bold">Welcome back, {user?.name || 'User'}!</h1>
         <p className="text-muted-foreground">
           Find your dream home with our comprehensive property marketplace
         </p>

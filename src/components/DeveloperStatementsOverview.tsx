@@ -13,7 +13,7 @@ import {
   MoreHorizontal
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { toast } from 'sonner';
 import {
   Table,
@@ -49,7 +49,7 @@ interface MonthlyStatement {
 }
 
 export const DeveloperStatementsOverview = () => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [statements, setStatements] = useState<MonthlyStatement[]>([]);
   const [loading, setLoading] = useState(true);
   const [generatingStatement, setGeneratingStatement] = useState<string | null>(null);

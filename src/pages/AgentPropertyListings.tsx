@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useAgentSubscription } from '@/hooks/useAgentSubscription';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -64,7 +64,7 @@ interface Property {
 
 export const AgentPropertyListings = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const { 
     subscription, 
     loading: subscriptionLoading, 

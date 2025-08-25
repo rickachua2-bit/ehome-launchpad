@@ -11,7 +11,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { 
@@ -33,7 +33,7 @@ import {
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useCustomAuth();
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -49,20 +49,19 @@ const Profile = () => {
     bio: ''
   });
 
-  // Update form data when profile loads
   useEffect(() => {
-    if (profile) {
+    if (user) {
       setFormData({
-        full_name: profile.full_name || '',
-        phone: profile.phone || '',
-        bio: profile.bio || ''
+        full_name: user.name || '',
+        phone: user.phone || '',
+        bio: '',
       });
     }
-  }, [profile]);
+  }, [user]);
 
   const getUserInitials = () => {
-    if (profile?.full_name) {
-      return profile.full_name
+    if (user?.name) {
+      return user.name
         .split(' ')
         .map(name => name[0])
         .join('')
@@ -73,8 +72,8 @@ const Profile = () => {
   };
 
   const getRoleDisplay = () => {
-    if (!profile?.primary_role) return 'User';
-    return profile.primary_role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+    if (!user?.role) return 'User';
+    return user.role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
   const handleSave = async () => {
@@ -315,7 +314,7 @@ const Profile = () => {
                  <div className="flex flex-col items-center space-y-4">
                    <div className="relative">
                      <Avatar className="w-24 h-24">
-                       <AvatarImage src={profile?.avatar_url || undefined} />
+                       <AvatarImage src={undefined} />
                        <AvatarFallback className="bg-primary/10 text-primary font-medium text-xl">
                          {getUserInitials()}
                        </AvatarFallback>
@@ -346,7 +345,7 @@ const Profile = () => {
                    
                    <div className="text-center">
                      <h3 className="font-semibold text-lg">
-                       {profile?.full_name || 'User'}
+                       {user?.name || 'User'}
                      </h3>
                      <Badge variant="secondary" className="mt-1">
                        <Shield className="h-3 w-3 mr-1" />
@@ -365,11 +364,11 @@ const Profile = () => {
                     <span className="font-medium">{user?.email}</span>
                   </div>
                   
-                  {profile?.phone && (
+                  {user?.phone && (
                     <div className="flex items-center gap-3 text-sm">
                       <Phone className="h-4 w-4 text-muted-foreground" />
                       <span className="text-muted-foreground">Phone:</span>
-                      <span className="font-medium">{profile.phone}</span>
+                      <span className="font-medium">{user.phone}</span>
                     </div>
                   )}
                   

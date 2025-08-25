@@ -15,7 +15,7 @@ import {
   Settings
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { toast } from 'sonner';
 
 interface AutoRenewalSettingsProps {
@@ -52,7 +52,7 @@ export const AutoRenewalSettings = ({
   featuredListingId,
   type
 }: AutoRenewalSettingsProps) => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [renewalData, setRenewalData] = useState<RenewalData | null>(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);

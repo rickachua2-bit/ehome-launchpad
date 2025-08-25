@@ -5,16 +5,16 @@ import { InspectionDashboard } from '@/components/InspectionDashboard';
 import { InspectionFeeManager } from '@/components/InspectionFeeManager';
 import { AgentAvailabilityManager } from '@/components/AgentAvailabilityManager';
 import { InspectionCalendarView } from '@/components/InspectionCalendarView';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useInspections } from '@/hooks/useInspections';
 import { toast } from '@/hooks/use-toast';
 
 export default function Inspections() {
-  const { profile } = useAuth();
+  const { user } = useCustomAuth();
   const { verifyPayment } = useInspections();
   const [searchParams] = useSearchParams();
 
-  const isAgent = profile?.primary_role === 'agent' || profile?.primary_role === 'admin';
+  const isAgent = user?.role === 'agent' || user?.role === 'admin';
 
   useEffect(() => {
     // Handle payment success callback

@@ -19,12 +19,12 @@ import {
   MessageSquare
 } from "lucide-react";
 import { useInspections } from "@/hooks/useInspections";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { format } from 'date-fns';
 
 export const InspectionDashboard = () => {
   const { inspectionBookings, cancelBooking, loading } = useInspections();
-  const { profile } = useAuth();
+  const { user } = useCustomAuth();
   
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-NG', {
@@ -67,7 +67,7 @@ export const InspectionDashboard = () => {
     }
   };
 
-  const isAgent = profile?.primary_role === 'agent';
+  const isAgent = user?.role === 'agent';
   const upcomingBookings = inspectionBookings.filter(booking => 
     booking.booking_status === 'scheduled' && new Date(booking.scheduled_date) >= new Date()
   );

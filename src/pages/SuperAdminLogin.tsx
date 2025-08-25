@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { useAuth } from "@/hooks/useAuth";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { useToast } from "@/hooks/use-toast";
 import { AdminPasswordUpdater } from "@/components/AdminPasswordUpdater";
 import { ManualPasswordTest } from "@/components/ManualPasswordTest";
@@ -15,7 +15,7 @@ const META_DESC = "Secure super admin login to access the eHomes platform contro
 
 export default function SuperAdminLogin() {
   const navigate = useNavigate();
-  const { signIn, signOut, userRole, user } = useAuth();
+  const { signIn, signOut, user } = useCustomAuth();
   const { toast } = useToast();
   const [email, setEmail] = useState("abrahamsemovo@gmail.com");
   const [password, setPassword] = useState("12345678");
@@ -34,7 +34,7 @@ export default function SuperAdminLogin() {
       if (!user) return;
 
       // Primary: context role
-      if (userRole === "super_admin") {
+      if (user?.role === "super_admin") {
         navigate("/dashboard/admin", { replace: true });
         return;
       }
@@ -53,7 +53,7 @@ export default function SuperAdminLogin() {
         return;
       }
 
-      if (userRole) {
+      if (user?.role) {
         toast({
           title: "Access Denied",
           description: "Invalid Super Admin credentials. Please try again.",
@@ -64,7 +64,7 @@ export default function SuperAdminLogin() {
       }
     };
     verifyAndRoute();
-  }, [user, userRole, navigate, toast, signOut]);
+  }, [user, navigate, toast, signOut]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
