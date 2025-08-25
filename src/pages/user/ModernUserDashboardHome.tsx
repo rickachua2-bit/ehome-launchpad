@@ -151,7 +151,7 @@ export default function ModernUserDashboardHome() {
             <motion.div 
               className="flex items-center justify-between mb-6"
               initial={{ opacity: 0, x: -20 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
+              animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
             >
               <div>
