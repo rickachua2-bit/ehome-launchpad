@@ -12,6 +12,7 @@ import SuperDashboard from "./pages/SuperDashboard";
 import Homepage from "./pages/Homepage";
 import MarketplaceShop from "./pages/MarketplaceShop";
 import ProductDetailPage from "./pages/ProductDetail";
+import VendorStorefront from "./pages/VendorStorefront";
 import CartPage from "./pages/Cart";
 import OrdersPage from "./pages/Orders";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -58,6 +59,7 @@ const App = () => (
         <Route path="/inspections" element={<Inspections />} />
         <Route path="/marketplace" element={<MarketplaceShop />} />
         <Route path="/product/:id" element={<ProductDetailPage />} />
+        <Route path="/vendor/:username" element={<VendorStorefront />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/login" element={<Navigate to="/auth" replace />} />
