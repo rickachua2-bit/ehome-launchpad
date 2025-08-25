@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const UserUtilities = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [activeTab, setActiveTab] = useState("overview");
   const [recentTransactions, setRecentTransactions] = useState<any[]>([]);
   const [totalSpent, setTotalSpent] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -153,6 +154,15 @@ const UserUtilities = () => {
     }
   };
 
+  const handlePayNow = (categoryId: string) => {
+    setSelectedCategory(categoryId);
+    setActiveTab("services");
+    toast({
+      title: "Payment Portal",
+      description: `Switched to ${categoryId.replace('_', ' ')} payment portal`,
+    });
+  };
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -181,7 +191,7 @@ const UserUtilities = () => {
         </Alert>
       )}
 
-      <Tabs defaultValue="overview" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="services">Pay Bills</TabsTrigger>
@@ -241,7 +251,7 @@ const UserUtilities = () => {
                       <Button 
                         size="sm" 
                         className="mt-2"
-                        onClick={() => setSelectedCategory(category.id)}
+                        onClick={() => handlePayNow(category.id)}
                       >
                         Pay Now
                       </Button>
