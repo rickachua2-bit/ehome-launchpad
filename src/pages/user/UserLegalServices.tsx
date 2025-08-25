@@ -20,7 +20,7 @@ const UserLegalServices = () => {
           <p className="text-muted-foreground mb-4">
             Get help with property documents and legal verification
           </p>
-          <Button onClick={() => navigate('/dashboard/user/legal/request')}>Request Legal Service</Button>
+          <Button onClick={() => navigate('request')}>Request Legal Service</Button>
         </CardContent>
       </Card>
     </div>
