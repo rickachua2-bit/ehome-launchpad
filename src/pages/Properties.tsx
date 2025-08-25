@@ -225,7 +225,7 @@ const Properties = () => {
             <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
               Use our integrated Google Maps search to find properties in your preferred locations across Nigeria
             </p>
-            <Link to="/marketplace">
+            <Link to="/marketplace/properties">
               <Button className="btn-hero">
                 <Search className="w-5 h-5 mr-2" />
                 Search with Maps

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,11 +33,21 @@ import property2 from '@/assets/property-2.jpg';
 import property3 from '@/assets/property-3.jpg';
 
 const Marketplace = () => {
+  const [searchParams] = useSearchParams();
+  
   const [searchLocation, setSearchLocation] = useState('');
   const [priceRange, setPriceRange] = useState('');
   const [propertyType, setPropertyType] = useState('');
   const [transactionType, setTransactionType] = useState('');
   const [isVerifiedOnly, setIsVerifiedOnly] = useState(false);
+
+  // Handle URL parameters
+  useEffect(() => {
+    const typeParam = searchParams.get('type');
+    if (typeParam) {
+      setTransactionType(typeParam);
+    }
+  }, [searchParams]);
 
   // Nigerian States and Major Cities
   const nigerianLocations = [
@@ -222,6 +233,25 @@ const Marketplace = () => {
   ];
 
   const aiRecommendations = featuredProperties.slice(0, 3);
+
+  // Filter properties based on current filters
+  const filteredProperties = featuredProperties.filter(property => {
+    const matchesLocation = !searchLocation || 
+      property.location.toLowerCase().includes(searchLocation.toLowerCase());
+    
+    const matchesType = !transactionType || property.transactionType === transactionType;
+    
+    const matchesPriceRange = !priceRange || (() => {
+      // Price filtering logic would go here
+      return true; // For now, return all
+    })();
+    
+    const matchesPropertyType = !propertyType || property.type.toLowerCase().includes(propertyType.toLowerCase());
+    
+    const matchesVerified = !isVerifiedOnly || property.isVerified;
+    
+    return matchesLocation && matchesType && matchesPriceRange && matchesPropertyType && matchesVerified;
+  });
 
   const quickStats = [
     { label: 'Properties Listed', value: '50,000+', icon: Home },
@@ -619,7 +649,7 @@ const Marketplace = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredProperties.map((property) => (
+            {filteredProperties.map((property) => (
               <Link key={property.id} to={`/marketplace/${property.id}`}>
                 <Card className="card-property group">
                   <div className="relative h-64 overflow-hidden">
