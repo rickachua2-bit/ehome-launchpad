@@ -12,6 +12,7 @@ import { AnimatedCard } from "@/components/modern/AnimatedCard";
 import { AnimatedButton } from "@/components/modern/AnimatedButton";
 import { AnimatedProgress, AnimatedCountUp } from "@/components/modern/AnimatedProgress";
 import { WalletSkeleton, QuickStatsSkeleton, ActivitySkeleton } from "@/components/modern/SkeletonLoader";
+import { useUpcomingPayments } from "@/hooks/useUpcomingPayments";
 import { 
   Calendar, 
   Clock, 
@@ -31,6 +32,7 @@ export default function ModernUserDashboardHome() {
   const { user } = useCustomAuth();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
+  const { payments: upcomingPayments, loading: paymentsLoading } = useUpcomingPayments();
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true });
 
@@ -69,24 +71,6 @@ export default function ModernUserDashboardHome() {
     },
   ]);
 
-  const [upcomingPayments] = useState([
-    {
-      title: "Rent Payment Due",
-      property: "3BR Apartment - Victoria Island",
-      amount: "₦2,500,000",
-      dueDate: "March 15, 2024",
-      status: "due_soon",
-      progress: 85,
-    },
-    {
-      title: "Utility Bill",
-      property: "Electricity - PHCN",
-      amount: "₦45,000",
-      dueDate: "March 20, 2024",
-      status: "upcoming",
-      progress: 60,
-    },
-  ]);
 
   const serviceWidgets = [
     {
