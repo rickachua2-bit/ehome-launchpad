@@ -79,16 +79,8 @@ export function EnhancedAIRecommendations({
 
   const loading = recLoading || propLoading;
 
-  // Nigerian-specific property types and lifestyle preferences
-  const nigerianPropertyTypes = [
-    { value: 'apartment', label: 'Apartment/Flat', popular: true },
-    { value: 'duplex', label: 'Duplex', popular: true },
-    { value: 'bungalow', label: 'Bungalow', popular: true },
-    { value: 'mansion', label: 'Mansion/Villa', popular: false },
-    { value: 'penthouse', label: 'Penthouse', popular: false },
-    { value: 'studio', label: 'Studio Apartment', popular: true },
-    { value: 'terrace', label: 'Terrace/Townhouse', popular: true }
-  ];
+  // Use the standardized Nigerian property types
+  const nigerianPropertyTypes = NIGERIAN_PROPERTY_TYPES;
 
   const nigerianLifestyleTags = [
     { value: 'family', label: 'Family-Friendly', icon: Home },

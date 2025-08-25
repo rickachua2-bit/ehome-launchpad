@@ -14,8 +14,12 @@ import {
   Filter
 } from 'lucide-react';
 import { useNearMeSearch } from '@/hooks/useNearMeSearch';
+import { useToast } from '@/hooks/use-toast';
+import { PropertyCard } from '@/components/PropertyCard';
+import { GoogleMapsAddressAutocomplete } from '@/components/GoogleMapsAddressAutocomplete';
+import { PROPERTY_TYPE_OPTIONS } from '@/constants/propertyTypes';
 import { useSavedSearches } from '@/hooks/useSavedSearches';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 
 interface NearMeSearchWidgetProps {
   onPropertiesFound?: (properties: any[]) => void;
@@ -48,7 +52,7 @@ export const NearMeSearchWidget = ({
   } = useNearMeSearch();
 
   const { createSavedSearch } = useSavedSearches();
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
 
   const handleSearchNearMe = async () => {
     const searchFilters = {
@@ -172,11 +176,11 @@ export const NearMeSearchWidget = ({
                     <SelectValue placeholder="Any Type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="any">Any Type</SelectItem>
-                    <SelectItem value="apartment">Apartment</SelectItem>
-                    <SelectItem value="house">House</SelectItem>
-                    <SelectItem value="duplex">Duplex</SelectItem>
-                    <SelectItem value="bungalow">Bungalow</SelectItem>
+                    {PROPERTY_TYPE_OPTIONS.map(type => (
+                      <SelectItem key={type.value} value={type.value === 'all' ? 'any' : type.value}>
+                        {type.value === 'all' ? 'Any Type' : type.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

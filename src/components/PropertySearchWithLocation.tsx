@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Search, MapPin, Navigation, Filter } from 'lucide-react';
 import { PropertyFilters } from '@/hooks/useProperties';
+import { PROPERTY_TYPE_OPTIONS } from '@/constants/propertyTypes';
 
 interface PropertySearchWithLocationProps {
   filters: PropertyFilters;
@@ -96,12 +97,11 @@ export const PropertySearchWithLocation = ({
                 <SelectValue placeholder="Property Type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="apartment">Apartment</SelectItem>
-                <SelectItem value="house">House</SelectItem>
-                <SelectItem value="duplex">Duplex</SelectItem>
-                <SelectItem value="bungalow">Bungalow</SelectItem>
-                <SelectItem value="mansion">Mansion</SelectItem>
+                {PROPERTY_TYPE_OPTIONS.map(type => (
+                  <SelectItem key={type.value} value={type.value}>
+                    {type.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
 

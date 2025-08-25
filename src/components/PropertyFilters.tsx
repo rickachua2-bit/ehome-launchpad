@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider';
 import { Search, Filter, X } from 'lucide-react';
 import { PropertyFilters as PropertyFiltersType } from '@/hooks/useProperties';
+import { PROPERTY_TYPE_OPTIONS } from '@/constants/propertyTypes';
 
 interface PropertyFiltersProps {
   filters: PropertyFiltersType;
@@ -113,11 +114,11 @@ export const PropertyFilters = ({ filters, onFiltersChange, onClearFilters }: Pr
                 <SelectValue placeholder="All Types" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="house">House</SelectItem>
-                <SelectItem value="apartment">Apartment</SelectItem>
-                <SelectItem value="land">Land</SelectItem>
-                <SelectItem value="commercial">Commercial</SelectItem>
+                {PROPERTY_TYPE_OPTIONS.map(type => (
+                  <SelectItem key={type.value} value={type.value}>
+                    {type.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

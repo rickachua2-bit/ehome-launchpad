@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { PROPERTY_TYPE_OPTIONS } from '@/constants/propertyTypes';
 
 const PropertiesListing = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -18,14 +19,8 @@ const PropertiesListing = () => {
   
   const { properties, loading, error } = useProperties(filters);
 
-  const propertyTypes = [
-    { value: 'all', label: 'All Types' },
-    { value: 'apartment', label: 'Apartment' },
-    { value: 'house', label: 'House' },
-    { value: 'condo', label: 'Condo' },
-    { value: 'villa', label: 'Villa' },
-    { value: 'duplex', label: 'Duplex' },
-  ];
+  // Use the standardized Nigerian property types
+  const propertyTypes = PROPERTY_TYPE_OPTIONS;
 
   const filteredProperties = properties.filter(property => {
     const matchesSearch = !searchTerm || 
