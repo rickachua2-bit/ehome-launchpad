@@ -9,8 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { useAuth } from '@/hooks/useAuth';
-import { 
+import { useCustomAuth } from '@/hooks/useCustomAuth';
+import {
   Building2, 
   User, 
   Mail, 
@@ -50,7 +50,7 @@ const AgentSignup = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [step, setStep] = useState(1);
   
-  const { signUp, loading } = useAuth();
+  const { signUp, loading } = useCustomAuth();
   const navigate = useNavigate();
 
   const specializations = [
@@ -112,19 +112,21 @@ const AgentSignup = () => {
     if (!validateStep2()) return;
 
     try {
-      const { error } = await signUp(
+      const result = await signUp(
+        formData.fullName,
         formData.email,
         formData.password,
+        'agent',
         {
-          full_name: formData.fullName,
           phone: formData.phone,
-          role: 'agent'
+          preferred_location: formData.location,
+          company_name: formData.agencyName
         }
       );
 
-      if (error) {
-        setErrors({ submit: error.message });
-      } else {
+      if (result.error) {
+        setErrors({ submit: result.error });
+      } else if (result.success) {
         // Redirect to dashboard with success message
         navigate('/dashboard/agent');
       }
