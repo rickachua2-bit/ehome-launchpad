@@ -29,7 +29,8 @@ import {
   DollarSign,
   Eye,
   Users,
-  Contact
+  Contact,
+  Handshake
 } from "lucide-react";
 
 const agentNavigationItems = [
@@ -44,6 +45,12 @@ const agentNavigationItems = [
     url: "/dashboard/agent/crm",
     icon: Contact,
     badge: null
+  },
+  {
+    title: "Co-Broking",
+    url: "/dashboard/agent/co-broking",
+    icon: Handshake,
+    badge: "New"
   },
   {
     title: "My Properties",
