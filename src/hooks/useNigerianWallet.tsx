@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { toast } from 'sonner';
 
 interface NigerianWallet {
@@ -42,7 +42,7 @@ interface WithdrawalRequest {
 }
 
 export const useNigerianWallet = () => {
-  const { user } = useAuth();
+  const { user } = useCustomAuth();
   const [wallet, setWallet] = useState<NigerianWallet | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [withdrawalRequests, setWithdrawalRequests] = useState<WithdrawalRequest[]>([]);
