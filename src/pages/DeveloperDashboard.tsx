@@ -21,6 +21,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { StatsOverview } from '@/components/StatsOverview';
 import { WalletCard } from '@/components/WalletCard';
 import { NotificationPanel } from '@/components/NotificationPanel';
+import { ModernStatsCard } from '@/components/ModernStatsCard';
+import { KycProgressBar } from '@/components/KycProgressBar';
 
 export const DeveloperDashboard = () => {
   const { contracts: rentContracts, loading: rentLoading, formatCurrency } = useRentToOwn();
