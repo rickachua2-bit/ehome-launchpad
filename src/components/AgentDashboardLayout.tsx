@@ -17,7 +17,7 @@ import { CobrokingMarketplace } from '@/components/crm/CobrokingMarketplace';
 import { ProfileHeader } from "./ProfileHeader";
 import { FloatingActionButton } from "./FloatingActionButton";
 import { useNavigate } from "react-router-dom";
-import AgentProfile from '@/pages/user/AgentProfile';
+import UserAgentProfile from '@/pages/user/AgentProfile';
 
 export const AgentDashboardLayout = () => {
   const { user } = useCustomAuth();
@@ -71,7 +71,7 @@ export const AgentDashboardLayout = () => {
                 <Route path="payments" element={<AgentPayments />} />
                 <Route path="analytics" element={<AgentAnalytics />} />
                 <Route path="wallet" element={<AgentWallet />} />
-                <Route path="profile" element={<AgentProfile />} />
+                <Route path="profile" element={<UserAgentProfile />} />
                 <Route path="notifications" element={<div className="p-6"><h2 className="text-2xl font-bold">Notifications</h2><p className="text-muted-foreground">View your notifications and alerts.</p></div>} />
                 <Route path="messages" element={<AgentMessages />} />
                 <Route path="*" element={<Navigate to="/dashboard/agent" replace />} />
