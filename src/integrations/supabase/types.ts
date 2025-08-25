@@ -938,6 +938,7 @@ export type Database = {
           product_id: string
           quantity: number
           selected_color: string | null
+          selected_size: string | null
           special_instructions: string | null
           updated_at: string
           user_id: string
@@ -948,6 +949,7 @@ export type Database = {
           product_id: string
           quantity?: number
           selected_color?: string | null
+          selected_size?: string | null
           special_instructions?: string | null
           updated_at?: string
           user_id: string
@@ -958,6 +960,7 @@ export type Database = {
           product_id?: string
           quantity?: number
           selected_color?: string | null
+          selected_size?: string | null
           special_instructions?: string | null
           updated_at?: string
           user_id?: string
@@ -5862,6 +5865,167 @@ export type Database = {
         }
         Relationships: []
       }
+      marketplace_order_items: {
+        Row: {
+          created_at: string | null
+          id: string
+          order_id: string
+          product_id: string
+          product_name: string
+          product_sku: string | null
+          quantity: number
+          special_instructions: string | null
+          total_price: number
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          order_id: string
+          product_id: string
+          product_name: string
+          product_sku?: string | null
+          quantity: number
+          special_instructions?: string | null
+          total_price: number
+          unit_price: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          order_id?: string
+          product_id?: string
+          product_name?: string
+          product_sku?: string | null
+          quantity?: number
+          special_instructions?: string | null
+          total_price?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketplace_order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketplace_orders: {
+        Row: {
+          actual_delivery_date: string | null
+          admin_notes: string | null
+          created_at: string | null
+          customer_email: string
+          customer_id: string
+          customer_name: string
+          customer_phone: string | null
+          delivery_notes: string | null
+          discount_amount: number | null
+          escrow_transaction_id: string | null
+          estimated_delivery_date: string | null
+          id: string
+          metadata: Json | null
+          order_notes: string | null
+          order_number: string
+          payment_method: string
+          payment_reference: string | null
+          payment_status: string
+          shipping_address: string
+          shipping_city: string
+          shipping_cost: number | null
+          shipping_postal_code: string | null
+          shipping_state: string
+          status: string
+          subtotal: number
+          tax_amount: number | null
+          total_amount: number
+          tracking_number: string | null
+          updated_at: string | null
+          vendor_id: string
+        }
+        Insert: {
+          actual_delivery_date?: string | null
+          admin_notes?: string | null
+          created_at?: string | null
+          customer_email: string
+          customer_id: string
+          customer_name: string
+          customer_phone?: string | null
+          delivery_notes?: string | null
+          discount_amount?: number | null
+          escrow_transaction_id?: string | null
+          estimated_delivery_date?: string | null
+          id?: string
+          metadata?: Json | null
+          order_notes?: string | null
+          order_number?: string
+          payment_method?: string
+          payment_reference?: string | null
+          payment_status?: string
+          shipping_address: string
+          shipping_city: string
+          shipping_cost?: number | null
+          shipping_postal_code?: string | null
+          shipping_state: string
+          status?: string
+          subtotal: number
+          tax_amount?: number | null
+          total_amount: number
+          tracking_number?: string | null
+          updated_at?: string | null
+          vendor_id: string
+        }
+        Update: {
+          actual_delivery_date?: string | null
+          admin_notes?: string | null
+          created_at?: string | null
+          customer_email?: string
+          customer_id?: string
+          customer_name?: string
+          customer_phone?: string | null
+          delivery_notes?: string | null
+          discount_amount?: number | null
+          escrow_transaction_id?: string | null
+          estimated_delivery_date?: string | null
+          id?: string
+          metadata?: Json | null
+          order_notes?: string | null
+          order_number?: string
+          payment_method?: string
+          payment_reference?: string | null
+          payment_status?: string
+          shipping_address?: string
+          shipping_city?: string
+          shipping_cost?: number | null
+          shipping_postal_code?: string | null
+          shipping_state?: string
+          status?: string
+          subtotal?: number
+          tax_amount?: number | null
+          total_amount?: number
+          tracking_number?: string | null
+          updated_at?: string | null
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_orders_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_attachments: {
         Row: {
           created_at: string
@@ -7127,6 +7291,8 @@ export type Database = {
         Row: {
           created_at: string
           description: string | null
+          display_order: number | null
+          icon_name: string | null
           id: string
           image_url: string | null
           is_active: boolean | null
@@ -7135,6 +7301,8 @@ export type Database = {
         Insert: {
           created_at?: string
           description?: string | null
+          display_order?: number | null
+          icon_name?: string | null
           id?: string
           image_url?: string | null
           is_active?: boolean | null
@@ -7143,6 +7311,8 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string | null
+          display_order?: number | null
+          icon_name?: string | null
           id?: string
           image_url?: string | null
           is_active?: boolean | null
@@ -7200,6 +7370,7 @@ export type Database = {
       }
       products: {
         Row: {
+          average_rating: number | null
           brand: string | null
           category_id: string
           color_options: string[] | null
@@ -7208,25 +7379,37 @@ export type Database = {
           dimensions_cm: string | null
           discount_price: number | null
           featured_until: string | null
+          free_shipping_threshold: number | null
           id: string
           images: string[] | null
           is_available: boolean | null
+          is_bestseller: boolean | null
           is_featured: boolean | null
           material: string | null
+          max_order_quantity: number | null
           min_order_quantity: number | null
           name: string
           price: number
           rating: number | null
+          return_policy: string | null
+          seo_description: string | null
+          seo_title: string | null
+          shipping_cost: number | null
+          sku: string | null
           specifications: Json | null
           stock_quantity: number | null
+          tags: string[] | null
           total_reviews: number | null
           total_sold: number | null
           updated_at: string
           vendor_id: string
+          view_count: number | null
+          warranty_months: number | null
           warranty_period: string | null
           weight_kg: number | null
         }
         Insert: {
+          average_rating?: number | null
           brand?: string | null
           category_id: string
           color_options?: string[] | null
@@ -7235,25 +7418,37 @@ export type Database = {
           dimensions_cm?: string | null
           discount_price?: number | null
           featured_until?: string | null
+          free_shipping_threshold?: number | null
           id?: string
           images?: string[] | null
           is_available?: boolean | null
+          is_bestseller?: boolean | null
           is_featured?: boolean | null
           material?: string | null
+          max_order_quantity?: number | null
           min_order_quantity?: number | null
           name: string
           price: number
           rating?: number | null
+          return_policy?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          shipping_cost?: number | null
+          sku?: string | null
           specifications?: Json | null
           stock_quantity?: number | null
+          tags?: string[] | null
           total_reviews?: number | null
           total_sold?: number | null
           updated_at?: string
           vendor_id: string
+          view_count?: number | null
+          warranty_months?: number | null
           warranty_period?: string | null
           weight_kg?: number | null
         }
         Update: {
+          average_rating?: number | null
           brand?: string | null
           category_id?: string
           color_options?: string[] | null
@@ -7262,21 +7457,32 @@ export type Database = {
           dimensions_cm?: string | null
           discount_price?: number | null
           featured_until?: string | null
+          free_shipping_threshold?: number | null
           id?: string
           images?: string[] | null
           is_available?: boolean | null
+          is_bestseller?: boolean | null
           is_featured?: boolean | null
           material?: string | null
+          max_order_quantity?: number | null
           min_order_quantity?: number | null
           name?: string
           price?: number
           rating?: number | null
+          return_policy?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          shipping_cost?: number | null
+          sku?: string | null
           specifications?: Json | null
           stock_quantity?: number | null
+          tags?: string[] | null
           total_reviews?: number | null
           total_sold?: number | null
           updated_at?: string
           vendor_id?: string
+          view_count?: number | null
+          warranty_months?: number | null
           warranty_period?: string | null
           weight_kg?: number | null
         }
@@ -11642,6 +11848,68 @@ export type Database = {
         }
         Relationships: []
       }
+      vendor_reviews: {
+        Row: {
+          communication_rating: number | null
+          created_at: string | null
+          delivery_rating: number | null
+          helpful_votes: number | null
+          id: string
+          is_approved: boolean | null
+          is_verified_purchase: boolean | null
+          order_id: string | null
+          rating: number
+          review_text: string | null
+          review_title: string | null
+          reviewer_id: string
+          service_quality_rating: number | null
+          updated_at: string | null
+          vendor_id: string
+        }
+        Insert: {
+          communication_rating?: number | null
+          created_at?: string | null
+          delivery_rating?: number | null
+          helpful_votes?: number | null
+          id?: string
+          is_approved?: boolean | null
+          is_verified_purchase?: boolean | null
+          order_id?: string | null
+          rating: number
+          review_text?: string | null
+          review_title?: string | null
+          reviewer_id: string
+          service_quality_rating?: number | null
+          updated_at?: string | null
+          vendor_id: string
+        }
+        Update: {
+          communication_rating?: number | null
+          created_at?: string | null
+          delivery_rating?: number | null
+          helpful_votes?: number | null
+          id?: string
+          is_approved?: boolean | null
+          is_verified_purchase?: boolean | null
+          order_id?: string | null
+          rating?: number
+          review_text?: string | null
+          review_title?: string | null
+          reviewer_id?: string
+          service_quality_rating?: number | null
+          updated_at?: string | null
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_reviews_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vendor_subscriptions: {
         Row: {
           auto_renewal_enabled: boolean | null
@@ -11686,17 +11954,22 @@ export type Database = {
       }
       vendors: {
         Row: {
+          about_vendor: string | null
           address: string
+          business_address: string | null
           business_name: string
           business_registration: string | null
           business_type: string
           commission_rate: number | null
           completed_transactions: number | null
           contact_person: string
+          contact_phone: string | null
           created_at: string
           current_upload_count: number | null
           description: string | null
           email: string
+          featured_until: string | null
+          fulfillment_rate: number | null
           id: string
           is_active: boolean | null
           is_verified: boolean | null
@@ -11704,26 +11977,37 @@ export type Database = {
           logo_url: string | null
           performance_score: number | null
           phone: string
+          product_limit: number | null
           rating: number | null
+          storefront_banner: string | null
           subscription_tier: string | null
+          tier: Database["public"]["Enums"]["vendor_tier"] | null
+          tier_updated_at: string | null
+          total_orders: number | null
           total_reviews: number | null
           total_sales: number | null
           trust_score: number | null
           updated_at: string
           user_id: string
+          verification_documents: Json | null
         }
         Insert: {
+          about_vendor?: string | null
           address: string
+          business_address?: string | null
           business_name: string
           business_registration?: string | null
           business_type: string
           commission_rate?: number | null
           completed_transactions?: number | null
           contact_person: string
+          contact_phone?: string | null
           created_at?: string
           current_upload_count?: number | null
           description?: string | null
           email: string
+          featured_until?: string | null
+          fulfillment_rate?: number | null
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
@@ -11731,26 +12015,37 @@ export type Database = {
           logo_url?: string | null
           performance_score?: number | null
           phone: string
+          product_limit?: number | null
           rating?: number | null
+          storefront_banner?: string | null
           subscription_tier?: string | null
+          tier?: Database["public"]["Enums"]["vendor_tier"] | null
+          tier_updated_at?: string | null
+          total_orders?: number | null
           total_reviews?: number | null
           total_sales?: number | null
           trust_score?: number | null
           updated_at?: string
           user_id: string
+          verification_documents?: Json | null
         }
         Update: {
+          about_vendor?: string | null
           address?: string
+          business_address?: string | null
           business_name?: string
           business_registration?: string | null
           business_type?: string
           commission_rate?: number | null
           completed_transactions?: number | null
           contact_person?: string
+          contact_phone?: string | null
           created_at?: string
           current_upload_count?: number | null
           description?: string | null
           email?: string
+          featured_until?: string | null
+          fulfillment_rate?: number | null
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
@@ -11758,13 +12053,19 @@ export type Database = {
           logo_url?: string | null
           performance_score?: number | null
           phone?: string
+          product_limit?: number | null
           rating?: number | null
+          storefront_banner?: string | null
           subscription_tier?: string | null
+          tier?: Database["public"]["Enums"]["vendor_tier"] | null
+          tier_updated_at?: string | null
+          total_orders?: number | null
           total_reviews?: number | null
           total_sales?: number | null
           trust_score?: number | null
           updated_at?: string
           user_id?: string
+          verification_documents?: Json | null
         }
         Relationships: []
       }
@@ -13134,6 +13435,7 @@ export type Database = {
         | "read"
       notification_priority: "low" | "medium" | "high" | "critical"
       permission_type: "create" | "read" | "update" | "delete"
+      vendor_tier: "tier_1_basic" | "tier_2_verified" | "tier_3_trusted"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -13346,6 +13648,7 @@ export const Constants = {
       ],
       notification_priority: ["low", "medium", "high", "critical"],
       permission_type: ["create", "read", "update", "delete"],
+      vendor_tier: ["tier_1_basic", "tier_2_verified", "tier_3_trusted"],
     },
   },
 } as const
