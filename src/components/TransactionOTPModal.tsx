@@ -7,7 +7,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ShieldCheck, Clock, AlertCircle, Wallet, ArrowRight, DollarSign } from 'lucide-react';
-import { useOTP } from '@/hooks/useOTP';
+
 
 interface TransactionOTPModalProps {
   open: boolean;
@@ -36,65 +36,43 @@ const TransactionOTPModal = ({
   const [timeLeft, setTimeLeft] = useState(600); // 10 minutes
   const [isFirstLoad, setIsFirstLoad] = useState(true); // Track if this is first load
   const [otpSent, setOtpSent] = useState(false); // Track if OTP was sent
-  const { generateOTP } = useOTP(); // Add this line to access the hook
+  
 
   useEffect(() => {
-    if (open) {
-      setTimeLeft(600);
-      setIsFirstLoad(true);
-      setOtpSent(false);
-      setError('');
-      setOtp('');
-      
-      // Auto-send OTP when modal opens (this is the key fix!)
-      const sendOTPAutomatically = async () => {
-        try {
-          setLoading(true);
-          // Generate OTP for this transaction
-          const { generateOTP } = useOTP();
-          const result = await generateOTP({
-            email: userEmail,
-            purpose: 'fund_transfer', // or appropriate transaction type
-            user_id: undefined // Will be set by the hook
-          });
-          
-          if (result.success) {
-            setOtpSent(true);
-            setIsFirstLoad(false);
-          } else {
-            setError(result.error || 'Failed to send OTP');
-            setIsFirstLoad(false);
+    if (!open) return;
+
+    // Reset state when modal opens; OTP should already be sent by the caller (useOTPTransaction)
+    setTimeLeft(600);
+    setIsFirstLoad(true);
+    setOtpSent(true); // assume OTP already sent prior to opening modal
+    setError('');
+    setOtp('');
+
+    let intervalId: number | undefined;
+    const startTimer = () => {
+      intervalId = setInterval(() => {
+        setTimeLeft((prev) => {
+          if (prev <= 1) {
+            if (intervalId) clearInterval(intervalId);
+            onClose();
+            return 0;
           }
-        } catch (error: any) {
-          setError('Failed to send OTP. Please try again.');
-          setIsFirstLoad(false);
-        } finally {
-          setLoading(false);
-        }
-      };
-      
-      sendOTPAutomatically();
-      
-      const startDelay = isFirstLoad ? 3000 : 0; // Delay timer start to show "OTP sent" message
-      
-      const startTimer = () => {
-        const timer = setInterval(() => {
-          setTimeLeft((prev) => {
-            if (prev <= 1) {
-              clearInterval(timer);
-              onClose();
-              return 0;
-            }
-            return prev - 1;
-          });
-        }, 1000);
-        return timer;
-      };
-      
-      const timer = setTimeout(startTimer, startDelay);
-      return () => clearTimeout(timer);
-    }
-  }, [open, onClose, isFirstLoad]);
+          return prev - 1;
+        });
+      }, 1000) as unknown as number;
+    };
+
+    // Delay timer start slightly to surface the "OTP sent" message on first load
+    const timeoutId = setTimeout(() => {
+      startTimer();
+      setIsFirstLoad(false);
+    }, 2000) as unknown as number;
+
+    return () => {
+      clearTimeout(timeoutId);
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [open, onClose]);
 
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
