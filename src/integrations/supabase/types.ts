@@ -377,6 +377,54 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_google_calendar_connections: {
+        Row: {
+          access_token: string
+          agent_id: string
+          calendar_id: string
+          created_at: string
+          google_email: string
+          google_user_id: string
+          id: string
+          is_active: boolean
+          last_sync_at: string | null
+          refresh_token: string
+          sync_enabled: boolean
+          token_expires_at: string
+          updated_at: string
+        }
+        Insert: {
+          access_token: string
+          agent_id: string
+          calendar_id?: string
+          created_at?: string
+          google_email: string
+          google_user_id: string
+          id?: string
+          is_active?: boolean
+          last_sync_at?: string | null
+          refresh_token: string
+          sync_enabled?: boolean
+          token_expires_at: string
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string
+          agent_id?: string
+          calendar_id?: string
+          created_at?: string
+          google_email?: string
+          google_user_id?: string
+          id?: string
+          is_active?: boolean
+          last_sync_at?: string | null
+          refresh_token?: string
+          sync_enabled?: boolean
+          token_expires_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       agent_performance_metrics: {
         Row: {
           agent_id: string
@@ -3523,6 +3571,100 @@ export type Database = {
           },
         ]
       }
+      google_calendar_blocked_slots: {
+        Row: {
+          connection_id: string
+          created_at: string
+          end_datetime: string
+          event_title: string | null
+          google_event_id: string
+          id: string
+          is_all_day: boolean
+          start_datetime: string
+          updated_at: string
+        }
+        Insert: {
+          connection_id: string
+          created_at?: string
+          end_datetime: string
+          event_title?: string | null
+          google_event_id: string
+          id?: string
+          is_all_day?: boolean
+          start_datetime: string
+          updated_at?: string
+        }
+        Update: {
+          connection_id?: string
+          created_at?: string
+          end_datetime?: string
+          event_title?: string | null
+          google_event_id?: string
+          id?: string
+          is_all_day?: boolean
+          start_datetime?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_calendar_blocked_slots_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "agent_google_calendar_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      google_calendar_sync_logs: {
+        Row: {
+          completed_at: string | null
+          connection_id: string
+          duration_ms: number | null
+          error_message: string | null
+          id: string
+          items_processed: number
+          metadata: Json | null
+          started_at: string
+          status: string
+          sync_direction: string
+          sync_type: string
+        }
+        Insert: {
+          completed_at?: string | null
+          connection_id: string
+          duration_ms?: number | null
+          error_message?: string | null
+          id?: string
+          items_processed?: number
+          metadata?: Json | null
+          started_at?: string
+          status?: string
+          sync_direction: string
+          sync_type: string
+        }
+        Update: {
+          completed_at?: string | null
+          connection_id?: string
+          duration_ms?: number | null
+          error_message?: string | null
+          id?: string
+          items_processed?: number
+          metadata?: Json | null
+          started_at?: string
+          status?: string
+          sync_direction?: string
+          sync_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_calendar_sync_logs_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "agent_google_calendar_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inspection_bookings: {
         Row: {
           agent_amount: number | null
@@ -3723,6 +3865,51 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      inspection_google_events: {
+        Row: {
+          calendar_id: string
+          connection_id: string
+          created_at: string
+          google_event_id: string
+          id: string
+          inspection_booking_id: string
+          last_synced_at: string
+        }
+        Insert: {
+          calendar_id: string
+          connection_id: string
+          created_at?: string
+          google_event_id: string
+          id?: string
+          inspection_booking_id: string
+          last_synced_at?: string
+        }
+        Update: {
+          calendar_id?: string
+          connection_id?: string
+          created_at?: string
+          google_event_id?: string
+          id?: string
+          inspection_booking_id?: string
+          last_synced_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspection_google_events_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "agent_google_calendar_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspection_google_events_inspection_booking_id_fkey"
+            columns: ["inspection_booking_id"]
+            isOneToOne: false
+            referencedRelation: "inspection_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       inspection_reviews: {
         Row: {

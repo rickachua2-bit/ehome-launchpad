@@ -6,6 +6,7 @@ import { InspectionDashboard } from '@/components/InspectionDashboard';
 import { InspectionFeeManager } from '@/components/InspectionFeeManager';
 import { AgentAvailabilityManager } from '@/components/AgentAvailabilityManager';
 import { InspectionCalendarView } from '@/components/InspectionCalendarView';
+import { GoogleCalendarIntegration } from '@/components/GoogleCalendarIntegration';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useInspections } from '@/hooks/useInspections';
 import { toast } from '@/hooks/use-toast';
@@ -38,10 +39,11 @@ export default function Inspections() {
     return (
       <div className="container mx-auto py-6">
         <Tabs defaultValue="bookings" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="bookings">Bookings</TabsTrigger>
             <TabsTrigger value="calendar">Calendar</TabsTrigger>
             <TabsTrigger value="availability">Availability</TabsTrigger>
+            <TabsTrigger value="google-calendar">Google Calendar</TabsTrigger>
             <TabsTrigger value="fees">Fees</TabsTrigger>
           </TabsList>
 
@@ -55,6 +57,10 @@ export default function Inspections() {
 
           <TabsContent value="availability">
             <AgentAvailabilityManager />
+          </TabsContent>
+
+          <TabsContent value="google-calendar">
+            <GoogleCalendarIntegration />
           </TabsContent>
 
           <TabsContent value="fees">
