@@ -128,6 +128,8 @@ export default function CustomAuth() {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    console.log('🚀 Starting signup process...');
+    
     if (!formData.name.trim()) {
       setError('Name is required');
       return;
@@ -155,6 +157,7 @@ export default function CustomAuth() {
       return;
     }
 
+    console.log('✅ Validation passed, setting loading to true...');
     setLoading(true);
     setError('');
 
@@ -180,11 +183,13 @@ export default function CustomAuth() {
         roleData.invite_code = formData.invite_code;
       }
 
+      console.log('📞 Calling signUp function...');
       const result = await signUp(formData.name, formData.email, formData.password, formData.role, roleData);
       
-      console.log('Signup result:', result);
+      console.log('📋 Signup result:', result);
       
       if (result.success && result.requiresOTP) {
+        console.log('✅ Success! Redirecting to OTP...');
         // Store document upload info for after OTP verification
         if (requiresDocuments && documentUpload.documents.length > 0) {
           localStorage.setItem('pendingDocumentUpload', JSON.stringify({
@@ -202,15 +207,17 @@ export default function CustomAuth() {
           purpose: 'signup'
         });
       } else if (!result.success) {
+        console.log('❌ Signup failed:', result.error);
         setError(result.error || 'Signup failed');
       } else {
-        // Handle unexpected response format
+        console.log('⚠️ Unexpected response format:', result);
         setError('Unexpected response from server. Please try again.');
       }
     } catch (error: any) {
-      console.error('Signup error:', error);
+      console.error('💥 Signup error:', error);
       setError(error.message || 'An unexpected error occurred during signup');
     } finally {
+      console.log('🔄 Setting loading to false...');
       setLoading(false);
     }
   };
