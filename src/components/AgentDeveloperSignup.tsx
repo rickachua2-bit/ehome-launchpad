@@ -90,7 +90,7 @@ export const AgentDeveloperSignup: React.FC<AgentDeveloperSignupProps> = ({
 
   const validateStep2 = () => {
     if (!hasRequiredDocuments) {
-      return 'Please complete all required document uploads and provide your NIN number';
+      return 'Please provide your NIN number and upload a valid government ID to proceed';
     }
     return null;
   };
@@ -118,12 +118,14 @@ export const AgentDeveloperSignup: React.FC<AgentDeveloperSignupProps> = ({
     try {
       // Add additional fields for the signup
       const signupData = {
-        ...formData,
+        ...formData,  
         additionalData: {
           company_name: formData.companyName,
           phone: formData.phone,
           kyc_tier: 'tier_1_basic', // Start with basic tier
-          requires_documents: true
+          requires_documents: true,
+          is_verified: false, // Will be verified after document review
+          verification_status: 'documents_submitted' // Basic documents submitted
         }
       };
 

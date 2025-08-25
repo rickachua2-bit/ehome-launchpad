@@ -147,10 +147,18 @@ export const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({
   };
 
   const checkRequiredDocuments = () => {
+    if (isSignupFlow) {
+      // For signup, only require NIN and government ID
+      const hasNin = ninNumber.trim().length >= 11;
+      const hasId = documents.some(upload => upload.type === 'nin_slip');
+      return hasNin && hasId;
+    }
+    
+    // For tier upgrades, check all required documents for current tier
     const requiredDocs = relevantDocuments.filter(doc => doc.required);
     return requiredDocs.every(doc => 
       documents.some(upload => upload.type === doc.type)
-    ) && ninNumber.trim().length >= 11; // NIN should be at least 11 digits
+    ) && ninNumber.trim().length >= 11;
   };
 
   const getDocumentStatus = (documentType: string) => {
@@ -182,11 +190,13 @@ export const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({
             <div>
               <h4 className="font-medium flex items-center gap-2">
                 {doc.label}
-                {doc.required ? (
-                  <Badge variant="destructive" className="text-xs">Required</Badge>
+                {doc.required || (isSignupFlow && doc.type === 'nin_slip') ? (
+                  <Badge variant="destructive" className="text-xs">
+                    {isSignupFlow ? 'Required Now' : 'Required'}
+                  </Badge>
                 ) : (
                   <Badge variant="secondary" className="text-xs">
-                    Optional - Unlock Tier {doc.tier.split('_')[1]}
+                    {isSignupFlow ? 'Upload Later' : `Unlock Tier ${doc.tier.split('_')[1]}`}
                   </Badge>
                 )}
               </h4>
@@ -352,19 +362,31 @@ export const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({
         )}
 
         {isSignupFlow && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-lg p-4">
             <div className="flex items-start space-x-3">
               <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
               <div className="space-y-1">
-                <h4 className="font-medium text-blue-900">Getting Started</h4>
+                <h4 className="font-medium text-blue-900">Quick Setup - Get Started Today!</h4>
                 <p className="text-sm text-blue-700">
-                  Complete NIN and ID upload to create your account. You can upload CAC documents later to unlock higher tier features:
+                  <strong>Required Now:</strong> Just your NIN number and government ID to create your account.
                 </p>
-                <ul className="text-sm text-blue-700 list-disc list-inside mt-2 space-y-1">
-                  <li><strong>Tier 1 (Basic):</strong> Up to 5 properties, ₦500k escrow limit</li>
-                  <li><strong>Tier 2 (Business):</strong> Up to 20 properties, ₦5M escrow limit</li>
-                  <li><strong>Tier 3 (Fully Verified):</strong> Unlimited properties and escrow</li>
-                </ul>
+                <p className="text-sm text-blue-700">
+                  <strong>Optional (Upload Later):</strong> CAC documents can be added anytime to unlock more features.
+                </p>
+                <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                  <div className="bg-white/70 rounded p-2">
+                    <div className="font-medium text-gray-800">Tier 1 - Basic (Current)</div>
+                    <div className="text-gray-600">5 properties, ₦500k escrow</div>
+                  </div>
+                  <div className="bg-white/50 rounded p-2 opacity-75">
+                    <div className="font-medium text-blue-800">Tier 2 - Business (CAC)</div>
+                    <div className="text-blue-600">20 properties, ₦5M escrow</div>
+                  </div>
+                  <div className="bg-white/50 rounded p-2 opacity-75">
+                    <div className="font-medium text-green-800">Tier 3 - Fully Verified</div>
+                    <div className="text-green-600">Unlimited features</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

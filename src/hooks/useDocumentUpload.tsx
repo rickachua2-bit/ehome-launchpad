@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { KycTier } from '@/hooks/useKycTiers';
 
 interface DocumentFile {
   id: string;
@@ -108,7 +109,10 @@ export const useDocumentUpload = (): UseDocumentUploadReturn => {
   };
 
   const uploadDocuments = async (userId: string): Promise<boolean> => {
-    if (documents.length === 0) return true;
+    if (documents.length === 0) {
+      // For signup flow, we might not have documents yet - that's okay
+      return true;
+    }
 
     setUploading(true);
     let allUploaded = true;
@@ -149,6 +153,7 @@ export const useDocumentUpload = (): UseDocumentUploadReturn => {
           .insert({
             user_id: userId,
             document_type: doc.type,
+            document_purpose: 'kyc_verification', // Add purpose for better tracking
             file_name: doc.file.name,
             file_path: filePath,
             file_size: doc.file.size,
@@ -178,12 +183,33 @@ export const useDocumentUpload = (): UseDocumentUploadReturn => {
       }
 
       if (allUploaded && documents.length > 0) {
-        // Update user verification status
+        // Update user verification status based on documents uploaded
+        const hasRequiredDocs = documents.some(doc => doc.type === 'nin_slip');
+        const hasCacDocs = documents.some(doc => doc.type === 'cac_certificate');
+        
+        let newTier: KycTier = 'tier_1_basic';
+        let verificationStatus = 'documents_submitted';
+        
+        if (hasCacDocs) {
+          newTier = 'tier_2_business_lite';
+          verificationStatus = 'under_review';
+        }
+
+        await supabase
+          .from('users')
+          .update({
+            kyc_tier: newTier,
+            verification_status: verificationStatus,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', userId);
+
+        // Also update user_verification_status table if it exists
         await supabase
           .from('user_verification_status')
           .upsert({
             user_id: userId,
-            verification_status: 'documents_submitted',
+            verification_status: verificationStatus,
             documents_submitted_at: new Date().toISOString()
           }, {
             onConflict: 'user_id'
@@ -191,7 +217,9 @@ export const useDocumentUpload = (): UseDocumentUploadReturn => {
 
         toast({
           title: "Documents uploaded successfully",
-          description: "Your documents are now under review by our admin team",
+          description: hasRequiredDocs 
+            ? "Your basic documents are uploaded. You're ready to start with Tier 1 access!"
+            : "Documents uploaded. Your account will be reviewed by our admin team.",
         });
       }
 
