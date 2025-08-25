@@ -4825,6 +4825,13 @@ export type Database = {
             referencedRelation: "properties"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "pay_to_own_tracking_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
         ]
       }
       payment_methods: {
@@ -5320,6 +5327,7 @@ export type Database = {
           last_inspection_date: string | null
           last_verified_at: string | null
           latitude: number | null
+          listing_type: string | null
           location: string
           longitude: number | null
           needs_status_update: boolean | null
@@ -5354,6 +5362,7 @@ export type Database = {
           last_inspection_date?: string | null
           last_verified_at?: string | null
           latitude?: number | null
+          listing_type?: string | null
           location: string
           longitude?: number | null
           needs_status_update?: boolean | null
@@ -5388,6 +5397,7 @@ export type Database = {
           last_inspection_date?: string | null
           last_verified_at?: string | null
           latitude?: number | null
+          listing_type?: string | null
           location?: string
           longitude?: number | null
           needs_status_update?: boolean | null
@@ -5582,6 +5592,13 @@ export type Database = {
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_verifications_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
             referencedColumns: ["id"]
           },
         ]
@@ -6021,6 +6038,13 @@ export type Database = {
             referencedRelation: "properties"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "rent_payments_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
         ]
       }
       rent_to_own_contracts: {
@@ -6372,6 +6396,13 @@ export type Database = {
             referencedRelation: "properties"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "service_apartment_bookings_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
         ]
       }
       service_apartment_notifications: {
@@ -6460,6 +6491,13 @@ export type Database = {
             referencedRelation: "properties"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "service_apartment_peak_seasons_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
         ]
       }
       service_apartment_promotions: {
@@ -6535,6 +6573,13 @@ export type Database = {
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_apartment_promotions_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
             referencedColumns: ["id"]
           },
         ]
@@ -7489,6 +7534,13 @@ export type Database = {
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_favorites_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
             referencedColumns: ["id"]
           },
         ]
@@ -8994,7 +9046,57 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      property_listings: {
+        Row: {
+          agent_email: string | null
+          agent_id: string | null
+          agent_name: string | null
+          agent_phone: string | null
+          agent_rating: number | null
+          agent_verified: boolean | null
+          amenities: string[] | null
+          availability: string | null
+          bathrooms: number | null
+          bedrooms: number | null
+          created_at: string | null
+          description: string | null
+          featured_until: string | null
+          id: string | null
+          images: string[] | null
+          is_featured: boolean | null
+          is_verified: boolean | null
+          last_inspection_date: string | null
+          last_verified_at: string | null
+          latitude: number | null
+          listing_type: string | null
+          location: string | null
+          longitude: number | null
+          needs_status_update: boolean | null
+          peak_season_rates: Json | null
+          price: number | null
+          property_status: string | null
+          property_type: string | null
+          service_apartment_details: Json | null
+          size_sqft: number | null
+          status_updated_at: string | null
+          status_updated_by: string | null
+          title: string | null
+          updated_at: string | null
+          verification_id: string | null
+          verification_score: number | null
+          weekday_rate: number | null
+          weekend_rate: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_properties_agent"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       calculate_agent_trust_score: {
