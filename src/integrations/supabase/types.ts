@@ -565,64 +565,91 @@ export type Database = {
       }
       agents: {
         Row: {
+          banner_image: string | null
           bio: string | null
+          business_logo: string | null
+          company_name: string | null
           completed_transactions: number | null
           created_at: string
           current_upload_count: number | null
+          display_preference: string | null
           email: string
+          featured_properties: string[] | null
           id: string
           is_verified: boolean | null
           last_upload_reset: string | null
           name: string
+          notification_preferences: Json | null
           performance_score: number | null
           phone: string | null
           profile_image: string | null
           rating: number | null
+          social_links: Json | null
           subscription_tier: string | null
           total_reviews: number | null
           trust_score: number | null
+          two_factor_enabled: boolean | null
           updated_at: string
           user_id: string | null
+          website_url: string | null
         }
         Insert: {
+          banner_image?: string | null
           bio?: string | null
+          business_logo?: string | null
+          company_name?: string | null
           completed_transactions?: number | null
           created_at?: string
           current_upload_count?: number | null
+          display_preference?: string | null
           email: string
+          featured_properties?: string[] | null
           id?: string
           is_verified?: boolean | null
           last_upload_reset?: string | null
           name: string
+          notification_preferences?: Json | null
           performance_score?: number | null
           phone?: string | null
           profile_image?: string | null
           rating?: number | null
+          social_links?: Json | null
           subscription_tier?: string | null
           total_reviews?: number | null
           trust_score?: number | null
+          two_factor_enabled?: boolean | null
           updated_at?: string
           user_id?: string | null
+          website_url?: string | null
         }
         Update: {
+          banner_image?: string | null
           bio?: string | null
+          business_logo?: string | null
+          company_name?: string | null
           completed_transactions?: number | null
           created_at?: string
           current_upload_count?: number | null
+          display_preference?: string | null
           email?: string
+          featured_properties?: string[] | null
           id?: string
           is_verified?: boolean | null
           last_upload_reset?: string | null
           name?: string
+          notification_preferences?: Json | null
           performance_score?: number | null
           phone?: string | null
           profile_image?: string | null
           rating?: number | null
+          social_links?: Json | null
           subscription_tier?: string | null
           total_reviews?: number | null
           trust_score?: number | null
+          two_factor_enabled?: boolean | null
           updated_at?: string
           user_id?: string | null
+          website_url?: string | null
         }
         Relationships: []
       }
