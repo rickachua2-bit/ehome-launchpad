@@ -18,7 +18,7 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
   const [otpCode, setOtpCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [timeLeft, setTimeLeft] = useState(600); // 10 minutes
+  const [timeLeft, setTimeLeft] = useState(60); // 60 seconds cooldown for resend
   const [canResend, setCanResend] = useState(false);
 
   const { verifyOTP, generateOTP } = useCustomAuth();
@@ -79,7 +79,7 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
       
       if (result.success) {
         toast.success('New verification code sent!');
-        setTimeLeft(600);
+        setTimeLeft(60); // Reset to 60 seconds
         setCanResend(false);
       } else {
         setError(result.error || 'Failed to resend code');
@@ -107,7 +107,7 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
   const getPurposeDescription = () => {
     switch (purpose) {
       case 'signup':
-        return 'Enter the 6-digit code sent to your email to activate your account';
+        return 'We sent a new OTP to your email. Please check and verify to complete signup.';
       case 'login':
         return 'Enter the 6-digit security code sent to your email';
       case 'password_reset':

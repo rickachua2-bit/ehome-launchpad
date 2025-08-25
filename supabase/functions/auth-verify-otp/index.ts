@@ -55,17 +55,42 @@ serve(async (req) => {
       .single();
 
     if (otpError || !otpData) {
+      // Log invalid/expired OTP attempt
+      await supabaseServiceRole.from('otp_events').insert({
+        email: email.toLowerCase(),
+        event_type: 'failed',
+        otp_purpose: purpose,
+        success: false,
+        error_message: 'Invalid or expired OTP',
+        metadata: { reason: 'otp_not_found_or_expired' }
+      });
+      
       return new Response(
         JSON.stringify({ success: false, error: 'Invalid or expired OTP' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     // Check attempts
     if (otpData.attempts >= otpData.max_attempts) {
+      // Log max attempts exceeded
+      await supabaseServiceRole.from('otp_events').insert({
+        user_id: otpData.user_id,
+        email: email.toLowerCase(),
+        event_type: 'failed',
+        otp_purpose: purpose,
+        success: false,
+        error_message: 'Maximum OTP attempts exceeded',
+        metadata: { 
+          attempts: otpData.attempts,
+          max_attempts: otpData.max_attempts,
+          reason: 'max_attempts_exceeded'
+        }
+      });
+      
       return new Response(
         JSON.stringify({ success: false, error: 'Maximum OTP attempts exceeded' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -77,13 +102,29 @@ serve(async (req) => {
         .update({ attempts: otpData.attempts + 1 })
         .eq('id', otpData.id);
 
+      // Log failed verification attempt
+      await supabaseServiceRole.from('otp_events').insert({
+        user_id: otpData.user_id,
+        email: email.toLowerCase(),
+        event_type: 'failed',
+        otp_purpose: purpose,
+        success: false,
+        error_message: 'Invalid OTP code',
+        metadata: { 
+          attempts: otpData.attempts + 1,
+          max_attempts: otpData.max_attempts,
+          remaining_attempts: otpData.max_attempts - (otpData.attempts + 1),
+          reason: 'invalid_otp_code'
+        }
+      });
+
       return new Response(
         JSON.stringify({ 
           success: false, 
           error: 'Invalid OTP code',
           remaining_attempts: otpData.max_attempts - (otpData.attempts + 1)
         }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -139,6 +180,20 @@ serve(async (req) => {
         }
       }
 
+      // Log successful OTP verification
+      await supabaseServiceRole.from('otp_events').insert({
+        user_id: userData.id,
+        email: email.toLowerCase(),
+        event_type: 'verified',
+        otp_purpose: purpose,
+        success: true,
+        metadata: { 
+          user_role: userData.role,
+          account_verified: true,
+          reason: 'signup_verification_successful'
+        }
+      });
+
       // Send tier notification for successful signup
       try {
         await supabaseServiceRole.functions.invoke('kyc-tier-notifications', {
@@ -165,6 +220,18 @@ serve(async (req) => {
     }
 
     // For other purposes (login, password_reset, etc.)
+    // Log successful OTP verification for non-signup purposes
+    await supabaseServiceRole.from('otp_events').insert({
+      user_id: otpData.user_id,
+      email: email.toLowerCase(),
+      event_type: 'verified',
+      otp_purpose: purpose,
+      success: true,
+      metadata: { 
+        reason: `${purpose}_verification_successful`
+      }
+    });
+    
     return new Response(
       JSON.stringify({ 
         success: true, 

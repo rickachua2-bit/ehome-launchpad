@@ -114,11 +114,30 @@ serve(async (req) => {
 
         if (otpError) {
           console.error('OTP insert error:', otpError);
+          // Log failed OTP generation
+          await supabaseServiceRole.from('otp_events').insert({
+            email: email.toLowerCase(),
+            event_type: 'failed',
+            otp_purpose: 'signup',
+            success: false,
+            error_message: otpError.message,
+            metadata: { reason: 'otp_insert_failed', existing_user: true }
+          });
+          
           return new Response(
             JSON.stringify({ success: false, error: 'Failed to generate verification code' }),
             { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
+
+        // Log successful OTP generation
+        await supabaseServiceRole.from('otp_events').insert({
+          email: email.toLowerCase(),
+          event_type: 'generated',
+          otp_purpose: 'signup',
+          success: true,
+          metadata: { reason: 'resend_for_existing_unverified_user' }
+        });
 
         // Send OTP via Custom SMTP
         console.log('Sending OTP email for existing unverified user...');
@@ -132,18 +151,39 @@ serve(async (req) => {
 
         if (emailError) {
           console.error('Email sending error:', emailError);
+          // Log failed email sending
+          await supabaseServiceRole.from('otp_events').insert({
+            email: email.toLowerCase(),
+            event_type: 'failed',
+            otp_purpose: 'signup',
+            success: false,
+            error_message: emailError.message || 'Email sending failed',
+            provider_used: 'smtp',
+            metadata: { reason: 'email_send_failed', existing_user: true }
+          });
+          
           return new Response(
             JSON.stringify({ success: false, error: 'Failed to send verification email' }),
             { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
 
+        // Log successful email sending
+        await supabaseServiceRole.from('otp_events').insert({
+          email: email.toLowerCase(),
+          event_type: 'sent',
+          otp_purpose: 'signup',
+          success: true,
+          provider_used: 'smtp',
+          metadata: { reason: 'resend_for_existing_unverified_user' }
+        });
+
         return new Response(
           JSON.stringify({ 
             success: true, 
             requiresOTP: true,
             status: 'success',
-            message: 'Account found but not verified. OTP sent to your email.',
+            message: 'Account already exists but is not verified. A new OTP has been sent.',
             redirect: '/verify-otp',
             email: email.toLowerCase()
           }),
@@ -215,11 +255,32 @@ serve(async (req) => {
 
     if (otpError) {
       console.error('OTP insert error:', otpError);
+      // Log failed OTP generation
+      await supabaseServiceRole.from('otp_events').insert({
+        user_id: newUser.id,
+        email: email.toLowerCase(),
+        event_type: 'failed',
+        otp_purpose: 'signup',
+        success: false,
+        error_message: otpError.message,
+        metadata: { reason: 'otp_insert_failed', new_user: true }
+      });
+      
       return new Response(
         JSON.stringify({ success: false, error: 'Failed to generate verification code' }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    // Log successful OTP generation
+    await supabaseServiceRole.from('otp_events').insert({
+      user_id: newUser.id,
+      email: email.toLowerCase(),
+      event_type: 'generated',
+      otp_purpose: 'signup',
+      success: true,
+      metadata: { reason: 'new_user_signup' }
+    });
 
     // Send OTP via Custom SMTP
     console.log('Sending OTP email...');
@@ -233,11 +294,34 @@ serve(async (req) => {
 
     if (emailError) {
       console.error('Email sending error:', emailError);
+      // Log failed email sending
+      await supabaseServiceRole.from('otp_events').insert({
+        user_id: newUser.id,
+        email: email.toLowerCase(),
+        event_type: 'failed',
+        otp_purpose: 'signup',
+        success: false,
+        error_message: emailError.message || 'Email sending failed',
+        provider_used: 'smtp',
+        metadata: { reason: 'email_send_failed', new_user: true }
+      });
+      
       return new Response(
         JSON.stringify({ success: false, error: 'Failed to send verification email' }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    // Log successful email sending
+    await supabaseServiceRole.from('otp_events').insert({
+      user_id: newUser.id,
+      email: email.toLowerCase(),
+      event_type: 'sent',
+      otp_purpose: 'signup',
+      success: true,
+      provider_used: 'smtp',
+      metadata: { reason: 'new_user_signup' }
+    });
 
     console.log('Signup process completed successfully');
     return new Response(
