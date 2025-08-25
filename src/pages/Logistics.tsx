@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/hooks/use-toast';
 import { 
   Truck, 
   Package, 
@@ -37,12 +38,29 @@ import Footer from '@/components/Footer';
 import { LogisticsLeaderboard } from '@/components/LogisticsLeaderboard';
 
 const Logistics = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedService, setSelectedService] = useState('all');
   const [selectedLocation, setSelectedLocation] = useState('all');
   const [logisticsType, setLogisticsType] = useState('all');
   const [destinationType, setDestinationType] = useState('all');
+
+  const handleBookService = (serviceName: string) => {
+    toast({
+      title: "Booking Request",
+      description: `Redirecting you to book ${serviceName}...`,
+    });
+    navigate('/logistics/bookings');
+  };
+
+  const handleProviderContact = (providerName: string, method: string) => {
+    toast({
+      title: `Contacting ${providerName}`,
+      description: `Opening ${method} contact method...`,
+    });
+  };
 
   const stats = [
     { label: 'Active Movers', value: '2,847', icon: Truck, change: '+12%' },
@@ -436,7 +454,12 @@ const Logistics = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-primary">{category.price}</span>
-                    <Button variant="ghost" size="sm" className="group-hover:bg-primary group-hover:text-primary-foreground">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="group-hover:bg-primary group-hover:text-primary-foreground"
+                      onClick={() => handleBookService(category.title)}
+                    >
                       Book Now
                       <ArrowRight className="ml-2 w-4 h-4" />
                     </Button>
@@ -475,7 +498,7 @@ const Logistics = () => {
                           {provider.verified && <Award className="w-4 h-4 text-primary" />}
                         </h3>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                          <Star className="w-4 h-4 text-yellow-500" />
+                          <Star className="w-4 h-4 text-warning" />
                           {provider.rating} ({provider.reviews} reviews)
                         </div>
                       </div>
@@ -504,13 +527,24 @@ const Logistics = () => {
                     </div>
                   </div>
                   <div className="flex gap-2 mt-4">
-                    <Button className="flex-1">
+                    <Button 
+                      className="flex-1"
+                      onClick={() => handleBookService(provider.name)}
+                    >
                       Book Now
                     </Button>
-                    <Button variant="outline" size="sm">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => navigate(`/logistics/provider/${provider.id}`)}
+                    >
                       <Eye className="w-4 h-4" />
                     </Button>
-                    <Button variant="outline" size="sm">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => handleProviderContact(provider.name, 'phone')}
+                    >
                       <Phone className="w-4 h-4" />
                     </Button>
                   </div>
@@ -520,12 +554,24 @@ const Logistics = () => {
           </div>
           
           <div className="text-center">
-            <Link to="/logistics-marketplace">
-              <Button variant="outline" size="lg">
-                View All Providers
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </Link>
+            <Button 
+              variant="outline" 
+              size="lg"
+              onClick={() => {
+                toast({
+                  title: "View All Providers",
+                  description: "Loading all logistics providers...",
+                });
+                // Could navigate to a filtered view or expand the current list
+                const providersSection = document.querySelector('#featured-providers');
+                if (providersSection) {
+                  providersSection.scrollIntoView({ behavior: 'smooth' });
+                }
+              }}
+            >
+              View All Providers
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
           </div>
         </div>
       </section>
@@ -597,7 +643,16 @@ const Logistics = () => {
                     <p className="text-muted-foreground mb-4">
                       Access detailed records of all your past moves
                     </p>
-                    <Button variant="outline">
+                    <Button 
+                      variant="outline"
+                      onClick={() => {
+                        toast({
+                          title: "Move History",
+                          description: "Loading your move history...",
+                        });
+                        navigate('/logistics/bookings');
+                      }}
+                    >
                       <FileText className="mr-2 w-4 h-4" />
                       View History
                     </Button>
@@ -657,12 +712,20 @@ const Logistics = () => {
               <Search className="mr-2 w-5 h-5" />
               Find Movers
             </Button>
-            <Link to="/contact">
-              <Button size="lg" variant="outline" className="min-w-[200px] border-white text-white hover:bg-white hover:text-primary">
-                <Phone className="mr-2 w-5 h-5" />
-                Get Support
-              </Button>
-            </Link>
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className="min-w-[200px] border-white text-white hover:bg-white hover:text-primary"
+              onClick={() => {
+                toast({
+                  title: "Support",
+                  description: "Connecting you with our support team...",
+                });
+              }}
+            >
+              <Phone className="mr-2 w-5 h-5" />
+              Get Support
+            </Button>
           </div>
         </div>
       </section>
