@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { 
   Building, 
   Plus, 
@@ -24,20 +24,17 @@ import {
   Shield,
   ArrowUpRight,
   Activity,
-  Zap
+  Zap,
+  Wallet,
+  Bell
 } from 'lucide-react';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
-import { AgentPropertyStatusManager } from '@/components/AgentPropertyStatusManager';
 import { AgentTrustBadge } from '@/components/AgentTrustBadge';
 import { useAgentTrust } from '@/hooks/useAgentTrust';
 import { useProperties } from '@/hooks/useProperties';
-import { ProviderSubscriptionManagement } from '@/components/ProviderSubscriptionManagement';
 import { supabase } from '@/integrations/supabase/client';
-import { ModernStatsCard } from '@/components/ModernStatsCard';
-import { ActivityFeed } from '@/components/ActivityFeed';
+import { ModernStatsCard } from '@/components/shared/ModernStatsCard';
 import { KycProgressBar } from '@/components/KycProgressBar';
-import { StatsOverview } from '@/components/StatsOverview';
-import { PropertyGrid } from '@/components/PropertyGrid';
 import { WalletCard } from '@/components/WalletCard';
 import { InspectionsList } from '@/components/InspectionsList';
 import { NotificationPanel } from '@/components/NotificationPanel';
@@ -154,271 +151,214 @@ const AgentDashboard = () => {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Welcome Section */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-accent/5 p-6 lg:p-8">
-        <div className="relative z-10">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/20 backdrop-blur-sm">
-                  <Building className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h1 className="text-3xl font-bold text-gradient">Agent Dashboard</h1>
-                  <p className="text-muted-foreground text-lg">
-                    Welcome back, {user?.name || 'Agent'}! Ready to grow your business?
-                  </p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-4">
-              <AgentTrustBadge />
-              {(getPendingRemindersCount() > 0 || getOverdueRemindersCount() > 0) && (
-                <Card className="border-orange-200 bg-orange-50/80 backdrop-blur-sm">
-                  <CardContent className="p-3">
-                    <div className="flex items-center gap-2">
-                      <Flag className="h-4 w-4 text-orange-600" />
-                      <span className="font-medium text-orange-800 text-sm">
-                        {getOverdueRemindersCount() > 0 
-                          ? `${getOverdueRemindersCount()} overdue updates`
-                          : `${getPendingRemindersCount()} pending updates`
-                        }
-                      </span>
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/3">
+      <div className="space-y-6 p-4 lg:p-6">
+        
+        {/* Top Section - Header Row */}
+        <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
+          {/* Greeting & Profile */}
+          <div className="lg:col-span-6">
+            <Card className="border-0 shadow-soft bg-gradient-to-r from-primary/10 via-primary/5 to-accent/5 h-full">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <Avatar className="h-14 w-14 border-2 border-primary/20">
+                    <AvatarFallback className="bg-primary/10 text-primary font-semibold text-lg">
+                      {user?.name?.charAt(0) || 'A'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <h1 className="text-2xl font-bold text-gradient">Good morning!</h1>
+                    <p className="text-foreground font-medium">{user?.name || 'Agent'}</p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <AgentTrustBadge />
+                      {(getPendingRemindersCount() > 0 || getOverdueRemindersCount() > 0) && (
+                        <Badge variant="outline" className="border-orange-300 text-orange-600">
+                          {getOverdueRemindersCount() + getPendingRemindersCount()} pending
+                        </Badge>
+                      )}
                     </div>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* KYC Tier Summary */}
+          <div className="lg:col-span-3">
+            <Card className="border-0 shadow-soft h-full">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3 mb-3">
+                  <Shield className="h-5 w-5 text-primary" />
+                  <span className="font-semibold">Tier 1 Agent</span>
+                </div>
+                <div className="space-y-2">
+                  <Progress value={33} className="h-2" />
+                  <div className="flex justify-between text-sm text-muted-foreground">
+                    <span>Basic Verified</span>
+                    <span>33%</span>
+                  </div>
+                </div>
+                <Button variant="outline" size="sm" className="w-full mt-3">
+                  Upgrade Tier
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Wallet Balance */}
+          <div className="lg:col-span-3">
+            <Card className="border-0 shadow-soft bg-gradient-to-br from-primary/5 to-accent/5 h-full">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-2">
+                  <Wallet className="h-5 w-5 text-primary" />
+                  <Button variant="ghost" size="sm" className="h-auto p-1">
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Button>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-2xl font-bold text-primary">₦125,450</p>
+                  <p className="text-sm text-muted-foreground">Available Balance</p>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
-        
-        {/* Decorative elements */}
-        <div className="absolute -top-4 -right-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl"></div>
-        <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-accent/10 rounded-full blur-2xl"></div>
-      </div>
 
-      {/* Modern Stats Cards */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {statsCards.map((stat) => (
-          <ModernStatsCard
-            key={stat.title}
-            title={stat.title}
-            value={stat.value}
-            change={stat.change}
-            changeType={stat.changeType}
-            icon={stat.icon}
-            gradient={stat.gradient}
-            onClick={() => {
-              if (stat.title === 'Active Listings') navigate('/dashboard/agent/listings');
-              if (stat.title === 'Client Inquiries') navigate('/dashboard/agent/messages');
-            }}
-          />
-        ))}
-      </div>
+        {/* Quick Actions - Large Cards */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
+            <Link to="/property-form" className="block">
+              <CardContent className="p-6 text-center bg-gradient-to-br from-primary to-primary-dark text-white">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
+                    <Plus className="h-8 w-8" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-lg">Add Property</h3>
+                    <p className="text-white/80 text-sm">List new property</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Link>
+          </Card>
 
-      {/* KYC Progress */}
-      <Card className="border-0 shadow-soft bg-gradient-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-primary" />
-            Verification Progress
-          </CardTitle>
-          <CardDescription>
-            Complete verification to unlock premium features
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <KycProgressBar currentTier="1" />
-        </CardContent>
-      </Card>
+          <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
+            <Link to="/dashboard/agent/messages" className="block">
+              <CardContent className="p-6 text-center bg-gradient-to-br from-accent to-accent/80">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
+                    <MessageSquare className="h-8 w-8 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-lg text-white">Messages</h3>
+                    <p className="text-white/80 text-sm">{stats.inquiries} conversations</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Link>
+          </Card>
 
-      {/* Subscription Management */}
-      <ProviderSubscriptionManagement
-        providerType="agent"
-        providerId={user?.id || ''}
-        currentUploads={myListings.length}
-      />
+          <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
+            <Link to="/dashboard/agent/analytics" className="block">
+              <CardContent className="p-6 text-center bg-gradient-to-br from-blue-500 to-blue-600">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
+                    <BarChart3 className="h-8 w-8 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-lg text-white">Analytics</h3>
+                    <p className="text-white/80 text-sm">Performance insights</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Link>
+          </Card>
 
-      {/* Quick Actions */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
-          <Link to="/property-form" className="block">
-            <CardContent className="p-6 text-center bg-gradient-to-br from-primary to-primary-dark text-white">
+          <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
+            <CardContent className="p-6 text-center bg-gradient-to-br from-purple-500 to-purple-600">
               <div className="flex flex-col items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
-                  <Plus className="h-6 w-6" />
+                <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
+                  <Crown className="h-8 w-8 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg">Add New Property</h3>
-                  <p className="text-white/80 text-sm">List your next property</p>
+                  <h3 className="font-semibold text-lg text-white">Upgrade</h3>
+                  <p className="text-white/80 text-sm">Premium features</p>
                 </div>
               </div>
             </CardContent>
-          </Link>
-        </Card>
-
-        <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
-          <Link to="/dashboard/agent/messages" className="block">
-            <CardContent className="p-6 text-center bg-gradient-to-br from-accent to-accent/80">
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
-                  <MessageSquare className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg text-white">Client Messages</h3>
-                  <p className="text-white/80 text-sm">Check your conversations</p>
-                </div>
-              </div>
-            </CardContent>
-          </Link>
-        </Card>
-
-        <Card className="group cursor-pointer overflow-hidden border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1">
-          <Link to="/dashboard/agent/analytics" className="block">
-            <CardContent className="p-6 text-center bg-gradient-to-br from-muted to-secondary">
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center group-hover:bg-primary/30 transition-colors">
-                  <BarChart3 className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg">Analytics</h3>
-                  <p className="text-muted-foreground text-sm">View performance insights</p>
-                </div>
-              </div>
-            </CardContent>
-          </Link>
-        </Card>
-      </div>
-
-      {/* Main Dashboard Grid */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left Column - Main Content */}
-        <div className="lg:col-span-8 space-y-6">
-          <StatsOverview />
-          <PropertyGrid 
-            onAddProperty={() => navigate('/property-form')}
-            onEdit={(property) => navigate(`/dashboard/properties/edit/${property.id}`)}
-            onView={(property) => navigate(`/dashboard/properties/${property.id}`)}
-          />
+          </Card>
         </div>
 
-        {/* Right Column - Sidebar */}
-        <div className="lg:col-span-4 space-y-6">
-          <WalletCard />
-          <InspectionsList />
-          <NotificationPanel />
+        {/* Stats & Analytics Row */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {statsCards.map((stat) => (
+            <ModernStatsCard
+              key={stat.title}
+              title={stat.title}
+              value={stat.value}
+              trend={stat.changeType === 'increase' ? 'up' : stat.changeType === 'decrease' ? 'down' : 'neutral'}
+              description={stat.change}
+              icon={stat.icon}
+              className="border-0 shadow-soft hover:shadow-medium transition-all duration-300 cursor-pointer"
+            />
+          ))}
         </div>
-      </div>
 
-      <Tabs defaultValue="listings" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 bg-muted/50 backdrop-blur-sm">
-          <TabsTrigger value="listings" className="data-[state=active]:bg-primary data-[state=active]:text-white">
-            My Listings
-          </TabsTrigger>
-          <TabsTrigger value="inquiries" className="data-[state=active]:bg-primary data-[state=active]:text-white">
-            Inquiries
-          </TabsTrigger>
-          <TabsTrigger value="performance" className="data-[state=active]:bg-primary data-[state=active]:text-white">
-            Performance
-          </TabsTrigger>
-          <TabsTrigger value="property-status" className="data-[state=active]:bg-primary data-[state=active]:text-white">
-            Status Updates
-            {(getPendingRemindersCount() > 0 || getOverdueRemindersCount() > 0) && (
-              <Badge variant="destructive" className="ml-2 text-xs px-1.5 py-0.5">
-                {getOverdueRemindersCount() + getPendingRemindersCount()}
-              </Badge>
-            )}
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="listings" className="space-y-6">
-          <Card className="border-0 shadow-soft">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <Building className="h-5 w-5 text-primary" />
-                    Property Listings
-                  </CardTitle>
-                  <CardDescription>
-                    Manage and track your property portfolio
-                  </CardDescription>
+        {/* Main Content Grid */}
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Properties Section - Left Column */}
+          <div className="lg:col-span-8 space-y-6">
+            {/* Recent Properties */}
+            <Card className="border-0 shadow-soft">
+              <CardHeader className="pb-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-xl">Recent Properties</CardTitle>
+                    <CardDescription>Your latest property listings</CardDescription>
+                  </div>
+                  <Button asChild size="sm">
+                    <Link to="/property-form">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add New
+                    </Link>
+                  </Button>
                 </div>
-                <Button asChild className="bg-primary hover:bg-primary-dark">
-                  <Link to="/property-form">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Property
-                  </Link>
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
+              </CardHeader>
+              <CardContent>
                 {myListings.length > 0 ? (
-                  <div className="grid gap-4">
-                    {myListings.map((listing) => (
-                      <Card key={listing.id} className="border-0 shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-0.5">
-                        <CardContent className="p-6">
-                          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                            <div className="space-y-3 flex-1">
-                              <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                                  <Building className="h-6 w-6 text-primary" />
-                                </div>
-                                <div className="flex-1">
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <h3 className="font-semibold text-lg">{listing.title}</h3>
-                                    <Badge 
-                                      variant={listing.availability === 'available' ? 'default' : 'secondary'}
-                                      className={`${listing.availability === 'available' 
-                                        ? 'bg-green-100 text-green-800 hover:bg-green-200' 
-                                        : 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
-                                      }`}
-                                    >
-                                      {listing.availability || 'pending'}
-                                    </Badge>
-                                  </div>
-                                  <p className="text-2xl font-bold text-primary">
-                                    ₦{listing.price?.toLocaleString() || 'Price TBD'}
-                                  </p>
-                                </div>
-                              </div>
-                              
-                              <div className="flex gap-6 text-sm">
-                                <div className="flex items-center gap-2 text-muted-foreground">
-                                  <Eye className="h-4 w-4 text-accent" />
-                                  <span>0 views today</span>
-                                </div>
-                                <div className="flex items-center gap-2 text-muted-foreground">
-                                  <MessageSquare className="h-4 w-4 text-blue-500" />
-                                  <span>0 inquiries</span>
-                                </div>
-                                <div className="flex items-center gap-2 text-muted-foreground">
-                                  <Clock className="h-4 w-4 text-green-500" />
-                                  <span>Recently listed</span>
-                                </div>
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {myListings.slice(0, 6).map((listing) => (
+                      <Card key={listing.id} className="border shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-0.5">
+                        <CardContent className="p-4">
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <Badge 
+                                variant={listing.availability === 'available' ? 'default' : 'secondary'}
+                                className="text-xs"
+                              >
+                                {listing.availability || 'pending'}
+                              </Badge>
+                              <div className="flex gap-1">
+                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                  <Eye className="h-4 w-4" />
+                                </Button>
                               </div>
                             </div>
-                            
-                            <div className="flex gap-2 lg:flex-col">
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                className="hover:bg-primary hover:text-white"
-                                onClick={() => navigate(`/dashboard/properties/edit/${listing.id}`)}
-                              >
-                                <ArrowUpRight className="h-4 w-4 mr-1" />
-                                Edit
-                              </Button>
-                              <Button 
-                                variant="ghost" 
-                                size="sm"
-                                onClick={() => navigate(`/dashboard/properties/${listing.id}`)}
-                              >
-                                View Details
-                              </Button>
+                            <div>
+                              <h4 className="font-semibold text-sm line-clamp-1">{listing.title}</h4>
+                              <p className="text-lg font-bold text-primary">
+                                ₦{listing.price?.toLocaleString() || 'TBD'}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                              <span className="flex items-center gap-1">
+                                <Eye className="h-3 w-3" />
+                                0
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <MessageSquare className="h-3 w-3" />
+                                0
+                              </span>
                             </div>
                           </div>
                         </CardContent>
@@ -426,149 +366,62 @@ const AgentDashboard = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-16">
-                    <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                      <Building className="h-12 w-12 text-primary" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">No properties listed yet</h3>
-                    <p className="text-muted-foreground mb-6">Start building your portfolio by adding your first property</p>
-                    <Button asChild className="bg-primary hover:bg-primary-dark">
+                  <div className="text-center py-12">
+                    <Building className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">No properties yet</h3>
+                    <p className="text-muted-foreground mb-4">Add your first property to get started</p>
+                    <Button asChild>
                       <Link to="/property-form">
                         <Plus className="h-4 w-4 mr-2" />
-                        Add Your First Property
+                        Add Property
                       </Link>
                     </Button>
                   </div>
                 )}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="inquiries" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Inquiries</CardTitle>
-              <CardDescription>
-                Messages from potential buyers
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {recentInquiries.length > 0 ? (
-                  recentInquiries.slice(0, 5).map((conversation, index) => (
-                    <Card key={conversation.id || index}>
-                      <CardContent className="p-4">
-                        <div className="flex justify-between items-start">
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-medium">Property Inquiry</h4>
-                              <Badge variant="default">Active</Badge>
-                            </div>
-                            <p className="text-sm text-muted-foreground">
-                              New conversation started
-                            </p>
-                            <p className="text-sm">Click to view conversation details</p>
-                            <p className="text-xs text-muted-foreground">
-                              {new Date(conversation.created_at).toLocaleDateString()}
-                            </p>
-                          </div>
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => navigate('/dashboard/messages')}
-                          >
-                            View
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
-                ) : (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p>No inquiries yet</p>
-                    <p className="text-sm">Customer messages will appear here</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="performance" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Monthly Performance</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex justify-between">
-                    <span>Properties Listed</span>
-                    <span className="font-medium">{myListings.length}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Properties Sold</span>
-                    <span className="font-medium">{myListings.filter(p => p.availability === 'sold').length}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Total Commission</span>
-                    <span className="font-medium">₦{stats.revenue.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Active Conversations</span>
-                    <span className="font-medium">{recentInquiries.length}</span>
-                  </div>
-                </div>
               </CardContent>
             </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Market Insights</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-green-500" />
-                    <span className="text-sm">
-                      {stats.activeListings > 0 
-                        ? `${stats.activeListings} properties currently listed`
-                        : 'No properties listed yet'
-                      }
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <AlertCircle className="h-4 w-4 text-blue-500" />
-                    <span className="text-sm">
-                      {recentInquiries.length > 0 
-                        ? `${recentInquiries.length} active conversations`
-                        : 'No customer inquiries yet'
-                      }
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                    <span className="text-sm">
-                      Profile is active and verified
-                    </span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Trust Score Details */}
-            <div className="md:col-span-2">
-              <AgentTrustBadge showDetails={true} />
-            </div>
           </div>
-        </TabsContent>
 
-        <TabsContent value="property-status" className="space-y-4">
-          <AgentPropertyStatusManager />
-        </TabsContent>
-      </Tabs>
+          {/* Right Sidebar */}
+          <div className="lg:col-span-4 space-y-6">
+            {/* Upcoming Inspections */}
+            <Card className="border-0 shadow-soft">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Calendar className="h-5 w-5" />
+                  Upcoming Inspections
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="text-center py-8">
+                    <Calendar className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground">No upcoming inspections</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Notifications Panel */}
+            <Card className="border-0 shadow-soft">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Bell className="h-5 w-5" />
+                  Notifications
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="text-center py-8">
+                    <Bell className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground">All caught up!</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
