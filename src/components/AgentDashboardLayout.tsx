@@ -40,11 +40,9 @@ export const AgentDashboardLayout = () => {
         {!isMobile && <AgentSidebar />}
         
         <div className="flex-1 flex flex-col">
-          {/* Modern Header with Profile */}
-          <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/40">
-            <div className="p-4 lg:p-6">
-              <ProfileHeader role="agent" onQuickAction={handleQuickAction} />
-            </div>
+          {/* Modern App Header */}
+          <div className="sticky top-0 z-40">
+            <ProfileHeader role="agent" onQuickAction={handleQuickAction} />
           </div>
 
           {/* Main Content */}

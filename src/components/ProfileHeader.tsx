@@ -2,7 +2,15 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Bell, MessageSquare, Plus, Wallet, Shield, Crown } from "lucide-react";
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Bell, MessageSquare, Plus, Wallet, Shield, Crown, User, Settings, LogOut, ChevronDown } from "lucide-react";
 import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { KycTierUpgradeWidget } from "./KycTierUpgradeWidget";
 
@@ -37,83 +45,142 @@ export const ProfileHeader = ({ role, onQuickAction }: ProfileHeaderProps) => {
   const Icon = config.icon;
 
   return (
-    <Card className="border-0 bg-gradient-to-r from-primary/5 via-white to-accent/5 shadow-soft">
-      <CardContent className="p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          {/* Profile Section */}
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <Avatar className="h-16 w-16 border-4 border-white shadow-medium">
-                <AvatarImage src="" />
-                <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-lg font-semibold">
-                  {user?.name?.charAt(0) || user?.email?.charAt(0) || 'U'}
-                </AvatarFallback>
-              </Avatar>
-              <div className="absolute -bottom-1 -right-1">
-                <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center border-2 border-white">
-                  <Icon className="w-3 h-3 text-white" />
-                </div>
-              </div>
-            </div>
-            
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-bold text-foreground">
-                  {user?.name || 'Professional'}
-                </h1>
-                <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">
-                  <div className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></div>
-                  {config.badgeText}
-                </Badge>
-              </div>
-              <p className="text-muted-foreground font-medium">{config.subtitle}</p>
-              <p className="text-sm text-muted-foreground">{user?.email}</p>
-            </div>
-          </div>
-
-          {/* Quick Actions & KYC */}
-          <div className="flex items-center gap-3">
-            <KycTierUpgradeWidget 
-              currentTier="tier_1_basic" 
-              userRole={role} 
-              userId={user?.id || ''} 
-            />
-            
-            {/* Quick Action Buttons */}
-            <div className="hidden sm:flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onQuickAction?.('notifications')}
-                className="relative hover:bg-primary/5"
-              >
-                <Bell className="h-4 w-4" />
-                <div className="absolute -top-1 -right-1 w-3 h-3 bg-destructive rounded-full text-[8px] text-white flex items-center justify-center">
-                  3
-                </div>
-              </Button>
-              
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onQuickAction?.('messages')}
-                className="hover:bg-primary/5"
-              >
-                <MessageSquare className="h-4 w-4" />
-              </Button>
-              
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onQuickAction?.('wallet')}
-                className="hover:bg-primary/5"
-              >
-                <Wallet className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
+    <div className="flex items-center justify-between p-4 bg-background/95 backdrop-blur-md border-b border-border/40">
+      {/* App Title */}
+      <div className="flex items-center gap-3">
+        <div className="w-8 h-8 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center">
+          <Icon className="w-4 h-4 text-white" />
         </div>
-      </CardContent>
-    </Card>
+        <h1 className="text-xl font-bold text-foreground">{config.title}</h1>
+      </div>
+
+      {/* Right Side - Quick Actions + Profile Menu */}
+      <div className="flex items-center gap-3">
+        {/* Quick Action Buttons */}
+        <div className="hidden sm:flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onQuickAction?.('notifications')}
+            className="relative hover:bg-primary/5"
+          >
+            <Bell className="h-4 w-4" />
+            <div className="absolute -top-1 -right-1 w-3 h-3 bg-destructive rounded-full text-[8px] text-white flex items-center justify-center">
+              3
+            </div>
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onQuickAction?.('messages')}
+            className="hover:bg-primary/5"
+          >
+            <MessageSquare className="h-4 w-4" />
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onQuickAction?.('wallet')}
+            className="hover:bg-primary/5"
+          >
+            <Wallet className="h-4 w-4" />
+          </Button>
+        </div>
+
+        {/* Profile Dropdown Menu */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-auto p-2 hover:bg-primary/5">
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <Avatar className="h-8 w-8 border-2 border-primary/20">
+                    <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-sm font-semibold">
+                      {user?.name?.charAt(0) || user?.email?.charAt(0) || 'U'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="absolute -bottom-0.5 -right-0.5">
+                    <div className="w-3 h-3 bg-primary rounded-full flex items-center justify-center border border-white">
+                      <div className="w-1 h-1 bg-white rounded-full"></div>
+                    </div>
+                  </div>
+                </div>
+                <div className="hidden md:block text-left">
+                  <p className="text-sm font-medium text-foreground">{user?.name || 'Professional'}</p>
+                  <p className="text-xs text-muted-foreground">{config.badgeText}</p>
+                </div>
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </div>
+            </Button>
+          </DropdownMenuTrigger>
+          
+          <DropdownMenuContent align="end" className="w-80 p-0">
+            {/* Profile Info Section */}
+            <div className="p-4 bg-gradient-to-r from-primary/5 via-white to-accent/5">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="relative">
+                  <Avatar className="h-12 w-12 border-2 border-primary/20">
+                    <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white font-semibold">
+                      {user?.name?.charAt(0) || user?.email?.charAt(0) || 'U'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="absolute -bottom-1 -right-1">
+                    <div className="w-4 h-4 bg-primary rounded-full flex items-center justify-center border border-white">
+                      <Icon className="w-2 h-2 text-white" />
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="font-semibold text-foreground">{user?.name || 'Professional'}</h3>
+                    <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs">
+                      <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1"></div>
+                      {config.badgeText}
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{user?.email}</p>
+                </div>
+              </div>
+              
+              {/* KYC Widget in Profile Menu */}
+              <KycTierUpgradeWidget 
+                currentTier="tier_1_basic" 
+                userRole={role} 
+                userId={user?.id || ''} 
+              />
+            </div>
+            
+            <DropdownMenuSeparator />
+            
+            {/* Menu Items */}
+            <div className="p-2">
+              <DropdownMenuItem className="cursor-pointer p-3">
+                <User className="h-4 w-4 mr-3" />
+                <span>Profile Settings</span>
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem className="cursor-pointer p-3" onClick={() => onQuickAction?.('wallet')}>
+                <Wallet className="h-4 w-4 mr-3" />
+                <span>Wallet & Earnings</span>
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem className="cursor-pointer p-3">
+                <Settings className="h-4 w-4 mr-3" />
+                <span>Account Settings</span>
+              </DropdownMenuItem>
+              
+              <DropdownMenuSeparator />
+              
+              <DropdownMenuItem className="cursor-pointer p-3 text-destructive focus:text-destructive">
+                <LogOut className="h-4 w-4 mr-3" />
+                <span>Sign Out</span>
+              </DropdownMenuItem>
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
   );
 };
