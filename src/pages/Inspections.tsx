@@ -1,3 +1,4 @@
+// Cache bust: force refresh after auth provider migration
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
