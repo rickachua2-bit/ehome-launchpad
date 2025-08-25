@@ -470,6 +470,48 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_subscriptions: {
+        Row: {
+          agent_id: string
+          auto_renewal_enabled: boolean | null
+          created_at: string | null
+          current_period_end: string | null
+          current_period_start: string | null
+          id: string
+          monthly_amount: number
+          next_billing_date: string | null
+          status: string
+          subscription_tier: string
+          updated_at: string | null
+        }
+        Insert: {
+          agent_id: string
+          auto_renewal_enabled?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          monthly_amount?: number
+          next_billing_date?: string | null
+          status?: string
+          subscription_tier?: string
+          updated_at?: string | null
+        }
+        Update: {
+          agent_id?: string
+          auto_renewal_enabled?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          monthly_amount?: number
+          next_billing_date?: string | null
+          status?: string
+          subscription_tier?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       agent_trust_ratings: {
         Row: {
           agent_id: string
@@ -1387,6 +1429,48 @@ export type Database = {
           updated_at?: string
           users_with_late_payments?: number
           users_with_missed_payments?: number
+        }
+        Relationships: []
+      }
+      developer_subscriptions: {
+        Row: {
+          auto_renewal_enabled: boolean | null
+          created_at: string | null
+          current_period_end: string | null
+          current_period_start: string | null
+          developer_id: string
+          id: string
+          monthly_amount: number
+          next_billing_date: string | null
+          status: string
+          subscription_tier: string
+          updated_at: string | null
+        }
+        Insert: {
+          auto_renewal_enabled?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          developer_id: string
+          id?: string
+          monthly_amount?: number
+          next_billing_date?: string | null
+          status?: string
+          subscription_tier?: string
+          updated_at?: string | null
+        }
+        Update: {
+          auto_renewal_enabled?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          developer_id?: string
+          id?: string
+          monthly_amount?: number
+          next_billing_date?: string | null
+          status?: string
+          subscription_tier?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -3181,6 +3265,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      logistics_subscriptions: {
+        Row: {
+          auto_renewal_enabled: boolean | null
+          created_at: string | null
+          current_period_end: string | null
+          current_period_start: string | null
+          id: string
+          monthly_amount: number
+          next_billing_date: string | null
+          provider_id: string
+          status: string
+          subscription_tier: string
+          updated_at: string | null
+        }
+        Insert: {
+          auto_renewal_enabled?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          monthly_amount?: number
+          next_billing_date?: string | null
+          provider_id: string
+          status?: string
+          subscription_tier?: string
+          updated_at?: string | null
+        }
+        Update: {
+          auto_renewal_enabled?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          monthly_amount?: number
+          next_billing_date?: string | null
+          provider_id?: string
+          status?: string
+          subscription_tier?: string
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       loyalty_redemptions: {
         Row: {
@@ -7872,6 +7998,48 @@ export type Database = {
           status?: string
           vendor_id?: string
           withdrawn_at?: string | null
+        }
+        Relationships: []
+      }
+      vendor_subscriptions: {
+        Row: {
+          auto_renewal_enabled: boolean | null
+          created_at: string | null
+          current_period_end: string | null
+          current_period_start: string | null
+          id: string
+          monthly_amount: number
+          next_billing_date: string | null
+          status: string
+          subscription_tier: string
+          updated_at: string | null
+          vendor_id: string
+        }
+        Insert: {
+          auto_renewal_enabled?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          monthly_amount?: number
+          next_billing_date?: string | null
+          status?: string
+          subscription_tier?: string
+          updated_at?: string | null
+          vendor_id: string
+        }
+        Update: {
+          auto_renewal_enabled?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          monthly_amount?: number
+          next_billing_date?: string | null
+          status?: string
+          subscription_tier?: string
+          updated_at?: string | null
+          vendor_id?: string
         }
         Relationships: []
       }
