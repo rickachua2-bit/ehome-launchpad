@@ -1339,6 +1339,74 @@ export type Database = {
         }
         Relationships: []
       }
+      data_cleanup_backups: {
+        Row: {
+          created_at: string
+          id: string
+          record: Json
+          run_id: string
+          table_name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          record: Json
+          run_id: string
+          table_name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          record?: Json
+          run_id?: string
+          table_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_cleanup_backups_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "data_cleanup_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      data_cleanup_runs: {
+        Row: {
+          created_at: string
+          deleted_counts: Json
+          finished_at: string | null
+          id: string
+          notes: string | null
+          run_by_user_id: string
+          started_at: string
+          status: string
+          summary: Json
+        }
+        Insert: {
+          created_at?: string
+          deleted_counts?: Json
+          finished_at?: string | null
+          id?: string
+          notes?: string | null
+          run_by_user_id: string
+          started_at?: string
+          status?: string
+          summary?: Json
+        }
+        Update: {
+          created_at?: string
+          deleted_counts?: Json
+          finished_at?: string | null
+          id?: string
+          notes?: string | null
+          run_by_user_id?: string
+          started_at?: string
+          status?: string
+          summary?: Json
+        }
+        Relationships: []
+      }
       developer_monthly_statements: {
         Row: {
           active_pay_to_own_contracts: number

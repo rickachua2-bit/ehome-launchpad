@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Shield, Lock, Key, AlertTriangle, Clock, Eye, EyeOff, Save, RotateCcw, Users, Server, Database } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { DataCleanupButton } from "@/components/DataCleanupButton";
 
 const securityLogs = [
   { id: 1, event: "Failed login attempt", user: "unknown@example.com", ip: "192.168.1.100", time: "2024-01-20 14:30:22", severity: "high" },
@@ -602,6 +603,29 @@ export default function AdminSettingsSecurity() {
                   SSL certificate is valid and will expire in 85 days. Consider renewing before expiration.
                 </AlertDescription>
               </Alert>
+            </CardContent>
+          </Card>
+          {/* Data Cleanup - Super Admin Only */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Database className="h-5 w-5" />
+                Production Data Cleanup
+              </CardTitle>
+              <CardDescription>
+                Remove demo/test data before production launch - Use with extreme caution
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Alert>
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>
+                  <strong>Critical Operation:</strong> This will permanently delete all demo, test, and sample records from the database.
+                  Only run this once before production launch.
+                </AlertDescription>
+              </Alert>
+              
+              <DataCleanupButton />
             </CardContent>
           </Card>
         </TabsContent>
