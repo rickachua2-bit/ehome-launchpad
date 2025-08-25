@@ -9,6 +9,7 @@ import PropertyForm from '@/pages/PropertyForm';
 import PropertyDetails from '@/pages/PropertyDetails';
 import AgentAnalytics from '@/pages/AgentAnalytics';
 import AgentInspections from '@/pages/AgentInspections';
+import AgentPayments from '@/pages/AgentPayments';
 import InspectionDetails from '@/pages/InspectionDetails';
 import { CobrokingMarketplace } from '@/components/crm/CobrokingMarketplace';
 import { ProfileHeader } from "./ProfileHeader";
@@ -64,7 +65,7 @@ export const AgentDashboardLayout = () => {
                 <Route path="properties/edit/:id" element={<PropertyForm />} />
                 <Route path="inspections" element={<AgentInspections />} />
                 <Route path="inspections/:id" element={<InspectionDetails />} />
-                <Route path="payments" element={<div className="p-6"><h2 className="text-2xl font-bold">Payments & Earnings</h2><p className="text-muted-foreground">Track your commissions and transactions.</p></div>} />
+                <Route path="payments" element={<AgentPayments />} />
                 <Route path="analytics" element={<AgentAnalytics />} />
                 <Route path="wallet" element={<div className="p-6"><h2 className="text-2xl font-bold">Agent Wallet</h2><p className="text-muted-foreground">Manage your funds and withdrawals.</p></div>} />
                 <Route path="profile" element={<div className="p-6"><h2 className="text-2xl font-bold">Agent Profile</h2><p className="text-muted-foreground">Update your profile and verification documents.</p></div>} />
