@@ -5320,9 +5320,11 @@ export type Database = {
           created_at: string
           description: string | null
           featured_until: string | null
+          furnishing: string | null
           id: string
           images: string[] | null
           is_featured: boolean | null
+          is_newly_built: boolean | null
           is_verified: boolean | null
           last_inspection_date: string | null
           last_verified_at: string | null
@@ -5330,6 +5332,8 @@ export type Database = {
           listing_type: string | null
           location: string
           longitude: number | null
+          max_inspection_fee: number | null
+          min_inspection_fee: number | null
           needs_status_update: boolean | null
           peak_season_rates: Json | null
           price: number
@@ -5355,9 +5359,11 @@ export type Database = {
           created_at?: string
           description?: string | null
           featured_until?: string | null
+          furnishing?: string | null
           id?: string
           images?: string[] | null
           is_featured?: boolean | null
+          is_newly_built?: boolean | null
           is_verified?: boolean | null
           last_inspection_date?: string | null
           last_verified_at?: string | null
@@ -5365,6 +5371,8 @@ export type Database = {
           listing_type?: string | null
           location: string
           longitude?: number | null
+          max_inspection_fee?: number | null
+          min_inspection_fee?: number | null
           needs_status_update?: boolean | null
           peak_season_rates?: Json | null
           price: number
@@ -5390,9 +5398,11 @@ export type Database = {
           created_at?: string
           description?: string | null
           featured_until?: string | null
+          furnishing?: string | null
           id?: string
           images?: string[] | null
           is_featured?: boolean | null
+          is_newly_built?: boolean | null
           is_verified?: boolean | null
           last_inspection_date?: string | null
           last_verified_at?: string | null
@@ -5400,6 +5410,8 @@ export type Database = {
           listing_type?: string | null
           location?: string
           longitude?: number | null
+          max_inspection_fee?: number | null
+          min_inspection_fee?: number | null
           needs_status_update?: boolean | null
           peak_season_rates?: Json | null
           price?: number

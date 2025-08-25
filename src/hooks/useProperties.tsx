@@ -22,6 +22,11 @@ export interface Property {
   updated_at: string;
   listing_type?: string;
   inspection_fee?: number;
+  // New advanced filtering fields
+  furnishing?: 'furnished' | 'semi-furnished' | 'unfurnished';
+  is_newly_built?: boolean;
+  min_inspection_fee?: number;
+  max_inspection_fee?: number;
   // Dynamic listing type details
   rent_details?: {
     rent_amount: number;
@@ -72,13 +77,19 @@ export interface Property {
 export interface PropertyFilters {
   location?: string;
   propertyType?: string;
-  listingType?: string;
+  listingType?: string | string[]; // Multi-select support
   availability?: string;
   minPrice?: number;
   maxPrice?: number;
   bedrooms?: number;
   bathrooms?: number;
   agentTrustLevel?: string;
+  // New advanced filters
+  furnishing?: string;
+  isNewlyBuilt?: boolean;
+  minInspectionFee?: number;
+  maxInspectionFee?: number;
+  searchQuery?: string; // Free-text search
 }
 
 export const useProperties = (filters?: PropertyFilters) => {
@@ -112,29 +123,66 @@ export const useProperties = (filters?: PropertyFilters) => {
 
       // Apply filters
       if (filters) {
+        // Location filter
         if (filters.location) {
           query = query.ilike('location', `%${filters.location}%`);
         }
+        
+        // Price range filters
         if (filters.minPrice) {
           query = query.gte('price', filters.minPrice);
         }
         if (filters.maxPrice) {
           query = query.lte('price', filters.maxPrice);
         }
+        
+        // Property type filter
         if (filters.propertyType) {
           query = query.eq('property_type', filters.propertyType);
         }
+        
+        // Listing type filter (supports multi-select)
         if (filters.listingType) {
-          query = query.eq('listing_type', filters.listingType);
+          if (Array.isArray(filters.listingType)) {
+            query = query.in('listing_type', filters.listingType);
+          } else {
+            query = query.eq('listing_type', filters.listingType);
+          }
         }
+        
+        // Bedrooms and bathrooms filters
         if (filters.bedrooms) {
-          query = query.eq('bedrooms', filters.bedrooms);
+          query = query.gte('bedrooms', filters.bedrooms);
         }
         if (filters.bathrooms) {
-          query = query.eq('bathrooms', filters.bathrooms);
+          query = query.gte('bathrooms', filters.bathrooms);
         }
+        
+        // Availability filter
         if (filters.availability) {
           query = query.eq('availability', filters.availability);
+        }
+        
+        // New advanced filters
+        if (filters.furnishing) {
+          query = query.eq('furnishing', filters.furnishing);
+        }
+        
+        if (filters.isNewlyBuilt !== undefined) {
+          query = query.eq('is_newly_built', filters.isNewlyBuilt);
+        }
+        
+        // Inspection fee range
+        if (filters.minInspectionFee) {
+          query = query.gte('min_inspection_fee', filters.minInspectionFee);
+        }
+        if (filters.maxInspectionFee) {
+          query = query.lte('max_inspection_fee', filters.maxInspectionFee);
+        }
+        
+        // Free-text search query
+        if (filters.searchQuery) {
+          query = query.or(`title.ilike.%${filters.searchQuery}%,description.ilike.%${filters.searchQuery}%,location.ilike.%${filters.searchQuery}%`);
         }
       }
 
