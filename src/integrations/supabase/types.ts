@@ -2767,6 +2767,42 @@ export type Database = {
         }
         Relationships: []
       }
+      kyc_agent_tier_limits: {
+        Row: {
+          created_at: string | null
+          id: string
+          max_escrow_amount: number
+          max_properties: number
+          requires_cac_documents: boolean | null
+          requires_office_address: boolean | null
+          requires_tin: boolean | null
+          tier: Database["public"]["Enums"]["kyc_verification_tier"]
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          max_escrow_amount: number
+          max_properties: number
+          requires_cac_documents?: boolean | null
+          requires_office_address?: boolean | null
+          requires_tin?: boolean | null
+          tier: Database["public"]["Enums"]["kyc_verification_tier"]
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          max_escrow_amount?: number
+          max_properties?: number
+          requires_cac_documents?: boolean | null
+          requires_office_address?: boolean | null
+          requires_tin?: boolean | null
+          tier?: Database["public"]["Enums"]["kyc_verification_tier"]
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       kyc_tier_history: {
         Row: {
           change_reason: string
@@ -7663,6 +7699,10 @@ export type Database = {
           file_size: number
           file_type: string
           id: string
+          is_required_for_signup: boolean | null
+          kyc_tier_purpose:
+            | Database["public"]["Enums"]["kyc_verification_tier"]
+            | null
           updated_at: string
           upload_status: string
           user_id: string
@@ -7680,6 +7720,10 @@ export type Database = {
           file_size: number
           file_type: string
           id?: string
+          is_required_for_signup?: boolean | null
+          kyc_tier_purpose?:
+            | Database["public"]["Enums"]["kyc_verification_tier"]
+            | null
           updated_at?: string
           upload_status?: string
           user_id: string
@@ -7697,6 +7741,10 @@ export type Database = {
           file_size?: number
           file_type?: string
           id?: string
+          is_required_for_signup?: boolean | null
+          kyc_tier_purpose?:
+            | Database["public"]["Enums"]["kyc_verification_tier"]
+            | null
           updated_at?: string
           upload_status?: string
           user_id?: string
@@ -8438,12 +8486,15 @@ export type Database = {
           kyc_tier_updated_at: string | null
           kyc_tier_updated_by: string | null
           name: string
+          nin_number: string | null
+          office_address: string | null
           password_hash: string
           phone: string | null
           preferred_location: string | null
           registration_number: string | null
           requires_documents: boolean | null
           role: string
+          tin_number: string | null
           updated_at: string | null
           vehicle_types: string[] | null
           verification_status: string | null
@@ -8465,12 +8516,15 @@ export type Database = {
           kyc_tier_updated_at?: string | null
           kyc_tier_updated_by?: string | null
           name: string
+          nin_number?: string | null
+          office_address?: string | null
           password_hash: string
           phone?: string | null
           preferred_location?: string | null
           registration_number?: string | null
           requires_documents?: boolean | null
           role?: string
+          tin_number?: string | null
           updated_at?: string | null
           vehicle_types?: string[] | null
           verification_status?: string | null
@@ -8492,12 +8546,15 @@ export type Database = {
           kyc_tier_updated_at?: string | null
           kyc_tier_updated_by?: string | null
           name?: string
+          nin_number?: string | null
+          office_address?: string | null
           password_hash?: string
           phone?: string | null
           preferred_location?: string | null
           registration_number?: string | null
           requires_documents?: boolean | null
           role?: string
+          tin_number?: string | null
           updated_at?: string | null
           vehicle_types?: string[] | null
           verification_status?: string | null
@@ -9565,6 +9622,17 @@ export type Database = {
         Args: { provider_id_param: string; provider_type_param: string }
         Returns: boolean
       }
+      can_upgrade_kyc_tier: {
+        Args: {
+          target_tier: Database["public"]["Enums"]["kyc_verification_tier"]
+          user_id_param: string
+        }
+        Returns: {
+          can_upgrade: boolean
+          missing_documents: string[]
+          missing_info: string[]
+        }[]
+      }
       check_wallet_transaction_limits: {
         Args: {
           p_amount: number
@@ -9675,6 +9743,16 @@ export type Database = {
       get_required_documents_by_role: {
         Args: { user_role: string }
         Returns: string[]
+      }
+      get_user_kyc_limits: {
+        Args: { user_id_param: string }
+        Returns: {
+          can_upload_more_properties: boolean
+          current_property_count: number
+          max_escrow_amount: number
+          max_properties: number
+          tier: Database["public"]["Enums"]["kyc_verification_tier"]
+        }[]
       }
       get_user_permissions: {
         Args: { _user_id: string }
@@ -9853,6 +9931,10 @@ export type Database = {
         | "tier_2_business_lite"
         | "tier_3_verified_business"
         | "tier_4_enterprise"
+      kyc_verification_tier:
+        | "tier_1_basic"
+        | "tier_2_business"
+        | "tier_3_fully_verified"
       loyalty_source:
         | "service_apartment_booking"
         | "rent_payment"
@@ -10046,6 +10128,11 @@ export const Constants = {
         "tier_2_business_lite",
         "tier_3_verified_business",
         "tier_4_enterprise",
+      ],
+      kyc_verification_tier: [
+        "tier_1_basic",
+        "tier_2_business",
+        "tier_3_fully_verified",
       ],
       loyalty_source: [
         "service_apartment_booking",
