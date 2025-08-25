@@ -17,6 +17,10 @@ import OrdersPage from "./pages/Orders";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminAgents from "./pages/admin/AdminAgents";
+import Wallet from "./pages/Wallet";
+import Payments from "./pages/Payments";
+import Movers from "./pages/Movers";
+import Insurance from "./pages/Insurance";
 import NotFound from "./pages/NotFound";
 import { CreateSuperAdminButton } from "@/components/CreateSuperAdminButton";
 import SuperAdminLogin from "./pages/SuperAdminLogin";
@@ -103,6 +107,71 @@ const App = () => (
                   <DashboardHeader />
                   <main className="flex-1 p-6 overflow-auto">
                     <AdminAgents />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+        
+        {/* User pages */}
+        <Route path="/wallet" element={
+          <CustomProtectedRoute>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <Wallet />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+        
+        <Route path="/payments" element={
+          <CustomProtectedRoute>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <Payments />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+        
+        <Route path="/movers" element={
+          <CustomProtectedRoute>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <Movers />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+        
+        <Route path="/insurance" element={
+          <CustomProtectedRoute>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <Insurance />
                   </main>
                 </div>
               </div>
