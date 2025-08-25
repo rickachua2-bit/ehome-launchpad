@@ -14,6 +14,7 @@ import { AnimatedProgress, AnimatedCountUp } from "@/components/modern/AnimatedP
 import { WalletSkeleton, QuickStatsSkeleton, ActivitySkeleton } from "@/components/modern/SkeletonLoader";
 import { useUpcomingPayments } from "@/hooks/useUpcomingPayments";
 import { useRecentActivity } from "@/hooks/useRecentActivity";
+import { useQuickStats } from "@/hooks/useQuickStats";
 import { 
   Calendar, 
   Clock, 
@@ -35,6 +36,7 @@ export default function ModernUserDashboardHome() {
   const [isLoading, setIsLoading] = useState(true);
   const { payments: upcomingPayments, loading: paymentsLoading } = useUpcomingPayments();
   const { activities: recentActivity, loading: activityLoading } = useRecentActivity();
+  const { stats, loading: statsLoading } = useQuickStats();
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true });
 
@@ -128,10 +130,10 @@ export default function ModernUserDashboardHome() {
             
             <div className="grid grid-cols-2 gap-4">
               {[
-                { value: 3, label: "Active Contracts", color: "from-emerald-50 to-emerald-100", textColor: "text-emerald-700" },
-                { value: 12, label: "Properties Viewed", color: "from-blue-50 to-blue-100", textColor: "text-blue-700" },
-                { value: 5200000, label: "Total Invested", color: "from-purple-50 to-purple-100", textColor: "text-purple-700", prefix: "₦" },
-                { value: 94, label: "Payment Rate", color: "from-orange-50 to-orange-100", textColor: "text-orange-700", suffix: "%" },
+                { value: stats.activeContracts, label: "Active Contracts", color: "from-emerald-50 to-emerald-100", textColor: "text-emerald-700" },
+                { value: stats.propertiesViewed, label: "Properties Viewed", color: "from-blue-50 to-blue-100", textColor: "text-blue-700" },
+                { value: stats.totalInvested, label: "Total Invested", color: "from-purple-50 to-purple-100", textColor: "text-purple-700", prefix: "₦" },
+                { value: stats.paymentRate, label: "Payment Rate", color: "from-orange-50 to-orange-100", textColor: "text-orange-700", suffix: "%" },
               ].map((stat, index) => (
                 <motion.div 
                   key={index}
