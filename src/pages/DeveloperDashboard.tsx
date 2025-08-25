@@ -8,7 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { 
   Building2, DollarSign, TrendingUp, AlertTriangle, Calendar, 
   Users, Download, Eye, FileText, Shield, Clock, CheckCircle2,
-  XCircle, BarChart3, PieChart, Filter, Search, ArrowUpDown
+  XCircle, BarChart3, PieChart, Filter, Search, ArrowUpDown,
+  Plus, Activity, Zap
 } from 'lucide-react';
 import { useRentToOwn } from '@/hooks/useRentToOwn';
 import { usePayToOwn } from '@/hooks/usePayToOwn';
@@ -17,6 +18,9 @@ import { DeveloperStatementsOverview } from '@/components/DeveloperStatementsOve
 import { useState, useMemo } from 'react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ModernStatsCard } from '@/components/ModernStatsCard';
+import { ActivityFeed } from '@/components/ActivityFeed';
+import { KycProgressBar } from '@/components/KycProgressBar';
 
 export const DeveloperDashboard = () => {
   const { contracts: rentContracts, loading: rentLoading, formatCurrency } = useRentToOwn();
@@ -139,85 +143,161 @@ export const DeveloperDashboard = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 space-y-8">
-      {/* Header */}
-      <div className="flex flex-col space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-          Developer Dashboard
-        </h1>
-        <p className="text-muted-foreground text-lg">
-          Manage your property financing portfolio and track earnings
-        </p>
+    <div className="space-y-8">
+      {/* Welcome Section */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-accent/5 p-6 lg:p-8">
+        <div className="relative z-10">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/20 backdrop-blur-sm">
+                  <Building2 className="h-6 w-6 text-primary" />
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold text-gradient">Developer Dashboard</h1>
+                  <p className="text-muted-foreground text-lg">
+                    Manage your property financing portfolio and track earnings
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              <Button className="bg-primary hover:bg-primary-dark">
+                <Plus className="h-4 w-4 mr-2" />
+                New Contract
+              </Button>
+            </div>
+          </div>
+        </div>
+        
+        {/* Decorative elements */}
+        <div className="absolute -top-4 -right-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl"></div>
+        <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-accent/10 rounded-full blur-2xl"></div>
       </div>
 
-      {/* Portfolio Overview */}
+      {/* Modern Stats Cards */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="bg-gradient-to-br from-blue-50 to-white border-blue-100 hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-blue-700">
-              Active Contracts
-            </CardTitle>
-            <Building2 className="h-5 w-5 text-blue-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-blue-900">{portfolioMetrics.totalContracts}</div>
-            <p className="text-xs text-blue-600">
-              {portfolioMetrics.activeContracts} active, {portfolioMetrics.completedContracts} completed
-            </p>
-          </CardContent>
-        </Card>
+        <ModernStatsCard
+          title="Active Contracts"
+          value={portfolioMetrics.totalContracts.toString()}
+          change={`${portfolioMetrics.activeContracts} active, ${portfolioMetrics.completedContracts} completed`}
+          changeType="neutral"
+          icon={Building2}
+          gradient="from-primary/10 to-primary/5"
+        />
 
-        <Card className="bg-gradient-to-br from-green-50 to-white border-green-100 hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-green-700">
-              Portfolio Value
-            </CardTitle>
-            <DollarSign className="h-5 w-5 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-green-900">{formatCurrency(portfolioMetrics.totalValue)}</div>
-            <p className="text-xs text-green-600">
-              Total contract value
-            </p>
-          </CardContent>
-        </Card>
+        <ModernStatsCard
+          title="Portfolio Value"
+          value={formatCurrency(portfolioMetrics.totalValue)}
+          change="Total contract value"
+          changeType="neutral"
+          icon={DollarSign}
+          gradient="from-accent/10 to-accent/5"
+        />
 
-        <Card className="bg-gradient-to-br from-purple-50 to-white border-purple-100 hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-purple-700">
-              Earnings to Date
-            </CardTitle>
-            <TrendingUp className="h-5 w-5 text-purple-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-purple-900">{formatCurrency(portfolioMetrics.totalEarnings)}</div>
-            <p className="text-xs text-purple-600">
-              After 5% platform fee
-            </p>
-          </CardContent>
-        </Card>
+        <ModernStatsCard
+          title="Earnings to Date"
+          value={formatCurrency(portfolioMetrics.totalEarnings)}
+          change="After 5% platform fee"
+          changeType="increase"
+          icon={TrendingUp}
+          gradient="from-emerald-50 to-emerald-25"
+        />
 
-        <Card className="bg-gradient-to-br from-orange-50 to-white border-orange-100 hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-orange-700">
-              Pending Escrow
-            </CardTitle>
-            <Shield className="h-5 w-5 text-orange-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-orange-900">{formatCurrency(portfolioMetrics.pendingEscrow)}</div>
-            <p className="text-xs text-orange-600">
-              Awaiting release
-            </p>
-          </CardContent>
-        </Card>
+        <ModernStatsCard
+          title="Pending Escrow"
+          value={formatCurrency(portfolioMetrics.pendingEscrow)}
+          change="Awaiting release"
+          changeType="neutral"
+          icon={Shield}
+          gradient="from-blue-50 to-blue-25"
+        />
+      </div>
+
+      {/* KYC Progress */}
+      <Card className="border-0 shadow-soft bg-gradient-card">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Zap className="h-5 w-5 text-primary" />
+            Developer Verification Status
+          </CardTitle>
+          <CardDescription>
+            Complete verification to unlock advanced developer features
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <KycProgressBar currentTier="2" />
+        </CardContent>
+      </Card>
+
+      {/* Activity Feed */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2 space-y-6">
+          <ActivityFeed 
+            activities={[
+              {
+                id: '1',
+                title: 'Contract payment received',
+                description: `Payment of ${formatCurrency(250000)} received for Victoria Island property`,
+                timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000),
+                type: 'payment'
+              },
+              {
+                id: '2',
+                title: 'New rent-to-own contract',
+                description: 'Contract signed for 3-bedroom apartment in Lekki',
+                timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000),
+                type: 'payment'
+              }
+            ]}
+          />
+        </div>
+
+        <div className="space-y-6">
+          <Card className="border-0 shadow-soft">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Activity className="h-5 w-5 text-primary" />
+                Portfolio Summary
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">This Month</span>
+                <Badge variant="secondary" className="bg-primary/10 text-primary">
+                  <TrendingUp className="h-3 w-3 mr-1" />
+                  +18%
+                </Badge>
+              </div>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm">On-Time Payments</span>
+                  <span className="font-semibold">{portfolioMetrics.onTimePaymentRate.toFixed(0)}%</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm">Active Contracts</span>
+                  <span className="font-semibold">{portfolioMetrics.activeContracts}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm">Completed Contracts</span>
+                  <span className="font-semibold">{portfolioMetrics.completedContracts}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       {/* Main Content Tabs */}
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="overview">Portfolio Overview</TabsTrigger>
-          <TabsTrigger value="statements">Monthly Statements</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 bg-muted/50 backdrop-blur-sm">
+          <TabsTrigger value="overview" className="data-[state=active]:bg-primary data-[state=active]:text-white">
+            Portfolio Overview
+          </TabsTrigger>
+          <TabsTrigger value="statements" className="data-[state=active]:bg-primary data-[state=active]:text-white">
+            Monthly Statements
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
