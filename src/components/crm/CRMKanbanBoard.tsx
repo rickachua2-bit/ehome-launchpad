@@ -19,7 +19,8 @@ import { CRMLead, LeadStage, useCRM } from '@/hooks/useCRM';
 
 interface CRMKanbanBoardProps {
   leads: CRMLead[];
-  onLeadClick: (leadId: string) => void;
+  onLeadClick: (lead: CRMLead) => void;
+  onStageChange: (leadId: string, newStage: LeadStage) => Promise<CRMLead>;
 }
 
 const stageConfig = {
@@ -68,8 +69,7 @@ const priorityColors = {
   urgent: 'border-l-red-400',
 };
 
-export function CRMKanbanBoard({ leads, onLeadClick }: CRMKanbanBoardProps) {
-  const { updateLeadStage } = useCRM();
+export function CRMKanbanBoard({ leads, onLeadClick, onStageChange }: CRMKanbanBoardProps) {
 
   const leadsByStage = useMemo(() => {
     const stages: LeadStage[] = ['new', 'contacted', 'inspection_scheduled', 'negotiation', 'closed', 'lost'];
@@ -114,7 +114,7 @@ export function CRMKanbanBoard({ leads, onLeadClick }: CRMKanbanBoardProps) {
       const { leadId, currentStage } = data;
       
       if (currentStage !== targetStage) {
-        await updateLeadStage(leadId, targetStage);
+        await onStageChange(leadId, targetStage);
       }
     } catch (error) {
       console.error('Error handling drop:', error);
@@ -155,7 +155,7 @@ export function CRMKanbanBoard({ leads, onLeadClick }: CRMKanbanBoardProps) {
                   className={`cursor-pointer hover:shadow-md transition-all duration-200 border-l-4 ${priorityColors[lead.priority]} bg-card/50 backdrop-blur`}
                   draggable
                   onDragStart={(e) => handleDragStart(e, lead)}
-                  onClick={() => onLeadClick(lead.id)}
+                  onClick={() => onLeadClick(lead)}
                 >
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between">
