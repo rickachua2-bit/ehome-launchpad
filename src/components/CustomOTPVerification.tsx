@@ -23,38 +23,53 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
   const [isExpired, setIsExpired] = useState(false);
   const [showWarning, setShowWarning] = useState(false);
   const [isAutoResending, setIsAutoResending] = useState(false);
+  const [isFirstLoad, setIsFirstLoad] = useState(true); // Track if this is first load
 
   const { verifyOTP, generateOTP, resendOTP } = useCustomAuth();
 
   useEffect(() => {
-    const expiryTimer = setInterval(() => {
-      setExpiryLeft((prev) => {
-        const newTime = prev > 0 ? prev - 1 : 0;
-        
-        // Show warning when 2 minutes (120 seconds) remain
-        if (newTime === 120 && !showWarning) {
-          setShowWarning(true);
-        }
-        
-        // Auto-resend when expired
-        if (newTime === 0 && !isExpired) {
-          setIsExpired(true);
-          handleAutoResend();
-        }
-        
-        return newTime;
-      });
-    }, 1000);
+    // Start timers only after component is mounted
+    // This gives a better UX as user sees OTP was already sent
+    const startDelay = isFirstLoad ? 2000 : 0; // Delay on first load to show "OTP sent" message
+    
+    const startTimers = () => {
+      const expiryTimer = setInterval(() => {
+        setExpiryLeft((prev) => {
+          const newTime = prev > 0 ? prev - 1 : 0;
+          
+          // Show warning when 2 minutes (120 seconds) remain
+          if (newTime === 120 && !showWarning) {
+            setShowWarning(true);
+          }
+          
+          // Auto-resend when expired
+          if (newTime === 0 && !isExpired) {
+            setIsExpired(true);
+            handleAutoResend();
+          }
+          
+          return newTime;
+        });
+      }, 1000);
 
-    const resendTimer = setInterval(() => {
-      setResendLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
+      const resendTimer = setInterval(() => {
+        setResendLeft((prev) => (prev > 0 ? prev - 1 : 0));
+      }, 1000);
 
-    return () => {
-      clearInterval(expiryTimer);
-      clearInterval(resendTimer);
+      return () => {
+        clearInterval(expiryTimer);
+        clearInterval(resendTimer);
+      };
     };
-  }, [isExpired, showWarning]);
+
+    if (isFirstLoad) {
+      setIsFirstLoad(false);
+      const timer = setTimeout(startTimers, startDelay);
+      return () => clearTimeout(timer);
+    } else {
+      return startTimers();
+    }
+  }, [isExpired, showWarning, isFirstLoad]);
 
   const handleAutoResend = async () => {
     setIsAutoResending(true);
@@ -158,13 +173,13 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
   const getPurposeDescription = () => {
     switch (purpose) {
       case 'signup':
-        return 'We sent a new OTP to your email. Please check and verify to complete signup.';
+        return 'We automatically sent a 6-digit verification code to your email. Please check and enter it below to complete signup.';
       case 'login':
-        return 'Enter the 6-digit security code sent to your email';
+        return 'We automatically sent a 6-digit security code to your email for secure login.';
       case 'password_reset':
-        return 'Enter the 6-digit code to reset your password';
+        return 'We automatically sent a 6-digit code to your email to reset your password.';
       default:
-        return 'Enter the verification code sent to your email';
+        return 'We automatically sent a verification code to your email.';
     }
   };
 
@@ -285,9 +300,16 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
                 ? 'Sending new OTP...'
                 : resendLeft <= 0 
                   ? 'Resend Code' 
-                  : `Resend available in ${formatTime(resendLeft)}`
+                  : `Resend in ${formatTime(resendLeft)}`
               }
             </Button>
+            
+            {/* First load success message */}
+            {isFirstLoad && (
+              <div className="text-center text-sm text-green-600 font-medium bg-green-50 p-2 rounded-lg">
+                ✅ Verification code sent successfully! Check your email.
+              </div>
+            )}
           </div>
 
           <div className="text-center">

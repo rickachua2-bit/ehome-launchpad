@@ -29,21 +29,37 @@ export const OTPVerification = ({
   const [canResend, setCanResend] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [remainingAttempts, setRemainingAttempts] = useState(5);
+  const [isFirstLoad, setIsFirstLoad] = useState(true); // Track if this is first load
   const { toast } = useToast();
 
-  // Timer countdown
+  // Timer countdown with better UX for first load
   useEffect(() => {
     if (timeLeft <= 0) {
       setCanResend(true);
       return;
     }
 
-    const timer = setTimeout(() => {
-      setTimeLeft(timeLeft - 1);
-    }, 1000);
+    // Delay timer start on first load to show "OTP sent" message
+    const startDelay = isFirstLoad ? 3000 : 0;
+    
+    const startTimer = () => {
+      return setInterval(() => {
+        setTimeLeft(prev => prev > 0 ? prev - 1 : 0);
+      }, 1000);
+    };
 
-    return () => clearTimeout(timer);
-  }, [timeLeft]);
+    if (isFirstLoad) {
+      setIsFirstLoad(false);
+      const delayedTimer = setTimeout(() => {
+        const timer = startTimer();
+        return () => clearInterval(timer);
+      }, startDelay);
+      return () => clearTimeout(delayedTimer);
+    } else {
+      const timer = startTimer();
+      return () => clearInterval(timer);
+    }
+  }, [timeLeft, isFirstLoad]);
 
   // Auto-verify when OTP is complete
   useEffect(() => {
@@ -220,7 +236,7 @@ export const OTPVerification = ({
             <div>
               <CardTitle className="text-2xl font-bold">Verify Your Account</CardTitle>
               <CardDescription className="text-center mt-2">
-                We've sent a 6-digit verification code to
+                We automatically sent a 6-digit verification code to
               </CardDescription>
               <div className="flex items-center justify-center gap-2 mt-3 p-3 bg-primary/5 border border-primary/20 rounded-lg">
                 <Mail className="w-4 w-4 text-primary" />
@@ -233,7 +249,10 @@ export const OTPVerification = ({
           <div className="space-y-4">
             <div className="text-center">
               <p className="text-sm text-muted-foreground mb-4">
-                Enter the code to complete your {getPurposeDisplayName(purpose)}
+                {isFirstLoad 
+                  ? `✅ Verification code sent! Enter the code to complete your ${getPurposeDisplayName(purpose)}` 
+                  : `Enter the code to complete your ${getPurposeDisplayName(purpose)}`
+                }
               </p>
               
               <InputOTP
@@ -293,6 +312,8 @@ export const OTPVerification = ({
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Sending...
                   </>
+                ) : timeLeft > 540 ? (
+                  `Resend in ${formatTime(600 - timeLeft)}`
                 ) : (
                   'Resend Code'
                 )}
