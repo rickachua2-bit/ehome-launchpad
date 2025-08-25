@@ -14,7 +14,8 @@ import {
   Activity,
   RefreshCw,
   ArrowUp,
-  ArrowDown
+  ArrowDown,
+  Mail
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
