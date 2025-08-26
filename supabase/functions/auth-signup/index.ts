@@ -228,15 +228,14 @@ serve(async (req) => {
     console.log('Hashing password...');
     const passwordHash = await hash(password);
 
-    // Prepare user data with role-specific fields
-    const userData: any = {
+    // Prepare user data (basic fields only - role-specific fields will be handled by the trigger)
+    const userData = {
       name,
       email: email.toLowerCase(),
       password_hash: passwordHash,
       role: role,
       is_verified: false,
-      is_active: true,
-      ...roleData
+      is_active: true
     };
 
     // Insert user using service role key (bypasses RLS)
@@ -256,6 +255,23 @@ serve(async (req) => {
     }
 
     console.log('User created successfully, generating OTP...');
+    
+    // If role-specific data exists, update the profile
+    if (Object.keys(roleData).length > 0) {
+      console.log('Updating profile with role-specific data...');
+      const { error: profileError } = await supabaseServiceRole
+        .from('profiles')
+        .update(roleData)
+        .eq('user_id', newUser.id);
+        
+      if (profileError) {
+        console.error('Profile update error:', profileError);
+        // Continue with signup even if profile update fails - user can update later
+      } else {
+        console.log('Profile updated successfully');
+      }
+    }
+    
     // Generate 6-digit OTP
     const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
     
