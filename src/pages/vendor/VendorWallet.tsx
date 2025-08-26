@@ -459,6 +459,198 @@ export default function VendorWallet() {
                     <Button 
                       variant="outline" 
                       className="bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border-blue-200 text-blue-700 shadow-sm hover:shadow-md transition-all duration-300"
+                      onClick={() => {
+                        // Create comprehensive escrow education modal
+                        const escrowModal = document.createElement('div');
+                        escrowModal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+                        escrowModal.innerHTML = `
+                          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+                            <div class="sticky top-0 bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-t-2xl">
+                              <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                  <div class="p-2 bg-white/20 rounded-lg">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                  </div>
+                                  <div>
+                                    <h2 class="text-2xl font-bold">How Escrow Protects Your Business</h2>
+                                    <p class="text-blue-100">Understanding secure payment processing for vendors</p>
+                                  </div>
+                                </div>
+                                <button onclick="this.closest('.fixed').remove()" class="p-2 hover:bg-white/20 rounded-lg transition-colors">
+                                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                  </svg>
+                                </button>
+                              </div>
+                            </div>
+                            
+                            <div class="p-6 space-y-6">
+                              <!-- What is Escrow Section -->
+                              <div class="bg-gradient-to-r from-emerald-50 to-emerald-100 p-6 rounded-xl border border-emerald-200">
+                                <h3 class="text-xl font-bold text-emerald-800 mb-4 flex items-center gap-2">
+                                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                  </svg>
+                                  What is Escrow?
+                                </h3>
+                                <p class="text-emerald-700 mb-4 leading-relaxed">
+                                  Escrow is a secure payment system where customer payments are held safely by a trusted third party (us) until you successfully deliver your products or services. This protects both you and your customers, building trust and reducing disputes.
+                                </p>
+                                <div class="bg-emerald-100 p-4 rounded-lg">
+                                  <p class="text-sm text-emerald-800">
+                                    <strong>Think of it like this:</strong> Instead of customers paying you directly, they pay into a secure "vault" that only releases money when both parties are satisfied with the transaction.
+                                  </p>
+                                </div>
+                              </div>
+                              
+                              <!-- How It Works Process -->
+                              <div>
+                                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                  <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                  </svg>
+                                  How the Process Works
+                                </h3>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                  <div class="text-center">
+                                    <div class="bg-blue-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-lg">1</div>
+                                    <h4 class="font-semibold text-gray-800 mb-2">Customer Orders</h4>
+                                    <p class="text-sm text-gray-600">Customer places an order and pays through our secure system</p>
+                                  </div>
+                                  <div class="text-center">
+                                    <div class="bg-amber-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-lg">2</div>
+                                    <h4 class="font-semibold text-gray-800 mb-2">Payment Secured</h4>
+                                    <p class="text-sm text-gray-600">Money is held safely in escrow while you prepare the order</p>
+                                  </div>
+                                  <div class="text-center">
+                                    <div class="bg-emerald-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-lg">3</div>
+                                    <h4 class="font-semibold text-gray-800 mb-2">You Deliver</h4>
+                                    <p class="text-sm text-gray-600">You ship the product and provide delivery confirmation</p>
+                                  </div>
+                                  <div class="text-center">
+                                    <div class="bg-purple-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-lg">4</div>
+                                    <h4 class="font-semibold text-gray-800 mb-2">Payment Released</h4>
+                                    <p class="text-sm text-gray-600">Once confirmed, money is released to your wallet</p>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <!-- Benefits Grid -->
+                              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-4">
+                                  <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    Benefits for You
+                                  </h3>
+                                  
+                                  <div class="space-y-3">
+                                    <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                                      <h4 class="font-semibold text-green-800 mb-2">🛡️ Protection from Fraud</h4>
+                                      <p class="text-sm text-green-700">Verified payments mean no chargebacks or fraudulent transactions</p>
+                                    </div>
+                                    
+                                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                                      <h4 class="font-semibold text-blue-800 mb-2">💰 Guaranteed Payment</h4>
+                                      <p class="text-sm text-blue-700">Once a customer orders, payment is secured - no more unpaid invoices</p>
+                                    </div>
+                                    
+                                    <div class="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                                      <h4 class="font-semibold text-purple-800 mb-2">⭐ Higher Trust</h4>
+                                      <p class="text-sm text-purple-700">Customers feel safer buying from you, leading to more sales</p>
+                                    </div>
+                                  </div>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                  <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                    </svg>
+                                    Payment Timeline
+                                  </h3>
+                                  
+                                  <div class="space-y-3">
+                                    <div class="bg-amber-50 p-4 rounded-lg border border-amber-200">
+                                      <h4 class="font-semibold text-amber-800 mb-2">⚡ Instant Release</h4>
+                                      <p class="text-sm text-amber-700">When customer confirms delivery, money releases immediately</p>
+                                    </div>
+                                    
+                                    <div class="bg-orange-50 p-4 rounded-lg border border-orange-200">
+                                      <h4 class="font-semibold text-orange-800 mb-2">⏰ Auto-Release</h4>
+                                      <p class="text-sm text-orange-700">If no issues reported, money auto-releases after 7 days</p>
+                                    </div>
+                                    
+                                    <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                                      <h4 class="font-semibold text-red-800 mb-2">🔄 Dispute Protection</h4>
+                                      <p class="text-sm text-red-700">Our team mediates any disputes fairly to protect both parties</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <!-- FAQ Section -->
+                              <div class="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200">
+                                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                  <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                  </svg>
+                                  Frequently Asked Questions
+                                </h3>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <div class="bg-white p-4 rounded-lg">
+                                    <h4 class="font-semibold text-gray-800 mb-2">💡 What if a customer disputes?</h4>
+                                    <p class="text-sm text-gray-600">Our support team reviews evidence from both sides and makes a fair decision. Most disputes are resolved in your favor when you provide proper delivery proof.</p>
+                                  </div>
+                                  <div class="bg-white p-4 rounded-lg">
+                                    <h4 class="font-semibold text-gray-800 mb-2">💡 Are there any fees?</h4>
+                                    <p class="text-sm text-gray-600">A small transaction fee covers payment processing and escrow security. This fee is typically 3-5% and is clearly shown before each transaction.</p>
+                                  </div>
+                                  <div class="bg-white p-4 rounded-lg">
+                                    <h4 class="font-semibold text-gray-800 mb-2">💡 Can I opt out of escrow?</h4>
+                                    <p class="text-sm text-gray-600">For your protection and customer trust, all payments go through escrow. This significantly reduces fraud and increases sales conversion rates.</p>
+                                  </div>
+                                  <div class="bg-white p-4 rounded-lg">
+                                    <h4 class="font-semibold text-gray-800 mb-2">💡 What counts as "delivery proof"?</h4>
+                                    <p class="text-sm text-gray-600">Tracking numbers, delivery receipts, customer photos, or any documentation showing the product was successfully delivered to the customer.</p>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <!-- Action Buttons -->
+                              <div class="flex flex-col sm:flex-row gap-3 justify-center pt-4 border-t border-gray-200">
+                                <button onclick="window.open('/dashboard/vendor/products', '_self')" class="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
+                                  <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                  </svg>
+                                  Start Selling Safely
+                                </button>
+                                <button onclick="window.open('mailto:support@ehomes.ng?subject=Escrow System Questions', '_blank')" class="px-6 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg hover:from-emerald-600 hover:to-emerald-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
+                                  <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                  </svg>
+                                  Ask Questions
+                                </button>
+                                <button onclick="this.closest('.fixed').remove()" class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium">
+                                  Got It!
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                        
+                        document.body.appendChild(escrowModal);
+                        
+                        // Show success toast
+                        toast.success('🛡️ Escrow System Guide Loaded!', {
+                          description: 'Learn how secure payments protect your business'
+                        });
+                      }}
                     >
                       <TrendingUp className="w-4 h-4 mr-2" />
                       Learn More
