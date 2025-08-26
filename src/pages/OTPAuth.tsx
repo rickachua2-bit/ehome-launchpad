@@ -12,12 +12,14 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { OTPVerification } from '@/components/OTPVerification';
+import { VendorSignupFlow } from '@/components/VendorSignupFlow';
 
 const OTPAuth = () => {
   const navigate = useNavigate();
   const { user, signIn, signUp, signOut, resetPassword, verifyOTP, isAuthorized, loading } = useCustomAuth();
   const { fetchOTPSettings } = useOTP();
   const [activeTab, setActiveTab] = useState('signin');
+  const [showVendorSignup, setShowVendorSignup] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -168,6 +170,18 @@ const OTPAuth = () => {
     );
   }
 
+  // Show vendor signup flow if requested
+  if (showVendorSignup) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 p-4">
+        <VendorSignupFlow 
+          onSuccess={() => setShowVendorSignup(false)}
+          onCancel={() => setShowVendorSignup(false)}
+        />
+      </div>
+    );
+  }
+
   // Show the main auth form - OTP handled in custom auth hook
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 p-4">
@@ -186,6 +200,24 @@ const OTPAuth = () => {
         </CardHeader>
         
         <CardContent>
+          {/* Vendor Signup CTA */}
+          <div className="mb-4 p-4 bg-gradient-to-r from-primary/10 to-primary/5 rounded-lg border border-primary/20">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-semibold text-sm text-foreground">Join as a Vendor?</h3>
+                <p className="text-xs text-muted-foreground">Get Tier 1 access immediately after verification</p>
+              </div>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowVendorSignup(true)}
+                className="text-xs"
+              >
+                Vendor Signup
+              </Button>
+            </div>
+          </div>
+
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="signin">Sign In</TabsTrigger>
@@ -329,11 +361,22 @@ const OTPAuth = () => {
                       <SelectItem value="end_user">End User</SelectItem>
                       <SelectItem value="agent">Real Estate Agent</SelectItem>
                       <SelectItem value="developer">Developer</SelectItem>
-                      <SelectItem value="vendor">Service Provider</SelectItem>
+                      <SelectItem value="vendor">Service Provider - Full Vendor Setup</SelectItem>
                       <SelectItem value="logistics_provider">Logistics Provider</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
+
+                {/* Show special note for vendor selection */}
+                {formData.role === 'vendor' && (
+                  <div className="p-3 bg-primary/10 rounded-lg text-sm">
+                    <p className="text-primary font-medium">🎯 Vendor Account Selected</p>
+                    <p className="text-muted-foreground">
+                      For the full vendor experience with business setup, use the dedicated vendor signup above. 
+                      This creates a basic vendor account.
+                    </p>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <Label htmlFor="signup-password">Password</Label>

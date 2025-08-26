@@ -13,6 +13,7 @@ interface VendorPermissions {
   prioritySupport: boolean;
   label: string;
   color: string;
+  description: string;
 }
 
 interface VendorData {
@@ -39,8 +40,9 @@ export const useVendorPermissions = () => {
           canAccessBulkUpload: false,
           canAccessAdvancedAnalytics: false,
           prioritySupport: false,
-          label: 'Basic',
-          color: 'text-gray-600'
+          label: 'Basic Vendor (Tier 1)',
+          color: 'text-gray-600',
+          description: 'Start selling immediately with basic marketplace features'
         };
       case 'tier_2_verified':
         return {
@@ -50,8 +52,9 @@ export const useVendorPermissions = () => {
           canAccessBulkUpload: true,
           canAccessAdvancedAnalytics: false,
           prioritySupport: false,
-          label: 'Verified',
-          color: 'text-green-600'
+          label: 'Verified Vendor (Tier 2)',
+          color: 'text-green-600',
+          description: 'Enhanced features with document verification completed'
         };
       case 'tier_3_trusted':
         return {
@@ -61,8 +64,9 @@ export const useVendorPermissions = () => {
           canAccessBulkUpload: true,
           canAccessAdvancedAnalytics: true,
           prioritySupport: true,
-          label: 'Trusted',
-          color: 'text-yellow-600'
+          label: 'Trusted Vendor (Tier 3)',
+          color: 'text-yellow-600',
+          description: 'Premium access with unlimited products and advanced features'
         };
       default:
         return getTierPermissions('tier_1_basic');
@@ -171,11 +175,11 @@ export const useVendorPermissions = () => {
     
     switch (vendorData.tier) {
       case 'tier_1_basic':
-        return 'Upload CAC document and business permit to upgrade to Verified tier';
+        return 'Upload CAC document and business permit to upgrade to Verified tier (Tier 2)';
       case 'tier_2_verified':
-        return 'Complete full KYC verification including business address confirmation to upgrade to Trusted tier';
+        return 'Complete full KYC verification including business address confirmation to upgrade to Trusted tier (Tier 3)';
       default:
-        return 'You have access to all features';
+        return 'You have access to all premium features';
     }
   };
 

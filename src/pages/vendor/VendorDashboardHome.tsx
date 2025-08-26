@@ -75,13 +75,13 @@ export default function VendorDashboardHome() {
   const getTierBadge = (tier: string) => {
     switch (tier) {
       case 'tier_1_basic':
-        return { label: 'Basic', color: 'bg-muted text-muted-foreground', icon: User };
+        return { label: 'Basic Vendor (Tier 1)', color: 'bg-muted text-muted-foreground', icon: User };
       case 'tier_2_verified':
-        return { label: 'Verified', color: 'bg-success/10 text-success', icon: Shield };
+        return { label: 'Verified Vendor (Tier 2)', color: 'bg-success/10 text-success', icon: Shield };
       case 'tier_3_trusted':
-        return { label: 'Trusted', color: 'bg-accent/10 text-accent-foreground', icon: Crown };
+        return { label: 'Trusted Vendor (Tier 3)', color: 'bg-accent/10 text-accent-foreground', icon: Crown };
       default:
-        return { label: 'Basic', color: 'bg-muted text-muted-foreground', icon: User };
+        return { label: 'Basic Vendor (Tier 1)', color: 'bg-muted text-muted-foreground', icon: User };
     }
   };
 

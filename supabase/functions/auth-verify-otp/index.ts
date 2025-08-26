@@ -220,19 +220,68 @@ serve(async (req) => {
         );
       }
 
-      // Grant dashboard access for vendors upon successful OTP verification
+      // Grant dashboard access and create vendor profile upon successful OTP verification
       try {
         if (userData.role === 'vendor') {
+          // Assign vendor role in user_roles table
           await supabaseServiceRole
             .from('user_roles')
             .upsert(
               { user_id: userData.id, role: 'vendor', is_active: true },
               { onConflict: 'user_id,role' }
             );
+
+          // Create vendor profile with tier_1_basic by default
+          const vendorData = {
+            user_id: userData.id,
+            business_name: userData.business_name || userData.name,
+            business_type: userData.business_type || 'General Services',
+            contact_person: userData.name,
+            email: userData.email,
+            phone: userData.phone || '',
+            address: userData.business_address || '',
+            tier: 'tier_1_basic', // Default tier for new vendors
+            is_verified: false, // Will be verified later through document upload
+            is_active: true,
+            rating: 0,
+            total_reviews: 0,
+            total_sales: 0,
+            commission_rate: 5.0, // Default commission rate
+            government_id_type: userData.government_id_type,
+            government_id_number: userData.government_id_number
+          };
+
+          const { data: newVendor, error: vendorError } = await supabaseServiceRole
+            .from('vendors')
+            .insert(vendorData)
+            .select()
+            .single();
+
+          if (vendorError) {
+            console.error('Failed to create vendor profile:', vendorError);
+          } else {
+            console.log('Vendor profile created successfully:', newVendor.id);
+            
+            // Send welcome email for new vendor
+            try {
+              await supabaseServiceRole.functions.invoke('vendor-welcome-email', {
+                body: {
+                  vendor_id: newVendor.id,
+                  vendor_name: userData.name,
+                  vendor_email: userData.email,
+                  business_name: vendorData.business_name,
+                  tier: 'tier_1_basic'
+                }
+              });
+            } catch (emailError) {
+              console.error('Failed to send vendor welcome email:', emailError);
+              // Don't fail the process if email fails
+            }
+          }
         }
       } catch (roleErr) {
-        console.error('Failed to assign vendor role in user_roles:', roleErr);
-        // Do not block OTP success if role assignment fails
+        console.error('Failed to set up vendor account:', roleErr);
+        // Do not block OTP success if vendor setup fails
       }
 
       // Trigger automated verification for business roles
