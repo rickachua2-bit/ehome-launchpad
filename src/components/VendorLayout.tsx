@@ -40,64 +40,50 @@ export const VendorLayout = ({
         <VendorSidebar onClose={() => setSidebarOpen(false)} />
       </div>
 
-      {/* Main content */}
-      <div className="lg:pl-64 min-h-screen flex flex-col">
-        {/* Mobile header */}
-        <div className="lg:hidden bg-card shadow-sm border-b px-4 py-3 flex items-center justify-between sticky top-0 z-40">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setSidebarOpen(true)}
-            className="lg:hidden"
-          >
-            <Menu className="h-6 w-6" />
-          </Button>
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center">
-              <span className="text-xs font-bold text-primary-foreground">eH</span>
-            </div>
-            <h1 className="text-lg font-semibold text-foreground">eHomes Vendor</h1>
-          </div>
-        </div>
+      {/* Main content area */}
+      <div className="lg:pl-64 flex flex-col h-screen">
+        {/* Mobile menu button - floating */}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setSidebarOpen(true)}
+          className="lg:hidden fixed top-4 left-4 z-50 bg-card/80 backdrop-blur-sm shadow-md"
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
 
-        {/* Page Header */}
-        <div className="bg-background border-b border-border/50 px-4 py-4 lg:px-6">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        {/* Compact Page Header */}
+        <div className="bg-background border-b border-border/50 px-4 py-3 lg:px-6 flex-shrink-0">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl lg:text-3xl font-bold text-foreground truncate">
+              <h1 className="text-xl lg:text-2xl font-bold text-foreground truncate">
                 {title}
               </h1>
               {description && (
-                <p className="text-muted-foreground mt-1">
+                <p className="text-muted-foreground text-sm mt-0.5">
                   {description}
                 </p>
               )}
             </div>
             
             {actions && (
-              <div className="flex items-center gap-3 flex-shrink-0">
+              <div className="flex items-center gap-2 flex-shrink-0">
                 {actions}
               </div>
             )}
           </div>
           
           {headerContent && (
-            <div className="mt-4">
+            <div className="mt-3">
               {headerContent}
             </div>
           )}
         </div>
 
-        {/* Page content */}
-        <main className="flex-1 bg-gradient-to-br from-background via-background to-muted/10">
-          <div className="content-wrapper" style={{
-            marginTop: 0,
-            paddingTop: '16px',
-            minHeight: 'calc(100vh - 140px)' // Adjust for header
-          }}>
-            <div className="container mx-auto max-w-7xl px-4 lg:px-6">
-              {children}
-            </div>
+        {/* Page content - no top margin/padding */}
+        <main className="flex-1 overflow-auto bg-gradient-to-br from-background via-background to-muted/10">
+          <div className="container mx-auto max-w-7xl px-4 lg:px-6 py-4">
+            {children}
           </div>
         </main>
       </div>

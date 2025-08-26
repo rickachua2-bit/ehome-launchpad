@@ -24,7 +24,6 @@ import UserDashboard from "./pages/user/UserDashboard";
 import { ModernDashboardLayout } from "@/components/modern/ModernDashboardLayout";
 import { AgentDashboardLayout } from "@/components/AgentDashboardLayout";
 import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout";
-import { VendorDashboardLayout } from "@/components/VendorDashboardLayout";
 import VendorDashboardHome from '@/pages/vendor/VendorDashboardHome';
 import VendorProfile from '@/pages/vendor/VendorProfile';
 import VendorProductAdd from '@/pages/vendor/VendorProductAdd';
@@ -118,27 +117,81 @@ const App = () => (
         } />
 
         {/* Vendor Dashboard */}
-        <Route path="/dashboard/vendor/*" element={
+        <Route path="/dashboard/vendor" element={
           <CustomProtectedRoute allowedRoles={['vendor']}>
-            <VendorDashboardLayout />
+            <VendorDashboardHome />
           </CustomProtectedRoute>
-        }>
-          <Route index element={<VendorDashboardHome />} />
-          <Route path="products" element={<VendorProducts />} />
-          <Route path="products/new" element={<VendorProductAdd />} />
-          <Route path="orders" element={<VendorOrders />} />
-          <Route path="wallet" element={<VendorWallet />} />
-          <Route path="reviews" element={<VendorReviews />} />
-          <Route path="customers" element={<VendorCustomers />} />
-          <Route path="marketing" element={<VendorMarketing />} />
-          <Route path="disputes" element={<VendorDisputes />} />
-          <Route path="analytics" element={<VendorAnalytics />} />
-          <Route path="profile" element={<VendorProfile />} />
-          <Route path="upgrade" element={<VendorUpgrade />} />
-          <Route path="notifications" element={<VendorNotifications />} />
-          <Route path="crm" element={<VendorCRM />} />
-          <Route path="messages" element={<VendorMessages />} />
-        </Route>
+        } />
+        <Route path="/dashboard/vendor/products" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorProducts />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/products/new" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorProductAdd />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/orders" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorOrders />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/wallet" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorWallet />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/reviews" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorReviews />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/customers" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorCustomers />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/marketing" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorMarketing />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/disputes" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorDisputes />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/analytics" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorAnalytics />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/profile" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorProfile />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/upgrade" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorUpgrade />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/notifications" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorNotifications />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/crm" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorCRM />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/messages" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorMessages />
+          </CustomProtectedRoute>
+        } />
         
         <Route path="/admin" element={
           <CustomProtectedRoute allowedRoles={['super_admin']}>

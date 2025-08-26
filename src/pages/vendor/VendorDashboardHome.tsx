@@ -38,6 +38,8 @@ import {
   Gift
 } from 'lucide-react';
 
+import { VendorLayout } from '@/components/VendorLayout';
+
 const VendorDashboardHome = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -91,34 +93,27 @@ const VendorDashboardHome = () => {
 
   if (loading) {
     return (
-      <div className="p-4 md:p-6 space-y-4 animate-fade-in min-h-screen">
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-gradient-to-r from-primary to-primary-dark rounded-xl animate-pulse" />
-            <div className="space-y-2">
-              <div className="h-6 bg-muted rounded w-48 animate-pulse" />
-              <div className="h-4 bg-muted rounded w-32 animate-pulse" />
-            </div>
+      <VendorLayout title="Dashboard" description="Welcome to your vendor dashboard">
+        <div className="space-y-4 animate-fade-in">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[...Array(4)].map((_, i) => (
+              <Card key={i} className="p-6 animate-pulse shadow-medium border-0 bg-gradient-to-br from-card to-muted/20">
+                <CardContent className="p-0">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-10 h-10 bg-muted rounded-lg" />
+                    <div className="w-16 h-6 bg-muted rounded" />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-4 bg-muted rounded w-2/3" />
+                    <div className="h-8 bg-muted rounded w-1/2" />
+                    <div className="h-3 bg-muted rounded w-3/4" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[...Array(4)].map((_, i) => (
-            <Card key={i} className="p-6 animate-pulse shadow-medium border-0 bg-gradient-to-br from-card to-muted/20">
-              <CardContent className="p-0">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 bg-muted rounded-lg" />
-                  <div className="w-16 h-6 bg-muted rounded" />
-                </div>
-                <div className="space-y-2">
-                  <div className="h-4 bg-muted rounded w-2/3" />
-                  <div className="h-8 bg-muted rounded w-1/2" />
-                  <div className="h-3 bg-muted rounded w-3/4" />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
+      </VendorLayout>
     );
   }
 
@@ -245,71 +240,57 @@ const VendorDashboardHome = () => {
   const shouldShowUpgrade = fallbackVendorData.tier !== 'tier_3_trusted';
 
   return (
-    <div className="min-h-screen">
-      <div className="px-4 md:px-6 pt-2 pb-4 space-y-4 animate-fade-in">
-        {/* Header with Search & Actions */}
-        <div className="space-y-3">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-r from-primary to-primary-dark rounded-xl flex items-center justify-center shadow-primary">
-                  <Store className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-                    Hello {fallbackVendorData.business_name}! ✨
-                  </h1>
-                  <p className="text-muted-foreground">Welcome back to your vendor dashboard</p>
-                </div>
-              </div>
-              
-              <div className="flex items-center gap-3">
-                <Badge className={`${getTierColor(fallbackVendorData.tier)} flex items-center gap-2 px-3 py-1 shadow-soft`}>
-                  {getTierIcon(fallbackVendorData.tier)}
-                  <span className="font-medium">{permissions?.label || 'Basic'}</span>
-                </Badge>
-                <Badge variant="outline" className="flex items-center gap-1 px-3 py-1">
-                  <Sparkles className="w-3 h-3" />
-                  <span className="text-xs">Pro Features</span>
-                </Badge>
-              </div>
-            </div>
-            
-            {/* Search & Controls */}
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                <Input
-                  placeholder="Search products, orders..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 w-full sm:w-64 border-0 shadow-medium bg-card"
-                />
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowFilters(!showFilters)}
-                  className="shadow-soft border-0 bg-card"
-                >
-                  <Filter className="w-4 h-4 mr-2" />
-                  Filters
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleRefresh}
-                  disabled={isRefreshing}
-                  className="shadow-soft border-0 bg-card"
-                >
-                  <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
-                  Refresh
-                </Button>
-              </div>
-            </div>
+    <VendorLayout
+      title={`Hello ${fallbackVendorData.business_name}! ✨`}
+      description="Welcome back to your vendor dashboard"
+      actions={
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+            <Input
+              placeholder="Search products, orders..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 w-full sm:w-64 border-0 shadow-medium bg-card"
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowFilters(!showFilters)}
+              className="shadow-soft border-0 bg-card"
+            >
+              <Filter className="w-4 h-4 mr-2" />
+              Filters
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              className="shadow-soft border-0 bg-card"
+            >
+              <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
           </div>
         </div>
+      }
+      headerContent={
+        <div className="flex items-center gap-3">
+          <Badge className={`${getTierColor(fallbackVendorData.tier)} flex items-center gap-2 px-3 py-1 shadow-soft`}>
+            {getTierIcon(fallbackVendorData.tier)}
+            <span className="font-medium">{permissions?.label || 'Basic'}</span>
+          </Badge>
+          <Badge variant="outline" className="flex items-center gap-1 px-3 py-1">
+            <Sparkles className="w-3 h-3" />
+            <span className="text-xs">Pro Features</span>
+          </Badge>
+        </div>
+      }
+    >
+      <div className="space-y-4 animate-fade-in">
 
         {/* Stats Overview */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
@@ -650,7 +631,7 @@ const VendorDashboardHome = () => {
           </div>
         </div>
       </div>
-    </div>
+    </VendorLayout>
   );
 };
 
