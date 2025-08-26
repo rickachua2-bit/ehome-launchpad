@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ComprehensiveWalletModule } from '@/components/wallet/ComprehensiveWalletModule';
@@ -20,6 +20,8 @@ import {
   Zap,
   BarChart3
 } from 'lucide-react';
+import { toast } from 'sonner';
+import { useSearchParams } from 'react-router-dom';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -42,6 +44,23 @@ const itemVariants = {
 
 export default function VendorWallet() {
   const [refreshing, setRefreshing] = useState(false);
+  const [searchParams] = useSearchParams();
+
+  // Handle payment status from URL
+  useEffect(() => {
+    const trxref = searchParams.get('trxref');
+    const reference = searchParams.get('reference');
+    
+    if (trxref && reference) {
+      // Payment was successful
+      toast.success('Payment completed successfully! Your wallet will be updated shortly.', {
+        duration: 5000,
+      });
+      
+      // Clean up URL parameters
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, [searchParams]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
