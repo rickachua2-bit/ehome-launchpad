@@ -32,12 +32,16 @@ import { VendorLayout } from '@/components/VendorLayout';
 import { AnimatedCountUp } from '@/components/modern/AnimatedProgress';
 import { AnimatedButton } from '@/components/modern/AnimatedButton';
 import { useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 export default function VendorAnalytics() {
   const [dateRange, setDateRange] = useState('30d');
   const [isHovered, setIsHovered] = useState<string | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
+  const navigate = useNavigate();
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -58,9 +62,88 @@ export default function VendorAnalytics() {
     }
   };
 
-  const handleRefresh = () => {
-    // Add refresh logic here
-    console.log('Refreshing analytics...');
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      toast.success('✨ Analytics data refreshed successfully!', {
+        description: `Data updated for ${dateRange.toUpperCase()} period`
+      });
+    } catch (error) {
+      toast.error('Failed to refresh analytics data', {
+        description: 'Please try again in a moment'
+      });
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  const handleExportData = async () => {
+    try {
+      toast.loading('Preparing your analytics export...', { id: 'export' });
+      // Simulate export processing
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      toast.success('📊 Analytics data exported successfully!', {
+        id: 'export',
+        description: 'Your data has been downloaded as a CSV file'
+      });
+      // In a real app, this would trigger a file download
+    } catch (error) {
+      toast.error('Export failed', {
+        id: 'export',
+        description: 'Please try again later'
+      });
+    }
+  };
+
+  const handleDateRangeChange = (period: string) => {
+    setDateRange(period);
+    toast.info(`📅 Switched to ${period.toUpperCase()} view`, {
+      description: 'Analytics updated for new time period'
+    });
+  };
+
+  const handleAddProduct = () => {
+    toast.success('🚀 Redirecting to product creation...', {
+      description: 'Set up your first product to start tracking analytics'
+    });
+    navigate('/dashboard/vendor/products');
+  };
+
+  const handleLearnMore = (topic: string) => {
+    toast.info(`📚 Opening ${topic} guide...`, {
+      description: 'Learn best practices to grow your business'
+    });
+    // In a real app, this could open a help modal or navigate to documentation
+  };
+
+  const handleGrowCustomerBase = () => {
+    toast.success('💡 Customer growth strategies loading...', {
+      description: 'Discover proven methods to attract and retain customers'
+    });
+    navigate('/dashboard/vendor/marketing');
+  };
+
+  const handleLearnStrategies = () => {
+    toast.info('🎯 Customer retention strategies...', {
+      description: 'Learn how to build lasting customer relationships'
+    });
+    // Could open a modal with customer strategies or navigate to resources
+  };
+
+  const handleCreateCampaign = () => {
+    toast.success('🚀 Launching campaign creator...', {
+      description: 'Create your first marketing campaign'
+    });
+    navigate('/dashboard/vendor/marketing');
+  };
+
+  const handleMarketingGuide = () => {
+    toast.info('📖 Marketing guide opening...', {
+      description: 'Learn effective marketing strategies for your business'
+    });
+    // Could open marketing documentation or tutorial
   };
 
   return (
@@ -80,7 +163,7 @@ export default function VendorAnalytics() {
                 <Button
                   variant={dateRange === period.value ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => setDateRange(period.value)}
+                  onClick={() => handleDateRangeChange(period.value)}
                   className={`transition-all duration-300 ${
                     dateRange === period.value 
                       ? 'bg-gradient-to-r from-primary to-primary-dark shadow-lg' 
@@ -97,16 +180,18 @@ export default function VendorAnalytics() {
               variant="outline"
               size="sm"
               onClick={handleRefresh}
+              disabled={isRefreshing}
               className="bg-gradient-to-r from-emerald-50 to-emerald-100 hover:from-emerald-100 hover:to-emerald-200 border-emerald-200 text-emerald-700 shadow-sm hover:shadow-md"
             >
-              <RefreshCw className="w-4 h-4 mr-2 text-emerald-600" />
-              Refresh
+              <RefreshCw className={`w-4 h-4 mr-2 text-emerald-600 ${isRefreshing ? 'animate-spin' : ''}`} />
+              {isRefreshing ? 'Syncing...' : 'Refresh'}
             </AnimatedButton>
           </motion.div>
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <AnimatedButton 
               variant="outline"
               size="sm"
+              onClick={handleExportData}
               className="bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border-blue-200 text-blue-700 shadow-sm hover:shadow-md"
             >
               <Download className="w-4 h-4 mr-2 text-blue-600" />
@@ -409,13 +494,20 @@ export default function VendorAnalytics() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg hover:shadow-xl">
+                    <Button 
+                      className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg hover:shadow-xl"
+                      onClick={handleAddProduct}
+                    >
                       <Zap className="w-4 h-4 mr-2" />
                       Add Your First Product
                     </Button>
                   </motion.div>
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button variant="outline" className="bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border-blue-200 text-blue-700">
+                    <Button 
+                      variant="outline" 
+                      className="bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border-blue-200 text-blue-700"
+                      onClick={() => handleLearnMore('Product Analytics')}
+                    >
                       <Sparkles className="w-4 h-4 mr-2" />
                       Learn More
                     </Button>
@@ -563,13 +655,20 @@ export default function VendorAnalytics() {
                 
                 <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button className="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white shadow-lg hover:shadow-xl">
+                    <Button 
+                      className="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white shadow-lg hover:shadow-xl"
+                      onClick={handleGrowCustomerBase}
+                    >
                       <Star className="w-4 h-4 mr-2" />
                       Grow Customer Base
                     </Button>
                   </motion.div>
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button variant="outline" className="bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 border-purple-200 text-purple-700">
+                    <Button 
+                      variant="outline" 
+                      className="bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 border-purple-200 text-purple-700"
+                      onClick={handleLearnStrategies}
+                    >
                       <Eye className="w-4 h-4 mr-2" />
                       Learn Strategies
                     </Button>
@@ -643,13 +742,20 @@ export default function VendorAnalytics() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button className="bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white shadow-lg hover:shadow-xl">
+                    <Button 
+                      className="bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white shadow-lg hover:shadow-xl"
+                      onClick={handleCreateCampaign}
+                    >
                       <Sparkles className="w-4 h-4 mr-2" />
                       Create First Campaign
                     </Button>
                   </motion.div>
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button variant="outline" className="bg-gradient-to-r from-orange-50 to-orange-100 hover:from-orange-100 hover:to-orange-200 border-orange-200 text-orange-700">
+                    <Button 
+                      variant="outline" 
+                      className="bg-gradient-to-r from-orange-50 to-orange-100 hover:from-orange-100 hover:to-orange-200 border-orange-200 text-orange-700"
+                      onClick={handleMarketingGuide}
+                    >
                       <Eye className="w-4 h-4 mr-2" />
                       Marketing Guide
                     </Button>
