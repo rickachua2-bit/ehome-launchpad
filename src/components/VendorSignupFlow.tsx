@@ -40,16 +40,18 @@ interface VendorSignupData {
   password: string;
   confirmPassword: string;
   businessName: string;
+  storeAddress: string;
   businessType: string;
   governmentIdType: 'nin' | 'drivers_license' | 'passport';
   governmentIdNumber: string;
 }
 
 const businessTypes = [
-  'Home Services', 'Construction', 'Real Estate Services', 
-  'Interior Design', 'Landscaping', 'Security Services',
-  'Cleaning Services', 'Maintenance & Repair', 'Appliance Services',
-  'Smart Home Technology', 'Property Management', 'Other'
+  'Furniture', 'Appliances', 'Handyman', 'Electronics',
+  'Home Decor', 'Kitchen & Dining', 'Lighting', 'Plumbing',
+  'Electrical', 'Building Materials', 'Security Systems',
+  'Cleaning Services', 'Garden & Outdoor', 'Textiles',
+  'Automotive Parts', 'Tools & Hardware', 'Other'
 ];
 
 export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, onCancel }) => {
@@ -63,6 +65,7 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
     password: '',
     confirmPassword: '',
     businessName: '',
+    storeAddress: '',
     businessType: '',
     governmentIdType: 'nin',
     governmentIdNumber: '',
@@ -101,7 +104,7 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
   };
 
   const validateStep2 = () => {
-    if (!formData.businessName || !formData.businessType || !formData.governmentIdNumber) {
+    if (!formData.businessName || !formData.storeAddress || !formData.businessType || !formData.governmentIdNumber) {
       setError('Please fill in all required business information');
       return false;
     }
@@ -124,6 +127,7 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
       const vendorData = {
         phone: formData.phone,
         business_name: formData.businessName,
+        store_address: formData.storeAddress,
         business_type: formData.businessType,
         government_id_type: formData.governmentIdType,
         government_id_number: formData.governmentIdNumber,
@@ -367,12 +371,12 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="businessName">Business Name *</Label>
+                <Label htmlFor="businessName">Store/Business Name *</Label>
                 <div className="relative">
                   <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
                     id="businessName"
-                    placeholder="Enter your business name"
+                    placeholder="Enter your store/business name"
                     value={formData.businessName}
                     onChange={(e) => updateFormData('businessName', e.target.value)}
                     className="pl-10"
@@ -382,6 +386,21 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
               </div>
 
               <div className="space-y-2">
+                <Label htmlFor="storeAddress">Store Address *</Label>
+                <div className="relative">
+                  <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                  <Input
+                    id="storeAddress"
+                    placeholder="Enter your store address"
+                    value={formData.storeAddress}
+                    onChange={(e) => updateFormData('storeAddress', e.target.value)}
+                    className="pl-10"
+                    disabled={isSubmitting}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
                 <Label htmlFor="businessType">Business Category *</Label>
                 <Select 
                   value={formData.businessType} 
@@ -438,7 +457,7 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
             <Alert>
               <Crown className="h-4 w-4" />
               <AlertDescription>
-                <strong>Tier Upgrade Available:</strong> After registration, upload your CAC document and business permit to upgrade to Tier 2 (Verified) for more features like featured ads and analytics.
+                <strong>Start Selling Immediately:</strong> Get instant Tier 1 access with 20 product uploads. Upgrade later with CAC/Business Permit for Tier 2 (50 products) or Tier 3 (unlimited products).
               </AlertDescription>
             </Alert>
           </div>

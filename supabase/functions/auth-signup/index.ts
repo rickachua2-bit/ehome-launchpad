@@ -15,8 +15,12 @@ interface SignupRequest {
   phone?: string;
   preferred_location?: string;
   company_name?: string;
+  business_name?: string;
+  store_address?: string;
   registration_number?: string;
   business_type?: string;
+  government_id_type?: string;
+  government_id_number?: string;
   fleet_size?: number;
   vehicle_types?: string[];
   invite_code?: string;

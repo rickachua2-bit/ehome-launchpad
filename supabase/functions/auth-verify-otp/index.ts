@@ -239,16 +239,21 @@ serve(async (req) => {
             contact_person: userData.name,
             email: userData.email,
             phone: userData.phone || '',
-            address: userData.business_address || '',
-            tier: 'tier_1_basic', // Default tier for new vendors
-            is_verified: false, // Will be verified later through document upload
+            address: userData.business_address || userData.store_address || '',
+            store_address: userData.store_address || userData.business_address || '',
+            business_category: userData.business_type || 'General Services',
+            tier: 'tier_1_basic', // Default tier for new vendors - immediate access
+            is_verified: true, // Verified at Tier 1 level with Government ID only
             is_active: true,
             rating: 0,
             total_reviews: 0,
             total_sales: 0,
             commission_rate: 5.0, // Default commission rate
             government_id_type: userData.government_id_type,
-            government_id_number: userData.government_id_number
+            government_id_number: userData.government_id_number,
+            product_limit: 20, // Tier 1 product limit
+            featured_listings_limit: 0, // No featured listings at Tier 1
+            priority_support: false // Basic support only
           };
 
           const { data: newVendor, error: vendorError } = await supabaseServiceRole
@@ -262,15 +267,48 @@ serve(async (req) => {
           } else {
             console.log('Vendor profile created successfully:', newVendor.id);
             
-            // Send welcome email for new vendor
+            // Send welcome email for new vendor via SMTP
             try {
-              await supabaseServiceRole.functions.invoke('vendor-welcome-email', {
+              await supabaseServiceRole.functions.invoke('smtp-email-sender', {
                 body: {
-                  vendor_id: newVendor.id,
-                  vendor_name: userData.name,
-                  vendor_email: userData.email,
-                  business_name: vendorData.business_name,
-                  tier: 'tier_1_basic'
+                  to: userData.email,
+                  subject: 'Welcome to eHomes Marketplace! 🎉',
+                  html: `
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                      <h1 style="color: #2563eb; text-align: center;">Welcome to eHomes Marketplace!</h1>
+                      <p>Dear ${userData.name},</p>
+                      <p>Congratulations! Your vendor account has been successfully created and verified.</p>
+                      
+                      <div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                        <h3 style="color: #1e40af; margin-top: 0;">🏆 Your Tier 1 (Basic Vendor) Benefits:</h3>
+                        <ul style="list-style-type: none; padding: 0;">
+                          <li>✅ List up to <strong>20 products</strong></li>
+                          <li>✅ <strong>Escrow protection</strong> on all transactions</li>
+                          <li>✅ Basic marketplace listing</li>
+                          <li>✅ <strong>Start selling immediately</strong></li>
+                          <li>✅ Grey Badge: "Basic Vendor"</li>
+                        </ul>
+                      </div>
+                      
+                      <p><strong>Ready to start selling?</strong> Log in to your vendor dashboard and upload your first products today!</p>
+                      
+                      <div style="background-color: #fef3c7; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                        <h4 style="color: #92400e; margin-top: 0;">💡 Want More Features?</h4>
+                        <p style="margin-bottom: 0;">Upgrade to Tier 2 (Verified) or Tier 3 (Trusted) by uploading your CAC document and business permit for:</p>
+                        <ul>
+                          <li>More product uploads (50-unlimited)</li>
+                          <li>Featured ads and priority listings</li>
+                          <li>Advanced analytics and insights</li>
+                          <li>Priority customer support</li>
+                        </ul>
+                      </div>
+                      
+                      <p>Thank you for joining eHomes Marketplace. We're excited to see your business grow!</p>
+                      <p>Best regards,<br>The eHomes Team</p>
+                    </div>
+                  `,
+                  text: `Welcome to eHomes Marketplace! You're now a Tier 1 (Basic) Vendor. Start uploading your first products today. Upgrade anytime to unlock more features.`,
+                  template_type: 'vendor_welcome'
                 }
               });
             } catch (emailError) {
