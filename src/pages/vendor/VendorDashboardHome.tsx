@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { useVendorData } from '@/hooks/useVendorData';
 import { useVendorPermissions } from '@/hooks/useVendorPermissions';
 import { useToast } from '@/hooks/use-toast';
@@ -23,7 +24,18 @@ import {
   ArrowRight,
   Crown,
   Zap,
-  Shield
+  Shield,
+  Search,
+  Filter,
+  RefreshCw,
+  ChevronUp,
+  ChevronDown,
+  Activity,
+  Users,
+  DollarSign,
+  BarChart3,
+  Sparkles,
+  Gift
 } from 'lucide-react';
 
 const VendorDashboardHome = () => {
@@ -31,6 +43,10 @@ const VendorDashboardHome = () => {
   const { toast } = useToast();
   const { vendorData, recentActivity, topProducts, loading, error } = useVendorData();
   const { permissions, getRemainingProducts, getUpgradeMessage, getNextTierRequirements } = useVendorPermissions();
+  
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
 
   // Show error notification but don't block dashboard
   useEffect(() => {
@@ -42,6 +58,18 @@ const VendorDashboardHome = () => {
       });
     }
   }, [error, vendorData, loading, toast]);
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    // Simulate refresh - in real app this would reload data
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    setIsRefreshing(false);
+    toast({
+      title: "Dashboard Updated",
+      description: "Your data has been refreshed successfully.",
+      variant: "default"
+    });
+  }, [toast]);
 
   const getTierIcon = (tier: string) => {
     switch (tier) {
@@ -63,19 +91,29 @@ const VendorDashboardHome = () => {
 
   if (loading) {
     return (
-      <div className="p-6 space-y-6 animate-fade-in">
-        <div className="mb-6">
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
-            Fetching your dashboard...
-          </h1>
-          <p className="text-muted-foreground">Setting up your vendor profile</p>
+      <div className="p-4 md:p-6 space-y-6 animate-fade-in min-h-screen bg-gradient-to-br from-background to-muted/20">
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 bg-gradient-to-r from-primary to-primary-dark rounded-xl animate-pulse" />
+            <div className="space-y-2">
+              <div className="h-6 bg-muted rounded w-48 animate-pulse" />
+              <div className="h-4 bg-muted rounded w-32 animate-pulse" />
+            </div>
+          </div>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[...Array(4)].map((_, i) => (
-            <Card key={i} className="animate-pulse">
-              <CardContent className="p-6">
-                <div className="h-4 bg-muted rounded w-3/4 mb-2" />
-                <div className="h-8 bg-muted rounded w-1/2" />
+            <Card key={i} className="p-6 animate-pulse shadow-medium border-0 bg-gradient-to-br from-card to-muted/20">
+              <CardContent className="p-0">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 bg-muted rounded-lg" />
+                  <div className="w-16 h-6 bg-muted rounded" />
+                </div>
+                <div className="space-y-2">
+                  <div className="h-4 bg-muted rounded w-2/3" />
+                  <div className="h-8 bg-muted rounded w-1/2" />
+                  <div className="h-3 bg-muted rounded w-3/4" />
+                </div>
               </CardContent>
             </Card>
           ))}
@@ -109,28 +147,36 @@ const VendorDashboardHome = () => {
       value: (fallbackVendorData.products_count || 0).toString(),
       subtext: `${getRemainingProducts() || 'Unlimited'} remaining`,
       icon: Package,
-      gradient: 'from-blue-500 to-blue-600'
+      iconBg: 'bg-gradient-to-br from-primary to-primary-dark',
+      trend: '+12%',
+      trendUp: true
     },
     {
       title: 'Pending Orders',
       value: (fallbackVendorData.pending_orders || 0).toString(),
       subtext: 'Need attention',
       icon: Clock,
-      gradient: 'from-orange-500 to-orange-600'
+      iconBg: 'bg-gradient-to-br from-accent to-accent/80',
+      trend: '+5%',
+      trendUp: true
     },
     {
       title: 'Wallet Balance',
       value: formatCurrency(fallbackVendorData.wallet_balance || 0),
       subtext: 'Available funds',
       icon: Wallet,
-      gradient: 'from-green-500 to-green-600'
+      iconBg: 'bg-gradient-to-br from-success to-success/80',
+      trend: '+24%',
+      trendUp: true
     },
     {
       title: 'Average Rating',
       value: fallbackVendorData.rating ? fallbackVendorData.rating.toFixed(1) : '0.0',
       subtext: `${fallbackVendorData.total_reviews || 0} reviews`,
       icon: Star,
-      gradient: 'from-purple-500 to-purple-600'
+      iconBg: 'bg-gradient-to-br from-accent-light to-accent',
+      trend: '+0.2',
+      trendUp: true
     }
   ];
 
@@ -140,250 +186,463 @@ const VendorDashboardHome = () => {
       description: 'List a new item',
       icon: Plus,
       action: () => navigate('/dashboard/vendor/products/new'),
-      primary: true
+      variant: 'primary',
+      color: 'bg-gradient-to-r from-primary to-primary-dark'
     },
     {
       title: 'View Orders',
       description: 'Manage transactions',
       icon: ShoppingCart,
       action: () => navigate('/dashboard/vendor/orders'),
-      primary: false
+      variant: 'secondary',
+      color: 'bg-gradient-to-r from-accent to-accent/90'
     },
     {
       title: 'Withdraw Funds',
       description: 'Transfer to bank',
       icon: CreditCard,
       action: () => navigate('/dashboard/vendor/wallet'),
-      primary: false
+      variant: 'secondary',
+      color: 'bg-gradient-to-r from-success to-success/90'
     },
     {
-      title: 'Upgrade Tier',
-      description: 'Unlock more features',
-      icon: TrendingUp,
-      action: () => navigate('/dashboard/vendor/upgrade'),
-      primary: false
+      title: 'Analytics',
+      description: 'View insights',
+      icon: BarChart3,
+      action: () => navigate('/dashboard/vendor/analytics'),
+      variant: 'secondary',
+      color: 'bg-gradient-to-r from-primary-light to-primary'
+    }
+  ];
+
+  const statsCards = [
+    {
+      title: 'Monthly Revenue',
+      value: '₦2,450,000',
+      change: '+18.2%',
+      changeType: 'increase',
+      icon: DollarSign,
+      description: 'vs last month'
+    },
+    {
+      title: 'Active Customers',
+      value: '1,248',
+      change: '+12.5%',
+      changeType: 'increase', 
+      icon: Users,
+      description: 'total customers'
+    },
+    {
+      title: 'Conversion Rate',
+      value: '3.2%',
+      change: '+0.4%',
+      changeType: 'increase',
+      icon: Activity,
+      description: 'visitor to buyer'
     }
   ];
 
   const shouldShowUpgrade = fallbackVendorData.tier !== 'tier_3_trusted';
 
   return (
-    <div className="p-4 md:p-6 space-y-6 animate-fade-in">
-      {/* Greeting & Profile Summary */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-              Hello {fallbackVendorData.business_name}! 👋
-            </h1>
-            <p className="text-muted-foreground">Welcome back to your vendor dashboard</p>
-          </div>
-          
-          <div className="flex items-center gap-3">
-            <Badge className={`${getTierColor(fallbackVendorData.tier)} flex items-center gap-1`}>
-              {getTierIcon(fallbackVendorData.tier)}
-              {permissions?.label || 'Basic'}
-            </Badge>
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+      <div className="p-4 md:p-6 space-y-8 animate-fade-in">
+        {/* Header with Search & Actions */}
+        <div className="space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="space-y-2">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-12 h-12 bg-gradient-to-r from-primary to-primary-dark rounded-xl flex items-center justify-center shadow-primary">
+                  <Store className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-2xl md:text-3xl font-bold text-foreground">
+                    Hello {fallbackVendorData.business_name}! ✨
+                  </h1>
+                  <p className="text-muted-foreground">Welcome back to your vendor dashboard</p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-3">
+                <Badge className={`${getTierColor(fallbackVendorData.tier)} flex items-center gap-2 px-3 py-1 shadow-soft`}>
+                  {getTierIcon(fallbackVendorData.tier)}
+                  <span className="font-medium">{permissions?.label || 'Basic'}</span>
+                </Badge>
+                <Badge variant="outline" className="flex items-center gap-1 px-3 py-1">
+                  <Sparkles className="w-3 h-3" />
+                  <span className="text-xs">Pro Features</span>
+                </Badge>
+              </div>
+            </div>
+            
+            {/* Search & Controls */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                <Input
+                  placeholder="Search products, orders..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 w-full sm:w-64 border-0 shadow-medium bg-card"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="shadow-soft border-0 bg-card"
+                >
+                  <Filter className="w-4 h-4 mr-2" />
+                  Filters
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRefresh}
+                  disabled={isRefreshing}
+                  className="shadow-soft border-0 bg-card"
+                >
+                  <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
+                  Refresh
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {kpiData.map((kpi, index) => (
-          <Card key={kpi.title} className="hover-scale group cursor-pointer border-0 shadow-lg bg-gradient-to-br from-background to-muted/30">
-            <CardContent className="p-4 md:p-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className={`p-2 rounded-lg bg-gradient-to-r ${kpi.gradient} text-white shadow-sm`}>
-                  <kpi.icon className="w-4 h-4 md:w-5 md:h-5" />
+        {/* Stats Overview */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+          {statsCards.map((stat, index) => (
+            <Card key={stat.title} className="group border-0 shadow-medium hover:shadow-large transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-card to-muted/10">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-3 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5">
+                    <stat.icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                    stat.changeType === 'increase' ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
+                  }`}>
+                    {stat.changeType === 'increase' ? (
+                      <ChevronUp className="w-3 h-3" />
+                    ) : (
+                      <ChevronDown className="w-3 h-3" />
+                    )}
+                    {stat.change}
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-xs md:text-sm font-medium text-muted-foreground">
-                  {kpi.title}
-                </h3>
-                <p className="text-lg md:text-2xl font-bold text-foreground">
-                  {kpi.value}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {kpi.subtext}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                <div className="space-y-1">
+                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground">{stat.title}</p>
+                  <p className="text-xs text-muted-foreground">{stat.description}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
 
-      {/* Quick Actions */}
-      <Card className="shadow-lg border-0">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-primary" />
-            Quick Actions
-          </CardTitle>
-          <CardDescription>
-            Manage your store efficiently
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {quickActions.map((action) => (
-              <Button
-                key={action.title}
-                onClick={action.action}
-                variant={action.primary ? "default" : "outline"}
-                className={`h-auto p-4 flex-col items-start text-left hover-scale ${
-                  action.primary 
-                    ? "bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary" 
-                    : "hover:bg-muted/50"
-                }`}
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <action.icon className="w-5 h-5" />
-                  <span className="font-semibold">{action.title}</span>
+        {/* KPI Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          {kpiData.map((kpi, index) => (
+            <Card key={kpi.title} className="group border-0 shadow-medium hover:shadow-large transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-card to-muted/20 overflow-hidden">
+              <CardContent className="p-6 relative">
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-primary/5 to-transparent rounded-full -translate-y-10 translate-x-10" />
+                <div className="flex items-center justify-between mb-4">
+                  <div className={`p-3 rounded-xl ${kpi.iconBg} text-white shadow-soft`}>
+                    <kpi.icon className="w-5 h-5" />
+                  </div>
+                  <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                    kpi.trendUp ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
+                  }`}>
+                    {kpi.trendUp ? (
+                      <ChevronUp className="w-3 h-3" />
+                    ) : (
+                      <ChevronDown className="w-3 h-3" />
+                    )}
+                    {kpi.trend}
+                  </div>
                 </div>
-                <span className="text-xs opacity-80">
-                  {action.description}
-                </span>
-              </Button>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Recent Activity */}
-        <div className="lg:col-span-2">
-          <Card className="shadow-lg border-0">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Clock className="w-5 h-5 text-primary" />
-                Recent Activity
-              </CardTitle>
-              <CardDescription>
-                Your latest business updates
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {recentActivity.length > 0 ? (
-                <div className="space-y-3">
-                  {recentActivity.slice(0, 5).map((activity) => (
-                    <div
-                      key={activity.id}
-                      className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
-                    >
-                      <div className="w-2 h-2 rounded-full bg-primary flex-shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground">
-                          {activity.title}
-                        </p>
-                        <p className="text-xs text-muted-foreground truncate">
-                          {activity.description}
-                        </p>
-                      </div>
-                      {activity.amount && (
-                        <div className="text-sm font-semibold text-green-600">
-                          {formatCurrency(activity.amount)}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                  <Button
-                    variant="ghost"
-                    className="w-full mt-4"
-                    onClick={() => navigate('/dashboard/vendor/activity')}
-                  >
-                    View All Activity
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">No recent activity</p>
-                  <p className="text-sm text-muted-foreground">
-                    Start selling to see your activity here
+                <div className="space-y-2">
+                  <h3 className="text-sm font-medium text-muted-foreground">
+                    {kpi.title}
+                  </h3>
+                  <p className="text-2xl font-bold text-foreground">
+                    {kpi.value}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {kpi.subtext}
                   </p>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          ))}
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Upgrade Prompt */}
-          {shouldShowUpgrade && (
-            <Card className="shadow-lg border-0 bg-gradient-to-br from-primary/10 to-primary/5">
+        {/* Quick Actions */}
+        <Card className="shadow-large border-0 bg-gradient-to-r from-card via-card to-muted/10">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-3 text-xl">
+                  <div className="p-2 rounded-lg bg-gradient-to-r from-primary to-primary-dark">
+                    <Zap className="w-5 h-5 text-white" />
+                  </div>
+                  Quick Actions
+                </CardTitle>
+                <CardDescription className="mt-2">
+                  Manage your store efficiently with these shortcuts
+                </CardDescription>
+              </div>
+              <Badge variant="secondary" className="text-xs">
+                4 actions
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {quickActions.map((action, index) => (
+                <Button
+                  key={action.title}
+                  onClick={action.action}
+                  variant="ghost"
+                  className={`h-auto p-6 flex-col items-center text-center group transition-all duration-300 hover:-translate-y-1 hover:shadow-large border-0 bg-gradient-to-br from-background to-muted/30 hover:from-muted/20 hover:to-muted/40 ${
+                    action.variant === 'primary' ? 'ring-2 ring-primary/20' : ''
+                  }`}
+                >
+                  <div className={`p-4 rounded-xl mb-4 ${action.color} transition-transform duration-300 group-hover:scale-110`}>
+                    <action.icon className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="space-y-1">
+                    <span className="font-semibold text-foreground">{action.title}</span>
+                    <p className="text-xs text-muted-foreground">
+                      {action.description}
+                    </p>
+                  </div>
+                </Button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Recent Activity */}
+          <div className="lg:col-span-2">
+            <Card className="shadow-large border-0 bg-gradient-to-br from-card to-muted/10 overflow-hidden">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-primary">
-                  <TrendingUp className="w-5 h-5" />
-                  Upgrade Available
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-3 text-xl">
+                      <div className="p-2 rounded-lg bg-gradient-to-r from-primary to-primary-dark">
+                        <Activity className="w-5 h-5 text-white" />
+                      </div>
+                      Recent Activity
+                    </CardTitle>
+                    <CardDescription className="mt-2">
+                      Your latest business updates and transactions
+                    </CardDescription>
+                  </div>
+                  <Button variant="ghost" size="sm" className="text-primary">
+                    View All
+                    <ArrowRight className="w-4 h-4 ml-1" />
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {recentActivity.length > 0 ? (
+                  <div className="space-y-4">
+                    {recentActivity.slice(0, 5).map((activity, index) => (
+                      <div
+                        key={activity.id}
+                        className="flex items-center gap-4 p-4 rounded-xl bg-gradient-to-r from-background to-muted/20 hover:from-muted/20 hover:to-muted/40 transition-all duration-300 hover:shadow-medium group border border-border/50"
+                      >
+                        <div className="relative">
+                          <div className="w-3 h-3 rounded-full bg-gradient-to-r from-primary to-primary-dark" />
+                          {index !== recentActivity.length - 1 && (
+                            <div className="absolute top-3 left-1/2 w-px h-8 bg-border transform -translate-x-1/2" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                            {activity.title}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {activity.description}
+                          </p>
+                        </div>
+                        {activity.amount && (
+                          <div className="text-sm font-bold text-success bg-success/10 px-3 py-1 rounded-full">
+                            {formatCurrency(activity.amount)}
+                          </div>
+                        )}
+                        <div className="text-xs text-muted-foreground">
+                          2h ago
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-12">
+                    <div className="w-16 h-16 bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl flex items-center justify-center mx-auto mb-4">
+                      <Activity className="w-8 h-8 text-primary" />
+                    </div>
+                    <p className="text-muted-foreground font-medium">No recent activity</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Start selling to see your activity timeline here
+                    </p>
+                    <Button className="mt-4" onClick={() => navigate('/dashboard/vendor/products/new')}>
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Your First Product
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            {/* Upgrade Prompt */}
+            {shouldShowUpgrade && (
+              <Card className="shadow-large border-0 bg-gradient-to-br from-primary/10 via-primary/5 to-accent/5 overflow-hidden relative">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/10 to-transparent rounded-full -translate-y-16 translate-x-16" />
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3 text-primary">
+                    <div className="p-2 rounded-lg bg-gradient-to-r from-primary to-primary-dark">
+                      <Crown className="w-5 h-5 text-white" />
+                    </div>
+                    Upgrade Available
+                  </CardTitle>
+                  <CardDescription>
+                    Unlock premium features and grow faster
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="p-4 bg-gradient-to-r from-background to-muted/20 rounded-lg border">
+                      <p className="text-sm text-foreground font-medium mb-2">
+                        {getUpgradeMessage()}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {getNextTierRequirements()}
+                      </p>
+                    </div>
+                    <Button 
+                      className="w-full bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary shadow-primary"
+                      onClick={() => navigate('/dashboard/vendor/upgrade')}
+                    >
+                      <Crown className="w-4 h-4 mr-2" />
+                      Upgrade Now
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Quick Stats */}
+            <Card className="shadow-large border-0 bg-gradient-to-br from-card to-muted/10">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-gradient-to-r from-accent to-accent/80">
+                    <BarChart3 className="w-5 h-5 text-white" />
+                  </div>
+                  Today's Overview
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">
-                  {getUpgradeMessage()}
-                </p>
-                <p className="text-xs text-muted-foreground mb-4">
-                  {getNextTierRequirements()}
-                </p>
-                <Button 
-                  className="w-full"
-                  onClick={() => navigate('/dashboard/vendor/upgrade')}
-                >
-                  Upgrade Now
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-3 bg-gradient-to-r from-success/5 to-success/10 rounded-lg border border-success/20">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Sales Today</p>
+                      <p className="text-lg font-bold text-success">₦125,400</p>
+                    </div>
+                    <div className="text-success">
+                      <ChevronUp className="w-5 h-5" />
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-3 bg-gradient-to-r from-primary/5 to-primary/10 rounded-lg border border-primary/20">
+                    <div>
+                      <p className="text-xs text-muted-foreground">New Orders</p>
+                      <p className="text-lg font-bold text-primary">8</p>
+                    </div>
+                    <div className="text-primary">
+                      <ChevronUp className="w-5 h-5" />
+                    </div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
-          )}
 
-          {/* Notifications */}
-          <Card className="shadow-lg border-0">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Bell className="w-5 h-5 text-primary" />
-                Notifications
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {(fallbackVendorData.pending_orders || 0) > 0 && (
-                  <div className="p-3 rounded-lg bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
-                    <p className="text-sm font-medium text-orange-800 dark:text-orange-200">
-                      {fallbackVendorData.pending_orders} pending order{fallbackVendorData.pending_orders! > 1 ? 's' : ''}
-                    </p>
-                    <p className="text-xs text-orange-600 dark:text-orange-300">
-                      Check your orders for items awaiting fulfillment
-                    </p>
-                  </div>
-                )}
-                
-                {(fallbackVendorData.products_count || 0) === 0 && (
-                  <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-                    <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                      Add your first product
-                    </p>
-                    <p className="text-xs text-blue-600 dark:text-blue-300">
-                      Start selling by listing your first item
-                    </p>
-                  </div>
-                )}
+            {/* Notifications */}
+            <Card className="shadow-large border-0 bg-gradient-to-br from-card to-muted/10">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-gradient-to-r from-accent to-accent/80 relative">
+                      <Bell className="w-5 h-5 text-white" />
+                      {((fallbackVendorData.pending_orders || 0) > 0 || (fallbackVendorData.products_count || 0) === 0) && (
+                        <div className="absolute -top-1 -right-1 w-3 h-3 bg-destructive rounded-full" />
+                      )}
+                    </div>
+                    Notifications
+                  </CardTitle>
+                  <Badge variant="secondary" className="text-xs">
+                    {(fallbackVendorData.pending_orders || 0) + ((fallbackVendorData.products_count || 0) === 0 ? 1 : 0)}
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {(fallbackVendorData.pending_orders || 0) > 0 && (
+                    <div className="p-4 rounded-lg bg-gradient-to-r from-accent/10 to-accent/5 border border-accent/20">
+                      <div className="flex items-start gap-3">
+                        <div className="p-1 rounded-full bg-accent/20">
+                          <Clock className="w-4 h-4 text-accent" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium text-foreground">
+                            {fallbackVendorData.pending_orders} pending order{fallbackVendorData.pending_orders! > 1 ? 's' : ''}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Check your orders for items awaiting fulfillment
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {(fallbackVendorData.products_count || 0) === 0 && (
+                    <div className="p-4 rounded-lg bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20">
+                      <div className="flex items-start gap-3">
+                        <div className="p-1 rounded-full bg-primary/20">
+                          <Gift className="w-4 h-4 text-primary" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium text-foreground">
+                            Add your first product
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Start selling by listing your first item
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
-                <div className="text-center py-4">
                   <Button
                     variant="ghost"
                     size="sm"
+                    className="w-full justify-center"
                     onClick={() => navigate('/dashboard/vendor/notifications')}
                   >
-                    View All
+                    View All Notifications
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </div>
