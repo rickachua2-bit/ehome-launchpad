@@ -12384,6 +12384,42 @@ export type Database = {
         }
         Relationships: []
       }
+      vendor_email_logs: {
+        Row: {
+          created_at: string | null
+          email_status: string
+          email_type: string
+          id: string
+          provider_response: Json | null
+          recipient_email: string
+          sent_at: string | null
+          updated_at: string | null
+          vendor_user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          email_status?: string
+          email_type: string
+          id?: string
+          provider_response?: Json | null
+          recipient_email: string
+          sent_at?: string | null
+          updated_at?: string | null
+          vendor_user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          email_status?: string
+          email_type?: string
+          id?: string
+          provider_response?: Json | null
+          recipient_email?: string
+          sent_at?: string | null
+          updated_at?: string | null
+          vendor_user_id?: string
+        }
+        Relationships: []
+      }
       vendor_promotions: {
         Row: {
           applicable_products: string[] | null
