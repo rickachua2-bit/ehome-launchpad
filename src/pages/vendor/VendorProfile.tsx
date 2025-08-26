@@ -68,7 +68,17 @@ export default function VendorProfile() {
   const [bannerUploading, setBannerUploading] = useState(false);
 
   useEffect(() => {
-    fetchVendorProfile();
+    const initializeAuth = async () => {
+      // Check if user is already authenticated
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        fetchVendorProfile();
+      } else {
+        setLoading(false);
+      }
+    };
+
+    initializeAuth();
   }, []);
 
   const fetchVendorProfile = async () => {
@@ -160,7 +170,7 @@ export default function VendorProfile() {
       
       const fileExt = file.name.split('.').pop();
       const fileName = `${profile.id}_${type}_${Date.now()}.${fileExt}`;
-      const filePath = `vendor-assets/${fileName}`;
+      const filePath = `${profile.id}/${fileName}`; // Use vendor ID as folder
 
       const { error: uploadError } = await supabase.storage
         .from('vendor-uploads')
