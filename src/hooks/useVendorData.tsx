@@ -58,8 +58,14 @@ export const useVendorData = () => {
         .eq('user_id', user.id)
         .single();
 
-      if (vendorError) throw vendorError;
-      if (!vendor) throw new Error('Vendor profile not found');
+      if (vendorError) {
+        console.error('Vendor profile error:', vendorError);
+        throw vendorError;
+      }
+      if (!vendor) {
+        console.error('No vendor profile found for user:', user.id);
+        throw new Error('Vendor profile not found');
+      }
 
       // Fetch wallet balance
       const { data: wallet } = await supabase

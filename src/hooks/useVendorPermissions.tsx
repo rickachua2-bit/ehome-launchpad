@@ -101,7 +101,8 @@ export const useVendorPermissions = () => {
       }
 
       if (!vendor) {
-        throw new Error('Vendor profile not found');
+        console.error('No vendor profile found for user:', user.id);
+        throw new Error('Vendor profile not found. Please contact support to set up your vendor account.');
       }
 
       // Get current products count
