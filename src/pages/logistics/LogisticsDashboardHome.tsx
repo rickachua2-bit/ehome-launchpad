@@ -1,24 +1,51 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Truck, Package, DollarSign, Star, ArrowUp, ArrowRight } from "lucide-react";
+import { Truck, Package, DollarSign, Star, ArrowUp, ArrowRight, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useLogisticsProfile } from "@/hooks/useLogisticsProfile";
 
 export default function LogisticsDashboardHome() {
   const navigate = useNavigate();
+  const { profile, loading, error, getTierBenefits } = useLogisticsProfile();
 
-  // Sample data for Tier 1 logistics provider
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-2">Loading your logistics profile...</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold text-destructive mb-2">Profile Error</h2>
+          <p className="text-muted-foreground mb-4">{error}</p>
+          <Button onClick={() => window.location.reload()}>
+            Retry
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const tierInfo = getTierBenefits();
+
+  // Sample data using real profile data
   const stats = [
     {
       title: "Tier Level",
-      value: "Tier 1",
+      value: tierInfo?.name || "Tier 1",
       icon: Star,
-      description: "Basic Access Level",
-      color: "text-green-600"
+      description: "Current access level",
+      color: tierInfo?.color || "text-green-600"
     },
     {
       title: "Vehicles Allowed", 
-      value: "2",
+      value: profile?.vehicles_allowed?.toString() || "2",
       icon: Truck,
       description: "Active vehicle limit",
       color: "text-blue-600"
@@ -32,7 +59,7 @@ export default function LogisticsDashboardHome() {
     },
     {
       title: "Wallet Balance",
-      value: "₦0.00",
+      value: `₦${(profile?.wallet_balance || 0).toLocaleString()}`,
       icon: DollarSign,
       description: "Available funds",
       color: "text-green-600"
