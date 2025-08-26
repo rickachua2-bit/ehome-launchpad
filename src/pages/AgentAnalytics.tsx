@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -15,64 +15,112 @@ import {
   Download,
   Eye,
   Phone,
-  MessageSquare
+  MessageSquare,
+  BarChart3
 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { ModernStatsCard } from '@/components/shared/ModernStatsCard';
-
-// Mock data - replace with actual data from hooks
-const monthlyEarnings = [
-  { month: 'Jan', earnings: 45000, inspections: 12 },
-  { month: 'Feb', earnings: 52000, inspections: 15 },
-  { month: 'Mar', earnings: 48000, inspections: 13 },
-  { month: 'Apr', earnings: 61000, inspections: 18 },
-  { month: 'May', earnings: 55000, inspections: 16 },
-  { month: 'Jun', earnings: 67000, inspections: 20 },
-];
-
-const conversionFunnel = [
-  { name: 'New Leads', count: 150, fill: 'hsl(var(--primary))' },
-  { name: 'Contacted', count: 112, fill: 'hsl(var(--primary))' },
-  { name: 'Inspection', count: 90, fill: 'hsl(var(--primary))' },
-  { name: 'Negotiation', count: 60, fill: 'hsl(var(--primary))' },
-  { name: 'Closed', count: 38, fill: 'hsl(var(--primary))' },
-];
-
-const propertyTypes = [
-  { name: 'For Sale', value: 45, fill: 'hsl(var(--primary))' },
-  { name: 'For Rent', value: 30, fill: 'hsl(var(--secondary))' },
-  { name: 'Service Apartments', value: 15, fill: 'hsl(var(--accent))' },
-  { name: 'Rent-to-Own', value: 10, fill: 'hsl(var(--muted))' },
-];
-
-const topProperties = [
-  { id: 1, name: '3BR Apartment - Victoria Island', views: 245, leads: 18, inquiries: 12, conversions: 3 },
-  { id: 2, name: '2BR Flat - Lekki Phase 1', views: 189, leads: 14, inquiries: 9, conversions: 2 },
-  { id: 3, name: '4BR Duplex - Ikoyi', views: 156, leads: 11, inquiries: 7, conversions: 1 },
-  { id: 4, name: '1BR Studio - Yaba', views: 134, leads: 9, inquiries: 6, conversions: 2 },
-  { id: 5, name: '5BR Mansion - Banana Island', views: 98, leads: 6, inquiries: 4, conversions: 1 },
-];
-
-const recentActivities = [
-  { id: 1, type: 'lead_created', client: 'John Doe', action: 'New lead created', time: '2 hours ago', property: '3BR Apartment - VI' },
-  { id: 2, type: 'inspection_scheduled', client: 'Jane Smith', action: 'Inspection scheduled', time: '4 hours ago', property: '2BR Flat - Lekki' },
-  { id: 3, type: 'negotiation_started', client: 'Mike Johnson', action: 'Started negotiation', time: '1 day ago', property: '4BR Duplex - Ikoyi' },
-  { id: 4, type: 'deal_closed', client: 'Sarah Wilson', action: 'Deal closed successfully', time: '2 days ago', property: '1BR Studio - Yaba' },
-];
-
-const currentStats = {
-  totalProperties: 47,
-  totalLeads: 150,
-  activeClients: 23,
-  inspectionsScheduled: 8,
-  dealsClosed: 12,
-  monthlyEarnings: 67000,
-  allTimeEarnings: 850000,
-};
+import { useCustomAuth } from '@/hooks/useCustomAuth';
+import { useProperties } from '@/hooks/useProperties';
+import { supabase } from '@/integrations/supabase/client';
 
 export default function AgentAnalytics() {
+  const { user } = useCustomAuth();
+  const { properties, loading: propertiesLoading } = useProperties();
   const [selectedPeriod, setSelectedPeriod] = useState('this-month');
   const [selectedPropertyType, setSelectedPropertyType] = useState('all');
+  const [analytics, setAnalytics] = useState({
+    totalProperties: 0,
+    totalLeads: 0,
+    activeClients: 0,
+    inspectionsScheduled: 0,
+    dealsClosed: 0,
+    monthlyEarnings: 0,
+    allTimeEarnings: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadAnalytics = async () => {
+      if (!user?.id) return;
+      
+      try {
+        // Get agent's properties
+        const agentProperties = properties?.filter(p => p.agent_id === user?.id) || [];
+        
+        // Get leads/conversations count
+        const { data: conversations } = await supabase
+          .from('conversations')
+          .select('id')
+          .or(`participant_1_id.eq.${user?.id},participant_2_id.eq.${user?.id}`);
+
+        // Get inspection bookings
+        const { data: inspections } = await supabase
+          .from('inspection_bookings')
+          .select('id, booking_status')
+          .eq('agent_id', user?.id);
+
+        setAnalytics({
+          totalProperties: agentProperties.length,
+          totalLeads: conversations?.length || 0,
+          activeClients: conversations?.length || 0,
+          inspectionsScheduled: inspections?.filter(i => i.booking_status === 'confirmed').length || 0,
+          dealsClosed: inspections?.filter(i => i.booking_status === 'completed').length || 0,
+          monthlyEarnings: 0, // Would need commission/earnings table
+          allTimeEarnings: 0, // Would need commission/earnings table
+        });
+      } catch (error) {
+        console.error('Error loading analytics:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadAnalytics();
+  }, [user?.id, properties]);
+
+  // Filter properties by type
+  const filteredProperties = properties?.filter(p => {
+    if (p.agent_id !== user?.id) return false;
+    if (selectedPropertyType === 'all') return true;
+    
+    switch (selectedPropertyType) {
+      case 'sale':
+        return p.availability === 'for_sale';
+      case 'rent':
+        return p.availability === 'for_rent';
+      case 'service-apartment':
+        return p.property_type === 'service_apartment';
+      case 'rent-to-own':
+        return p.availability === 'pay_to_own';
+      default:
+        return true;
+    }
+  }) || [];
+
+  // Calculate property type distribution from real data
+  const propertyTypeDistribution = [
+    { 
+      name: 'For Sale', 
+      value: filteredProperties.filter(p => p.availability === 'for_sale').length,
+      fill: 'hsl(var(--primary))' 
+    },
+    { 
+      name: 'For Rent', 
+      value: filteredProperties.filter(p => p.availability === 'for_rent').length,
+      fill: 'hsl(var(--secondary))' 
+    },
+    { 
+      name: 'Service Apartments', 
+      value: filteredProperties.filter(p => p.property_type === 'service_apartment').length,
+      fill: 'hsl(var(--accent))' 
+    },
+    { 
+      name: 'Rent-to-Own', 
+      value: filteredProperties.filter(p => p.availability === 'pay_to_own').length,
+      fill: 'hsl(var(--muted))' 
+    },
+  ].filter(item => item.value > 0);
 
   const handleExportData = (format: 'pdf' | 'excel') => {
     // Implement export functionality
@@ -131,57 +179,51 @@ export default function AgentAnalytics() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 xl:grid-cols-7">
         <ModernStatsCard
           title="Properties Listed"
-          value={currentStats.totalProperties.toString()}
+          value={loading ? '...' : analytics.totalProperties.toString()}
           icon={Home}
-          trend={{ value: 5, isPositive: true }}
           description="Active listings"
         />
         
         <ModernStatsCard
           title="Total Leads"
-          value={currentStats.totalLeads.toString()}
+          value={loading ? '...' : analytics.totalLeads.toString()}
           icon={Users}
-          trend={{ value: 12, isPositive: true }}
-          description="This month"
+          description="Conversations"
         />
         
         <ModernStatsCard
           title="Active Clients"
-          value={currentStats.activeClients.toString()}
+          value={loading ? '...' : analytics.activeClients.toString()}
           icon={Target}
-          trend={{ value: 8, isPositive: true }}
-          description="In negotiation"
+          description="In conversation"
         />
         
         <ModernStatsCard
           title="Inspections"
-          value={currentStats.inspectionsScheduled.toString()}
+          value={loading ? '...' : analytics.inspectionsScheduled.toString()}
           icon={Calendar}
-          trend={{ value: 3, isPositive: true }}
-          description="Scheduled"
+          description="Confirmed"
         />
         
         <ModernStatsCard
           title="Deals Closed"
-          value={currentStats.dealsClosed.toString()}
+          value={loading ? '...' : analytics.dealsClosed.toString()}
           icon={TrendingUp}
-          trend={{ value: 2, isPositive: true }}
-          description="This month"
+          description="Completed"
         />
         
         <ModernStatsCard
           title="Monthly Earnings"
-          value={`₦${(currentStats.monthlyEarnings / 1000).toFixed(0)}K`}
+          value="₦0"
           icon={DollarSign}
-          trend={{ value: 15, isPositive: true }}
-          description="This month"
+          description="Not available"
         />
         
         <ModernStatsCard
           title="All-Time Earnings"
-          value={`₦${(currentStats.allTimeEarnings / 1000).toFixed(0)}K`}
+          value="₦0"
           icon={DollarSign}
-          description="Total commissions"
+          description="Not available"
         />
       </div>
 
@@ -196,28 +238,20 @@ export default function AgentAnalytics() {
         
         <TabsContent value="overview" className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-2">
-            {/* Earnings Chart */}
+            {/* Earnings Chart - No Data Available */}
             <Card>
               <CardHeader>
                 <CardTitle>Monthly Earnings Trend</CardTitle>
-                <CardDescription>Revenue performance over the past 6 months</CardDescription>
+                <CardDescription>Revenue tracking not yet implemented</CardDescription>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <AreaChart data={monthlyEarnings}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <Tooltip formatter={(value) => [`₦${value}`, 'Earnings']} />
-                    <Area 
-                      type="monotone" 
-                      dataKey="earnings" 
-                      stroke="hsl(var(--primary))" 
-                      fill="hsl(var(--primary))" 
-                      fillOpacity={0.3}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <div className="flex items-center justify-center h-[300px] text-muted-foreground">
+                  <div className="text-center">
+                    <BarChart3 className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <p>Earnings data not available</p>
+                    <p className="text-sm mt-1">Connect payment system to view earnings</p>
+                  </div>
+                </div>
               </CardContent>
             </Card>
 
@@ -228,45 +262,53 @@ export default function AgentAnalytics() {
                 <CardDescription>Breakdown of your property listings</CardDescription>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={propertyTypes}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={80}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      {propertyTypes.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.fill} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+                {propertyTypeDistribution.length > 0 ? (
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={propertyTypeDistribution}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="value"
+                      >
+                        {propertyTypeDistribution.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.fill} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="flex items-center justify-center h-[300px] text-muted-foreground">
+                    <div className="text-center">
+                      <Home className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                      <p>No properties listed</p>
+                      <p className="text-sm mt-1">Add properties to see distribution</p>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
 
-          {/* Conversion Funnel */}
+          {/* Conversion Funnel - No Data Available */}
           <Card>
             <CardHeader>
               <CardTitle>Lead Conversion Funnel</CardTitle>
-              <CardDescription>Track how leads move through your sales pipeline</CardDescription>
+              <CardDescription>Lead tracking system not implemented</CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={conversionFunnel} layout="horizontal">
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" />
-                  <YAxis dataKey="name" type="category" width={120} />
-                  <Tooltip formatter={(value, name) => [`${value} leads`, 'Count']} />
-                  <Bar dataKey="count" fill="hsl(var(--primary))" />
-                </BarChart>
-              </ResponsiveContainer>
+              <div className="flex items-center justify-center h-[300px] text-muted-foreground">
+                <div className="text-center">
+                  <TrendingUp className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                  <p>Lead conversion data not available</p>
+                  <p className="text-sm mt-1">Implement CRM system to track conversions</p>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -276,41 +318,14 @@ export default function AgentAnalytics() {
             <Card>
               <CardHeader>
                 <CardTitle>Earnings Breakdown</CardTitle>
-                <CardDescription>Detailed breakdown of your commission sources</CardDescription>
+                <CardDescription>Commission tracking not implemented</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg">
-                    <div>
-                      <p className="font-medium">Property Sales Commissions</p>
-                      <p className="text-sm text-muted-foreground">12 completed sales</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-2xl font-bold text-green-600">₦45,000</p>
-                      <Badge variant="outline" className="mt-1">+15%</Badge>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg">
-                    <div>
-                      <p className="font-medium">Rental Commissions</p>
-                      <p className="text-sm text-muted-foreground">8 rental agreements</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-2xl font-bold text-blue-600">₦18,000</p>
-                      <Badge variant="outline" className="mt-1">+8%</Badge>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg">
-                    <div>
-                      <p className="font-medium">Consultation Fees</p>
-                      <p className="text-sm text-muted-foreground">15 consultations</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-2xl font-bold text-purple-600">₦4,000</p>
-                      <Badge variant="outline" className="mt-1">+5%</Badge>
-                    </div>
+                <div className="flex items-center justify-center h-[200px] text-muted-foreground">
+                  <div className="text-center">
+                    <DollarSign className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <p>Earnings tracking not available</p>
+                    <p className="text-sm mt-1">Set up commission system to view earnings breakdown</p>
                   </div>
                 </div>
               </CardContent>
@@ -322,21 +337,21 @@ export default function AgentAnalytics() {
           <Card>
             <CardHeader>
               <CardTitle>Property Performance</CardTitle>
-              <CardDescription>Performance metrics for your listed properties</CardDescription>
+              <CardDescription>Analytics for your property listings</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="p-4 bg-muted/30 rounded-lg">
-                    <h4 className="font-medium text-sm mb-1">Avg. Days on Market</h4>
-                    <p className="text-2xl font-bold text-primary">24 days</p>
-                    <p className="text-xs text-muted-foreground">3 days faster than avg</p>
+                    <h4 className="font-medium text-sm mb-1">Total Properties</h4>
+                    <p className="text-2xl font-bold text-primary">{analytics.totalProperties}</p>
+                    <p className="text-xs text-muted-foreground">Active listings</p>
                   </div>
                   
                   <div className="p-4 bg-muted/30 rounded-lg">
-                    <h4 className="font-medium text-sm mb-1">Client Satisfaction</h4>
-                    <p className="text-2xl font-bold text-green-600">4.8/5</p>
-                    <p className="text-xs text-muted-foreground">Based on 23 reviews</p>
+                    <h4 className="font-medium text-sm mb-1">Performance Metrics</h4>
+                    <p className="text-2xl font-bold text-green-600">N/A</p>
+                    <p className="text-xs text-muted-foreground">Analytics not available</p>
                   </div>
                 </div>
               </div>
@@ -348,106 +363,92 @@ export default function AgentAnalytics() {
           <Card>
             <CardHeader>
               <CardTitle>Lead Sources</CardTitle>
-              <CardDescription>Where your leads are coming from</CardDescription>
+              <CardDescription>Lead tracking system not implemented</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {[
-                  { source: 'Website', leads: 45, conversion: '28%' },
-                  { source: 'Referrals', leads: 32, conversion: '35%' },
-                  { source: 'Social Media', leads: 28, conversion: '22%' },
-                  { source: 'Direct Inquiries', leads: 25, conversion: '40%' },
-                  { source: 'Partner Network', leads: 20, conversion: '30%' },
-                ].map((item, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div>
-                      <p className="font-medium">{item.source}</p>
-                      <p className="text-sm text-muted-foreground">{item.leads} leads</p>
-                    </div>
-                    <div className="text-right">
-                      <Badge variant="outline">{item.conversion}</Badge>
-                      <p className="text-xs text-muted-foreground mt-1">conversion rate</p>
-                    </div>
-                  </div>
-                ))}
+              <div className="flex items-center justify-center h-[200px] text-muted-foreground">
+                <div className="text-center">
+                  <Users className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                  <p>Lead source tracking not available</p>
+                  <p className="text-sm mt-1">Implement lead tracking to view sources and conversions</p>
+                </div>
               </div>
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
 
-      {/* Detailed Tables */}
+      {/* Real Properties List */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Top Performing Properties */}
+        {/* Actual Properties */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Home className="w-5 h-5" />
-              Top Performing Properties
+              Your Properties
             </CardTitle>
-            <CardDescription>Properties with highest engagement and conversions</CardDescription>
+            <CardDescription>Your current property listings</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {topProperties.slice(0, 5).map((property) => (
-                <div key={property.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/30 transition-colors">
-                  <div className="flex-1">
-                    <p className="font-medium text-sm">{property.name}</p>
-                    <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Eye className="w-3 h-3" />
-                        {property.views} views
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Users className="w-3 h-3" />
-                        {property.leads} leads
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3" />
-                        {property.conversions} deals
-                      </span>
+              {filteredProperties.length > 0 ? (
+                filteredProperties.slice(0, 5).map((property) => (
+                  <div key={property.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/30 transition-colors">
+                    <div className="flex-1">
+                      <p className="font-medium text-sm">{property.title}</p>
+                      <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
+                        <span>{property.property_type}</span>
+                        <span>{property.availability}</span>
+                        <span>₦{property.price?.toLocaleString()}</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <Badge variant={property.is_verified ? "default" : "secondary"}>
+                        {property.is_verified ? 'Verified' : 'Pending'}
+                      </Badge>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <Badge variant={property.conversions > 2 ? "default" : "secondary"}>
-                      {property.conversions} conversions
-                    </Badge>
-                  </div>
+                ))
+              ) : (
+                <div className="text-center py-8 text-muted-foreground">
+                  <Home className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                  <p>No properties listed</p>
+                  <p className="text-sm mt-1">Add your first property to start tracking analytics</p>
                 </div>
-              ))}
+              )}
             </div>
           </CardContent>
         </Card>
 
-        {/* Recent Client Activity */}
+        {/* Performance Summary */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Users className="w-5 h-5" />
-              Recent Client Activity
+              <TrendingUp className="w-5 h-5" />
+              Performance Summary
             </CardTitle>
-            <CardDescription>Latest interactions and lead activities</CardDescription>
+            <CardDescription>Your agent performance metrics</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              {recentActivities.map((activity) => (
-                <div key={activity.id} className="flex items-start gap-3 p-3 border rounded-lg hover:bg-muted/30 transition-colors">
-                  <div className="mt-1">
-                    {activity.type === 'lead_created' && <Users className="w-4 h-4 text-blue-500" />}
-                    {activity.type === 'inspection_scheduled' && <Calendar className="w-4 h-4 text-green-500" />}
-                    {activity.type === 'negotiation_started' && <MessageSquare className="w-4 h-4 text-orange-500" />}
-                    {activity.type === 'deal_closed' && <TrendingUp className="w-4 h-4 text-green-600" />}
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-medium text-sm">{activity.client}</p>
-                    <p className="text-xs text-muted-foreground">{activity.action}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{activity.property}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-muted-foreground">{activity.time}</p>
-                  </div>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="text-center p-4 bg-primary/5 rounded-lg">
+                  <p className="text-2xl font-bold text-primary">{analytics.totalProperties}</p>
+                  <p className="text-sm text-muted-foreground">Properties Listed</p>
                 </div>
-              ))}
+                <div className="text-center p-4 bg-green-50 rounded-lg">
+                  <p className="text-2xl font-bold text-green-600">{analytics.dealsClosed}</p>
+                  <p className="text-sm text-muted-foreground">Deals Completed</p>
+                </div>
+                <div className="text-center p-4 bg-blue-50 rounded-lg">
+                  <p className="text-2xl font-bold text-blue-600">{analytics.totalLeads}</p>
+                  <p className="text-sm text-muted-foreground">Total Conversations</p>
+                </div>
+                <div className="text-center p-4 bg-orange-50 rounded-lg">
+                  <p className="text-2xl font-bold text-orange-600">{analytics.inspectionsScheduled}</p>
+                  <p className="text-sm text-muted-foreground">Inspections Booked</p>
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>
