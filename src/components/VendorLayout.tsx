@@ -22,7 +22,7 @@ export const VendorLayout = ({
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="vendor-layout">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div 
@@ -40,27 +40,27 @@ export const VendorLayout = ({
         <VendorSidebar onClose={() => setSidebarOpen(false)} />
       </div>
 
-      {/* Main content area */}
-      <div className="lg:pl-64 flex flex-col h-screen">
+      {/* Main content area - starts at top */}
+      <div className="vendor-content lg:pl-64">
         {/* Mobile menu button - floating */}
         <Button
           variant="ghost"
           size="sm"
           onClick={() => setSidebarOpen(true)}
-          className="lg:hidden fixed top-4 left-4 z-50 bg-card/80 backdrop-blur-sm shadow-md"
+          className="lg:hidden fixed top-2 left-2 z-50 bg-card/90 backdrop-blur-sm shadow-md"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-4 w-4" />
         </Button>
 
-        {/* Compact Page Header */}
-        <div className="bg-background border-b border-border/50 px-4 py-3 lg:px-6 flex-shrink-0">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        {/* Page Header - immediately at top */}
+        <header className="bg-background border-b border-border/50 px-4 py-2 lg:px-6 lg:py-3">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <h1 className="text-xl lg:text-2xl font-bold text-foreground truncate">
+              <h1 className="text-lg lg:text-xl font-bold text-foreground truncate">
                 {title}
               </h1>
               {description && (
-                <p className="text-muted-foreground text-sm mt-0.5">
+                <p className="text-muted-foreground text-xs lg:text-sm">
                   {description}
                 </p>
               )}
@@ -74,15 +74,15 @@ export const VendorLayout = ({
           </div>
           
           {headerContent && (
-            <div className="mt-3">
+            <div className="mt-2">
               {headerContent}
             </div>
           )}
-        </div>
+        </header>
 
-        {/* Page content - no top margin/padding */}
-        <main className="flex-1 overflow-auto bg-gradient-to-br from-background via-background to-muted/10">
-          <div className="container mx-auto max-w-7xl px-4 lg:px-6 py-4">
+        {/* Content Area - starts immediately */}
+        <main className="bg-gradient-to-br from-background via-background to-muted/10 min-h-0 flex-1 overflow-auto">
+          <div className="px-4 lg:px-6 py-3">
             {children}
           </div>
         </main>
