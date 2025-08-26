@@ -26,6 +26,7 @@ import {
 import { useVendorData } from '@/hooks/useVendorData';
 import { useVendorPermissions } from '@/hooks/useVendorPermissions';
 import { TierUpgradePrompt } from '@/components/TierUpgradePrompt';
+import { VendorTierBadge } from '@/components/VendorTierBadge';
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '@/lib/utils';
 
@@ -199,6 +200,9 @@ export default function VendorDashboardHome() {
                 <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
                   Hello {vendorData.business_name}! 👋
                 </h1>
+                {vendorData?.tier && (
+                  <VendorTierBadge tier={vendorData.tier} size="md" />
+                )}
               </div>
               <p className="text-muted-foreground mb-4">Here's your business overview for today</p>
               

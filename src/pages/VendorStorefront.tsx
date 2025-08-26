@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useVendorStorefront } from '@/hooks/useVendorStorefront';
 import { useHomeServices } from '@/hooks/useHomeServices';
 import { useToast } from '@/hooks/use-toast';
+import { VendorTierBadge } from '@/components/VendorTierBadge';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
@@ -59,16 +60,7 @@ export default function VendorStorefront() {
     );
   }
 
-  const getTierBadge = (tier: string) => {
-    switch (tier) {
-      case 'trusted':
-        return <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200"><Shield className="w-3 h-3 mr-1" />Trusted</Badge>;
-      case 'verified':
-        return <Badge className="bg-green-100 text-green-800 border-green-200"><CheckCircle className="w-3 h-3 mr-1" />Verified</Badge>;
-      default:
-        return <Badge variant="outline">Basic</Badge>;
-    }
-  };
+  // Import VendorTierBadge component for consistent tier display
 
   const handleShare = () => {
     const url = window.location.href;
@@ -151,7 +143,7 @@ export default function VendorStorefront() {
                 <div>
                   <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">{vendor.business_name}</h1>
                   <div className="flex flex-wrap items-center gap-2 mb-3">
-                    {getTierBadge(vendor.tier)}
+                    <VendorTierBadge tier={vendor.tier as any} size="md" />
                     <Badge variant="outline">{vendor.category}</Badge>
                   </div>
                   <p className="text-muted-foreground mb-4 max-w-2xl">{vendor.bio}</p>
@@ -368,18 +360,18 @@ export default function VendorStorefront() {
             <h2 className="text-xl font-semibold text-foreground mb-6">Customer Reviews</h2>
             <div className="space-y-4">
               {reviews.slice(0, 5).map(review => (
-                <Card key={review.id}>
-                  <CardContent className="p-4">
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <div className="font-medium text-foreground">{review.reviewer_name}</div>
-                        {review.is_verified && (
-                          <Badge variant="outline" className="text-xs">
-                            <CheckCircle className="w-3 h-3 mr-1" />
-                            Verified
-                          </Badge>
-                        )}
-                      </div>
+                <div key={review.id}>
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="font-medium text-foreground">{review.reviewer_name}</div>
+                      {review.is_verified && (
+                        <Badge variant="outline" className="text-xs">
+                          <CheckCircle className="w-3 h-3 mr-1" />
+                          Verified
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
                       <div className="flex items-center gap-1">
                         {[...Array(5)].map((_, i) => (
                           <Star 
@@ -392,19 +384,23 @@ export default function VendorStorefront() {
                           />
                         ))}
                       </div>
-                    </div>
-                    <p className="text-muted-foreground mb-2">{review.comment}</p>
-                    {review.vendor_reply && (
-                      <div className="mt-3 p-3 bg-muted rounded-lg">
-                        <div className="font-medium text-sm text-foreground mb-1">Vendor Reply:</div>
-                        <p className="text-sm text-muted-foreground">{review.vendor_reply}</p>
+                      <div className="flex items-center gap-1">
+                        <span className="text-xs text-muted-foreground">Review for</span>
+                        <VendorTierBadge tier={vendor.tier as any} size="sm" />
                       </div>
-                    )}
-                    <div className="text-xs text-muted-foreground mt-2">
-                      {new Date(review.created_at).toLocaleDateString()}
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                  <p className="text-muted-foreground mb-2">{review.comment}</p>
+                  {review.vendor_reply && (
+                    <div className="mt-3 p-3 bg-muted rounded-lg">
+                      <div className="font-medium text-sm text-foreground mb-1">Vendor Reply:</div>
+                      <p className="text-sm text-muted-foreground">{review.vendor_reply}</p>
+                    </div>
+                  )}
+                  <div className="text-xs text-muted-foreground mt-2">
+                    {new Date(review.created_at).toLocaleDateString()}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
