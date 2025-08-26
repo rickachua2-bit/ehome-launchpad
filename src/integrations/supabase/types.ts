@@ -12802,6 +12802,7 @@ export type Database = {
           about_vendor: string | null
           address: string
           business_address: string | null
+          business_category: string | null
           business_name: string
           business_registration: string | null
           business_type: string
@@ -12828,6 +12829,7 @@ export type Database = {
           rating: number | null
           return_policy: string | null
           shipping_policy: string | null
+          store_address: string | null
           storefront_banner: string | null
           subscription_tier: string | null
           tier: Database["public"]["Enums"]["vendor_tier"] | null
@@ -12846,6 +12848,7 @@ export type Database = {
           about_vendor?: string | null
           address: string
           business_address?: string | null
+          business_category?: string | null
           business_name: string
           business_registration?: string | null
           business_type: string
@@ -12872,6 +12875,7 @@ export type Database = {
           rating?: number | null
           return_policy?: string | null
           shipping_policy?: string | null
+          store_address?: string | null
           storefront_banner?: string | null
           subscription_tier?: string | null
           tier?: Database["public"]["Enums"]["vendor_tier"] | null
@@ -12890,6 +12894,7 @@ export type Database = {
           about_vendor?: string | null
           address?: string
           business_address?: string | null
+          business_category?: string | null
           business_name?: string
           business_registration?: string | null
           business_type?: string
@@ -12916,6 +12921,7 @@ export type Database = {
           rating?: number | null
           return_policy?: string | null
           shipping_policy?: string | null
+          store_address?: string | null
           storefront_banner?: string | null
           subscription_tier?: string | null
           tier?: Database["public"]["Enums"]["vendor_tier"] | null
