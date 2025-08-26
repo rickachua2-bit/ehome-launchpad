@@ -28,23 +28,6 @@ export const VendorDashboardLayout = () => {
 
       {/* Main content */}
       <div className="lg:pl-64 min-h-screen flex flex-col">
-        {/* Mobile header */}
-        <div className="lg:hidden bg-card shadow-sm border-b px-4 py-3 flex items-center justify-between sticky top-0 z-40">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setSidebarOpen(true)}
-            className="lg:hidden"
-          >
-            <Menu className="h-6 w-6" />
-          </Button>
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center">
-              <span className="text-xs font-bold text-primary-foreground">eH</span>
-            </div>
-            <h1 className="text-lg font-semibold text-foreground">eHomes Vendor</h1>
-          </div>
-        </div>
 
         {/* Page content */}
         <main className="flex-1 bg-gradient-to-br from-background via-background to-muted/10">
