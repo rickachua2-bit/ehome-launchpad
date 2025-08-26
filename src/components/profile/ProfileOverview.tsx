@@ -4,10 +4,12 @@ import { Badge } from '@/components/ui/badge';
 import { Activity, Calendar, MapPin, Briefcase } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import { useRecentActivity } from '@/hooks/useRecentActivity';
 
 export const ProfileOverview = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { activities, loading } = useRecentActivity();
 
   const handleViewListings = () => {
     navigate('/dashboard/agent/properties');
@@ -43,44 +45,51 @@ export const ProfileOverview = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-full">
-                <MapPin className="h-4 w-4 text-primary" />
-              </div>
-              <div>
-                <p className="font-medium">Property Listed</p>
-                <p className="text-sm text-muted-foreground">3-bedroom apartment in Victoria Island</p>
-              </div>
+          {loading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg animate-pulse">
+                  <div className="w-8 h-8 bg-muted rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-muted rounded w-1/3" />
+                    <div className="h-3 bg-muted rounded w-2/3" />
+                  </div>
+                  <div className="h-3 bg-muted rounded w-16" />
+                </div>
+              ))}
             </div>
-            <span className="text-sm text-muted-foreground">2 hours ago</span>
-          </div>
-          
-          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-emerald-500/10 rounded-full">
-                <Calendar className="h-4 w-4 text-emerald-600" />
-              </div>
-              <div>
-                <p className="font-medium">Inspection Scheduled</p>
-                <p className="text-sm text-muted-foreground">Site visit with potential buyer</p>
-              </div>
+          ) : activities.length > 0 ? (
+            activities.slice(0, 3).map((activity) => {
+              const IconComponent = activity.icon;
+              const statusColor = activity.status === 'success' ? 'text-emerald-600' : 
+                                 activity.status === 'pending' ? 'text-amber-600' : 'text-red-600';
+              const statusBg = activity.status === 'success' ? 'bg-emerald-500/10' : 
+                              activity.status === 'pending' ? 'bg-amber-500/10' : 'bg-red-500/10';
+              
+              return (
+                <div key={activity.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className={`p-2 rounded-full ${statusBg}`}>
+                      <IconComponent className={`h-4 w-4 ${statusColor}`} />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium">{activity.title}</p>
+                      <p className="text-sm text-muted-foreground">{activity.description}</p>
+                      {activity.amount && (
+                        <p className="text-sm font-semibold text-primary">{activity.amount}</p>
+                      )}
+                    </div>
+                  </div>
+                  <span className="text-sm text-muted-foreground">{activity.time}</span>
+                </div>
+              );
+            })
+          ) : (
+            <div className="text-center py-8">
+              <Activity className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+              <p className="text-sm text-muted-foreground">No recent activity</p>
             </div>
-            <span className="text-sm text-muted-foreground">Yesterday</span>
-          </div>
-
-          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-amber-500/10 rounded-full">
-                <Briefcase className="h-4 w-4 text-amber-600" />
-              </div>
-              <div>
-                <p className="font-medium">Payment Received</p>
-                <p className="text-sm text-muted-foreground">Commission for Lekki Phase 1 sale</p>
-              </div>
-            </div>
-            <span className="text-sm text-muted-foreground">3 days ago</span>
-          </div>
+          )}
         </CardContent>
       </Card>
 
