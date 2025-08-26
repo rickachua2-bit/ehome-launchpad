@@ -24,6 +24,7 @@ import {
   ShoppingCart,
   Calendar
 } from 'lucide-react';
+import { VendorPageLayout } from '@/components/vendor/VendorPageLayout';
 
 interface Promotion {
   id: string;
@@ -330,135 +331,15 @@ export default function VendorMarketing() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Marketing & Promotions</h1>
-          <p className="text-gray-600 mt-1">Create and manage promotional campaigns</p>
-        </div>
-        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="w-4 h-4 mr-2" />
-              Create Promotion
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>
-                {editingPromotion ? 'Edit Promotion' : 'Create New Promotion'}
-              </DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="type">Promotion Type</Label>
-                  <Select value={formData.promotion_type} onValueChange={(value: any) => setFormData({...formData, promotion_type: value})}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="discount_coupon">Discount Coupon</SelectItem>
-                      <SelectItem value="flash_sale">Flash Sale</SelectItem>
-                      <SelectItem value="featured_product">Featured Product</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="title">Title</Label>
-                  <Input
-                    id="title"
-                    value={formData.title}
-                    onChange={(e) => setFormData({...formData, title: e.target.value})}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="description">Description</Label>
-                <Textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => setFormData({...formData, description: e.target.value})}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="discount_percentage">Discount Percentage (%)</Label>
-                  <Input
-                    id="discount_percentage"
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={formData.discount_percentage}
-                    onChange={(e) => setFormData({...formData, discount_percentage: e.target.value})}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="discount_amount">Discount Amount (₦)</Label>
-                  <Input
-                    id="discount_amount"
-                    type="number"
-                    min="0"
-                    value={formData.discount_amount}
-                    onChange={(e) => setFormData({...formData, discount_amount: e.target.value})}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="start_date">Start Date</Label>
-                  <Input
-                    id="start_date"
-                    type="date"
-                    value={formData.start_date}
-                    onChange={(e) => setFormData({...formData, start_date: e.target.value})}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="end_date">End Date</Label>
-                  <Input
-                    id="end_date"
-                    type="date"
-                    value={formData.end_date}
-                    onChange={(e) => setFormData({...formData, end_date: e.target.value})}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="usage_limit">Usage Limit (optional)</Label>
-                <Input
-                  id="usage_limit"
-                  type="number"
-                  min="1"
-                  value={formData.usage_limit}
-                  onChange={(e) => setFormData({...formData, usage_limit: e.target.value})}
-                  placeholder="Leave blank for unlimited"
-                />
-              </div>
-
-              <div className="flex justify-end space-x-3 pt-4">
-                <Button type="button" variant="outline" onClick={() => {
-                  setShowCreateDialog(false);
-                  setEditingPromotion(null);
-                  resetForm();
-                }}>
-                  Cancel
-                </Button>
-                <Button type="submit">
-                  {editingPromotion ? 'Update Promotion' : 'Create Promotion'}
-                </Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
-
+    <VendorPageLayout
+      title="Marketing & Promotions"
+      description="Create and manage promotional campaigns"
+      actionButton={{
+        label: "Create Promotion",
+        onClick: () => setShowCreateDialog(true),
+        icon: Plus
+      }}
+    >
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card>
@@ -602,6 +483,122 @@ export default function VendorMarketing() {
           </CardContent>
         </Card>
       )}
-    </div>
+
+      {/* Create Promotion Dialog */}
+      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingPromotion ? 'Edit Promotion' : 'Create New Promotion'}
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="type">Promotion Type</Label>
+                <Select value={formData.promotion_type} onValueChange={(value: any) => setFormData({...formData, promotion_type: value})}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="discount_coupon">Discount Coupon</SelectItem>
+                    <SelectItem value="flash_sale">Flash Sale</SelectItem>
+                    <SelectItem value="featured_product">Featured Product</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="title">Title</Label>
+                <Input
+                  id="title"
+                  value={formData.title}
+                  onChange={(e) => setFormData({...formData, title: e.target.value})}
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                value={formData.description}
+                onChange={(e) => setFormData({...formData, description: e.target.value})}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="discount_percentage">Discount Percentage (%)</Label>
+                <Input
+                  id="discount_percentage"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={formData.discount_percentage}
+                  onChange={(e) => setFormData({...formData, discount_percentage: e.target.value})}
+                />
+              </div>
+              <div>
+                <Label htmlFor="discount_amount">Discount Amount (₦)</Label>
+                <Input
+                  id="discount_amount"
+                  type="number"
+                  min="0"
+                  value={formData.discount_amount}
+                  onChange={(e) => setFormData({...formData, discount_amount: e.target.value})}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="start_date">Start Date</Label>
+                <Input
+                  id="start_date"
+                  type="date"
+                  value={formData.start_date}
+                  onChange={(e) => setFormData({...formData, start_date: e.target.value})}
+                />
+              </div>
+              <div>
+                <Label htmlFor="end_date">End Date</Label>
+                <Input
+                  id="end_date"
+                  type="date"
+                  value={formData.end_date}
+                  onChange={(e) => setFormData({...formData, end_date: e.target.value})}
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="usage_limit">Usage Limit (optional)</Label>
+              <Input
+                id="usage_limit"
+                type="number"
+                min="1"
+                value={formData.usage_limit}
+                onChange={(e) => setFormData({...formData, usage_limit: e.target.value})}
+                placeholder="Leave blank for unlimited"
+              />
+            </div>
+
+            <div className="flex justify-end space-x-3 pt-4">
+              <Button type="button" variant="outline" onClick={() => {
+                setShowCreateDialog(false);
+                setEditingPromotion(null);
+                resetForm();
+              }}>
+                Cancel
+              </Button>
+              <Button type="submit">
+                {editingPromotion ? 'Update Promotion' : 'Create Promotion'}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </VendorPageLayout>
   );
 }

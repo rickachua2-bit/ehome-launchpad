@@ -22,6 +22,7 @@ import {
   Phone,
   MessageCircle
 } from 'lucide-react';
+import { VendorPageLayout } from '@/components/vendor/VendorPageLayout';
 
 interface VendorCustomer {
   id: string;
@@ -187,18 +188,16 @@ export default function VendorCustomers() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Customer Management</h1>
-          <p className="text-gray-600 mt-1">Manage your customer relationships</p>
-        </div>
-        <Button onClick={exportCustomers} variant="outline">
-          <Download className="w-4 h-4 mr-2" />
-          Export CSV
-        </Button>
-      </div>
+    <VendorPageLayout
+      title="Customer Management"
+      description="Manage your customer relationships"
+      actionButton={{
+        label: "Export CSV",
+        onClick: exportCustomers,
+        icon: Download,
+        variant: "outline"
+      }}
+    >
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -420,6 +419,6 @@ export default function VendorCustomers() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </VendorPageLayout>
   );
 }

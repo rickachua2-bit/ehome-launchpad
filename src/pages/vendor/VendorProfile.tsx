@@ -30,6 +30,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
+import { VendorPageLayout } from '@/components/vendor/VendorPageLayout';
 
 interface VendorProfile {
   id: string;
@@ -346,59 +347,25 @@ export default function VendorProfile() {
   const tierInfo = getTierInfo(profile.tier);
 
   return (
-    <div className="min-h-screen bg-secondary/30">
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-        {/* Header */}
-        <div className="bg-card rounded-2xl p-6 shadow-soft border">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl lg:text-3xl font-bold text-foreground mb-2">Vendor Profile</h1>
-              <p className="text-muted-foreground">Manage your business information and settings</p>
-              
-              <div className="flex flex-wrap items-center gap-3 mt-4">
-                <Badge className={tierInfo.color}>
-                  <tierInfo.icon className="w-3 h-3 mr-1" />
-                  {tierInfo.label} Tier
-                </Badge>
-                
-                {profile.tier !== 'tier_3_trusted' && (
-                  <Button 
-                    size="sm" 
-                    onClick={() => setShowUpgradeModal(true)}
-                    className="ml-3"
-                  >
-                    <TrendingUp className="h-4 w-4 mr-2" />
-                    Upgrade Tier
-                  </Button>
-                )}
-                {profile.is_verified && (
-                  <Badge className="bg-success/10 text-success">
-                    <CheckCircle2 className="w-3 h-3 mr-1" />
-                    Verified
-                  </Badge>
-                )}
-                <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                  <Star className="w-4 h-4 text-accent fill-current" />
-                  <span className="font-medium">{profile.rating.toFixed(1)}</span>
-                  <span>• {profile.total_reviews} reviews</span>
-                </div>
-              </div>
-            </div>
-            
-            <div className="flex gap-3">
-              <Link to={`/vendor/${profile.username || profile.id}`} target="_blank">
-                <Button variant="outline">
-                  <ImageIcon className="w-4 h-4 mr-2" />
-                  View Storefront
-                </Button>
-              </Link>
-              <Button onClick={handleSave} disabled={saving} className="bg-primary hover:bg-primary/90">
-                <Save className="w-4 h-4 mr-2" />
-                {saving ? 'Saving...' : 'Save Changes'}
+    <div className="min-h-screen">
+      <VendorPageLayout
+        title="Vendor Profile"
+        description="Manage your business information and settings"
+        headerExtra={
+          <div className="flex gap-3">
+            <Link to={`/vendor/${profile.username || profile.id}`} target="_blank">
+              <Button variant="outline">
+                <ImageIcon className="w-4 h-4 mr-2" />
+                View Storefront
               </Button>
-            </div>
+            </Link>
+            <Button onClick={handleSave} disabled={saving} className="bg-primary hover:bg-primary/90">
+              <Save className="w-4 h-4 mr-2" />
+              {saving ? 'Saving...' : 'Save Changes'}
+            </Button>
           </div>
-        </div>
+        }
+      >
 
         {/* Tier Upgrade Banner */}
         {profile.tier !== 'tier_3_trusted' && (
@@ -788,6 +755,7 @@ export default function VendorProfile() {
           </CardContent>
         </Card>
         
+        {/* Upgrade Modal */}
         <VendorTierUpgradeModal
           isOpen={showUpgradeModal}
           onClose={() => setShowUpgradeModal(false)}
@@ -797,7 +765,7 @@ export default function VendorProfile() {
             setShowUpgradeModal(false);
           }}
         />
-      </div>
+      </VendorPageLayout>
     </div>
   );
 }

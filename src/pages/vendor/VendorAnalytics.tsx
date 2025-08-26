@@ -19,21 +19,16 @@ import {
   Package
 } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
+import { VendorPageLayout } from '@/components/vendor/VendorPageLayout';
 
 export default function VendorAnalytics() {
   const [dateRange, setDateRange] = useState('30d');
 
   return (
-    <div className="p-4 md:p-6 space-y-4">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-foreground">Analytics & Insights</h1>
-          <p className="text-muted-foreground">
-            Track your business performance and make data-driven decisions
-          </p>
-        </div>
-        
+    <VendorPageLayout
+      title="Analytics & Insights"
+      description="Track your business performance and make data-driven decisions"
+      headerExtra={
         <div className="flex gap-3">
           <div className="flex gap-2">
             {[
@@ -61,7 +56,8 @@ export default function VendorAnalytics() {
             Export
           </Button>
         </div>
-      </div>
+      }
+    >
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -299,6 +295,6 @@ export default function VendorAnalytics() {
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
+    </VendorPageLayout>
   );
 }
