@@ -192,7 +192,6 @@ export const RoleSpecificSignupFields = ({
   }
 
   if (role === 'logistics_provider') {
-    const docRequirements = documentUpload.getRequiredDocuments(role);
     return (
       <>
         <div className="space-y-2">
@@ -212,40 +211,50 @@ export const RoleSpecificSignupFields = ({
             />
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="fleet_size" className="text-sm font-medium text-foreground">
-              Fleet Size
-            </Label>
+        
+        <div className="space-y-2">
+          <Label htmlFor="government_id_number" className="text-sm font-medium text-foreground">
+            Government ID Number
+          </Label>
+          <Select value={formData.government_id_type || ''} onValueChange={(value) => handleInputChange('government_id_type', value)}>
+            <SelectTrigger className="h-12 border-2 focus:border-primary rounded-lg mb-2">
+              <SelectValue placeholder="Select ID type" />
+            </SelectTrigger>
+            <SelectContent className="bg-card border border-border shadow-lg z-50">
+              <SelectItem value="NIN">NIN (National Identification Number)</SelectItem>
+              <SelectItem value="Drivers_License">Driver's License</SelectItem>
+              <SelectItem value="Voters_Card">Voter's Card</SelectItem>
+            </SelectContent>
+          </Select>
+          <Input
+            id="government_id_number"
+            type="text"
+            placeholder="Enter your ID number"
+            value={formData.government_id_number}
+            onChange={(e) => handleInputChange('government_id_number', e.target.value)}
+            className="h-12 text-base border-2 focus:border-primary rounded-lg"
+            required
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="address" className="text-sm font-medium text-foreground">
+            Address
+          </Label>
+          <div className="relative">
+            <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
-              id="fleet_size"
-              type="number"
-              placeholder="Number of vehicles"
-              value={formData.fleet_size}
-              onChange={(e) => handleInputChange('fleet_size', parseInt(e.target.value) || 0)}
-              className="h-12 text-base border-2 focus:border-primary rounded-lg"
+              id="address"
+              type="text"
+              placeholder="Your business address"
+              value={formData.address}
+              onChange={(e) => handleInputChange('address', e.target.value)}
+              className="pl-11 h-12 text-base border-2 focus:border-primary rounded-lg"
               required
-              min="1"
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="vehicle_types" className="text-sm font-medium text-foreground">
-              Vehicle Types
-            </Label>
-            <Select value={formData.vehicle_types?.[0] || ''} onValueChange={(value) => handleInputChange('vehicle_types', [value])}>
-              <SelectTrigger className="h-12 border-2 focus:border-primary rounded-lg">
-                <SelectValue placeholder="Select vehicle type" />
-              </SelectTrigger>
-              <SelectContent className="bg-card border border-border shadow-lg z-50">
-                <SelectItem value="Van">Van</SelectItem>
-                <SelectItem value="Truck">Truck</SelectItem>
-                <SelectItem value="Bike">Bike</SelectItem>
-                <SelectItem value="Car">Car</SelectItem>
-                <SelectItem value="Pickup">Pickup Truck</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
         </div>
+
         <div className="space-y-2">
           <Label htmlFor="phone" className="text-sm font-medium text-foreground">
             Phone Number
@@ -261,14 +270,14 @@ export const RoleSpecificSignupFields = ({
           />
         </div>
 
-        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+        <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
           <div className="flex items-center gap-2 mb-2">
-            <div className="h-2 w-2 bg-blue-500 rounded-full"></div>
-            <span className="text-sm font-medium text-blue-800">Tier 1 Signup</span>
+            <div className="h-2 w-2 bg-green-500 rounded-full"></div>
+            <span className="text-sm font-medium text-green-800">Tier 1 - Immediate Access</span>
           </div>
-          <p className="text-sm text-blue-700">
-            You'll start with Tier 1 access (up to 2 vehicles, basic features). 
-            Upload additional documents later to upgrade to higher tiers with more benefits.
+          <p className="text-sm text-green-700">
+            No document uploads required! Start with Tier 1 access (up to 2 vehicles) immediately after verification. 
+            Upgrade to higher tiers later for more benefits.
           </p>
         </div>
       </>

@@ -40,10 +40,7 @@ export const useDocumentUpload = (): UseDocumentUploadReturn => {
           { type: 'logo', label: 'Store/Brand Logo', required: false }
         ];
       case 'logistics_provider':
-        return [
-          { type: 'cac_certificate', label: 'CAC Certificate / Logistics License', required: true },
-          { type: 'vehicle_papers', label: 'Vehicle Papers', required: true }
-        ];
+        return []; // Tier 1 doesn't require documents
       default:
         return [];
     }
