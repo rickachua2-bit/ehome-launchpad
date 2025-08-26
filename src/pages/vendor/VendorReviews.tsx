@@ -20,8 +20,6 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
-import { VendorPageLayout } from '@/components/vendor/VendorPageLayout';
-import { VendorLayout } from '@/components/VendorLayout';
 
 interface Review {
   id: string;
@@ -191,16 +189,23 @@ export default function VendorReviews() {
   const distribution = getRatingDistribution();
 
   return (
-    <VendorLayout
-      title="Customer Reviews"
-      description={`Manage and respond to customer reviews (${reviews.length} total reviews)`}
-      actions={
-        <Button variant="outline" onClick={fetchReviews}>
-          <RefreshCw className="w-4 h-4 mr-2" />
-          Refresh
-        </Button>
-      }
-    >
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl lg:text-3xl font-bold text-foreground">Customer Reviews</h1>
+          <p className="text-muted-foreground">
+            Manage and respond to customer reviews ({reviews.length} total reviews)
+          </p>
+        </div>
+        
+        <div className="flex gap-3">
+          <Button variant="outline" onClick={fetchReviews}>
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Refresh
+          </Button>
+        </div>
+      </div>
 
       {/* Reviews Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -432,6 +437,6 @@ export default function VendorReviews() {
           ))}
         </div>
       )}
-    </VendorLayout>
+    </div>
   );
 }

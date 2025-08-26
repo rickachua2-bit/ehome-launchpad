@@ -21,7 +21,6 @@ import {
 import { formatDistanceToNow } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { VendorLayout } from '@/components/VendorLayout';
 
 interface Notification {
   id: string;
@@ -117,10 +116,21 @@ export default function VendorNotifications() {
   const unreadCount = notifications.filter(n => !n.is_read).length;
 
   return (
-    <VendorLayout
-      title="Notifications"
-      description="Stay updated with your business activities and important alerts"
-      actions={
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl lg:text-3xl font-bold text-foreground flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-gradient-to-r from-primary to-primary-dark">
+              <Bell className="w-6 h-6 text-white" />
+            </div>
+            Notifications
+          </h1>
+          <p className="text-muted-foreground mt-2">
+            Stay updated with your business activities and important alerts
+          </p>
+        </div>
+        
         <div className="flex items-center gap-3">
           <Badge variant="secondary" className="text-sm">
             {unreadCount} unread
@@ -134,8 +144,7 @@ export default function VendorNotifications() {
             Settings
           </Button>
         </div>
-      }
-    >
+      </div>
 
       {/* Search */}
       <div className="relative max-w-md">
@@ -241,6 +250,6 @@ export default function VendorNotifications() {
           )}
         </CardContent>
       </Card>
-    </VendorLayout>
+    </div>
   );
 }

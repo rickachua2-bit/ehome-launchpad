@@ -196,7 +196,7 @@ export default function VendorUpgrade() {
   };
 
   return (
-    <div className="p-4 md:p-6 space-y-4">
+    <div className="p-6 space-y-8">
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
         <Button 

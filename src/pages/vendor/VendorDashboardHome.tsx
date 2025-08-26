@@ -38,8 +38,6 @@ import {
   Gift
 } from 'lucide-react';
 
-import { VendorLayout } from '@/components/VendorLayout';
-
 const VendorDashboardHome = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -93,27 +91,34 @@ const VendorDashboardHome = () => {
 
   if (loading) {
     return (
-      <VendorLayout title="Dashboard" description="Welcome to your vendor dashboard">
-        <div className="space-y-4 animate-fade-in">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[...Array(4)].map((_, i) => (
-              <Card key={i} className="p-6 animate-pulse shadow-medium border-0 bg-gradient-to-br from-card to-muted/20">
-                <CardContent className="p-0">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 bg-muted rounded-lg" />
-                    <div className="w-16 h-6 bg-muted rounded" />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="h-4 bg-muted rounded w-2/3" />
-                    <div className="h-8 bg-muted rounded w-1/2" />
-                    <div className="h-3 bg-muted rounded w-3/4" />
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+      <div className="p-4 md:p-6 space-y-6 animate-fade-in min-h-screen bg-gradient-to-br from-background to-muted/20">
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 bg-gradient-to-r from-primary to-primary-dark rounded-xl animate-pulse" />
+            <div className="space-y-2">
+              <div className="h-6 bg-muted rounded w-48 animate-pulse" />
+              <div className="h-4 bg-muted rounded w-32 animate-pulse" />
+            </div>
           </div>
         </div>
-      </VendorLayout>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[...Array(4)].map((_, i) => (
+            <Card key={i} className="p-6 animate-pulse shadow-medium border-0 bg-gradient-to-br from-card to-muted/20">
+              <CardContent className="p-0">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 bg-muted rounded-lg" />
+                  <div className="w-16 h-6 bg-muted rounded" />
+                </div>
+                <div className="space-y-2">
+                  <div className="h-4 bg-muted rounded w-2/3" />
+                  <div className="h-8 bg-muted rounded w-1/2" />
+                  <div className="h-3 bg-muted rounded w-3/4" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
     );
   }
 
@@ -240,126 +245,131 @@ const VendorDashboardHome = () => {
   const shouldShowUpgrade = fallbackVendorData.tier !== 'tier_3_trusted';
 
   return (
-    <VendorLayout
-      title={`🚀 Welcome back, ${fallbackVendorData.business_name}!`}
-      description="Your business command center - let's make today profitable!"
-      actions={
-        <div className="flex flex-col sm:flex-row gap-3 animate-scale-in">
-          <div className="relative group">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary w-4 h-4 group-focus-within:scale-110 transition-transform" />
-            <Input
-              placeholder="🔍 Search anything..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 w-full sm:w-64 border-2 border-primary/20 focus:border-primary shadow-medium bg-gradient-to-r from-card to-card/80 hover:shadow-large transition-all duration-300"
-            />
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowFilters(!showFilters)}
-              className="shadow-soft border-primary/30 bg-gradient-to-r from-card to-primary/5 hover:from-primary/10 hover:to-primary/20 transition-all duration-300 hover-scale"
-            >
-              <Filter className="w-4 h-4 mr-2" />
-              Filters
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-              className="shadow-soft border-primary/30 bg-gradient-to-r from-card to-success/5 hover:from-success/10 hover:to-success/20 transition-all duration-300 hover-scale"
-            >
-              <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
-              {isRefreshing ? 'Updating...' : 'Refresh'}
-            </Button>
-          </div>
-        </div>
-      }
-      headerContent={
-        <div className="flex items-center gap-3 animate-slide-in-right">
-          <Badge className={`${getTierColor(fallbackVendorData.tier)} flex items-center gap-2 px-4 py-2 shadow-soft hover:shadow-medium transition-all duration-300 hover-scale`}>
-            {getTierIcon(fallbackVendorData.tier)}
-            <span className="font-semibold">{permissions?.label || 'Basic'} Vendor</span>
-          </Badge>
-          <Badge 
-            variant="outline" 
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-accent/10 to-accent/20 border-accent/30 hover:border-accent transition-all duration-300 hover-scale cursor-pointer"
-            onClick={() => navigate('/dashboard/vendor/premium')}
-          >
-            <Sparkles className="w-4 h-4 text-accent animate-pulse" />
-            <span className="text-sm font-medium text-accent">Premium Features</span>
-          </Badge>
-        </div>
-      }
-    >
-      <div className="space-y-6 animate-fade-in">
-
-        {/* Hero Stats Overview */}
-        <div className="relative mb-8">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-accent/5 to-success/5 rounded-2xl blur-3xl opacity-50"></div>
-          <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {statsCards.map((stat, index) => (
-              <Card key={stat.title} className="group border-0 shadow-large hover:shadow-xl transition-all duration-500 hover:-translate-y-2 bg-gradient-to-br from-card via-card/95 to-muted/20 overflow-hidden relative animate-scale-in" style={{animationDelay: `${index * 100}ms`}}>
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/10 to-transparent rounded-full -translate-y-16 translate-x-16 group-hover:scale-110 transition-transform duration-500"></div>
-                <CardContent className="p-6 relative z-10">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="p-4 rounded-2xl bg-gradient-to-r from-primary/20 to-primary/10 shadow-inner group-hover:shadow-md transition-all duration-300">
-                      <stat.icon className="w-7 h-7 text-primary group-hover:scale-110 transition-transform duration-300" />
-                    </div>
-                    <div className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm font-bold shadow-soft ${
-                      stat.changeType === 'increase' ? 'bg-gradient-to-r from-success/20 to-success/10 text-success border border-success/20' : 'bg-gradient-to-r from-destructive/20 to-destructive/10 text-destructive border border-destructive/20'
-                    }`}>
-                      {stat.changeType === 'increase' ? (
-                        <ChevronUp className="w-4 h-4 animate-bounce" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )}
-                      {stat.change}
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <p className="text-3xl font-black text-foreground group-hover:text-primary transition-colors duration-300">{stat.value}</p>
-                    <p className="text-lg font-semibold text-muted-foreground group-hover:text-foreground transition-colors duration-300">{stat.title}</p>
-                    <p className="text-sm text-muted-foreground font-medium">{stat.description}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+      <div className="p-4 md:p-6 space-y-8 animate-fade-in">
+        {/* Header with Search & Actions */}
+        <div className="space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="space-y-2">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-12 h-12 bg-gradient-to-r from-primary to-primary-dark rounded-xl flex items-center justify-center shadow-primary">
+                  <Store className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-2xl md:text-3xl font-bold text-foreground">
+                    Hello {fallbackVendorData.business_name}! ✨
+                  </h1>
+                  <p className="text-muted-foreground">Welcome back to your vendor dashboard</p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-3">
+                <Badge className={`${getTierColor(fallbackVendorData.tier)} flex items-center gap-2 px-3 py-1 shadow-soft`}>
+                  {getTierIcon(fallbackVendorData.tier)}
+                  <span className="font-medium">{permissions?.label || 'Basic'}</span>
+                </Badge>
+                <Badge variant="outline" className="flex items-center gap-1 px-3 py-1">
+                  <Sparkles className="w-3 h-3" />
+                  <span className="text-xs">Pro Features</span>
+                </Badge>
+              </div>
+            </div>
+            
+            {/* Search & Controls */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                <Input
+                  placeholder="Search products, orders..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 w-full sm:w-64 border-0 shadow-medium bg-card"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="shadow-soft border-0 bg-card"
+                >
+                  <Filter className="w-4 h-4 mr-2" />
+                  Filters
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRefresh}
+                  disabled={isRefreshing}
+                  className="shadow-soft border-0 bg-card"
+                >
+                  <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
+                  Refresh
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Dynamic KPI Grid */}
+        {/* Stats Overview */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+          {statsCards.map((stat, index) => (
+            <Card key={stat.title} className="group border-0 shadow-medium hover:shadow-large transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-card to-muted/10">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-3 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5">
+                    <stat.icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                    stat.changeType === 'increase' ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
+                  }`}>
+                    {stat.changeType === 'increase' ? (
+                      <ChevronUp className="w-3 h-3" />
+                    ) : (
+                      <ChevronDown className="w-3 h-3" />
+                    )}
+                    {stat.change}
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground">{stat.title}</p>
+                  <p className="text-xs text-muted-foreground">{stat.description}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
           {kpiData.map((kpi, index) => (
-            <Card key={kpi.title} className="group border-0 shadow-large hover:shadow-xl transition-all duration-500 hover:-translate-y-3 hover:rotate-1 bg-gradient-to-br from-card via-card/90 to-muted/30 overflow-hidden relative animate-fade-in cursor-pointer" style={{animationDelay: `${index * 150}ms`}}>
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <CardContent className="p-6 relative z-10">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-primary/10 via-accent/5 to-transparent rounded-full -translate-y-12 translate-x-12 group-hover:scale-150 transition-transform duration-700" />
-                <div className="flex items-center justify-between mb-6">
-                  <div className={`p-4 rounded-2xl ${kpi.iconBg} text-white shadow-medium group-hover:shadow-large group-hover:scale-110 transition-all duration-300`}>
-                    <kpi.icon className="w-6 h-6 group-hover:animate-pulse" />
+            <Card key={kpi.title} className="group border-0 shadow-medium hover:shadow-large transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-card to-muted/20 overflow-hidden">
+              <CardContent className="p-6 relative">
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-primary/5 to-transparent rounded-full -translate-y-10 translate-x-10" />
+                <div className="flex items-center justify-between mb-4">
+                  <div className={`p-3 rounded-xl ${kpi.iconBg} text-white shadow-soft`}>
+                    <kpi.icon className="w-5 h-5" />
                   </div>
-                  <div className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm font-bold shadow-soft transition-all duration-300 ${
-                    kpi.trendUp ? 'bg-gradient-to-r from-success/20 to-success/10 text-success border border-success/30' : 'bg-gradient-to-r from-destructive/20 to-destructive/10 text-destructive border border-destructive/30'
+                  <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                    kpi.trendUp ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
                   }`}>
                     {kpi.trendUp ? (
-                      <ChevronUp className="w-4 h-4 animate-bounce" />
+                      <ChevronUp className="w-3 h-3" />
                     ) : (
-                      <ChevronDown className="w-4 h-4" />
+                      <ChevronDown className="w-3 h-3" />
                     )}
                     {kpi.trend}
                   </div>
                 </div>
-                <div className="space-y-3">
-                  <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider group-hover:text-primary transition-colors duration-300">
+                <div className="space-y-2">
+                  <h3 className="text-sm font-medium text-muted-foreground">
                     {kpi.title}
                   </h3>
-                  <p className="text-3xl font-black text-foreground group-hover:text-primary transition-all duration-300 group-hover:scale-105">
+                  <p className="text-2xl font-bold text-foreground">
                     {kpi.value}
                   </p>
-                  <p className="text-sm text-muted-foreground font-medium group-hover:text-foreground transition-colors duration-300">
+                  <p className="text-xs text-muted-foreground">
                     {kpi.subtext}
                   </p>
                 </div>
@@ -368,48 +378,43 @@ const VendorDashboardHome = () => {
           ))}
         </div>
 
-        {/* Power-Packed Quick Actions */}
-        <Card className="shadow-xl border-0 bg-gradient-to-br from-card via-card/95 to-primary/5 overflow-hidden relative animate-scale-in">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-accent/10 opacity-30"></div>
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-success"></div>
-          <CardHeader className="relative z-10">
+        {/* Quick Actions */}
+        <Card className="shadow-large border-0 bg-gradient-to-r from-card via-card to-muted/10">
+          <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="flex items-center gap-4 text-2xl font-black">
-                  <div className="p-3 rounded-2xl bg-gradient-to-r from-primary via-accent to-success shadow-large">
-                    <Zap className="w-7 h-7 text-white animate-pulse" />
+                <CardTitle className="flex items-center gap-3 text-xl">
+                  <div className="p-2 rounded-lg bg-gradient-to-r from-primary to-primary-dark">
+                    <Zap className="w-5 h-5 text-white" />
                   </div>
-                  <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                    Power Actions ⚡
-                  </span>
+                  Quick Actions
                 </CardTitle>
-                <CardDescription className="mt-3 text-base font-medium text-muted-foreground">
-                  Supercharge your business with these instant shortcuts
+                <CardDescription className="mt-2">
+                  Manage your store efficiently with these shortcuts
                 </CardDescription>
               </div>
-              <Badge variant="secondary" className="text-sm px-4 py-2 bg-gradient-to-r from-accent/20 to-accent/10 border-accent/30 font-bold">
-                🚀 4 Power Tools
+              <Badge variant="secondary" className="text-xs">
+                4 actions
               </Badge>
             </div>
           </CardHeader>
-          <CardContent className="relative z-10">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <CardContent>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {quickActions.map((action, index) => (
                 <Button
                   key={action.title}
                   onClick={action.action}
                   variant="ghost"
-                  className={`h-auto p-6 flex-col items-center text-center group transition-all duration-500 hover:-translate-y-3 hover:rotate-2 hover:shadow-2xl border-2 border-transparent hover:border-primary/30 bg-gradient-to-br from-background via-background/90 to-muted/40 hover:from-primary/5 hover:via-accent/5 hover:to-success/5 rounded-2xl animate-fade-in ${
-                    action.variant === 'primary' ? 'ring-2 ring-primary/30 shadow-primary/20' : ''
+                  className={`h-auto p-6 flex-col items-center text-center group transition-all duration-300 hover:-translate-y-1 hover:shadow-large border-0 bg-gradient-to-br from-background to-muted/30 hover:from-muted/20 hover:to-muted/40 ${
+                    action.variant === 'primary' ? 'ring-2 ring-primary/20' : ''
                   }`}
-                  style={{animationDelay: `${index * 100}ms`}}
                 >
-                  <div className={`p-5 rounded-2xl mb-4 ${action.color} shadow-large group-hover:shadow-xl transition-all duration-500 group-hover:scale-125 group-hover:-rotate-12`}>
-                    <action.icon className="w-7 h-7 text-white group-hover:animate-bounce" />
+                  <div className={`p-4 rounded-xl mb-4 ${action.color} transition-transform duration-300 group-hover:scale-110`}>
+                    <action.icon className="w-6 h-6 text-white" />
                   </div>
-                  <div className="space-y-2">
-                    <span className="font-bold text-lg text-foreground group-hover:text-primary transition-colors duration-300">{action.title}</span>
-                    <p className="text-sm text-muted-foreground group-hover:text-foreground transition-colors duration-300 font-medium">
+                  <div className="space-y-1">
+                    <span className="font-semibold text-foreground">{action.title}</span>
+                    <p className="text-xs text-muted-foreground">
                       {action.description}
                     </p>
                   </div>
@@ -419,7 +424,7 @@ const VendorDashboardHome = () => {
           </CardContent>
         </Card>
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-8">
           {/* Recent Activity */}
           <div className="lg:col-span-2">
             <Card className="shadow-large border-0 bg-gradient-to-br from-card to-muted/10 overflow-hidden">
@@ -645,7 +650,7 @@ const VendorDashboardHome = () => {
           </div>
         </div>
       </div>
-    </VendorLayout>
+    </div>
   );
 };
 

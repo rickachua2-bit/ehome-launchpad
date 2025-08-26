@@ -19,8 +19,6 @@ import {
   User
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { VendorPageLayout } from '@/components/vendor/VendorPageLayout';
-import { VendorLayout } from '@/components/VendorLayout';
 
 interface Dispute {
   id: string;
@@ -94,10 +92,16 @@ export default function VendorDisputes() {
   }
 
   return (
-    <VendorLayout
-      title="Disputes & Resolution"
-      description={`Manage customer disputes and resolution processes (${disputes.length} total disputes)`}
-      actions={
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl lg:text-3xl font-bold text-foreground">Disputes & Resolution</h1>
+          <p className="text-muted-foreground">
+            Manage customer disputes and resolution processes ({disputes.length} total disputes)
+          </p>
+        </div>
+        
         <div className="flex gap-3">
           <Button variant="outline">
             <RefreshCw className="w-4 h-4 mr-2" />
@@ -108,8 +112,7 @@ export default function VendorDisputes() {
             Guidelines
           </Button>
         </div>
-      }
-    >
+      </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -324,6 +327,6 @@ export default function VendorDisputes() {
           })}
         </div>
       )}
-    </VendorLayout>
+    </div>
   );
 }

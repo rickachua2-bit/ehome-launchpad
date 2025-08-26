@@ -83,36 +83,6 @@
   body {
     @apply bg-background text-foreground font-poppins antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    margin: 0;
-    padding: 0;
-  }
-
-  /* Force reset all layout spacing */
-  body, html, main, .content-wrapper, .dashboard-container {
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  /* Vendor layout specific fixes */
-  .vendor-layout {
-    display: flex;
-    height: 100vh;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  
-  .vendor-content {
-    flex: 1;
-    margin: 0 !important;
-    padding: 0 !important;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Remove any container margins */
-  .container {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
   }
 }
 
