@@ -46,9 +46,11 @@ export const useVendorData = () => {
   const fetchVendorData = async () => {
     try {
       setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        throw new Error('User not authenticated');
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) {
+        setError('Please log in to view your vendor dashboard');
+        setLoading(false);
+        return;
       }
 
       // Fetch vendor profile

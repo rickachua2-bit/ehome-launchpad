@@ -83,15 +83,14 @@ export const useVendorPermissions = () => {
       setLoading(true);
       setError(null);
 
-      // Fetch vendor data with current product count
+      // Fetch vendor data
       const { data: vendor, error: vendorError } = await supabase
         .from('vendors')
         .select(`
           id,
           business_name,
           tier,
-          is_verified,
-          products!inner(count)
+          is_verified
         `)
         .eq('user_id', user.id)
         .single();
