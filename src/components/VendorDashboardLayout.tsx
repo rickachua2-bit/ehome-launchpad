@@ -8,7 +8,7 @@ export const VendorDashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex h-screen bg-background overflow-hidden">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div 
@@ -21,15 +21,15 @@ export const VendorDashboardLayout = () => {
       <div className={`
         fixed inset-y-0 left-0 z-50 w-64 bg-card shadow-lg transform transition-transform duration-300 ease-in-out border-r
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-        lg:translate-x-0 lg:static lg:inset-0
+        lg:translate-x-0 lg:static lg:inset-0 lg:flex-shrink-0
       `}>
         <VendorSidebar onClose={() => setSidebarOpen(false)} />
       </div>
 
       {/* Main content */}
-      <div className="lg:pl-64">
+      <div className="flex-1 flex flex-col overflow-hidden">
         {/* Mobile header */}
-        <div className="lg:hidden bg-card shadow-sm border-b px-4 py-3 flex items-center justify-between">
+        <div className="lg:hidden bg-card shadow-sm border-b px-4 py-3 flex items-center justify-between flex-shrink-0">
           <Button
             variant="ghost"
             size="sm"
@@ -47,7 +47,7 @@ export const VendorDashboardLayout = () => {
         </div>
 
         {/* Page content */}
-        <main className="min-h-screen">
+        <main className="flex-1 overflow-auto p-0 m-0">
           <Outlet />
         </main>
       </div>

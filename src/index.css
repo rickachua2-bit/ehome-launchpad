@@ -84,6 +84,24 @@
     @apply bg-background text-foreground font-poppins antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+
+  /* Vendor Dashboard Layout Reset */
+  body, html, main, .content-wrapper, .dashboard-container {
+    margin: 0 !important;
+  }
+  
+  /* Vendor Layout Styles */
+  .vendor-layout {
+    display: flex;
+    height: 100vh;
+  }
+  
+  .vendor-content {
+    flex: 1;
+    padding: 0;
+    margin-top: 0 !important;
+    overflow-y: auto;
+  }
 }
 
 @layer components {
