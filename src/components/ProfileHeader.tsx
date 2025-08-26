@@ -118,40 +118,60 @@ export const ProfileHeader = ({ role, onQuickAction }: ProfileHeaderProps) => {
           </DropdownMenuTrigger>
           
           <DropdownMenuContent align="end" className="w-80 p-0">
-            {/* Profile Info Section */}
-            <div className="p-4 bg-gradient-to-r from-primary/5 via-white to-accent/5">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="relative">
-                  <Avatar className="h-12 w-12 border-2 border-primary/20">
-                    <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white font-semibold">
+            {/* Profile Info Section with Modern Design */}
+            <div className="p-6 bg-gradient-to-br from-primary/10 via-background to-accent/10 border-b animate-fade-in">
+              <div className="flex items-center gap-4 mb-6">
+                <div className="relative group">
+                  <Avatar className="h-16 w-16 border-3 border-primary/30 shadow-lg transition-all duration-300 group-hover:scale-105">
+                    <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white font-bold text-lg">
                       {user?.name?.charAt(0) || user?.email?.charAt(0) || 'U'}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="absolute -bottom-1 -right-1">
-                    <div className="w-4 h-4 bg-primary rounded-full flex items-center justify-center border border-white">
-                      <Icon className="w-2 h-2 text-white" />
+                  <div className="absolute -bottom-1 -right-1 transition-transform duration-300 group-hover:scale-110">
+                    <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center border-2 border-white shadow-sm">
+                      <Icon className="w-2.5 h-2.5 text-white" />
                     </div>
                   </div>
+                  <div className="absolute inset-0 rounded-full bg-primary/20 scale-0 group-hover:scale-100 transition-transform duration-300" />
                 </div>
                 
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-semibold text-foreground">{user?.name || 'Professional'}</h3>
-                    <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs">
-                      <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1"></div>
+                <div className="flex-1 space-y-2">
+                  <div className="flex items-center gap-3">
+                    <h3 className="font-bold text-lg text-foreground tracking-tight">
+                      {user?.name || 'Professional'}
+                    </h3>
+                    <Badge 
+                      variant="outline" 
+                      className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-medium hover-scale"
+                    >
+                      <div className="w-2 h-2 bg-emerald-500 rounded-full mr-2 animate-pulse"></div>
                       {config.badgeText}
                     </Badge>
                   </div>
-                  <p className="text-sm text-muted-foreground">{user?.email}</p>
+                  <p className="text-sm text-muted-foreground font-medium">{user?.email}</p>
+                  
+                  {/* Quick Stats Row */}
+                  <div className="flex items-center gap-4 pt-2">
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                      <span className="font-medium">5 Properties</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <span className="font-medium">₦2.5M Escrow</span>
+                    </div>
+                  </div>
                 </div>
               </div>
               
-              {/* KYC Widget in Profile Menu */}
-              <KycTierUpgradeWidget 
-                currentTier="tier_1_basic" 
-                userRole={role} 
-                userId={user?.id || ''} 
-              />
+              {/* Modern KYC Widget with Animation */}
+              <div className="transform transition-all duration-300 hover:scale-[1.02]">
+                <KycTierUpgradeWidget 
+                  currentTier="tier_1_basic" 
+                  userRole={role} 
+                  userId={user?.id || ''} 
+                />
+              </div>
             </div>
             
             <DropdownMenuSeparator />

@@ -191,86 +191,119 @@ export const KycTierUpgradeWidget: React.FC<KycTierUpgradeWidgetProps> = ({
 
   return (
     <>
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CurrentIcon className="w-5 h-5" />
-            KYC Verification Status
-            <Badge variant="outline" className="ml-auto">
-              {currentTierInfo.badge} - {currentTierInfo.name}
+      <Card className="w-full overflow-hidden border-0 shadow-sm bg-gradient-to-br from-background to-muted/20">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-3 text-base">
+            <div className="p-2 rounded-lg bg-primary/10 animate-pulse">
+              <CurrentIcon className="w-4 h-4 text-primary" />
+            </div>
+            <span className="flex-1">KYC Status</span>
+            <Badge 
+              variant="outline" 
+              className="bg-primary/5 text-primary border-primary/20 hover-scale transition-all duration-200"
+            >
+              {currentTierInfo.badge}
             </Badge>
           </CardTitle>
         </CardHeader>
 
-        <CardContent className="space-y-6">
-          {/* Current Status */}
-          <div className="space-y-3">
+        <CardContent className="space-y-4">
+          {/* Progress Section with Modern Design */}
+          <div className="space-y-3 p-4 bg-muted/30 rounded-xl border">
             <div className="flex justify-between items-center">
-              <span className="text-sm font-medium">Verification Progress</span>
-              <span className="text-sm text-muted-foreground">{getProgressPercentage()}%</span>
+              <span className="text-sm font-medium text-foreground">Verification Level</span>
+              <span className="text-sm font-bold text-primary">{getProgressPercentage()}%</span>
             </div>
-            <Progress value={getProgressPercentage()} className="w-full" />
+            <div className="relative">
+              <Progress 
+                value={getProgressPercentage()} 
+                className="w-full h-2 bg-muted" 
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 rounded-full animate-pulse opacity-50" />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {currentTier === 'tier_3_verified_business' 
+                ? 'Fully verified! All features unlocked.' 
+                : `${nextTierInfo?.requirements.length || 0} requirements to unlock next tier`
+              }
+            </p>
           </div>
 
-          {/* Current Limits */}
-          <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg">
-            <div className="text-center">
-              <div className="text-sm text-muted-foreground">Properties Listed</div>
-              <div className="text-lg font-semibold">
+          {/* Quick Stats with Modern Cards */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="p-3 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 rounded-lg border border-blue-200 dark:border-blue-800 hover-scale transition-all duration-200">
+              <div className="text-xs text-blue-600 dark:text-blue-400 font-medium mb-1">Properties</div>
+              <div className="text-lg font-bold text-blue-900 dark:text-blue-100">
                 {propertiesCount} / {maxProperties === -1 ? '∞' : maxProperties}
               </div>
               {maxProperties !== -1 && propertiesCount >= maxProperties * 0.8 && (
-                <div className="text-xs text-amber-600 mt-1">
+                <div className="text-xs text-amber-600 mt-1 font-medium animate-pulse">
                   Nearly at limit!
                 </div>
               )}
             </div>
-            <div className="text-center">
-              <div className="text-sm text-muted-foreground">Escrow Limit</div>
-              <div className="text-lg font-semibold">
+            
+            <div className="p-3 bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 rounded-lg border border-green-200 dark:border-green-800 hover-scale transition-all duration-200">
+              <div className="text-xs text-green-600 dark:text-green-400 font-medium mb-1">Escrow Limit</div>
+              <div className="text-lg font-bold text-green-900 dark:text-green-100">
                 {escrowLimit === -1 ? 'No Limit' : formatCurrency(escrowLimit)}
               </div>
             </div>
           </div>
 
-          {/* Tier Comparison */}
-          <div className="space-y-4">
-            <h4 className="font-medium">Available Tiers</h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {tierBenefits.map((tier) => 
-                renderTierCard(
-                  tier, 
-                  tier.tier === currentTier,
-                  tier.tier === nextTierInfo?.tier
-                )
-              )}
-            </div>
-          </div>
-
-          {/* Upgrade CTA */}
+          {/* Upgrade CTA with Enhanced Design */}
           {nextTierInfo && (
-            <div className="bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-start space-x-3">
-                <TrendingUp className="w-5 h-5 text-blue-600 mt-0.5" />
+            <div className="relative overflow-hidden bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 border border-primary/20 rounded-xl p-4 animate-fade-in">
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 animate-pulse opacity-30" />
+              <div className="relative flex items-start space-x-3">
+                <div className="p-2 bg-primary/10 rounded-full">
+                  <TrendingUp className="w-4 h-4 text-primary" />
+                </div>
                 <div className="flex-1">
-                  <h4 className="font-medium text-blue-900">Ready to Upgrade?</h4>
-                  <p className="text-sm text-blue-700 mb-3">
-                    Upload {nextTierInfo.requirements.join(' and ')} to unlock {nextTierInfo.properties} and {nextTierInfo.escrow} escrow limit.
+                  <h4 className="font-bold text-foreground mb-1">Ready for {nextTierInfo.badge}?</h4>
+                  <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
+                    Upload <span className="font-medium text-primary">{nextTierInfo.requirements.join(' & ')}</span> to unlock 
+                    <span className="font-medium text-accent"> {nextTierInfo.properties}</span> and 
+                    <span className="font-medium text-accent"> {nextTierInfo.escrow}</span> escrow limit.
                   </p>
                   <Button 
                     size="sm"
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-md hover:shadow-lg transition-all duration-200 hover-scale"
                     onClick={() => {
                       setSelectedUpgradeTier(nextTierInfo.tier);
                       setUpgradeModalOpen(true);
                     }}
                   >
+                    <Shield className="w-3 h-3 mr-2" />
                     Upgrade to {nextTierInfo.badge}
-                    <ArrowRight className="w-3 h-3 ml-1" />
+                    <ArrowRight className="w-3 h-3 ml-2" />
                   </Button>
                 </div>
               </div>
             </div>
           )}
+
+          {/* Quick Features Preview */}
+          <div className="space-y-2">
+            <h5 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Current Benefits</h5>
+            <div className="flex flex-wrap gap-1">
+              {currentTierInfo.features.slice(0, 3).map((feature, index) => (
+                <Badge 
+                  key={index} 
+                  variant="outline" 
+                  className="text-xs bg-muted/50 hover:bg-muted transition-colors duration-200"
+                >
+                  <CheckCircle className="w-2.5 h-2.5 mr-1 text-green-500" />
+                  {feature}
+                </Badge>
+              ))}
+              {currentTierInfo.features.length > 3 && (
+                <Badge variant="outline" className="text-xs text-muted-foreground">
+                  +{currentTierInfo.features.length - 3} more
+                </Badge>
+              )}
+            </div>
+          </div>
         </CardContent>
       </Card>
 
