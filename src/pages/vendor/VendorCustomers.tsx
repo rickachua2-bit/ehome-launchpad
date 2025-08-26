@@ -41,7 +41,7 @@ export default function VendorCustomers() {
   const [customers, setCustomers] = useState<VendorCustomer[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState('');
+  const [filterType, setFilterType] = useState('all');
   const [selectedCustomer, setSelectedCustomer] = useState<VendorCustomer | null>(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [notes, setNotes] = useState('');
@@ -152,7 +152,7 @@ export default function VendorCustomers() {
   const filteredCustomers = customers.filter(customer => {
     const matchesSearch = customer.customer_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          customer.customer_email?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesType = !filterType || customer.customer_type === filterType;
+    const matchesType = filterType === 'all' || !filterType || customer.customer_type === filterType;
     return matchesSearch && matchesType;
   });
 
@@ -271,7 +271,7 @@ export default function VendorCustomers() {
                 <SelectValue placeholder="Filter by type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Types</SelectItem>
+                <SelectItem value="all">All Types</SelectItem>
                 <SelectItem value="vip">VIP</SelectItem>
                 <SelectItem value="returning">Returning</SelectItem>
                 <SelectItem value="new">New</SelectItem>
