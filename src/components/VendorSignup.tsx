@@ -36,18 +36,32 @@ interface VendorSignupData {
   password: string;
   confirmPassword: string;
   businessName: string;
-  businessType: string;
+  storeAddress: string;
+  businessCategory: string;
   governmentIdType: 'nin' | 'drivers_license' | 'passport';
   governmentIdNumber: string;
   cacDocument?: File;
   businessPermit?: File;
 }
 
-const businessTypes = [
-  'Home Services', 'Construction', 'Real Estate Services', 
-  'Interior Design', 'Landscaping', 'Security Services',
-  'Cleaning Services', 'Maintenance & Repair', 'Appliance Services',
-  'Smart Home Technology', 'Property Management', 'Other'
+// Nigerian market-focused business categories
+const businessCategories = [
+  'Furniture',
+  'Home Appliances', 
+  'Electronics',
+  'Handyman Services',
+  'Home Decor',
+  'Kitchen & Dining',
+  'Bedding & Bath',
+  'Building Materials',
+  'Garden & Outdoor',
+  'Security Systems',
+  'Cleaning Services',
+  'Interior Design',
+  'Air Conditioning & Electrical',
+  'Plumbing Services',
+  'Painting Services',
+  'Other'
 ];
 
 export const VendorSignup: React.FC<VendorSignupProps> = ({ onSuccess, onCancel }) => {
@@ -61,7 +75,8 @@ export const VendorSignup: React.FC<VendorSignupProps> = ({ onSuccess, onCancel 
     password: '',
     confirmPassword: '',
     businessName: '',
-    businessType: '',
+    storeAddress: '',
+    businessCategory: '',
     governmentIdType: 'nin',
     governmentIdNumber: '',
   });
@@ -106,7 +121,7 @@ export const VendorSignup: React.FC<VendorSignupProps> = ({ onSuccess, onCancel 
   };
 
   const validateStep2 = () => {
-    if (!formData.businessName || !formData.businessType || !formData.governmentIdNumber) {
+    if (!formData.businessName || !formData.storeAddress || !formData.businessCategory || !formData.governmentIdNumber) {
       setError('Please fill in all required business information');
       return false;
     }
@@ -129,9 +144,11 @@ export const VendorSignup: React.FC<VendorSignupProps> = ({ onSuccess, onCancel 
       const vendorData = {
         phone: formData.phone,
         business_name: formData.businessName,
-        business_type: formData.businessType,
+        store_address: formData.storeAddress,
+        business_category: formData.businessCategory,
         government_id_type: formData.governmentIdType,
         government_id_number: formData.governmentIdNumber,
+        tier: 'tier_1_basic', // Auto-assign Tier 1
       };
 
       const result = await signUp(
@@ -207,8 +224,26 @@ export const VendorSignup: React.FC<VendorSignupProps> = ({ onSuccess, onCancel 
         </div>
         <CardTitle>Join eHomes Vendor Marketplace</CardTitle>
         <CardDescription>
-          Create your vendor account to start selling on eHomes
+          Start selling immediately with Tier 1 access. Upgrade anytime for more features!
         </CardDescription>
+        
+        {/* Tier 1 Benefits Banner */}
+        <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 mt-4">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0">
+              <Store className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <h4 className="font-semibold text-primary mb-1">Tier 1 Benefits (Free)</h4>
+              <ul className="text-sm text-muted-foreground space-y-1">
+                <li>• List up to 20 products</li>
+                <li>• Secure escrow payments</li>
+                <li>• Basic marketplace exposure</li>
+                <li>• Start selling immediately</li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </CardHeader>
 
       <CardContent>
@@ -339,16 +374,16 @@ export const VendorSignup: React.FC<VendorSignupProps> = ({ onSuccess, onCancel 
 
         {currentStep === 2 && (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold mb-4">Business Information</h3>
+            <h3 className="text-lg font-semibold mb-4">Store & Business Information</h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="businessName">Business Name *</Label>
+                <Label htmlFor="businessName">Store/Business Name *</Label>
                 <div className="relative">
                   <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
                     id="businessName"
-                    placeholder="Enter your business name"
+                    placeholder="e.g. John's Furniture Store"
                     value={formData.businessName}
                     onChange={(e) => updateFormData('businessName', e.target.value)}
                     className="pl-10"
@@ -358,19 +393,34 @@ export const VendorSignup: React.FC<VendorSignupProps> = ({ onSuccess, onCancel 
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="businessType">Business Type/Category *</Label>
+                <Label htmlFor="storeAddress">Store Address *</Label>
+                <div className="relative">
+                  <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                  <Input
+                    id="storeAddress"
+                    placeholder="e.g. 123 Market Street, Lagos"
+                    value={formData.storeAddress}
+                    onChange={(e) => updateFormData('storeAddress', e.target.value)}
+                    className="pl-10"
+                    disabled={isSubmitting}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="businessCategory">Business Category *</Label>
                 <Select 
-                  value={formData.businessType} 
-                  onValueChange={(value) => updateFormData('businessType', value)}
+                  value={formData.businessCategory} 
+                  onValueChange={(value) => updateFormData('businessCategory', value)}
                   disabled={isSubmitting}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select business type" />
+                    <SelectValue placeholder="Select what you sell" />
                   </SelectTrigger>
                   <SelectContent>
-                    {businessTypes.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {type}
+                    {businessCategories.map((category) => (
+                      <SelectItem key={category} value={category}>
+                        {category}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -413,7 +463,7 @@ export const VendorSignup: React.FC<VendorSignupProps> = ({ onSuccess, onCancel 
 
             {/* Optional Document Uploads */}
             <div className="space-y-4 mt-6">
-              <h4 className="text-md font-medium text-muted-foreground">Optional Documents (for higher tier access)</h4>
+              <h4 className="text-md font-medium text-muted-foreground">Optional Documents (Upload now or later for Tier 2/3 upgrade)</h4>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">

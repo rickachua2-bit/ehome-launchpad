@@ -59,16 +59,16 @@ export const VendorSidebar = ({ onClose }: VendorSidebarProps) => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white">
-      {/* Header */}
+    <div className="flex flex-col h-full bg-card">
+      {/* Header - Nigerian Brand Focus */}
       <div className="flex items-center justify-between p-6 border-b">
         <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-gradient-to-r from-primary to-secondary rounded-lg flex items-center justify-center">
-            <Home className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-sm">
+            <Home className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-gray-900">eHomes</h2>
-            <p className="text-xs text-gray-500">Vendor Dashboard</p>
+            <h2 className="text-lg font-bold text-foreground">eHomes</h2>
+            <p className="text-xs text-emerald-600 font-medium">Vendor Marketplace</p>
           </div>
         </div>
         {onClose && (
@@ -78,18 +78,18 @@ export const VendorSidebar = ({ onClose }: VendorSidebarProps) => {
         )}
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 px-4 py-6 space-y-2">
+      {/* Navigation - Mobile-first Design */}
+      <nav className="flex-1 px-4 py-6 space-y-1">
         {navigationItems.map((item) => (
           <NavLink
             key={item.name}
             to={item.href}
             onClick={onClose}
             className={({ isActive }) =>
-              `flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+              `flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 ${
                 isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               }`
             }
           >
@@ -104,7 +104,7 @@ export const VendorSidebar = ({ onClose }: VendorSidebarProps) => {
         <Button
           variant="ghost"
           onClick={handleLogout}
-          className="w-full justify-start text-red-600 hover:bg-red-50 hover:text-red-700"
+          className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive rounded-xl"
         >
           <LogOut className="mr-3 h-5 w-5" />
           Logout
