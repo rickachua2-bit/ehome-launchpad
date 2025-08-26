@@ -246,12 +246,12 @@ const VendorDashboardHome = () => {
 
   return (
     <div className="min-h-screen">
-      <div className="p-4 md:p-6 space-y-4 animate-fade-in">
+      <div className="px-4 md:px-6 pt-2 pb-4 space-y-4 animate-fade-in">
         {/* Header with Search & Actions */}
-          <div className="space-y-4">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="space-y-2">
-              <div className="flex items-center gap-3 mb-2">
+              <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-gradient-to-r from-primary to-primary-dark rounded-xl flex items-center justify-center shadow-primary">
                   <Store className="w-6 h-6 text-white" />
                 </div>
@@ -312,7 +312,7 @@ const VendorDashboardHome = () => {
         </div>
 
         {/* Stats Overview */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
           {statsCards.map((stat, index) => (
             <Card key={stat.title} className="group border-0 shadow-medium hover:shadow-large transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-card to-muted/10">
               <CardContent className="p-6">
@@ -342,7 +342,7 @@ const VendorDashboardHome = () => {
         </div>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {kpiData.map((kpi, index) => (
             <Card key={kpi.title} className="group border-0 shadow-medium hover:shadow-large transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-card to-muted/20 overflow-hidden">
               <CardContent className="p-6 relative">
@@ -424,7 +424,7 @@ const VendorDashboardHome = () => {
           </CardContent>
         </Card>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid lg:grid-cols-3 gap-6">
           {/* Recent Activity */}
           <div className="lg:col-span-2">
             <Card className="shadow-large border-0 bg-gradient-to-br from-card to-muted/10 overflow-hidden">
