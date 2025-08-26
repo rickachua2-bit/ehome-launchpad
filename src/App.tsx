@@ -27,6 +27,9 @@ import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout"
 import { VendorDashboardLayout } from "@/components/VendorDashboardLayout";
 import VendorDashboardHome from '@/pages/vendor/VendorDashboardHome';
 import VendorProfile from '@/pages/vendor/VendorProfile';
+import VendorProductAdd from '@/pages/vendor/VendorProductAdd';
+import VendorUpgrade from '@/pages/vendor/VendorUpgrade';
+import VendorNotifications from '@/pages/vendor/VendorNotifications';
 import VendorProducts from '@/pages/vendor/VendorProducts';
 import VendorOrders from '@/pages/vendor/VendorOrders';
 import VendorWallet from '@/pages/vendor/VendorWallet';
@@ -120,6 +123,7 @@ const App = () => (
         }>
           <Route index element={<VendorDashboardHome />} />
           <Route path="products" element={<VendorProducts />} />
+          <Route path="products/new" element={<VendorProductAdd />} />
           <Route path="orders" element={<VendorOrders />} />
           <Route path="wallet" element={<VendorWallet />} />
           <Route path="reviews" element={<VendorReviews />} />
@@ -128,6 +132,8 @@ const App = () => (
           <Route path="disputes" element={<VendorDisputes />} />
           <Route path="analytics" element={<VendorAnalytics />} />
           <Route path="profile" element={<VendorProfile />} />
+          <Route path="upgrade" element={<VendorUpgrade />} />
+          <Route path="notifications" element={<VendorNotifications />} />
         </Route>
         
         <Route path="/admin" element={

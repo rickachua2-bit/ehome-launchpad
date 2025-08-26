@@ -441,7 +441,12 @@ const VendorDashboardHome = () => {
                       Your latest business updates and transactions
                     </CardDescription>
                   </div>
-                  <Button variant="ghost" size="sm" className="text-primary">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-primary"
+                    onClick={() => navigate('/dashboard/vendor/orders')}
+                  >
                     View All
                     <ArrowRight className="w-4 h-4 ml-1" />
                   </Button>
