@@ -31,6 +31,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { VendorPageLayout } from '@/components/vendor/VendorPageLayout';
+import { VendorLayout } from '@/components/VendorLayout';
 
 interface VendorProfile {
   id: string;
@@ -348,10 +349,10 @@ export default function VendorProfile() {
 
   return (
     <div className="min-h-screen">
-      <VendorPageLayout
+      <VendorLayout
         title="Vendor Profile"
         description="Manage your business information and settings"
-        headerExtra={
+        actions={
           <div className="flex gap-3">
             <Link to={`/vendor/${profile.username || profile.id}`} target="_blank">
               <Button variant="outline">
@@ -765,7 +766,7 @@ export default function VendorProfile() {
             setShowUpgradeModal(false);
           }}
         />
-      </VendorPageLayout>
+      </VendorLayout>
     </div>
   );
 }

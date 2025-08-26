@@ -19,16 +19,16 @@ import {
   Package
 } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
-import { VendorPageLayout } from '@/components/vendor/VendorPageLayout';
+import { VendorLayout } from '@/components/VendorLayout';
 
 export default function VendorAnalytics() {
   const [dateRange, setDateRange] = useState('30d');
 
   return (
-    <VendorPageLayout
+    <VendorLayout
       title="Analytics & Insights"
       description="Track your business performance and make data-driven decisions"
-      headerExtra={
+      actions={
         <div className="flex gap-3">
           <div className="flex gap-2">
             {[
@@ -295,6 +295,6 @@ export default function VendorAnalytics() {
           </Card>
         </TabsContent>
       </Tabs>
-    </VendorPageLayout>
+    </VendorLayout>
   );
 }

@@ -42,6 +42,8 @@ const itemVariants = {
   }
 };
 
+import { VendorLayout } from '@/components/VendorLayout';
+
 export default function VendorWallet() {
   const [refreshing, setRefreshing] = useState(false);
   const [searchParams] = useSearchParams();
@@ -108,53 +110,32 @@ export default function VendorWallet() {
   ];
 
   return (
-    <div className="min-h-screen">
-      {/* Sticky Header */}
-      <motion.div 
-        className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border/50"
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        <div className="px-4 sm:px-6 py-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-xl shadow-lg">
-                <Wallet className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">
-                  Wallet & Earnings
-                </h1>
-                <p className="text-muted-foreground text-sm">
-                  Track your earnings, escrow balance, and manage withdrawals
-                </p>
-              </div>
-            </div>
-            
-            <div className="flex gap-2">
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={handleRefresh} 
-                disabled={refreshing}
-                className="hover:scale-105 transition-transform"
-              >
-                <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
-                Refresh
-              </Button>
-              <Button 
-                variant="outline" 
-                size="sm"
-                className="hover:scale-105 transition-transform"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Export
-              </Button>
-            </div>
-          </div>
+    <VendorLayout
+      title="Wallet & Finances"
+      description="Manage your earnings, withdrawals, and transaction history"
+      actions={
+        <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={handleRefresh} 
+            disabled={refreshing}
+            className="hover:scale-105 transition-transform"
+          >
+            <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+          <Button 
+            variant="outline" 
+            size="sm"
+            className="hover:scale-105 transition-transform"
+          >
+            <Download className="w-4 h-4 mr-2" />
+            Export
+          </Button>
         </div>
-      </motion.div>
+      }
+    >
 
       <motion.div 
         className="p-4 sm:p-6 space-y-4"
@@ -366,6 +347,6 @@ export default function VendorWallet() {
           </Card>
         </motion.div>
       </motion.div>
-    </div>
+    </VendorLayout>
   );
 }

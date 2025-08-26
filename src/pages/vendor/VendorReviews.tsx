@@ -21,6 +21,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { VendorPageLayout } from '@/components/vendor/VendorPageLayout';
+import { VendorLayout } from '@/components/VendorLayout';
 
 interface Review {
   id: string;
@@ -190,10 +191,10 @@ export default function VendorReviews() {
   const distribution = getRatingDistribution();
 
   return (
-    <VendorPageLayout
+    <VendorLayout
       title="Customer Reviews"
       description={`Manage and respond to customer reviews (${reviews.length} total reviews)`}
-      headerExtra={
+      actions={
         <Button variant="outline" onClick={fetchReviews}>
           <RefreshCw className="w-4 h-4 mr-2" />
           Refresh
@@ -431,6 +432,6 @@ export default function VendorReviews() {
           ))}
         </div>
       )}
-    </VendorPageLayout>
+    </VendorLayout>
   );
 }

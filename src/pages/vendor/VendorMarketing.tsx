@@ -25,6 +25,7 @@ import {
   Calendar
 } from 'lucide-react';
 import { VendorPageLayout } from '@/components/vendor/VendorPageLayout';
+import { VendorLayout } from '@/components/VendorLayout';
 
 interface Promotion {
   id: string;
@@ -331,14 +332,15 @@ export default function VendorMarketing() {
   }
 
   return (
-    <VendorPageLayout
+    <VendorLayout
       title="Marketing & Promotions"
       description="Create and manage promotional campaigns"
-      actionButton={{
-        label: "Create Promotion",
-        onClick: () => setShowCreateDialog(true),
-        icon: Plus
-      }}
+      actions={
+        <Button onClick={() => setShowCreateDialog(true)}>
+          <Plus className="w-4 h-4 mr-2" />
+          Create Promotion
+        </Button>
+      }
     >
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -599,6 +601,6 @@ export default function VendorMarketing() {
           </form>
         </DialogContent>
       </Dialog>
-    </VendorPageLayout>
+    </VendorLayout>
   );
 }
