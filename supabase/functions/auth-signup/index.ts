@@ -21,6 +21,7 @@ interface SignupRequest {
   business_type?: string;
   government_id_type?: string;
   government_id_number?: string;
+  address?: string;
   fleet_size?: number;
   vehicle_types?: string[];
   invite_code?: string;

@@ -28,6 +28,9 @@ interface FormData {
   fleet_size: number;
   vehicle_types: string[];
   invite_code: string;
+  government_id_type: string;
+  government_id_number: string;
+  address: string;
 }
 
 interface OTPState {
@@ -51,7 +54,10 @@ export default function CustomAuth() {
     business_type: '',
     fleet_size: 0,
     vehicle_types: [],
-    invite_code: ''
+    invite_code: '',
+    government_id_type: '',
+    government_id_number: '',
+    address: ''
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -152,7 +158,8 @@ export default function CustomAuth() {
     }
 
     // For roles that require documents, validate that documents are uploaded
-    const requiresDocuments = ['agent', 'developer', 'vendor', 'logistics_provider'].includes(formData.role);
+    // Note: logistics_provider removed from this check as Tier 1 doesn't require documents
+    const requiresDocuments = ['agent', 'developer', 'vendor'].includes(formData.role);
     if (requiresDocuments && documentUpload.documents.length === 0) {
       setError('Please upload the required verification documents');
       return;
@@ -178,8 +185,9 @@ export default function CustomAuth() {
         roleData.business_type = formData.business_type;
       } else if (formData.role === 'logistics_provider') {
         roleData.company_name = formData.company_name;
-        roleData.fleet_size = formData.fleet_size;
-        roleData.vehicle_types = formData.vehicle_types;
+        roleData.government_id_type = formData.government_id_type;
+        roleData.government_id_number = formData.government_id_number;
+        roleData.address = formData.address;
       } else if (formData.role === 'admin' && formData.invite_code) {
         roleData.invite_code = formData.invite_code;
       }
