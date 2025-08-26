@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -92,13 +92,15 @@ const VendorDashboardHome = () => {
   };
 
   // Show error notification but don't block dashboard
-  if (error && vendorData === null) {
-    toast({
-      title: "Dashboard Notice",
-      description: "Some data may be incomplete. Your profile is being set up.",
-      variant: "default"
-    });
-  }
+  useEffect(() => {
+    if (error && vendorData === null && !loading) {
+      toast({
+        title: "Dashboard Notice",
+        description: "Some data may be incomplete. Your profile is being set up.",
+        variant: "default"
+      });
+    }
+  }, [error, vendorData, loading, toast]);
 
   const kpiData = [
     {
