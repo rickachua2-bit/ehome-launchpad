@@ -23,18 +23,28 @@ export default function LogisticsDashboardHome() {
   if (error) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-destructive mb-2">Profile Error</h2>
+        <div className="text-center max-w-md">
+          <h2 className="text-xl font-semibold text-destructive mb-2">Profile Setup</h2>
           <p className="text-muted-foreground mb-4">{error}</p>
-          <Button onClick={() => window.location.reload()}>
-            Retry
-          </Button>
+          <div className="space-y-2">
+            <Button onClick={() => window.location.reload()}>
+              Retry Loading
+            </Button>
+            <Button variant="outline" onClick={() => navigate('/auth')}>
+              Re-authenticate
+            </Button>
+          </div>
         </div>
       </div>
     );
   }
 
-  const tierInfo = getTierBenefits();
+  const tierInfo = getTierBenefits() || {
+    name: 'Tier 1 (Basic)',
+    vehiclesAllowed: 2,
+    features: ['Local deliveries', 'Basic wallet', 'Up to 2 vehicles'],
+    color: 'text-green-600'
+  };
 
   // Get first name from user name
   const firstName = user?.name?.split(' ')[0] || 'User';

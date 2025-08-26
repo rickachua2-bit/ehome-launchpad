@@ -27,6 +27,7 @@ export const useLogisticsProfile = () => {
       }
 
       try {
+        console.log('Fetching logistics profile for user:', user.id);
         const { data, error: fetchError } = await supabase
           .from('logistics_users')
           .select('*')
@@ -37,10 +38,28 @@ export const useLogisticsProfile = () => {
           console.error('Error fetching logistics profile:', fetchError);
           setError(fetchError.message);
         } else if (data) {
+          console.log('Logistics profile found:', data);
           setProfile(data);
+          setError(null);
         } else {
-          // Profile doesn't exist - this should trigger auto-creation via trigger
-          setError('Logistics profile not found. Please contact support.');
+          // Profile doesn't exist - try to wait a moment and retry (trigger might be processing)
+          console.log('No logistics profile found, retrying in 2 seconds...');
+          setTimeout(async () => {
+            const { data: retryData, error: retryError } = await supabase
+              .from('logistics_users')
+              .select('*')
+              .eq('user_id', user.id)
+              .maybeSingle();
+            
+            if (retryData) {
+              console.log('Logistics profile found on retry:', retryData);
+              setProfile(retryData);
+              setError(null);
+            } else {
+              console.error('Profile still not found after retry');
+              setError('Logistics profile is being created. Please refresh the page in a moment.');
+            }
+          }, 2000);
         }
       } catch (err: any) {
         console.error('Unexpected error:', err);
