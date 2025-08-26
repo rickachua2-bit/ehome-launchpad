@@ -58,15 +58,44 @@ export const useVendorData = () => {
         .from('vendors')
         .select('*')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
       if (vendorError) {
         console.error('Vendor profile error:', vendorError);
         throw vendorError;
       }
+      
       if (!vendor) {
-        console.error('No vendor profile found for user:', user.id);
-        throw new Error('Vendor profile not found');
+        // Create default vendor profile if none exists
+        const { data: newVendor, error: createError } = await supabase
+          .from('vendors')
+          .insert({
+            user_id: user.id,
+            business_name: user.email?.split('@')[0] || 'New Vendor',
+            tier: 'tier_1_basic',
+            business_type: 'individual',
+            address: '',
+            business_category: 'general',
+            contact_person: user.email?.split('@')[0] || 'Contact Person',
+            email: user.email || '',
+            phone: ''
+          })
+          .select()
+          .single();
+
+        if (createError) {
+          console.error('Failed to create vendor profile:', createError);
+          throw new Error('Failed to create vendor profile. Please contact support.');
+        }
+        
+        // Use the newly created vendor profile
+        const createdVendor = newVendor;
+        console.log('Created default vendor profile for user:', user.id);
+        
+        // Continue with the newly created vendor data
+        var vendorToUse = createdVendor;
+      } else {
+        var vendorToUse = vendor;
       }
 
       // Fetch wallet balance
@@ -80,25 +109,25 @@ export const useVendorData = () => {
       const { count: productsCount } = await supabase
         .from('products')
         .select('*', { count: 'exact', head: true })
-        .eq('vendor_id', vendor.id)
+        .eq('vendor_id', vendorToUse.id)
         .eq('is_available', true);
 
       // Fetch pending orders count
       const { count: pendingOrdersCount } = await supabase
         .from('marketplace_orders')
         .select('*', { count: 'exact', head: true })
-        .eq('vendor_id', vendor.id)
+        .eq('vendor_id', vendorToUse.id)
         .in('status', ['pending', 'processing']);
 
       // Calculate performance metrics
       const { data: completedOrders } = await supabase
         .from('marketplace_orders')
         .select('created_at, updated_at')
-        .eq('vendor_id', vendor.id)
+        .eq('vendor_id', vendorToUse.id)
         .eq('status', 'delivered');
 
       const fulfillmentRate = completedOrders ? 
-        (completedOrders.length / Math.max(vendor.total_orders || 1, 1)) * 100 : 0;
+        (completedOrders.length / Math.max(vendorToUse.total_orders || 1, 1)) * 100 : 0;
 
       const avgDeliveryTime = completedOrders && completedOrders.length > 0 ?
         completedOrders.reduce((acc, order) => {
@@ -110,29 +139,29 @@ export const useVendorData = () => {
         }, 0) / completedOrders.length : 0;
 
       const vendorProfile: VendorData = {
-        id: vendor.id,
-        business_name: vendor.business_name,
-        tier: vendor.tier,
-        is_verified: vendor.is_verified,
-        rating: vendor.rating || 0,
-        total_reviews: vendor.total_reviews || 0,
-        total_sales: vendor.total_sales || 0,
+        id: vendorToUse.id,
+        business_name: vendorToUse.business_name,
+        tier: vendorToUse.tier,
+        is_verified: vendorToUse.is_verified,
+        rating: vendorToUse.rating || 0,
+        total_reviews: vendorToUse.total_reviews || 0,
+        total_sales: vendorToUse.total_sales || 0,
         wallet_balance: wallet?.balance || 0,
         escrow_balance: 0, // Will be fetched from separate escrow system
         products_count: productsCount || 0,
         pending_orders: pendingOrdersCount || 0,
         fulfillment_rate: Math.round(fulfillmentRate),
         avg_delivery_time: Math.round(avgDeliveryTime),
-        customer_satisfaction: vendor.rating ? Math.round((vendor.rating / 5) * 100) : 0
+        customer_satisfaction: vendorToUse.rating ? Math.round((vendorToUse.rating / 5) * 100) : 0
       };
 
       setVendorData(vendorProfile);
 
       // Fetch recent activity
-      await fetchRecentActivity(vendor.id);
+      await fetchRecentActivity(vendorToUse.id);
       
       // Fetch top products
-      await fetchTopProducts(vendor.id);
+      await fetchTopProducts(vendorToUse.id);
 
     } catch (err: any) {
       setError(err.message);
