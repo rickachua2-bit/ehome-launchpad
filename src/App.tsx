@@ -37,6 +37,7 @@ import VendorReviews from '@/pages/vendor/VendorReviews';
 import VendorCustomers from '@/pages/vendor/VendorCustomers';
 import VendorMarketing from '@/pages/vendor/VendorMarketing';
 import VendorDisputes from '@/pages/vendor/VendorDisputes';
+import VendorCampaigns from '@/pages/vendor/VendorCampaigns';
 import VendorAnalytics from '@/pages/vendor/VendorAnalytics';
 import NotFound from './pages/NotFound';
 import SuperAdminLogin from './pages/SuperAdminLogin';
@@ -131,6 +132,7 @@ const App = () => (
           <Route path="marketing" element={<VendorMarketing />} />
           <Route path="disputes" element={<VendorDisputes />} />
           <Route path="analytics" element={<VendorAnalytics />} />
+          <Route path="campaigns" element={<VendorCampaigns />} />
           <Route path="profile" element={<VendorProfile />} />
           <Route path="upgrade" element={<VendorUpgrade />} />
           <Route path="notifications" element={<VendorNotifications />} />
