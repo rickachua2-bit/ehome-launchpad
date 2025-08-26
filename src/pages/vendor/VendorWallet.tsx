@@ -454,8 +454,8 @@ export default function VendorWallet() {
                       <Zap className="w-4 h-4 mr-2" />
                       Start Selling Now
                     </Button>
-                  </motion.div>
-                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                   </motion.div>
+                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                     <Button 
                       variant="outline" 
                       className="mt-4 hover:scale-105 transition-transform"
@@ -680,8 +680,14 @@ export default function VendorWallet() {
                     >
                       <Zap className="w-4 h-4 mr-2" />
                       Boost Your Sales
-                    </Button>
-                  </motion.div>
+                     </Button>
+                   </motion.div>
+                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 border-purple-200 text-purple-700 font-medium shadow-sm hover:shadow-md transition-all duration-300"
+                      onClick={() => {
                         // Create comprehensive escrow education modal
                         const escrowModal = document.createElement('div');
                         escrowModal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
@@ -709,7 +715,6 @@ export default function VendorWallet() {
                             </div>
                             
                             <div class="p-6 space-y-6">
-                              <!-- What is Escrow Section -->
                               <div class="bg-gradient-to-r from-emerald-50 to-emerald-100 p-6 rounded-xl border border-emerald-200">
                                 <h3 class="text-xl font-bold text-emerald-800 mb-4 flex items-center gap-2">
                                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -727,7 +732,6 @@ export default function VendorWallet() {
                                 </div>
                               </div>
                               
-                              <!-- How It Works Process -->
                               <div>
                                 <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                                   <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -760,7 +764,6 @@ export default function VendorWallet() {
                                 </div>
                               </div>
                               
-                              <!-- Benefits Grid -->
                               <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div class="space-y-4">
                                   <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
@@ -800,7 +803,7 @@ export default function VendorWallet() {
                                     <div class="bg-amber-50 p-4 rounded-lg border border-amber-200">
                                       <h4 class="font-semibold text-amber-800 mb-2">⚡ Instant Release</h4>
                                       <p class="text-sm text-amber-700">When customer confirms delivery, money releases immediately</p>
-                                    </div>
+                                    </div>  
                                     
                                     <div class="bg-orange-50 p-4 rounded-lg border border-orange-200">
                                       <h4 class="font-semibold text-orange-800 mb-2">⏰ Auto-Release</h4>
@@ -815,7 +818,6 @@ export default function VendorWallet() {
                                 </div>
                               </div>
                               
-                              <!-- FAQ Section -->
                               <div class="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200">
                                 <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                                   <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -844,7 +846,6 @@ export default function VendorWallet() {
                                 </div>
                               </div>
                               
-                              <!-- Action Buttons -->
                               <div class="flex flex-col sm:flex-row gap-3 justify-center pt-4 border-t border-gray-200">
                                 <button onclick="window.open('/dashboard/vendor/products', '_self')" class="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
                                   <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
