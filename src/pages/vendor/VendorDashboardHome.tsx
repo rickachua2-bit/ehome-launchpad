@@ -283,7 +283,11 @@ const VendorDashboardHome = () => {
             {getTierIcon(fallbackVendorData.tier)}
             <span className="font-semibold">{permissions?.label || 'Basic'} Vendor</span>
           </Badge>
-          <Badge variant="outline" className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-accent/10 to-accent/20 border-accent/30 hover:border-accent transition-all duration-300 hover-scale">
+          <Badge 
+            variant="outline" 
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-accent/10 to-accent/20 border-accent/30 hover:border-accent transition-all duration-300 hover-scale cursor-pointer"
+            onClick={() => navigate('/dashboard/vendor/premium')}
+          >
             <Sparkles className="w-4 h-4 text-accent animate-pulse" />
             <span className="text-sm font-medium text-accent">Premium Features</span>
           </Badge>
