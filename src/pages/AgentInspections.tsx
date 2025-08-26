@@ -6,6 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { 
   Calendar, 
@@ -46,6 +48,14 @@ export default function AgentInspections() {
   const [filterStatus, setFilterStatus] = useState('all');
   const [selectedBooking, setSelectedBooking] = useState<any>(null);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
+  const [notificationSettings, setNotificationSettings] = useState({
+    emailReminders: true,
+    smsReminders: false,
+    pushNotifications: true,
+    dayBeforeReminder: true,
+    hourBeforeReminder: true,
+    paymentReminders: true
+  });
   
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-NG', {
@@ -178,6 +188,21 @@ export default function AgentInspections() {
   const openInspectionDetails = (booking: any) => {
     setSelectedBooking(booking);
     setShowDetailsDialog(true);
+  };
+
+  const handleNotificationToggle = (key: string) => {
+    setNotificationSettings(prev => ({
+      ...prev,
+      [key]: !prev[key as keyof typeof prev]
+    }));
+  };
+
+  const saveNotificationSettings = () => {
+    // Here you would typically save to your backend/database
+    toast({
+      title: "Settings Saved",
+      description: "Your notification preferences have been updated successfully.",
+    });
   };
 
   const renderBookingCard = (booking: any) => (
@@ -436,10 +461,107 @@ export default function AgentInspections() {
                   <p className="text-muted-foreground mb-4">
                     You have no upcoming property inspections scheduled.
                   </p>
-                  <Button>
-                    <Bell className="w-4 h-4 mr-2" />
-                    Set Up Notifications
-                  </Button>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button>
+                        <Bell className="w-4 h-4 mr-2" />
+                        Set Up Notifications
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md">
+                      <DialogHeader>
+                        <DialogTitle>Inspection Notification Settings</DialogTitle>
+                        <DialogDescription>
+                          Configure how you want to be notified about upcoming inspections and important updates.
+                        </DialogDescription>
+                      </DialogHeader>
+                      
+                      <div className="space-y-6 py-4">
+                        {/* Email Settings */}
+                        <div className="space-y-4">
+                          <h4 className="font-medium text-sm">Email Notifications</h4>
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <Label htmlFor="emailReminders" className="text-sm">
+                                Email reminders for inspections
+                              </Label>
+                              <Switch
+                                id="emailReminders"
+                                checked={notificationSettings.emailReminders}
+                                onCheckedChange={() => handleNotificationToggle('emailReminders')}
+                              />
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <Label htmlFor="paymentReminders" className="text-sm">
+                                Payment due notifications
+                              </Label>
+                              <Switch
+                                id="paymentReminders"
+                                checked={notificationSettings.paymentReminders}
+                                onCheckedChange={() => handleNotificationToggle('paymentReminders')}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* SMS Settings */}
+                        <div className="space-y-4">
+                          <h4 className="font-medium text-sm">SMS Notifications</h4>
+                          <div className="flex items-center justify-between">
+                            <Label htmlFor="smsReminders" className="text-sm">
+                              SMS reminders for inspections
+                            </Label>
+                            <Switch
+                              id="smsReminders"
+                              checked={notificationSettings.smsReminders}
+                              onCheckedChange={() => handleNotificationToggle('smsReminders')}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Push Notifications */}
+                        <div className="space-y-4">
+                          <h4 className="font-medium text-sm">Push Notifications</h4>
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <Label htmlFor="pushNotifications" className="text-sm">
+                                Push notifications
+                              </Label>
+                              <Switch
+                                id="pushNotifications"
+                                checked={notificationSettings.pushNotifications}
+                                onCheckedChange={() => handleNotificationToggle('pushNotifications')}
+                              />
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <Label htmlFor="dayBeforeReminder" className="text-sm">
+                                1 day before reminder
+                              </Label>
+                              <Switch
+                                id="dayBeforeReminder"
+                                checked={notificationSettings.dayBeforeReminder}
+                                onCheckedChange={() => handleNotificationToggle('dayBeforeReminder')}
+                              />
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <Label htmlFor="hourBeforeReminder" className="text-sm">
+                                1 hour before reminder
+                              </Label>
+                              <Switch
+                                id="hourBeforeReminder"
+                                checked={notificationSettings.hourBeforeReminder}
+                                onCheckedChange={() => handleNotificationToggle('hourBeforeReminder')}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <Button onClick={saveNotificationSettings} className="w-full">
+                          Save Notification Settings
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </CardContent>
               </Card>
             )}
