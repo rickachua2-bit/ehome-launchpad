@@ -149,7 +149,7 @@ export default function VendorProducts() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/10">
+    <div className="min-h-screen">
       {/* Modern Header */}
       <div className="sticky top-0 z-50 backdrop-blur-xl bg-background/95 border-b border-border/50 shadow-soft">
         <div className="p-4">

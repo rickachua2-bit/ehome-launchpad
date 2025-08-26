@@ -91,7 +91,7 @@ const VendorDashboardHome = () => {
 
   if (loading) {
     return (
-      <div className="p-4 md:p-6 space-y-6 animate-fade-in min-h-screen bg-gradient-to-br from-background to-muted/20">
+      <div className="p-4 md:p-6 space-y-6 animate-fade-in min-h-screen">
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-primary-dark rounded-xl animate-pulse" />
@@ -245,8 +245,8 @@ const VendorDashboardHome = () => {
   const shouldShowUpgrade = fallbackVendorData.tier !== 'tier_3_trusted';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
-      <div className="p-4 md:p-6 space-y-8 animate-fade-in">
+    <div className="min-h-screen">
+      <div className="p-4 md:p-6 space-y-6 animate-fade-in">
         {/* Header with Search & Actions */}
         <div className="space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">

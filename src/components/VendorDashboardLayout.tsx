@@ -27,9 +27,9 @@ export const VendorDashboardLayout = () => {
       </div>
 
       {/* Main content */}
-      <div className="lg:pl-64">
+      <div className="lg:pl-64 min-h-screen flex flex-col">
         {/* Mobile header */}
-        <div className="lg:hidden bg-card shadow-sm border-b px-4 py-3 flex items-center justify-between">
+        <div className="lg:hidden bg-card shadow-sm border-b px-4 py-3 flex items-center justify-between sticky top-0 z-40">
           <Button
             variant="ghost"
             size="sm"
@@ -47,8 +47,10 @@ export const VendorDashboardLayout = () => {
         </div>
 
         {/* Page content */}
-        <main className="min-h-screen">
-          <Outlet />
+        <main className="flex-1 bg-gradient-to-br from-background via-background to-muted/10">
+          <div className="container mx-auto max-w-7xl">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

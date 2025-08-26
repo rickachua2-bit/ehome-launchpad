@@ -24,7 +24,7 @@ export default function VendorAnalytics() {
   const [dateRange, setDateRange] = useState('30d');
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 md:p-6 space-y-4">
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>

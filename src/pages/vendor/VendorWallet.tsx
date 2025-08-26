@@ -108,7 +108,7 @@ export default function VendorWallet() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+    <div className="min-h-screen">
       {/* Sticky Header */}
       <motion.div 
         className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border/50"
@@ -157,7 +157,7 @@ export default function VendorWallet() {
       </motion.div>
 
       <motion.div 
-        className="p-4 sm:p-6 space-y-6"
+        className="p-4 sm:p-6 space-y-4"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
