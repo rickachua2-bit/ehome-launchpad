@@ -74,8 +74,21 @@ export default function VendorProfile() {
   const fetchVendorProfile = async () => {
     try {
       setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
+      
+      // Wait for auth to be ready
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      
+      if (authError) {
+        console.error('Auth error:', authError);
+        throw new Error('Authentication failed');
+      }
+      
+      if (!user) {
+        console.error('No user found');
+        throw new Error('Please log in to access your profile');
+      }
+
+      console.log('Fetching vendor profile for user:', user.id);
 
       const { data, error } = await supabase
         .from('vendors')
@@ -83,11 +96,19 @@ export default function VendorProfile() {
         .eq('user_id', user.id)
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Vendor fetch error:', error);
+        if (error.code === 'PGRST116') {
+          throw new Error('Vendor profile not found. Please contact support to set up your vendor account.');
+        }
+        throw error;
+      }
+      
+      console.log('Vendor profile loaded:', data);
       setProfile(data);
     } catch (error: any) {
       console.error('Error fetching vendor profile:', error);
-      toast.error('Failed to load profile');
+      toast.error(error.message || 'Failed to load profile');
     } finally {
       setLoading(false);
     }
