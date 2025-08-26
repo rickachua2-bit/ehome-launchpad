@@ -458,8 +458,230 @@ export default function VendorWallet() {
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                     <Button 
                       variant="outline" 
-                      className="bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border-blue-200 text-blue-700 shadow-sm hover:shadow-md transition-all duration-300"
+                      className="mt-4 hover:scale-105 transition-transform"
                       onClick={() => {
+                        // Create comprehensive sales boost guide modal
+                        const salesModal = document.createElement('div');
+                        salesModal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+                        salesModal.innerHTML = `
+                          <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+                            <div class="sticky top-0 bg-gradient-to-r from-purple-500 to-pink-500 text-white p-6 rounded-t-2xl">
+                              <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                  <div class="p-2 bg-white/20 rounded-lg">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                  </div>
+                                  <div>
+                                    <h2 class="text-2xl font-bold">Sales Acceleration Masterclass</h2>
+                                    <p class="text-purple-100">Proven strategies to boost your revenue and grow your business</p>
+                                  </div>
+                                </div>
+                                <button onclick="this.closest('.fixed').remove()" class="p-2 hover:bg-white/20 rounded-lg transition-colors">
+                                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                  </svg>
+                                </button>
+                              </div>
+                            </div>
+                            
+                            <div class="p-6 space-y-8">
+                              <!-- Immediate Action Steps -->
+                              <div class="bg-gradient-to-r from-emerald-50 to-emerald-100 p-6 rounded-xl border border-emerald-200">
+                                <h3 class="text-xl font-bold text-emerald-800 mb-4 flex items-center gap-2">
+                                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                  </svg>
+                                  Start Making Sales Today (24-48 Hours)
+                                </h3>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                  <div class="bg-white p-4 rounded-lg border border-emerald-200">
+                                    <div class="bg-emerald-500 text-white w-8 h-8 rounded-full flex items-center justify-center mb-3 font-bold">1</div>
+                                    <h4 class="font-semibold text-emerald-800 mb-2">Optimize Your Listings</h4>
+                                    <ul class="text-sm text-emerald-700 space-y-1">
+                                      <li>• Add high-quality product photos</li>
+                                      <li>• Write compelling descriptions</li>
+                                      <li>• Set competitive prices</li>
+                                      <li>• Use relevant keywords</li>
+                                    </ul>
+                                  </div>
+                                  
+                                  <div class="bg-white p-4 rounded-lg border border-emerald-200">
+                                    <div class="bg-emerald-500 text-white w-8 h-8 rounded-full flex items-center justify-center mb-3 font-bold">2</div>
+                                    <h4 class="font-semibold text-emerald-800 mb-2">Launch on Social Media</h4>
+                                    <ul class="text-sm text-emerald-700 space-y-1">
+                                      <li>• Share on WhatsApp Status</li>
+                                      <li>• Post on Facebook/Instagram</li>
+                                      <li>• Send to friends & family</li>
+                                      <li>• Join relevant groups</li>
+                                    </ul>
+                                  </div>
+                                  
+                                  <div class="bg-white p-4 rounded-lg border border-emerald-200">
+                                    <div class="bg-emerald-500 text-white w-8 h-8 rounded-full flex items-center justify-center mb-3 font-bold">3</div>
+                                    <h4 class="font-semibold text-emerald-800 mb-2">Offer Launch Deals</h4>
+                                    <ul class="text-sm text-emerald-700 space-y-1">
+                                      <li>• 20% off first 10 customers</li>
+                                      <li>• Buy 2 get 1 free</li>
+                                      <li>• Free delivery for early birds</li>
+                                      <li>• Limited time bonuses</li>
+                                    </ul>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <!-- Growth Strategies -->
+                              <div>
+                                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                  <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                  </svg>
+                                  Proven Sales Growth Tactics
+                                </h3>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                  <div class="space-y-4">
+                                    <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-5 rounded-xl border border-blue-200">
+                                      <h4 class="font-bold text-blue-800 mb-3 flex items-center gap-2">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                        </svg>
+                                        Visual Appeal Strategies
+                                      </h4>
+                                      <ul class="text-sm text-blue-700 space-y-2">
+                                        <li>• Use natural lighting for product photos</li>
+                                        <li>• Show products in use/lifestyle context</li>
+                                        <li>• Include size comparison objects</li>
+                                        <li>• Create simple, clean backgrounds</li>
+                                        <li>• Add customer photos/testimonials</li>
+                                      </ul>
+                                    </div>
+                                    
+                                    <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-5 rounded-xl border border-purple-200">
+                                      <h4 class="font-bold text-purple-800 mb-3 flex items-center gap-2">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-1l-4 4z"></path>
+                                        </svg>
+                                        Customer Communication
+                                      </h4>
+                                      <ul class="text-sm text-purple-700 space-y-2">
+                                        <li>• Respond to messages within 2 hours</li>
+                                        <li>• Use friendly, professional language</li>
+                                        <li>• Offer product recommendations</li>
+                                        <li>• Follow up after purchase</li>
+                                        <li>• Ask for reviews and referrals</li>
+                                      </ul>
+                                    </div>
+                                  </div>
+                                  
+                                  <div class="space-y-4">
+                                    <div class="bg-gradient-to-r from-amber-50 to-amber-100 p-5 rounded-xl border border-amber-200">
+                                      <h4 class="font-bold text-amber-800 mb-3 flex items-center gap-2">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                        </svg>
+                                        Pricing Psychology
+                                      </h4>
+                                      <ul class="text-sm text-amber-700 space-y-2">
+                                        <li>• End prices with 9 (₦99 vs ₦100)</li>
+                                        <li>• Show original vs sale price</li>
+                                        <li>• Bundle related products together</li>
+                                        <li>• Offer payment plans for expensive items</li>
+                                        <li>• Create urgency with limited offers</li>
+                                      </ul>
+                                    </div>
+                                    
+                                    <div class="bg-gradient-to-r from-rose-50 to-rose-100 p-5 rounded-xl border border-rose-200">
+                                      <h4 class="font-bold text-rose-800 mb-3 flex items-center gap-2">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                        </svg>
+                                        Customer Trust Building
+                                      </h4>
+                                      <ul class="text-sm text-rose-700 space-y-2">
+                                        <li>• Display customer reviews prominently</li>
+                                        <li>• Show your business credentials</li>
+                                        <li>• Offer money-back guarantee</li>
+                                        <li>• Provide detailed contact information</li>
+                                        <li>• Share your business story/journey</li>
+                                      </ul>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <!-- Success Metrics -->
+                              <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 p-6 rounded-xl border border-indigo-200">
+                                <h3 class="text-xl font-bold text-indigo-800 mb-4 flex items-center gap-2">
+                                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                  </svg>
+                                  Track Your Success
+                                </h3>
+                                
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                  <div class="text-center bg-white p-4 rounded-lg">
+                                    <div class="text-2xl font-bold text-indigo-600 mb-1">Daily</div>
+                                    <p class="text-sm text-gray-600">Track views & inquiries</p>
+                                  </div>
+                                  <div class="text-center bg-white p-4 rounded-lg">
+                                    <div class="text-2xl font-bold text-emerald-600 mb-1">Weekly</div>
+                                    <p class="text-sm text-gray-600">Monitor sales & revenue</p>
+                                  </div>
+                                  <div class="text-center bg-white p-4 rounded-lg">
+                                    <div class="text-2xl font-bold text-amber-600 mb-1">Monthly</div>
+                                    <p class="text-sm text-gray-600">Review growth & trends</p>
+                                  </div>
+                                  <div class="text-center bg-white p-4 rounded-lg">
+                                    <div class="text-2xl font-bold text-purple-600 mb-1">Quarterly</div>
+                                    <p class="text-sm text-gray-600">Plan expansion strategies</p>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <!-- Action Buttons -->
+                              <div class="flex flex-col sm:flex-row gap-3 justify-center pt-6 border-t border-gray-200">
+                                <button onclick="window.open('/dashboard/vendor/products', '_self')" class="px-6 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg hover:from-emerald-600 hover:to-emerald-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
+                                  <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                  </svg>
+                                  Add/Optimize Products
+                                </button>
+                                <button onclick="window.open('/dashboard/vendor/marketing', '_self')" class="px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-lg hover:from-purple-600 hover:to-purple-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
+                                  <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
+                                  </svg>
+                                  Start Marketing Campaign
+                                </button>
+                                <button onclick="window.open('https://wa.me/2348123456789?text=Hi, I need help boosting my sales on the platform', '_blank')" class="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
+                                  <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                  </svg>
+                                  Get Sales Coaching
+                                </button>
+                                <button onclick="this.closest('.fixed').remove()" class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium">
+                                  Let's Go!
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                        
+                        document.body.appendChild(salesModal);
+                        
+                        // Show success toast
+                        toast.success('🚀 Sales Acceleration Guide Loaded!', {
+                          description: 'Ready to boost your revenue with proven strategies'
+                        });
+                      }}
+                    >
+                      <Zap className="w-4 h-4 mr-2" />
+                      Boost Your Sales
+                    </Button>
+                  </motion.div>
                         // Create comprehensive escrow education modal
                         const escrowModal = document.createElement('div');
                         escrowModal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
