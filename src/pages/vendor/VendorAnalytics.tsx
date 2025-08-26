@@ -112,10 +112,196 @@ export default function VendorAnalytics() {
   };
 
   const handleLearnMore = (topic: string) => {
-    toast.info(`📚 Opening ${topic} guide...`, {
-      description: 'Learn best practices to grow your business'
+    // Create comprehensive product analytics guide modal
+    const analyticsModal = document.createElement('div');
+    analyticsModal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+    analyticsModal.innerHTML = `
+      <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="sticky top-0 bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-t-2xl">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="p-2 bg-white/20 rounded-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold">Product Analytics Mastery</h2>
+                <p class="text-blue-100">Track, analyze, and optimize your product performance</p>
+              </div>
+            </div>
+            <button onclick="this.closest('.fixed').remove()" class="p-2 hover:bg-white/20 rounded-lg transition-colors">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        
+        <div class="p-6 space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Key Metrics to Track
+              </h3>
+              
+              <div class="space-y-3">
+                <div class="bg-gradient-to-r from-emerald-50 to-emerald-100 p-4 rounded-xl border border-emerald-200">
+                  <h4 class="font-semibold text-emerald-800 mb-2">📊 Sales Performance</h4>
+                  <ul class="text-sm text-emerald-700 space-y-1">
+                    <li>• Total units sold per product</li>
+                    <li>• Revenue by product category</li>
+                    <li>• Sales velocity trends</li>
+                    <li>• Seasonal performance patterns</li>
+                  </ul>
+                </div>
+                
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-xl border border-blue-200">
+                  <h4 class="font-semibold text-blue-800 mb-2">👀 Customer Engagement</h4>
+                  <ul class="text-sm text-blue-700 space-y-1">
+                    <li>• Product page views</li>
+                    <li>• Time spent on product pages</li>
+                    <li>• Cart abandonment rates</li>
+                    <li>• Customer review ratings</li>
+                  </ul>
+                </div>
+                
+                <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-xl border border-purple-200">
+                  <h4 class="font-semibold text-purple-800 mb-2">💰 Profit Analysis</h4>
+                  <ul class="text-sm text-purple-700 space-y-1">
+                    <li>• Profit margins per product</li>
+                    <li>• Cost of goods sold (COGS)</li>
+                    <li>• Return on investment (ROI)</li>
+                    <li>• Inventory turnover rates</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            
+            <div class="space-y-4">
+              <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                Optimization Strategies
+              </h3>
+              
+              <div class="space-y-3">
+                <div class="bg-gradient-to-r from-amber-50 to-amber-100 p-4 rounded-xl border border-amber-200">
+                  <h4 class="font-semibold text-amber-800 mb-2">🎯 Best Sellers Focus</h4>
+                  <ul class="text-sm text-amber-700 space-y-1">
+                    <li>• Identify top-performing products</li>
+                    <li>• Increase marketing spend on winners</li>
+                    <li>• Create product bundles</li>
+                    <li>• Optimize pricing strategies</li>
+                  </ul>
+                </div>
+                
+                <div class="bg-gradient-to-r from-rose-50 to-rose-100 p-4 rounded-xl border border-rose-200">
+                  <h4 class="font-semibold text-rose-800 mb-2">🔄 Underperformer Revival</h4>
+                  <ul class="text-sm text-rose-700 space-y-1">
+                    <li>• Analyze poor performance reasons</li>
+                    <li>• Improve product descriptions</li>
+                    <li>• Update product images</li>
+                    <li>• Consider promotional pricing</li>
+                  </ul>
+                </div>
+                
+                <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 p-4 rounded-xl border border-indigo-200">
+                  <h4 class="font-semibold text-indigo-800 mb-2">📈 Growth Tactics</h4>
+                  <ul class="text-sm text-indigo-700 space-y-1">
+                    <li>• A/B test product variations</li>
+                    <li>• Cross-sell related products</li>
+                    <li>• Implement dynamic pricing</li>
+                    <li>• Expand successful categories</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200">
+            <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              Implementation Roadmap
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div class="text-center">
+                <div class="bg-blue-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-lg">1</div>
+                <h4 class="font-semibold text-gray-800 mb-2">Setup Tracking</h4>
+                <p class="text-sm text-gray-600">Configure analytics tools and define key metrics</p>
+              </div>
+              <div class="text-center">
+                <div class="bg-emerald-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-lg">2</div>
+                <h4 class="font-semibold text-gray-800 mb-2">Collect Data</h4>
+                <p class="text-sm text-gray-600">Gather baseline data for 2-4 weeks minimum</p>
+              </div>
+              <div class="text-center">
+                <div class="bg-amber-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-lg">3</div>
+                <h4 class="font-semibold text-gray-800 mb-2">Analyze Trends</h4>
+                <p class="text-sm text-gray-600">Identify patterns and optimization opportunities</p>
+              </div>
+              <div class="text-center">
+                <div class="bg-purple-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-lg">4</div>
+                <h4 class="font-semibold text-gray-800 mb-2">Take Action</h4>
+                <p class="text-sm text-gray-600">Implement changes and monitor results</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="bg-gradient-to-r from-yellow-50 to-orange-50 p-5 rounded-xl border border-yellow-200">
+            <div class="flex items-start gap-3">
+              <div class="p-2 bg-yellow-400 text-white rounded-lg mt-1">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.966-.833-2.732 0L4.082 15.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+              </div>
+              <div>
+                <h4 class="font-bold text-yellow-800 mb-2">💡 Pro Tips for Success</h4>
+                <ul class="text-sm text-yellow-700 space-y-1">
+                  <li>• Start with your top 5-10 products before expanding</li>
+                  <li>• Set up automated alerts for significant metric changes</li>
+                  <li>• Review analytics weekly, not daily (avoid over-optimization)</li>
+                  <li>• Focus on trends over single-day performance</li>
+                  <li>• Always test changes on a small scale first</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex flex-col sm:flex-row gap-3 justify-center pt-4 border-t border-gray-200">
+            <button onclick="window.open('/dashboard/vendor/products', '_self')" class="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
+              <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+              Add Your First Product
+            </button>
+            <button onclick="window.open('mailto:support@ehomes.ng?subject=Product Analytics Help', '_blank')" class="px-6 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg hover:from-emerald-600 hover:to-emerald-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
+              <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              Get Expert Help
+            </button>
+            <button onclick="this.closest('.fixed').remove()" class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium">
+              Close Guide
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(analyticsModal);
+    
+    // Show success toast
+    toast.success(`📊 ${topic} Guide Loaded!`, {
+      description: 'Complete guide to tracking and optimizing your products'
     });
-    // In a real app, this could open a help modal or navigate to documentation
   };
 
   const handleGrowCustomerBase = () => {
