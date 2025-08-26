@@ -93,31 +93,70 @@ export const useVendorPermissions = () => {
           is_verified
         `)
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
       if (vendorError) {
         throw vendorError;
       }
 
       if (!vendor) {
-        console.error('No vendor profile found for user:', user.id);
-        throw new Error('Vendor profile not found. Please contact support to set up your vendor account.');
+        // Create default vendor profile if none exists
+        const { data: newVendor, error: createError } = await supabase
+          .from('vendors')
+          .insert({
+            user_id: user.id,
+            business_name: user.email?.split('@')[0] || 'New Vendor',
+            tier: 'tier_1_basic',
+            business_type: 'individual',
+            address: '',
+            business_category: 'general',
+            contact_person: user.email?.split('@')[0] || 'Contact Person',
+            email: user.email || '',
+            phone: ''
+          })
+          .select(`
+            id,
+            business_name,
+            tier,
+            is_verified
+          `)
+          .single();
+
+        if (createError) {
+          console.error('Failed to create vendor profile:', createError);
+          throw new Error('Failed to create vendor profile. Please contact support.');
+        }
+        
+        // Get current products count for new vendor (will be 0)
+        const { count: productsCount } = await supabase
+          .from('products')
+          .select('*', { count: 'exact', head: true })
+          .eq('vendor_id', newVendor.id)
+          .eq('is_available', true);
+
+        setVendorData({
+          id: newVendor.id,
+          business_name: newVendor.business_name,
+          tier: newVendor.tier as VendorTier,
+          is_verified: newVendor.is_verified,
+          current_products_count: productsCount || 0
+        });
+      } else {
+        // Get current products count for existing vendor
+        const { count: productsCount } = await supabase
+          .from('products')
+          .select('*', { count: 'exact', head: true })
+          .eq('vendor_id', vendor.id)
+          .eq('is_available', true);
+
+        setVendorData({
+          id: vendor.id,
+          business_name: vendor.business_name,
+          tier: vendor.tier as VendorTier,
+          is_verified: vendor.is_verified,
+          current_products_count: productsCount || 0
+        });
       }
-
-      // Get current products count
-      const { count: productsCount } = await supabase
-        .from('products')
-        .select('*', { count: 'exact', head: true })
-        .eq('vendor_id', vendor.id)
-        .eq('is_available', true);
-
-      setVendorData({
-        id: vendor.id,
-        business_name: vendor.business_name,
-        tier: vendor.tier as VendorTier,
-        is_verified: vendor.is_verified,
-        current_products_count: productsCount || 0
-      });
 
     } catch (err: any) {
       setError(err.message);
