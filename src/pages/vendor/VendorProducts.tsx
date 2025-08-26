@@ -58,7 +58,7 @@ export default function VendorProducts() {
   const [categories, setCategories] = useState<ProductCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [vendorTier, setVendorTier] = useState<string>('tier_1_basic');
@@ -322,7 +322,7 @@ export default function VendorProducts() {
     const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          product.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          product.brand?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = !selectedCategory || product.brand === selectedCategory;
+    const matchesCategory = selectedCategory === 'all' || !selectedCategory || product.brand === selectedCategory;
     return matchesSearch && matchesCategory;
   }).sort((a, b) => {
     switch (sortBy) {
@@ -573,7 +573,7 @@ export default function VendorProducts() {
                     <SelectValue placeholder="All Brands" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Brands</SelectItem>
+                    <SelectItem value="all">All Brands</SelectItem>
                     {[...new Set(products.map(p => p.brand).filter(Boolean))].map(brand => (
                       <SelectItem key={brand} value={brand!}>{brand}</SelectItem>
                     ))}
