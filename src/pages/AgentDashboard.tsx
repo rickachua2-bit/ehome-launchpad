@@ -158,51 +158,6 @@ const AgentDashboard = () => {
     }
   };
 
-  // Mock data for demo purposes
-  const mockInspections = [
-    {
-      id: '1',
-      propertyTitle: '3BR Apartment in Lekki',
-      clientName: 'John Doe',
-      date: '2024-08-30',
-      time: '10:00 AM',
-      location: 'Lekki Phase 1',
-      status: 'confirmed' as const
-    },
-    {
-      id: '2',
-      propertyTitle: '4BR House in Victoria Island',
-      clientName: 'Jane Smith',
-      date: '2024-08-31',
-      time: '2:00 PM',
-      location: 'Victoria Island',
-      status: 'pending' as const
-    }
-  ];
-
-  const mockNotifications = [
-    {
-      id: '1',
-      title: 'New Property Inquiry',
-      message: 'A client is interested in your 3BR apartment listing',
-      time: '2 hours ago',
-      type: 'info' as const
-    },
-    {
-      id: '2',
-      title: 'KYC Document Required',
-      message: 'Please upload your updated professional license',
-      time: '1 day ago',
-      type: 'warning' as const
-    },
-    {
-      id: '3',
-      title: 'Payment Received',
-      message: 'Commission payment of ₦150,000 has been processed',
-      time: '2 days ago',
-      type: 'success' as const
-    }
-  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/2">
@@ -210,10 +165,7 @@ const AgentDashboard = () => {
         
         {/* Dashboard Header */}
         <DashboardHeader 
-          role="agent" 
-          walletBalance={125450}
-          kycTier={1}
-          kycProgress={33}
+          role="agent"
         />
 
         {/* Quick Actions */}
@@ -247,8 +199,8 @@ const AgentDashboard = () => {
           <div className="lg:col-span-4">
             <RightSidebar 
               role="agent" 
-              inspections={mockInspections}
-              notifications={mockNotifications}
+              inspections={[]}
+              notifications={[]}
             />
           </div>
         </div>
@@ -256,16 +208,6 @@ const AgentDashboard = () => {
         {/* Expandable Sections */}
         <ExpandableSections 
           role="agent"
-          kycDetails={{
-            documents: 5,
-            verified: 3,
-            pending: 2
-          }}
-          crmSummary={{
-            totalLeads: 25,
-            activeLeads: 12,
-            convertedLeads: 8
-          }}
         />
       </div>
     </div>

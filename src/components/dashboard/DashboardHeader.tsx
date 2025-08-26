@@ -16,9 +16,9 @@ interface DashboardHeaderProps {
 
 export const DashboardHeader = ({ 
   role, 
-  walletBalance = 125450, 
+  walletBalance = 0, 
   kycTier = 1, 
-  kycProgress = 33 
+  kycProgress = 0 
 }: DashboardHeaderProps) => {
   const { user } = useCustomAuth();
   const navigate = useNavigate();

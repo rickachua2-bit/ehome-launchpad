@@ -36,8 +36,8 @@ interface ExpandableSectionsProps {
 
 export const ExpandableSections = ({ 
   role, 
-  kycDetails = { documents: 5, verified: 3, pending: 2 },
-  crmSummary = { totalLeads: 25, activeLeads: 12, convertedLeads: 8 }
+  kycDetails = { documents: 0, verified: 0, pending: 0 },
+  crmSummary = { totalLeads: 0, activeLeads: 0, convertedLeads: 0 }
 }: ExpandableSectionsProps) => {
   const navigate = useNavigate();
   const [openSections, setOpenSections] = useState<string[]>([]);
@@ -99,23 +99,27 @@ export const ExpandableSections = ({
                 <div className="space-y-3">
                   <h4 className="font-medium">Required Documents</h4>
                   <div className="space-y-2">
-                    {[
-                      { name: 'Identity Verification', status: 'verified' },
-                      { name: 'Address Proof', status: 'verified' },
-                      { name: 'Professional License', status: 'verified' },
+                    {kycDetails.documents > 0 ? [
+                      { name: 'Identity Verification', status: 'pending' },
+                      { name: 'Address Proof', status: 'pending' },
+                      { name: 'Professional License', status: 'pending' },
                       { name: 'Bank Account Details', status: 'pending' },
                       { name: 'Tax Information', status: 'pending' }
-                    ].map((doc, index) => (
+                    ].slice(0, kycDetails.documents).map((doc, index) => (
                       <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                         <span className="text-sm">{doc.name}</span>
                         <Badge 
-                          variant={doc.status === 'verified' ? 'default' : 'secondary'}
-                          className={doc.status === 'verified' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}
+                          variant="secondary"
+                          className="bg-yellow-100 text-yellow-800"
                         >
                           {doc.status}
                         </Badge>
                       </div>
-                    ))}
+                    )) : (
+                      <div className="text-center py-4 text-muted-foreground">
+                        No documents to verify
+                      </div>
+                    )}
                   </div>
                 </div>
                 
@@ -145,8 +149,8 @@ export const ExpandableSections = ({
                   Renewal Notifications
                 </CardTitle>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-xs bg-yellow-50 text-yellow-700">
-                    2 Pending
+                  <Badge variant="outline" className="text-xs bg-gray-50 text-gray-700">
+                    0 Pending
                   </Badge>
                   <ChevronDown className={`h-4 w-4 transition-transform ${openSections.includes('renewals') ? 'rotate-180' : ''}`} />
                 </div>
@@ -157,41 +161,9 @@ export const ExpandableSections = ({
           <CollapsibleContent>
             <CardContent className="pt-0">
               <div className="space-y-3">
-                {[
-                  { 
-                    title: 'Professional License', 
-                    dueDate: '2024-12-15', 
-                    status: 'urgent',
-                    description: 'Real estate license renewal required'
-                  },
-                  { 
-                    title: 'Insurance Policy', 
-                    dueDate: '2025-01-30', 
-                    status: 'pending',
-                    description: 'Professional liability insurance'
-                  }
-                ].map((renewal, index) => (
-                  <div key={index} className="p-3 border rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-medium text-sm">{renewal.title}</h4>
-                      <Badge 
-                        variant={renewal.status === 'urgent' ? 'destructive' : 'secondary'}
-                        className="text-xs"
-                      >
-                        {renewal.status === 'urgent' ? 'Urgent' : 'Pending'}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground mb-2">{renewal.description}</p>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">
-                        Due: {new Date(renewal.dueDate).toLocaleDateString()}
-                      </span>
-                      <Button variant="outline" size="sm">
-                        Renew
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                <div className="text-center py-4 text-muted-foreground">
+                  No pending renewals
+                </div>
               </div>
             </CardContent>
           </CollapsibleContent>
