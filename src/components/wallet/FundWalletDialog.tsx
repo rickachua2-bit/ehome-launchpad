@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
   CreditCard, 
   Building2, 
@@ -212,7 +213,8 @@ export const FundWalletDialog = ({
         </DialogHeader>
 
         {/* Step Content */}
-        <div className="py-6 space-y-6">
+        <ScrollArea className="max-h-96">
+          <div className="py-6 space-y-6 px-1">
           <AnimatePresence mode="wait">
             {/* Step 1: Enter Amount */}
             {currentStep === 1 && (
@@ -475,7 +477,8 @@ export const FundWalletDialog = ({
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+          </div>
+        </ScrollArea>
 
         {/* Footer Actions */}
         <div className="flex gap-3 pt-4 border-t border-border/50">
