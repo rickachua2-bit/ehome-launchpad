@@ -19,8 +19,7 @@ import {
   TrendingUp,
   Clock,
   AlertCircle,
-  FileText,
-  CreditCard
+  FileText
 } from 'lucide-react';
 import { useVendorPermissions, type VendorTier } from '@/hooks/useVendorPermissions';
 
@@ -34,44 +33,44 @@ interface VendorTierUpgradeModalProps {
 interface TierFeatures {
   maxProducts: string;
   features: string[];
-  upgradeFee: number;
   processingTime: string;
   requiredDocs: string[];
   optionalDocs: string[];
   color: string;
   icon: React.ReactNode;
+  kycLevel: string;
 }
 
 const tierDetails: Record<VendorTier, TierFeatures> = {
   tier_1_basic: {
     maxProducts: '20',
     features: ['Basic listing', 'Escrow protection', 'Customer support'],
-    upgradeFee: 0,
     processingTime: 'Instant',
     requiredDocs: [],
     optionalDocs: [],
     color: 'text-muted-foreground',
-    icon: <Users className="h-5 w-5" />
+    icon: <Users className="h-5 w-5" />,
+    kycLevel: 'Basic registration'
   },
   tier_2_verified: {
-    maxProducts: '50',
+    maxProducts: '100',
     features: ['Enhanced visibility', 'Promotions', 'Bulk upload', 'Priority support'],
-    upgradeFee: 15000,
     processingTime: 'Instant (auto-approved)',
-    requiredDocs: [],
+    requiredDocs: ['Government ID'],
     optionalDocs: ['CAC Document', 'Business Permit'],
     color: 'text-success',
-    icon: <Shield className="h-5 w-5" />
+    icon: <Shield className="h-5 w-5" />,
+    kycLevel: 'Government ID + Business Docs'
   },
   tier_3_trusted: {
     maxProducts: 'Unlimited',
     features: ['Featured placement', 'Trusted badge', 'Advanced analytics', 'Dedicated support'],
-    upgradeFee: 35000,
     processingTime: '24-48 hours',
-    requiredDocs: ['CAC Document', 'Business Permit'],
-    optionalDocs: [],
+    requiredDocs: ['CAC Document', 'Business Permit', 'Tax ID'],
+    optionalDocs: ['Bank Statement', 'Utility Bill'],
     color: 'text-warning',
-    icon: <Star className="h-5 w-5" />
+    icon: <Star className="h-5 w-5" />,
+    kycLevel: 'Full business verification'
   }
 };
 
@@ -83,7 +82,7 @@ export const VendorTierUpgradeModal: React.FC<VendorTierUpgradeModalProps> = ({
 }) => {
   const { toast } = useToast();
   const [selectedTier, setSelectedTier] = useState<VendorTier | null>(null);
-  const [step, setStep] = useState<'select' | 'upload' | 'payment' | 'processing' | 'success'>('select');
+  const [step, setStep] = useState<'select' | 'upload' | 'processing' | 'success'>('select');
   const [uploading, setUploading] = useState(false);
   const [uploadedDocs, setUploadedDocs] = useState<Record<string, string>>({});
   const [processing, setProcessing] = useState(false);
@@ -141,7 +140,10 @@ export const VendorTierUpgradeModal: React.FC<VendorTierUpgradeModalProps> = ({
           documents: {
             cac_document: uploadedDocs.cac_document,
             business_permit: uploadedDocs.business_permit,
-            identity_document: uploadedDocs.identity_document
+            identity_document: uploadedDocs.government_id,
+            tax_id: uploadedDocs.tax_id,
+            bank_statement: uploadedDocs.bank_statement,
+            utility_bill: uploadedDocs.utility_bill
           }
         }
       });
@@ -162,12 +164,12 @@ export const VendorTierUpgradeModal: React.FC<VendorTierUpgradeModalProps> = ({
       }
 
       toast({
-        title: "Upgrade request submitted",
+        title: "KYC verification submitted",
         description: data.message,
       });
     } catch (error: any) {
       toast({
-        title: "Upgrade failed",
+        title: "Verification failed",
         description: error.message,
         variant: "destructive",
       });
@@ -182,9 +184,9 @@ export const VendorTierUpgradeModal: React.FC<VendorTierUpgradeModalProps> = ({
         return (
           <div className="space-y-6">
             <div className="text-center space-y-2">
-              <h3 className="text-lg font-semibold">Choose Your Upgrade</h3>
+              <h3 className="text-lg font-semibold">Complete KYC Verification</h3>
               <p className="text-muted-foreground">
-                Unlock more features and grow your business with higher tiers
+                Upgrade your tier for free by completing document verification
               </p>
             </div>
             
@@ -202,21 +204,21 @@ export const VendorTierUpgradeModal: React.FC<VendorTierUpgradeModalProps> = ({
                     onClick={() => setSelectedTier(tier)}
                   >
                     <CardHeader className="pb-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <div className={details.color}>
-                            {details.icon}
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className={details.color}>
+                              {details.icon}
+                            </div>
+                            <CardTitle className="text-lg">
+                              {tier.replace('tier_', 'Tier ').replace('_', ' ')}
+                            </CardTitle>
                           </div>
-                          <CardTitle className="text-lg">
-                            {tier.replace('tier_', 'Tier ').replace('_', ' ')}
-                          </CardTitle>
+                          <Badge variant="secondary" className="bg-success/10 text-success border-success">
+                            Free Upgrade
+                          </Badge>
                         </div>
-                        <Badge variant="secondary">
-                          ₦{details.upgradeFee.toLocaleString()}
-                        </Badge>
-                      </div>
                       <CardDescription>
-                        Up to {details.maxProducts} products • {details.processingTime}
+                        Up to {details.maxProducts} products • {details.kycLevel}
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -292,9 +294,9 @@ export const VendorTierUpgradeModal: React.FC<VendorTierUpgradeModalProps> = ({
         return (
           <div className="space-y-6">
             <div className="text-center space-y-2">
-              <h3 className="text-lg font-semibold">Upload Documents</h3>
+              <h3 className="text-lg font-semibold">Upload KYC Documents</h3>
               <p className="text-muted-foreground">
-                Upload your business documents to verify your tier upgrade
+                Upload the required documents for verification. All upgrades are free - no payment required!
               </p>
             </div>
 
@@ -373,7 +375,7 @@ export const VendorTierUpgradeModal: React.FC<VendorTierUpgradeModalProps> = ({
                 }
                 onClick={handleUpgradeRequest}
               >
-                {processing ? 'Processing...' : 'Submit Upgrade Request'}
+                {processing ? 'Submitting...' : 'Submit for Verification'}
               </Button>
             </div>
           </div>
@@ -386,9 +388,9 @@ export const VendorTierUpgradeModal: React.FC<VendorTierUpgradeModalProps> = ({
               <Clock className="h-8 w-8 text-primary animate-pulse" />
             </div>
             <div className="space-y-2">
-              <h3 className="text-lg font-semibold">Processing Your Upgrade</h3>
+              <h3 className="text-lg font-semibold">Verifying Your Documents</h3>
               <p className="text-muted-foreground">
-                Your tier upgrade request is being reviewed. We'll notify you once it's complete.
+                Your KYC documents are being reviewed by our team. We'll notify you once verification is complete.
               </p>
             </div>
             <Progress value={66} className="w-full max-w-md mx-auto" />
@@ -405,10 +407,10 @@ export const VendorTierUpgradeModal: React.FC<VendorTierUpgradeModalProps> = ({
               <CheckCircle className="h-8 w-8 text-success" />
             </div>
             <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-success">Upgrade Successful!</h3>
+              <h3 className="text-lg font-semibold text-success">Verification Successful!</h3>
               <p className="text-muted-foreground">
                 Welcome to {selectedTier?.replace('tier_', 'Tier ').replace('_', ' ')}! 
-                You now have access to enhanced features.
+                Your KYC verification is complete and you now have access to enhanced features.
               </p>
             </div>
             <Progress value={100} className="w-full max-w-md mx-auto" />

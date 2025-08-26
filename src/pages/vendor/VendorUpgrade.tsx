@@ -13,7 +13,6 @@ import {
   Star, 
   ArrowRight,
   ChevronLeft,
-  CreditCard,
   Globe,
   BarChart3,
   Users,
@@ -21,9 +20,8 @@ import {
   Package,
   Sparkles
 } from 'lucide-react';
-import { useVendorPermissions } from '@/hooks/useVendorPermissions';
 import { useToast } from '@/hooks/use-toast';
-import { formatCurrency } from '@/lib/utils';
+import { useVendorPermissions } from '@/hooks/useVendorPermissions';
 
 interface TierFeature {
   name: string;
@@ -88,11 +86,11 @@ const plans = [
     id: 'tier_1_basic',
     name: 'Basic',
     description: 'Perfect for getting started',
-    price: 0,
-    period: 'Free',
+    kyc: 'Basic verification',
     icon: Shield,
     color: 'border-muted bg-background',
     badge: null,
+    requirements: 'Simple registration',
     features: [
       'Up to 10 products',
       'Basic listing features',
@@ -104,11 +102,11 @@ const plans = [
     id: 'tier_2_verified',
     name: 'Verified',
     description: 'For growing businesses',
-    price: 15000,
-    period: 'month',
+    kyc: 'Government ID + Business Docs',
     icon: Award,
     color: 'border-primary bg-primary/5',
     badge: 'Most Popular',
+    requirements: 'Upload valid Government ID + optional CAC/Business Permit',
     features: [
       'Up to 100 products',
       'Priority listing placement',
@@ -121,11 +119,11 @@ const plans = [
     id: 'tier_3_trusted',
     name: 'Trusted',
     description: 'For established enterprises',
-    price: 35000,
-    period: 'month',
+    kyc: 'Full Business Verification',
     icon: Crown,
     color: 'border-accent bg-accent/5',
     badge: 'Best Value',
+    requirements: 'Complete business documentation (CAC, Business Permit, Tax ID)',
     features: [
       'Unlimited products',
       'Custom branding',
@@ -148,8 +146,8 @@ export default function VendorUpgrade() {
   const handleUpgrade = async (planId: string) => {
     if (planId === currentTier) {
       toast({
-        title: "Already subscribed",
-        description: "You are already on this plan.",
+        title: "Already verified",
+        description: "You are already on this tier.",
         variant: "default"
       });
       return;
@@ -158,24 +156,28 @@ export default function VendorUpgrade() {
     setIsProcessing(true);
     setSelectedPlan(planId);
 
-    // Simulate payment processing
+    // Navigate to KYC verification process
     try {
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
       toast({
-        title: "Upgrade Successful!",
-        description: "Your account has been upgraded. New features are now available.",
+        title: "KYC Verification Required",
+        description: "Complete your document upload to upgrade to this tier.",
         variant: "default"
       });
       
-      // Navigate back to dashboard after successful upgrade
-      setTimeout(() => {
-        navigate('/dashboard/vendor');
-      }, 1500);
+      // Here we would open a KYC modal or navigate to KYC page
+      // For now, simulate the process
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      toast({
+        title: "Verification Pending",
+        description: "Your documents will be reviewed by our team within 24-48 hours.",
+        variant: "default"
+      });
+      
     } catch (error) {
       toast({
-        title: "Upgrade Failed",
-        description: "There was an issue processing your upgrade. Please try again.",
+        title: "Verification Failed",
+        description: "There was an issue starting your verification. Please try again.",
         variant: "destructive"
       });
     } finally {
@@ -280,13 +282,13 @@ export default function VendorUpgrade() {
                 </div>
                 
                 <div className="mb-6">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-bold">
-                      {plan.price === 0 ? 'Free' : formatCurrency(plan.price)}
-                    </span>
-                    {plan.price > 0 && (
-                      <span className="text-muted-foreground">/{plan.period}</span>
-                    )}
+                  <div className="space-y-2">
+                    <div className="text-3xl font-bold text-primary">
+                      Free Upgrade
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      {plan.kyc}
+                    </div>
                   </div>
                 </div>
               </CardHeader>
@@ -301,28 +303,33 @@ export default function VendorUpgrade() {
                   ))}
                 </ul>
                 
-                <Button
-                  className="w-full"
-                  variant={isCurrentPlan ? "outline" : "default"}
-                  disabled={!isPlanUpgrade || isProcessing}
-                  onClick={() => handleUpgrade(plan.id)}
-                >
-                  {isProcessing && selectedPlan === plan.id ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
-                      Processing...
-                    </>
-                  ) : isCurrentPlan ? (
-                    'Current Plan'
-                  ) : !isPlanUpgrade ? (
-                    'Downgrade'
-                  ) : (
-                    <>
-                      <CreditCard className="w-4 h-4 mr-2" />
-                      Upgrade Now
-                    </>
-                  )}
-                </Button>
+                <div className="space-y-3">
+                  <div className="text-xs text-muted-foreground p-2 bg-muted/50 rounded">
+                    {plan.requirements}
+                  </div>
+                  <Button
+                    className="w-full"
+                    variant={isCurrentPlan ? "outline" : "default"}
+                    disabled={!isPlanUpgrade || isProcessing}
+                    onClick={() => handleUpgrade(plan.id)}
+                  >
+                    {isProcessing && selectedPlan === plan.id ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
+                        Starting Verification...
+                      </>
+                    ) : isCurrentPlan ? (
+                      'Current Tier'
+                    ) : !isPlanUpgrade ? (
+                      'Cannot Downgrade'
+                    ) : (
+                      <>
+                        <Shield className="w-4 h-4 mr-2" />
+                        Complete KYC to Upgrade
+                      </>
+                    )}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           );
@@ -377,21 +384,21 @@ export default function VendorUpgrade() {
         <CardContent>
           <div className="space-y-4">
             <div>
-              <h4 className="font-medium mb-2">Can I change plans anytime?</h4>
+              <h4 className="font-medium mb-2">How do I upgrade my tier?</h4>
               <p className="text-sm text-muted-foreground">
-                Yes, you can upgrade or downgrade your plan at any time. Changes take effect immediately.
+                Upgrades are free and based on KYC verification. Upload the required documents and wait for admin approval.
               </p>
             </div>
             <div>
-              <h4 className="font-medium mb-2">What happens to my data if I downgrade?</h4>
+              <h4 className="font-medium mb-2">How long does verification take?</h4>
               <p className="text-sm text-muted-foreground">
-                Your data remains safe. However, some features may become unavailable based on your new plan limits.
+                Tier 2 upgrades are instant with basic verification. Tier 3 requires full business documentation and takes 24-48 hours.
               </p>
             </div>
             <div>
-              <h4 className="font-medium mb-2">Is there a setup fee?</h4>
+              <h4 className="font-medium mb-2">Are there any fees?</h4>
               <p className="text-sm text-muted-foreground">
-                No, there are no setup fees. You only pay the monthly subscription price.
+                No upgrade fees! eHomes earns through commission on your sales, so upgrades are completely free.
               </p>
             </div>
           </div>

@@ -12,8 +12,10 @@ interface UpgradeRequest {
     cac_document?: string;
     business_permit?: string;
     identity_document?: string;
+    tax_id?: string;
+    bank_statement?: string;
+    utility_bill?: string;
   };
-  payment_amount?: number;
 }
 
 serve(async (req) => {
@@ -38,7 +40,7 @@ serve(async (req) => {
       throw new Error("Unauthorized");
     }
 
-    const { requested_tier, documents, payment_amount }: UpgradeRequest = await req.json();
+    const { requested_tier, documents }: UpgradeRequest = await req.json();
 
     // Get vendor data
     const { data: vendor, error: vendorError } = await supabaseClient
@@ -74,23 +76,23 @@ serve(async (req) => {
       throw new Error('You already have a pending upgrade request');
     }
 
-    // Set upgrade fees (configurable by admin)
+    // Set upgrade fees (no longer charged - upgrades are free!)
     const upgradeFees = {
-      'tier_2_verified': payment_amount || 15000, // ₦15,000
-      'tier_3_trusted': payment_amount || 35000   // ₦35,000
+      'tier_2_verified': 0, // Free upgrade via KYC
+      'tier_3_trusted': 0   // Free upgrade via KYC
     };
 
-    // Validate required documents
+    // Validate required documents based on tier
     const requiredDocs = {
-      'tier_2_verified': [], // Optional for Tier 2
-      'tier_3_trusted': ['cac_document', 'business_permit'] // Mandatory for Tier 3
+      'tier_2_verified': ['identity_document'], // Government ID required
+      'tier_3_trusted': ['cac_document', 'business_permit'] // Business docs required
     };
 
     const missingDocs = requiredDocs[requested_tier].filter(
       doc => !documents?.[doc as keyof typeof documents]
     );
 
-    if (missingDocs.length > 0 && requested_tier === 'tier_3_trusted') {
+    if (missingDocs.length > 0) {
       throw new Error(`Missing required documents: ${missingDocs.join(', ')}`);
     }
 
@@ -102,7 +104,7 @@ serve(async (req) => {
         current_tier: currentTier,
         requested_tier,
         documents_uploaded: documents || {},
-        payment_amount: upgradeFees[requested_tier],
+        payment_amount: 0, // No payment required
         status: 'pending'
       })
       .select()
@@ -112,9 +114,9 @@ serve(async (req) => {
       throw requestError;
     }
 
-    // Auto-approve Tier 2 if no admin review required
+    // Auto-approve Tier 2 if Government ID is provided
     const autoApprove = requested_tier === 'tier_2_verified' && 
-      (!documents?.cac_document && !documents?.business_permit);
+      documents?.identity_document;
 
     if (autoApprove) {
       // Auto-upgrade to Tier 2
@@ -157,10 +159,10 @@ serve(async (req) => {
         request_id: upgradeRequest.id,
         status: autoApprove ? 'approved' : 'pending',
         message: autoApprove 
-          ? `Congratulations! You've been upgraded to ${requested_tier.replace('_', ' ').replace('tier', 'Tier')}`
-          : 'Your upgrade request has been submitted for review',
-        payment_required: !autoApprove,
-        payment_amount: autoApprove ? 0 : upgradeFees[requested_tier]
+          ? `Congratulations! You've been upgraded to ${requested_tier.replace('_', ' ').replace('tier', 'Tier')} via KYC verification`
+          : 'Your KYC verification request has been submitted for admin review',
+        payment_required: false, // No payment ever required
+        payment_amount: 0
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -172,7 +174,7 @@ serve(async (req) => {
     console.error("Error in vendor-tier-upgrade function:", error);
     return new Response(
       JSON.stringify({ 
-        error: error.message || "An error occurred during upgrade request"
+        error: error.message || "An error occurred during KYC verification"
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
