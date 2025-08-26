@@ -5768,6 +5768,156 @@ export type Database = {
           },
         ]
       }
+      logistics_provider_documents: {
+        Row: {
+          created_at: string
+          document_type: string
+          document_url: string
+          id: string
+          metadata: Json | null
+          provider_id: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          target_tier: number
+          updated_at: string
+          uploaded_at: string
+        }
+        Insert: {
+          created_at?: string
+          document_type: string
+          document_url: string
+          id?: string
+          metadata?: Json | null
+          provider_id: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          target_tier?: number
+          updated_at?: string
+          uploaded_at?: string
+        }
+        Update: {
+          created_at?: string
+          document_type?: string
+          document_url?: string
+          id?: string
+          metadata?: Json | null
+          provider_id?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          target_tier?: number
+          updated_at?: string
+          uploaded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "logistics_provider_documents_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      logistics_provider_kyc_tiers: {
+        Row: {
+          created_at: string
+          current_tier: number
+          id: string
+          provider_id: string
+          tier_1_approved_at: string | null
+          tier_2_approved_at: string | null
+          tier_3_approved_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          current_tier?: number
+          id?: string
+          provider_id: string
+          tier_1_approved_at?: string | null
+          tier_2_approved_at?: string | null
+          tier_3_approved_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          current_tier?: number
+          id?: string
+          provider_id?: string
+          tier_1_approved_at?: string | null
+          tier_2_approved_at?: string | null
+          tier_3_approved_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "logistics_provider_kyc_tiers_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      logistics_provider_tier_upgrades: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          current_tier: number
+          id: string
+          provider_id: string
+          requested_at: string
+          requested_tier: number
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          submitted_documents: Json
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          current_tier?: number
+          id?: string
+          provider_id: string
+          requested_at?: string
+          requested_tier: number
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_documents?: Json
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          current_tier?: number
+          id?: string
+          provider_id?: string
+          requested_at?: string
+          requested_tier?: number
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_documents?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "logistics_provider_tier_upgrades_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       logistics_providers: {
         Row: {
           address: string
@@ -14294,6 +14444,10 @@ export type Database = {
       }
       update_legal_request_status: {
         Args: { admin_notes?: string; new_status: string; request_id: string }
+        Returns: boolean
+      }
+      update_logistics_provider_tier: {
+        Args: { p_new_tier: number; p_provider_id: string }
         Returns: boolean
       }
       update_property_status_with_log: {
