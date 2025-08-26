@@ -25,24 +25,26 @@ export const TierUpgradePrompt: React.FC<TierUpgradePromptProps> = ({ currentTie
 
   const tierInfo = {
     tier_1_basic: {
-      name: 'Basic Vendor',
+      name: 'Basic Vendor (Tier 1)',
       icon: <Users className="h-5 w-5" />,
       color: 'text-muted-foreground',
       progress: 33,
       nextTier: 'tier_2_verified',
-      nextTierName: 'Verified Vendor',
-      benefits: ['Enhanced visibility', 'Promotions access', 'Bulk upload', '50 product limit'],
-      upgradeFee: '₦15,000'
+      nextTierName: 'Verified Vendor (Tier 2)',
+      benefits: ['List up to 50 products', 'Featured in search', 'Promotional campaigns', 'Bulk upload tools'],
+      requirements: 'Upload CAC document',
+      upgradeFee: 'Free'
     },
     tier_2_verified: {
-      name: 'Verified Vendor',
+      name: 'Verified Vendor (Tier 2)',
       icon: <Shield className="h-5 w-5" />,
-      color: 'text-success',
+      color: 'text-emerald-600',
       progress: 66,
       nextTier: 'tier_3_trusted',
-      nextTierName: 'Trusted Vendor',
-      benefits: ['Featured placement', 'Trusted badge', 'Unlimited products', 'Advanced analytics'],
-      upgradeFee: '₦35,000'
+      nextTierName: 'Trusted Vendor (Tier 3)',
+      benefits: ['Unlimited products', 'Premium featured placement', 'Advanced analytics', 'Dedicated support'],
+      requirements: 'Upload CAC + Business Permit',
+      upgradeFee: 'Free'
     }
   };
 
@@ -59,11 +61,11 @@ export const TierUpgradePrompt: React.FC<TierUpgradePromptProps> = ({ currentTie
 
   return (
     <>
-      <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-accent/5">
+      <Card className="border-emerald-200 bg-gradient-to-r from-emerald-50 to-emerald-100/50">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-primary/10 ${currentTierInfo.color}`}>
+              <div className={`p-2 rounded-lg bg-emerald-100 ${currentTierInfo.color}`}>
                 {currentTierInfo.icon}
               </div>
               <div>
@@ -71,11 +73,11 @@ export const TierUpgradePrompt: React.FC<TierUpgradePromptProps> = ({ currentTie
                   Upgrade to {currentTierInfo.nextTierName}
                 </CardTitle>
                 <CardDescription>
-                  Unlock more features and grow your business
+                  Upload documents to unlock more features instantly
                 </CardDescription>
               </div>
             </div>
-            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+            <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200">
               {currentTierInfo.upgradeFee}
             </Badge>
           </div>
@@ -98,16 +100,23 @@ export const TierUpgradePrompt: React.FC<TierUpgradePromptProps> = ({ currentTie
           {/* Benefits */}
           <div className="space-y-3">
             <h4 className="font-medium flex items-center gap-2">
-              <Zap className="h-4 w-4 text-primary" />
+              <Zap className="h-4 w-4 text-emerald-600" />
               What you'll get with {currentTierInfo.nextTierName}:
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {currentTierInfo.benefits.map((benefit, index) => (
                 <div key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <CheckCircle className="h-4 w-4 text-success flex-shrink-0" />
+                  <CheckCircle className="h-4 w-4 text-emerald-600 flex-shrink-0" />
                   <span>{benefit}</span>
                 </div>
               ))}
+            </div>
+            
+            {/* Requirements */}
+            <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mt-3">
+              <p className="text-sm text-emerald-800">
+                <strong>Required:</strong> {(currentTierInfo as any).requirements}
+              </p>
             </div>
           </div>
 
@@ -125,7 +134,7 @@ export const TierUpgradePrompt: React.FC<TierUpgradePromptProps> = ({ currentTie
                 className="h-1.5"
               />
               {permissions?.maxProducts !== Infinity && vendorData.current_products_count >= permissions?.maxProducts * 0.8 && (
-                <p className="text-xs text-warning">
+                <p className="text-xs text-amber-600">
                   You're approaching your product limit. Upgrade to add more products!
                 </p>
               )}
@@ -144,7 +153,7 @@ export const TierUpgradePrompt: React.FC<TierUpgradePromptProps> = ({ currentTie
             </Button>
             <Button 
               size="sm" 
-              className="flex-1"
+              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
               onClick={() => setShowUpgradeModal(true)}
             >
               <TrendingUp className="h-4 w-4 mr-2" />
