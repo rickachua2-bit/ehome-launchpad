@@ -24,11 +24,14 @@ import {
   Zap
 } from 'lucide-react';
 import { useVendorData } from '@/hooks/useVendorData';
+import { useVendorPermissions } from '@/hooks/useVendorPermissions';
+import { TierUpgradePrompt } from '@/components/TierUpgradePrompt';
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '@/lib/utils';
 
 export default function VendorDashboardHome() {
   const { vendorData, recentActivity, topProducts, loading, getTierLimits } = useVendorData();
+  const { permissions } = useVendorPermissions();
 
   if (loading) {
     return (
@@ -217,18 +220,9 @@ export default function VendorDashboardHome() {
                 </div>
               </div>
               
+              {/* Tier Upgrade Prompt */}
               {shouldShowUpgrade && (
-                <div className="mt-4 p-3 bg-accent/10 rounded-xl border border-accent/20">
-                  <div className="flex items-center gap-2 text-sm">
-                    <Zap className="w-4 h-4 text-accent" />
-                    <span className="text-accent-foreground font-medium">
-                      Upgrade to unlock more features and increase your limits
-                    </span>
-                    <Button size="sm" className="ml-auto bg-accent text-accent-foreground hover:bg-accent/90">
-                      Upgrade Now
-                    </Button>
-                  </div>
-                </div>
+                <TierUpgradePrompt currentTier={vendorData.tier} />
               )}
             </div>
             

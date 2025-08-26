@@ -1,237 +1,166 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
 import { 
-  Crown, 
-  Shield, 
+  TrendingUp, 
   Star, 
-  Upload, 
-  BarChart3, 
-  Megaphone, 
-  Package,
-  CheckCircle,
-  X,
+  Users, 
+  Shield, 
   ArrowRight,
-  AlertTriangle
+  CheckCircle,
+  Zap
 } from 'lucide-react';
 import { useVendorPermissions, type VendorTier } from '@/hooks/useVendorPermissions';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { useToast } from '@/hooks/use-toast';
+import { VendorTierUpgradeModal } from './VendorTierUpgradeModal';
 
 interface TierUpgradePromptProps {
   currentTier: VendorTier;
-  feature?: string;
-  description?: string;
-  onUpgrade?: () => void;
-  triggerElement?: React.ReactNode;
-  isDialog?: boolean;
 }
 
-const tierIcons = {
-  'tier_1_basic': Shield,
-  'tier_2_verified': Star,
-  'tier_3_trusted': Crown
-};
+export const TierUpgradePrompt: React.FC<TierUpgradePromptProps> = ({ currentTier }) => {
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const { vendorData, permissions, refetch } = useVendorPermissions();
 
-const tierColors = {
-  'tier_1_basic': 'text-gray-600 bg-gray-100',
-  'tier_2_verified': 'text-green-600 bg-green-100',
-  'tier_3_trusted': 'text-yellow-600 bg-yellow-100'
-};
-
-export const TierUpgradePrompt: React.FC<TierUpgradePromptProps> = ({
-  currentTier,
-  feature,
-  description,
-  onUpgrade,
-  triggerElement,
-  isDialog = false
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const { getTierPermissions, getUpgradeMessage, getNextTierRequirements } = useVendorPermissions();
-  const { toast } = useToast();
-
-  const currentTierInfo = getTierPermissions(currentTier);
-  const nextTier = currentTier === 'tier_1_basic' ? 'tier_2_verified' : 'tier_3_trusted';
-  const nextTierInfo = getTierPermissions(nextTier);
-  const NextTierIcon = tierIcons[nextTier];
-
-  const handleUpgrade = () => {
-    setIsOpen(false);
-    onUpgrade?.();
-    toast({
-      title: "Redirecting to Upgrade",
-      description: "Complete your KYC verification to unlock more features.",
-    });
+  const tierInfo = {
+    tier_1_basic: {
+      name: 'Basic Vendor',
+      icon: <Users className="h-5 w-5" />,
+      color: 'text-muted-foreground',
+      progress: 33,
+      nextTier: 'tier_2_verified',
+      nextTierName: 'Verified Vendor',
+      benefits: ['Enhanced visibility', 'Promotions access', 'Bulk upload', '50 product limit'],
+      upgradeFee: '₦15,000'
+    },
+    tier_2_verified: {
+      name: 'Verified Vendor',
+      icon: <Shield className="h-5 w-5" />,
+      color: 'text-success',
+      progress: 66,
+      nextTier: 'tier_3_trusted',
+      nextTierName: 'Trusted Vendor',
+      benefits: ['Featured placement', 'Trusted badge', 'Unlimited products', 'Advanced analytics'],
+      upgradeFee: '₦35,000'
+    }
   };
 
-  const content = (
-    <div className="space-y-6">
-      {/* Current Tier Status */}
-      <div className="text-center">
-        <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full ${tierColors[currentTier]} mb-4`}>
-          {React.createElement(tierIcons[currentTier], { className: "w-4 h-4" })}
-          <span className="font-semibold">{currentTierInfo.label} Tier</span>
-        </div>
-        
-        {feature && (
-          <Alert className="mb-4">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertDescription>
-              <strong>{feature}</strong> is not available in your current tier.
-              {description && <span className="block mt-1 text-sm text-muted-foreground">{description}</span>}
-            </AlertDescription>
-          </Alert>
-        )}
-      </div>
+  const currentTierInfo = tierInfo[currentTier as keyof typeof tierInfo];
+  
+  if (!currentTierInfo || currentTier === 'tier_3_trusted') {
+    return null;
+  }
 
-      {/* Next Tier Benefits */}
-      <Card>
-        <CardHeader className="text-center pb-4">
-          <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full ${tierColors[nextTier]} mb-2`}>
-            <NextTierIcon className="w-4 h-4" />
-            <span className="font-semibold">Upgrade to {nextTierInfo.label}</span>
+  const handleUpgradeSuccess = () => {
+    refetch();
+    setShowUpgradeModal(false);
+  };
+
+  return (
+    <>
+      <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-accent/5">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-lg bg-primary/10 ${currentTierInfo.color}`}>
+                {currentTierInfo.icon}
+              </div>
+              <div>
+                <CardTitle className="text-lg">
+                  Upgrade to {currentTierInfo.nextTierName}
+                </CardTitle>
+                <CardDescription>
+                  Unlock more features and grow your business
+                </CardDescription>
+              </div>
+            </div>
+            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+              {currentTierInfo.upgradeFee}
+            </Badge>
           </div>
-          <CardDescription>
-            Unlock more features and grow your business
-          </CardDescription>
         </CardHeader>
         
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Products Limit */}
-            <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
-              <Package className="w-5 h-5 text-primary" />
-              <div>
-                <p className="font-medium">Products</p>
-                <p className="text-sm text-muted-foreground">
-                  Up to {nextTierInfo.maxProducts === Infinity ? 'Unlimited' : nextTierInfo.maxProducts} products
-                </p>
-              </div>
-              <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
+          {/* Progress */}
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Current Tier</span>
+              <span className="font-medium">{currentTierInfo.name}</span>
             </div>
-
-            {/* Promotions */}
-            {nextTierInfo.canCreatePromotions && (
-              <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
-                <Megaphone className="w-5 h-5 text-primary" />
-                <div>
-                  <p className="font-medium">Promotions</p>
-                  <p className="text-sm text-muted-foreground">Create discount campaigns</p>
-                </div>
-                <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
-              </div>
-            )}
-
-            {/* Bulk Upload */}
-            {nextTierInfo.canAccessBulkUpload && (
-              <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
-                <Upload className="w-5 h-5 text-primary" />
-                <div>
-                  <p className="font-medium">Bulk Upload</p>
-                  <p className="text-sm text-muted-foreground">CSV/Excel import</p>
-                </div>
-                <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
-              </div>
-            )}
-
-            {/* Advanced Analytics */}
-            {nextTierInfo.canAccessAdvancedAnalytics && (
-              <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
-                <BarChart3 className="w-5 h-5 text-primary" />
-                <div>
-                  <p className="font-medium">Advanced Analytics</p>
-                  <p className="text-sm text-muted-foreground">Detailed insights & reports</p>
-                </div>
-                <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
-              </div>
-            )}
-
-            {/* Featured Ads */}
-            {nextTierInfo.canAccessFeaturedAds && (
-              <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
-                <Star className="w-5 h-5 text-primary" />
-                <div>
-                  <p className="font-medium">Featured Ads</p>
-                  <p className="text-sm text-muted-foreground">Priority visibility</p>
-                </div>
-                <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
-              </div>
-            )}
-
-            {/* Priority Support */}
-            {nextTierInfo.prioritySupport && (
-              <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
-                <Shield className="w-5 h-5 text-primary" />
-                <div>
-                  <p className="font-medium">Priority Support</p>
-                  <p className="text-sm text-muted-foreground">Faster response times</p>
-                </div>
-                <CheckCircle className="w-4 h-4 text-green-600 ml-auto" />
-              </div>
-            )}
+            <Progress value={currentTierInfo.progress} className="h-2" />
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Progress to {currentTierInfo.nextTierName}</span>
+              <span className="text-primary font-medium">{currentTierInfo.progress}%</span>
+            </div>
           </div>
 
-          {/* Requirements */}
-          <Alert>
-            <CheckCircle className="h-4 w-4" />
-            <AlertDescription>
-              <strong>To upgrade:</strong> {getNextTierRequirements()}
-            </AlertDescription>
-          </Alert>
+          {/* Benefits */}
+          <div className="space-y-3">
+            <h4 className="font-medium flex items-center gap-2">
+              <Zap className="h-4 w-4 text-primary" />
+              What you'll get with {currentTierInfo.nextTierName}:
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {currentTierInfo.benefits.map((benefit, index) => (
+                <div key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <CheckCircle className="h-4 w-4 text-success flex-shrink-0" />
+                  <span>{benefit}</span>
+                </div>
+              ))}
+            </div>
+          </div>
 
-          {/* CTA Button */}
-          <Button 
-            onClick={handleUpgrade}
-            className="w-full"
-            size="lg"
-          >
-            Upgrade to {nextTierInfo.label} Tier
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
+          {/* Current Usage */}
+          {vendorData && (
+            <div className="bg-muted/50 rounded-lg p-3 space-y-2">
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-muted-foreground">Products Used</span>
+                <span className="font-medium">
+                  {vendorData.current_products_count} / {permissions?.maxProducts === Infinity ? '∞' : permissions?.maxProducts}
+                </span>
+              </div>
+              <Progress 
+                value={permissions?.maxProducts === Infinity ? 0 : (vendorData.current_products_count / permissions?.maxProducts!) * 100} 
+                className="h-1.5"
+              />
+              {permissions?.maxProducts !== Infinity && vendorData.current_products_count >= permissions?.maxProducts * 0.8 && (
+                <p className="text-xs text-warning">
+                  You're approaching your product limit. Upgrade to add more products!
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Action */}
+          <div className="flex gap-3 pt-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="flex-1"
+              onClick={() => {/* Show tier comparison */}}
+            >
+              Compare Tiers
+            </Button>
+            <Button 
+              size="sm" 
+              className="flex-1"
+              onClick={() => setShowUpgradeModal(true)}
+            >
+              <TrendingUp className="h-4 w-4 mr-2" />
+              Upgrade Now
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Button>
+          </div>
         </CardContent>
       </Card>
-    </div>
-  );
 
-  if (isDialog && triggerElement) {
-    return (
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogTrigger asChild>
-          {triggerElement}
-        </DialogTrigger>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Crown className="w-5 h-5 text-primary" />
-              Upgrade Your Tier
-            </DialogTitle>
-            <DialogDescription>
-              {getUpgradeMessage(feature)}
-            </DialogDescription>
-          </DialogHeader>
-          {content}
-        </DialogContent>
-      </Dialog>
-    );
-  }
-
-  return (
-    <Card className="max-w-2xl mx-auto">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Crown className="w-5 h-5 text-primary" />
-          Upgrade Your Tier
-        </CardTitle>
-        <CardDescription>
-          {getUpgradeMessage(feature)}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {content}
-      </CardContent>
-    </Card>
+      <VendorTierUpgradeModal
+        isOpen={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+        currentTier={currentTier}
+        onUpgradeSuccess={handleUpgradeSuccess}
+      />
+    </>
   );
 };

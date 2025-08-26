@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { VendorTierUpgradeModal } from '@/components/VendorTierUpgradeModal';
 import { 
   User, 
   Building2, 
@@ -23,6 +24,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  TrendingUp,
   Image as ImageIcon
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -66,6 +68,7 @@ export default function VendorProfile() {
   const [activeTab, setActiveTab] = useState('basic');
   const [logoUploading, setLogoUploading] = useState(false);
   const [bannerUploading, setBannerUploading] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
   useEffect(() => {
     const initializeAuth = async () => {
@@ -258,6 +261,17 @@ export default function VendorProfile() {
                   <tierInfo.icon className="w-3 h-3 mr-1" />
                   {tierInfo.label} Tier
                 </Badge>
+                
+                {profile.tier !== 'tier_3_trusted' && (
+                  <Button 
+                    size="sm" 
+                    onClick={() => setShowUpgradeModal(true)}
+                    className="ml-3"
+                  >
+                    <TrendingUp className="h-4 w-4 mr-2" />
+                    Upgrade Tier
+                  </Button>
+                )}
                 {profile.is_verified && (
                   <Badge className="bg-success/10 text-success">
                     <CheckCircle2 className="w-3 h-3 mr-1" />
@@ -298,7 +312,10 @@ export default function VendorProfile() {
                   Get verified to unlock more features and increase your product limit to {tierInfo.limit === 'Unlimited' ? 'unlimited' : '50 products'}
                 </p>
               </div>
-              <Button className="bg-accent hover:bg-accent/90 text-accent-foreground">
+              <Button 
+                className="bg-accent hover:bg-accent/90 text-accent-foreground"
+                onClick={() => setShowUpgradeModal(true)}
+              >
                 Upgrade Now
               </Button>
             </div>
@@ -671,6 +688,16 @@ export default function VendorProfile() {
             </div>
           </CardContent>
         </Card>
+        
+        <VendorTierUpgradeModal
+          isOpen={showUpgradeModal}
+          onClose={() => setShowUpgradeModal(false)}
+          currentTier={profile.tier}
+          onUpgradeSuccess={() => {
+            fetchVendorProfile();
+            setShowUpgradeModal(false);
+          }}
+        />
       </div>
     </div>
   );

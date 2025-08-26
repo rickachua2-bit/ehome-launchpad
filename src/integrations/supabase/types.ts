@@ -12649,6 +12649,119 @@ export type Database = {
         }
         Relationships: []
       }
+      vendor_tier_upgrade_notifications: {
+        Row: {
+          created_at: string
+          email_sent: boolean | null
+          id: string
+          message: string
+          notification_type: string
+          push_sent: boolean | null
+          sms_sent: boolean | null
+          upgrade_request_id: string
+          vendor_id: string
+        }
+        Insert: {
+          created_at?: string
+          email_sent?: boolean | null
+          id?: string
+          message: string
+          notification_type: string
+          push_sent?: boolean | null
+          sms_sent?: boolean | null
+          upgrade_request_id: string
+          vendor_id: string
+        }
+        Update: {
+          created_at?: string
+          email_sent?: boolean | null
+          id?: string
+          message?: string
+          notification_type?: string
+          push_sent?: boolean | null
+          sms_sent?: boolean | null
+          upgrade_request_id?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_tier_upgrade_notifications_upgrade_request_id_fkey"
+            columns: ["upgrade_request_id"]
+            isOneToOne: false
+            referencedRelation: "vendor_tier_upgrade_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendor_tier_upgrade_notifications_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendor_tier_upgrade_requests: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          current_tier: Database["public"]["Enums"]["vendor_tier"]
+          documents_uploaded: Json | null
+          id: string
+          payment_amount: number | null
+          payment_reference: string | null
+          payment_status: string | null
+          processed_at: string | null
+          processed_by: string | null
+          rejection_reason: string | null
+          requested_tier: Database["public"]["Enums"]["vendor_tier"]
+          status: string
+          updated_at: string
+          vendor_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          current_tier: Database["public"]["Enums"]["vendor_tier"]
+          documents_uploaded?: Json | null
+          id?: string
+          payment_amount?: number | null
+          payment_reference?: string | null
+          payment_status?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          rejection_reason?: string | null
+          requested_tier: Database["public"]["Enums"]["vendor_tier"]
+          status?: string
+          updated_at?: string
+          vendor_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          current_tier?: Database["public"]["Enums"]["vendor_tier"]
+          documents_uploaded?: Json | null
+          id?: string
+          payment_amount?: number | null
+          payment_reference?: string | null
+          payment_status?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          rejection_reason?: string | null
+          requested_tier?: Database["public"]["Enums"]["vendor_tier"]
+          status?: string
+          updated_at?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_tier_upgrade_requests_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vendor_welcome_emails: {
         Row: {
           created_at: string
@@ -14020,6 +14133,15 @@ export type Database = {
           p_user_id: string
         }
         Returns: Json
+      }
+      process_vendor_tier_upgrade: {
+        Args: {
+          admin_notes?: string
+          approved: boolean
+          processed_by_id?: string
+          request_id: string
+        }
+        Returns: boolean
       }
       recalculate_agent_trust_with_reviews: {
         Args: { target_agent_id: string }
