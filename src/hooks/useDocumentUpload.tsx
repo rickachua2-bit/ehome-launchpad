@@ -36,8 +36,7 @@ export const useDocumentUpload = (): UseDocumentUploadReturn => {
         ];
       case 'vendor':
         return [
-          { type: 'cac_certificate', label: 'CAC Certificate / Business Permit', required: true },
-          { type: 'business_permit', label: 'Business Permit', required: false },
+          { type: 'government_id', label: 'Government ID (NIN, Driver\'s License, Passport)', required: true },
           { type: 'logo', label: 'Store/Brand Logo', required: false }
         ];
       case 'logistics_provider':
@@ -184,7 +183,7 @@ export const useDocumentUpload = (): UseDocumentUploadReturn => {
 
       if (allUploaded && documents.length > 0) {
         // Update user verification status based on documents uploaded
-        const hasRequiredDocs = documents.some(doc => doc.type === 'nin_slip');
+        const hasRequiredDocs = documents.some(doc => doc.type === 'nin_slip' || doc.type === 'government_id');
         const hasCacDocs = documents.some(doc => doc.type === 'cac_certificate');
         
         let newTier: KycTier = 'tier_1_basic';
