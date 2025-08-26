@@ -39,6 +39,7 @@ import VendorCustomers from '@/pages/vendor/VendorCustomers';
 import VendorMarketing from '@/pages/vendor/VendorMarketing';
 import VendorDisputes from '@/pages/vendor/VendorDisputes';
 import VendorAnalytics from '@/pages/vendor/VendorAnalytics';
+import VendorPremium from '@/pages/vendor/VendorPremium';
 import NotFound from './pages/NotFound';
 import SuperAdminLogin from './pages/SuperAdminLogin';
 import { CreateSuperAdminButton } from '@/components/CreateSuperAdminButton';
@@ -190,6 +191,11 @@ const App = () => (
         <Route path="/dashboard/vendor/messages" element={
           <CustomProtectedRoute allowedRoles={['vendor']}>
             <VendorMessages />
+          </CustomProtectedRoute>
+        } />
+        <Route path="/dashboard/vendor/premium" element={
+          <CustomProtectedRoute allowedRoles={['vendor']}>
+            <VendorPremium />
           </CustomProtectedRoute>
         } />
         
