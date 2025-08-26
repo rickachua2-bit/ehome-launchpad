@@ -8,7 +8,7 @@ export interface VendorData {
   id: string;
   user_id: string;
   business_name: string;
-  tier: string;
+  tier: "tier_1_basic" | "tier_2_verified" | "tier_3_trusted";
   business_type: string;
   contact_person: string;
   email: string;
@@ -30,11 +30,23 @@ export interface VendorProduct {
   description?: string;
   price: number;
   discount_price?: number;
-  currency: string;
+  category_id: string;
+  brand: string;
   images: string[];
-  category: string;
   stock_quantity: number;
-  is_active: boolean;
+  dimensions_cm?: string;
+  weight_kg?: number;
+  color_options?: string[];
+  material?: string;
+  warranty_info?: string;
+  tags?: string[];
+  sku?: string;
+  featured_until?: string;
+  average_rating?: number;
+  review_count?: number;
+  shipping_info?: string;
+  return_policy?: string;
+  featured?: boolean;
   created_at: string;
   updated_at: string;
 }

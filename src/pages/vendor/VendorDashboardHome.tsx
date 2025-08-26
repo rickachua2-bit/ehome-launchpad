@@ -44,7 +44,7 @@ export const VendorDashboardHome = () => {
     );
   }
 
-  const isPremium = vendorData?.tier === 'tier_3_premium';
+  const isPremium = vendorData?.tier === 'tier_3_trusted';
   const isVerified = vendorData?.is_verified || false;
 
   return (
