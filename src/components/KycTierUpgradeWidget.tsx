@@ -303,40 +303,63 @@ export const KycTierUpgradeWidget: React.FC<KycTierUpgradeWidgetProps> = ({
           </CardTitle>
         </CardHeader>
 
-        <ScrollArea className="max-h-96">
+        <ScrollArea className="max-h-96 overflow-y-auto">
           <div className="space-y-4 pr-4">
             {/* Enhanced Progress Section */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-primary/5 via-background to-accent/5 rounded-xl p-4 border border-primary/20">
+            <div className="relative overflow-hidden bg-gradient-to-br from-primary/5 via-background to-accent/5 rounded-xl p-4 border border-primary/20 hover:border-primary/30 transition-all duration-300">
               <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 animate-pulse opacity-30" />
               <div className="relative space-y-3">
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-primary" />
+                    <div className="p-1.5 bg-primary/10 rounded-full">
+                      <Trophy className="w-4 h-4 text-primary" />
+                    </div>
                     <span className="text-sm font-semibold text-foreground">Verification Progress</span>
                   </div>
-                  <Badge className="bg-primary/10 text-primary border-primary/20 font-bold">
+                  <Badge className="bg-primary/10 text-primary border-primary/20 font-bold px-3 py-1">
                     {getProgressPercentage()}%
                   </Badge>
                 </div>
                 <div className="relative">
                   <Progress 
                     value={getProgressPercentage()} 
-                    className="w-full h-3 bg-muted" 
+                    className="w-full h-3 bg-muted/50" 
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-accent/30 rounded-full animate-pulse opacity-50" />
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {currentTier === 'tier_3_verified_business' 
-                    ? '🎉 Fully verified! All premium features unlocked.' 
-                    : `📋 ${nextTierInfo?.requirements.length || 0} documents needed for next tier`
-                  }
-                </p>
+                <div className="flex items-center justify-between text-xs">
+                  <p className="text-muted-foreground">
+                    {currentTier === 'tier_3_verified_business' 
+                      ? '🎉 Fully verified! All premium features unlocked.' 
+                      : `📋 ${nextTierInfo?.requirements.length || 0} documents needed for next tier`
+                    }
+                  </p>
+                  {currentTier !== 'tier_3_verified_business' && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 px-2 text-xs text-primary hover:bg-primary/10"
+                      onClick={() => handleUpgradeClick(nextTierInfo?.tier || 'tier_2_business_lite')}
+                    >
+                      View Requirements
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Enhanced Quick Stats */}
+            {/* Enhanced Quick Stats with Click Actions */}
             <div className="grid grid-cols-2 gap-3">
-              <Card className="p-3 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 border-blue-200 dark:border-blue-800 hover-scale transition-all duration-300 group">
+              <Card 
+                className="p-3 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 border-blue-200 dark:border-blue-800 hover-scale transition-all duration-300 group cursor-pointer"
+                onClick={() => {
+                  toast({
+                    title: "Property Listings",
+                    description: `You have ${propertiesCount} out of ${maxProperties === -1 ? 'unlimited' : maxProperties} properties listed.`,
+                    duration: 3000,
+                  });
+                }}
+              >
                 <div className="flex items-center gap-2 mb-2">
                   <Building className="w-4 h-4 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform" />
                   <span className="text-xs text-blue-600 dark:text-blue-400 font-semibold">Properties</span>
@@ -350,9 +373,21 @@ export const KycTierUpgradeWidget: React.FC<KycTierUpgradeWidgetProps> = ({
                     Nearly at limit!
                   </div>
                 )}
+                <div className="text-xs text-blue-500 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  Click for details
+                </div>
               </Card>
               
-              <Card className="p-3 bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-950 dark:to-emerald-900 border-emerald-200 dark:border-emerald-800 hover-scale transition-all duration-300 group">
+              <Card 
+                className="p-3 bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-950 dark:to-emerald-900 border-emerald-200 dark:border-emerald-800 hover-scale transition-all duration-300 group cursor-pointer"
+                onClick={() => {
+                  toast({
+                    title: "Escrow Capacity",
+                    description: `Your current escrow limit: ${escrowLimit === -1 ? 'Unlimited' : formatCurrency(escrowLimit)}`,
+                    duration: 3000,
+                  });
+                }}
+              >
                 <div className="flex items-center gap-2 mb-2">
                   <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform" />
                   <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Escrow Limit</span>
@@ -360,32 +395,51 @@ export const KycTierUpgradeWidget: React.FC<KycTierUpgradeWidgetProps> = ({
                 <div className="text-lg font-bold text-emerald-900 dark:text-emerald-100">
                   {escrowLimit === -1 ? 'No Limit' : formatCurrency(escrowLimit)}
                 </div>
+                <div className="text-xs text-emerald-500 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  Click for details
+                </div>
               </Card>
             </div>
 
-            {/* Current Tier Benefits */}
-            <Card className="p-4 bg-gradient-to-br from-muted/30 to-muted/10 border border-muted">
-              <h5 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-emerald-500" />
-                Your Current Benefits
-              </h5>
-              <div className="grid gap-2">
+            {/* Current Tier Benefits with Expandable Details */}
+            <Card className="p-4 bg-gradient-to-br from-muted/30 to-muted/10 border border-muted hover:border-primary/20 transition-all duration-300">
+              <div className="flex items-center justify-between mb-3">
+                <h5 className="text-sm font-bold text-foreground flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-emerald-500" />
+                  Your Current Benefits
+                </h5>
+                <Badge variant="outline" className="text-xs">
+                  {currentTierInfo.badge}
+                </Badge>
+              </div>
+              <div className="grid gap-2 max-h-32 overflow-y-auto">
                 {currentTierInfo.features.map((feature, index) => (
-                  <div key={index} className="flex items-center gap-2 text-sm group">
-                    <div className="w-2 h-2 bg-primary rounded-full group-hover:scale-125 transition-transform"></div>
+                  <div 
+                    key={index} 
+                    className="flex items-center gap-2 text-sm group p-2 rounded-md hover:bg-muted/50 transition-colors cursor-pointer"
+                    onClick={() => {
+                      toast({
+                        title: "Benefit Active",
+                        description: `${feature} is included in your ${currentTierInfo.badge} plan.`,
+                        duration: 2000,
+                      });
+                    }}
+                  >
+                    <div className="w-2 h-2 bg-primary rounded-full group-hover:scale-125 transition-transform flex-shrink-0"></div>
                     <span className="group-hover:text-primary transition-colors">{feature}</span>
+                    <Eye className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity ml-auto" />
                   </div>
                 ))}
               </div>
             </Card>
 
-            {/* Upgrade CTA */}
+            {/* Enhanced Upgrade CTA with Better UX */}
             {nextTierInfo && (
-              <div className="relative overflow-hidden bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 border-2 border-primary/30 rounded-xl p-4 animate-fade-in">
+              <div className="relative overflow-hidden bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 border-2 border-primary/30 rounded-xl p-4 animate-fade-in hover:border-primary/50 transition-all duration-300">
                 <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 animate-pulse opacity-40" />
                 <div className="relative">
                   <div className="flex items-start gap-3 mb-3">
-                    <div className="p-2 bg-primary/20 rounded-full">
+                    <div className="p-2 bg-primary/20 rounded-full group-hover:scale-110 transition-transform">
                       <Zap className="w-5 h-5 text-primary animate-pulse" />
                     </div>
                     <div className="flex-1">
@@ -398,38 +452,102 @@ export const KycTierUpgradeWidget: React.FC<KycTierUpgradeWidgetProps> = ({
                     </div>
                   </div>
                   
-                  <div className="grid grid-cols-2 gap-2 mb-4">
-                    <div className="flex items-center gap-2 text-sm">
+                  <div className="grid grid-cols-2 gap-3 mb-4">
+                    <div className="flex items-center gap-2 text-sm p-2 bg-background/50 rounded-lg">
                       <Building className="w-4 h-4 text-accent" />
-                      <span className="font-semibold text-accent">{nextTierInfo.properties}</span>
+                      <div>
+                        <div className="font-semibold text-accent">{nextTierInfo.properties}</div>
+                        <div className="text-xs text-muted-foreground">Properties</div>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 text-sm">
+                    <div className="flex items-center gap-2 text-sm p-2 bg-background/50 rounded-lg">
                       <Shield className="w-4 h-4 text-emerald-600" />
-                      <span className="font-semibold text-emerald-600">{nextTierInfo.escrow}</span>
+                      <div>
+                        <div className="font-semibold text-emerald-600">{nextTierInfo.escrow}</div>
+                        <div className="text-xs text-muted-foreground">Escrow</div>
+                      </div>
                     </div>
                   </div>
                   
-                  <Button 
-                    className="w-full bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover-scale"
-                    onClick={() => handleUpgradeClick(nextTierInfo.tier)}
-                    disabled={isAnimating}
-                  >
-                    {isAnimating ? (
-                      <>
-                        <Clock className="w-4 h-4 mr-2 animate-spin" />
-                        Preparing upgrade...
-                      </>
-                    ) : (
-                      <>
-                        <Star className="w-4 h-4 mr-2" />
-                        Start {nextTierInfo.badge} Upgrade
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </>
-                    )}
-                  </Button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button 
+                      variant="outline"
+                      size="sm"
+                      className="border-primary/30 text-primary hover:bg-primary/10"
+                      onClick={() => {
+                        toast({
+                          title: "Tier Benefits",
+                          description: `${nextTierInfo.badge} includes: ${nextTierInfo.features.slice(0, 2).join(', ')} and more.`,
+                          duration: 4000,
+                        });
+                      }}
+                    >
+                      <Eye className="w-3 h-3 mr-2" />
+                      View Benefits
+                    </Button>
+                    <Button 
+                      className="bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover-scale"
+                      size="sm"
+                      onClick={() => handleUpgradeClick(nextTierInfo.tier)}
+                      disabled={isAnimating}
+                    >
+                      {isAnimating ? (
+                        <>
+                          <Clock className="w-3 h-3 mr-2 animate-spin" />
+                          Loading...
+                        </>
+                      ) : (
+                        <>
+                          <Star className="w-3 h-3 mr-2" />
+                          Start Upgrade
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}
+
+            {/* Quick Actions Section */}
+            <Card className="p-4 bg-gradient-to-br from-background to-muted/20 border border-muted">
+              <h5 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+                <Zap className="w-4 h-4 text-primary" />
+                Quick Actions
+              </h5>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto p-3 flex flex-col items-center gap-2 hover:bg-primary/5"
+                  onClick={() => {
+                    // Navigate to profile/documents section
+                    toast({
+                      title: "Documents",
+                      description: "Opening document upload section...",
+                      duration: 2000,
+                    });
+                  }}
+                >
+                  <FileText className="w-4 h-4 text-blue-600" />
+                  <span className="text-xs font-medium">Upload Docs</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto p-3 flex flex-col items-center gap-2 hover:bg-primary/5"
+                  onClick={() => {
+                    toast({
+                      title: "Benefits Guide",
+                      description: "Learn about all KYC tier benefits and requirements.",
+                      duration: 2000,
+                    });
+                  }}
+                >
+                  <Award className="w-4 h-4 text-green-600" />
+                  <span className="text-xs font-medium">View Guide</span>
+                </Button>
+              </div>
+            </Card>
           </div>
         </ScrollArea>
       </Card>
