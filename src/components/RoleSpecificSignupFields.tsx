@@ -261,13 +261,16 @@ export const RoleSpecificSignupFields = ({
           />
         </div>
 
-        <DocumentUpload
-          documents={documents}
-          requiredDocuments={docRequirements}
-          uploading={uploading}
-          onAddDocument={onAddDocument || documentUpload.addDocument}
-          onRemoveDocument={onRemoveDocument || documentUpload.removeDocument}
-        />
+        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <div className="flex items-center gap-2 mb-2">
+            <div className="h-2 w-2 bg-blue-500 rounded-full"></div>
+            <span className="text-sm font-medium text-blue-800">Tier 1 Signup</span>
+          </div>
+          <p className="text-sm text-blue-700">
+            You'll start with Tier 1 access (up to 2 vehicles, basic features). 
+            Upload additional documents later to upgrade to higher tiers with more benefits.
+          </p>
+        </div>
       </>
     );
   }

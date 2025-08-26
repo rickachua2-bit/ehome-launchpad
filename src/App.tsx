@@ -56,6 +56,8 @@ import { HomeServices } from "./pages/HomeServices";
 import LegalServices from "./pages/LegalServices";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
+import { LogisticsKycTierReview } from "@/components/admin/LogisticsKycTierReview";
+import LogisticsKycUpgrade from "./pages/logistics/LogisticsKycUpgrade";
 
 const queryClient = new QueryClient();
 
@@ -94,6 +96,9 @@ const App = () => (
             <CreateSuperAdminButton />
           </div>
         } />
+        
+        {/* Logistics KYC Upgrade */}
+        <Route path="/logistics/upgrade" element={<LogisticsKycUpgrade />} />
         
         {/* Dashboard routes - Role-based routing */}
         <Route path="/dashboard" element={
@@ -195,6 +200,23 @@ const App = () => (
                   <DashboardHeader />
                   <main className="flex-1 p-6 overflow-auto">
                     <DisputeManagementPanel />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+        
+        {/* Admin Routes */}
+        <Route path="/admin/logistics-kyc" element={
+          <CustomProtectedRoute allowedRoles={['super_admin']}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <LogisticsKycTierReview />
                   </main>
                 </div>
               </div>

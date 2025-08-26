@@ -17,7 +17,7 @@ export interface DocumentSubmission {
   document_type: string;
   document_url: string;
   target_tier: number;
-  status: 'pending' | 'approved' | 'rejected';
+  status: string;
   uploaded_at: string;
   reviewed_at: string | null;
   rejection_reason: string | null;
@@ -28,7 +28,7 @@ export interface TierUpgradeRequest {
   provider_id: string;
   requested_tier: number;
   current_tier: number;
-  status: 'pending' | 'approved' | 'rejected' | 'in_review';
+  status: string;
   submitted_documents: any[];
   admin_notes: string | null;
   requested_at: string;
@@ -137,7 +137,10 @@ export function useLogisticsKycTiers(providerId?: string) {
         .order('requested_at', { ascending: false });
 
       if (error) throw error;
-      setUpgradeRequests(data || []);
+      setUpgradeRequests((data as any[])?.map(item => ({
+        ...item,
+        submitted_documents: Array.isArray(item.submitted_documents) ? item.submitted_documents : []
+      })) || []);
       setLoading(false);
     } catch (error) {
       console.error('Error loading upgrade requests:', error);

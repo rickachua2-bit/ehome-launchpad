@@ -207,7 +207,11 @@ export default function LogisticsKycUpgrade() {
                 currentTier={currentTier}
                 targetTier={2}
                 requiredDocuments={getRequiredDocumentsForTier(2)}
-                uploadedDocuments={documents}
+                uploadedDocuments={documents.map(doc => ({
+                  document_type: doc.document_type,
+                  status: doc.status as 'pending' | 'approved' | 'rejected',
+                  rejection_reason: doc.rejection_reason
+                }))}
                 canUpgrade={canUpgradeToTier(2)}
                 onUpgradeClick={() => handleUpgradeRequest(2)}
                 onUploadClick={() => {}}
@@ -226,7 +230,11 @@ export default function LogisticsKycUpgrade() {
                 currentTier={currentTier}
                 targetTier={3}
                 requiredDocuments={getRequiredDocumentsForTier(3)}
-                uploadedDocuments={documents}
+                uploadedDocuments={documents.map(doc => ({
+                  document_type: doc.document_type,
+                  status: doc.status as 'pending' | 'approved' | 'rejected',
+                  rejection_reason: doc.rejection_reason
+                }))}
                 canUpgrade={canUpgradeToTier(3)}
                 onUpgradeClick={() => handleUpgradeRequest(3)}
                 onUploadClick={() => {}}
