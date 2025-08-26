@@ -163,15 +163,15 @@ export const useEnhancedWallet = (walletType: 'consumer' | 'earnings' = 'consume
             wallet_id: wallet.id,
             purpose: 'wallet_funding'
           },
-          callback_url: `${window.location.origin}/wallet/funding-success`
+          callback_url: `${window.location.origin}/dashboard/vendor/wallet`
         }
       });
 
       if (error) throw error;
 
-      // Redirect to Paystack payment page
+      // Open Paystack payment page in new tab
       if (data?.authorization_url) {
-        window.location.href = data.authorization_url;
+        window.open(data.authorization_url, '_blank');
       }
 
       return true;

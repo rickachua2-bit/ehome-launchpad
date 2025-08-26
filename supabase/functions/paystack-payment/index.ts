@@ -7,67 +7,84 @@ const corsHeaders = {
 };
 
 interface PaymentRequest {
-  amount: number; // Amount in kobo (₦1 = 100 kobo)
   email: string;
-  reference?: string;
+  amount: number; // Amount in kobo
   currency?: string;
   callback_url?: string;
-  metadata?: Record<string, any>;
-  channels?: string[];
+  metadata?: {
+    user_id: string;
+    wallet_id: string;
+    purpose: string;
+    [key: string]: any;
+  };
 }
 
 serve(async (req) => {
-  // Handle CORS preflight requests
+  console.log('Paystack Payment function called');
+  
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const supabase = createClient(
+    const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? ''
     );
 
-    // Get authenticated user
-    const authHeader = req.headers.get('Authorization');
-    let user = null;
-    if (authHeader) {
-      const token = authHeader.replace('Bearer ', '');
-      const { data } = await supabase.auth.getUser(token);
-      user = data.user;
+    // Get the authenticated user
+    const authHeader = req.headers.get('Authorization')!;
+    const token = authHeader.replace('Bearer ', '');
+    const { data } = await supabaseClient.auth.getUser(token);
+    const user = data.user;
+
+    if (!user) {
+      console.error('User not authenticated');
+      return new Response(
+        JSON.stringify({ error: 'Authentication required' }),
+        { 
+          status: 401, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
     }
 
-    const { amount, email, reference, currency = 'NGN', callback_url, metadata, channels }: PaymentRequest = await req.json();
+    const paymentData: PaymentRequest = await req.json();
+    console.log('Payment request data:', paymentData);
 
-    if (!amount || amount <= 0) {
-      throw new Error('Amount is required and must be greater than 0');
+    // Validate required fields
+    if (!paymentData.email || !paymentData.amount) {
+      return new Response(
+        JSON.stringify({ error: 'Email and amount are required' }),
+        { 
+          status: 400, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
     }
 
-    if (!email) {
-      throw new Error('Email is required');
-    }
-
-    // Generate reference if not provided
-    const paymentReference = reference || `eHomes_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-
-    // Prepare Paystack request
+    // Prepare Paystack payment data
     const paystackData = {
-      amount: amount * 100, // Convert to kobo
-      email,
-      reference: paymentReference,
-      currency,
-      callback_url: callback_url || `${req.headers.get('origin')}/payment-success`,
+      email: paymentData.email,
+      amount: paymentData.amount,
+      currency: paymentData.currency || 'NGN',
+      callback_url: paymentData.callback_url || `${req.headers.get('origin')}/dashboard/vendor/wallet`,
       metadata: {
-        user_id: user?.id || null,
-        platform: 'eHomes',
-        ...metadata
-      },
-      channels: channels || ['card', 'bank', 'ussd', 'qr', 'mobile_money', 'bank_transfer']
+        ...paymentData.metadata,
+        user_id: user.id,
+        custom_fields: [
+          {
+            display_name: "Purpose",
+            variable_name: "purpose",
+            value: paymentData.metadata?.purpose || "wallet_funding"
+          }
+        ]
+      }
     };
 
-    console.log('Initializing Paystack payment:', { reference: paymentReference, amount, email });
+    console.log('Sending to Paystack:', paystackData);
 
-    // Initialize Paystack transaction
+    // Initialize Paystack payment
     const paystackResponse = await fetch('https://api.paystack.co/transaction/initialize', {
       method: 'POST',
       headers: {
@@ -78,59 +95,71 @@ serve(async (req) => {
     });
 
     const paystackResult = await paystackResponse.json();
+    console.log('Paystack response:', paystackResult);
 
     if (!paystackResult.status) {
-      console.error('Paystack initialization failed:', paystackResult);
-      throw new Error(paystackResult.message || 'Payment initialization failed');
+      console.error('Paystack error:', paystackResult.message);
+      return new Response(
+        JSON.stringify({ error: paystackResult.message || 'Payment initialization failed' }),
+        { 
+          status: 400, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
     }
 
-    console.log('Paystack payment initialized successfully:', { reference: paymentReference });
+    // Store transaction reference for tracking
+    const supabaseService = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+      { auth: { persistSession: false } }
+    );
 
-    // Store transaction in database
-    if (user) {
-      const supabaseService = createClient(
-        Deno.env.get('SUPABASE_URL') ?? '',
-        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-        { auth: { persistSession: false } }
-      );
-
-      await supabaseService.from('wallet_transactions').insert({
+    // Create a pending transaction record
+    await supabaseService
+      .from('wallet_transactions')
+      .insert({
         user_id: user.id,
+        wallet_id: paymentData.metadata?.wallet_id,
         transaction_type: 'credit',
-        amount: amount,
-        currency: 'NGN',
-        payment_method: 'paystack',
-        payment_reference: paymentReference,
+        amount: paymentData.amount / 100, // Convert back to Naira
+        description: `Wallet funding via Paystack`,
+        reference: paystackResult.data.reference,
         status: 'pending',
-        description: metadata?.description || 'Wallet top-up via Paystack'
+        payment_method: 'paystack',
+        source_type: 'funding',
+        metadata: {
+          paystack_reference: paystackResult.data.reference,
+          access_code: paystackResult.data.access_code
+        }
       });
 
-      console.log('Transaction record created for user:', user.id);
-    }
+    console.log('Transaction record created successfully');
 
     return new Response(
       JSON.stringify({
-        success: true,
+        status: true,
+        data: paystackResult.data,
         authorization_url: paystackResult.data.authorization_url,
         access_code: paystackResult.data.access_code,
-        reference: paymentReference
+        reference: paystackResult.data.reference
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
+        status: 200,
       }
     );
 
-  } catch (error) {
-    console.error('Payment initialization error:', error);
+  } catch (error: any) {
+    console.error('Error in paystack-payment function:', error);
     return new Response(
       JSON.stringify({ 
-        success: false, 
-        error: error.message 
+        error: error.message || 'Internal server error',
+        details: error.toString()
       }),
-      { 
+      {
+        status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 400 
       }
     );
   }

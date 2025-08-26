@@ -177,7 +177,7 @@ export const useNigerianWallet = () => {
           amount: amount * 100, // Convert to kobo
           email: user.email,
           currency: 'NGN',
-          callback_url: `${window.location.origin}/wallet?payment=success`,
+          callback_url: `${window.location.origin}/dashboard/vendor/wallet`,
           metadata: {
             purpose: 'wallet_funding',
             user_id: user.id,
@@ -188,30 +188,17 @@ export const useNigerianWallet = () => {
 
       if (error) throw error;
 
-      // Create pending transaction record
-      const reference = `WF_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      await supabase
-        .from('wallet_transactions')
-        .insert({
-          user_id: user.id,
-          wallet_id: wallet.id,
-          transaction_type: 'credit',
-          amount: amount,
-          description: `Wallet funding via ${paymentMethod}`,
-          reference: reference,
-          status: 'pending',
-          payment_method: paymentMethod
-        });
-
-      // Redirect to Paystack
+      // Open Paystack payment page in new tab
       if (data?.authorization_url) {
         window.open(data.authorization_url, '_blank');
+        toast.success('Payment window opened. Complete your payment to fund your wallet.');
+        return data;
       }
 
       return data;
-    } catch (err: any) {
-      setError(err.message);
-      toast.error('Failed to initiate payment');
+    } catch (error: any) {
+      console.error('Error funding wallet:', error);
+      toast.error(error.message || 'Failed to initiate payment');
       return null;
     }
   };
