@@ -12884,7 +12884,7 @@ export type Database = {
         }
         Insert: {
           about_vendor?: string | null
-          address: string
+          address?: string
           business_address?: string | null
           business_category?: string | null
           business_name: string
@@ -12910,7 +12910,7 @@ export type Database = {
           last_upload_reset?: string | null
           logo_url?: string | null
           performance_score?: number | null
-          phone: string
+          phone?: string
           product_limit?: number | null
           rating?: number | null
           return_policy?: string | null

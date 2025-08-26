@@ -108,11 +108,8 @@ export const useVendorPermissions = () => {
             business_name: user.email?.split('@')[0] || 'New Vendor',
             tier: 'tier_1_basic',
             business_type: 'individual',
-            address: '',
-            business_category: 'general',
             contact_person: user.email?.split('@')[0] || 'Contact Person',
-            email: user.email || '',
-            phone: ''
+            email: user.email || ''
           })
           .select(`
             id,
