@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/hooks/use-toast';
 import { 
   BarChart3, 
   TrendingUp, 
@@ -22,6 +24,17 @@ import { formatCurrency } from '@/lib/utils';
 
 export default function VendorAnalytics() {
   const [dateRange, setDateRange] = useState('30d');
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const handleCreateCampaign = () => {
+    toast({
+      title: "Campaign Creator",
+      description: "Opening campaign creation wizard...",
+    });
+    // Navigate to campaigns page or open campaign creation modal
+    navigate('/dashboard/vendor/campaigns');
+  };
 
   return (
     <div className="p-6 space-y-6">
@@ -293,7 +306,7 @@ export default function VendorAnalytics() {
                 <p className="text-muted-foreground mb-6">
                   Create marketing campaigns to see performance metrics, ROI, and conversion tracking.
                 </p>
-                <Button>Create First Campaign</Button>
+                <Button onClick={handleCreateCampaign}>Create First Campaign</Button>
               </div>
             </CardContent>
           </Card>
