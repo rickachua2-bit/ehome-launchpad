@@ -27,6 +27,14 @@ import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout"
 import { VendorDashboardLayout } from "@/components/VendorDashboardLayout";
 import VendorDashboardHome from '@/pages/vendor/VendorDashboardHome';
 import VendorProfile from '@/pages/vendor/VendorProfile';
+import VendorProducts from '@/pages/vendor/VendorProducts';
+import VendorOrders from '@/pages/vendor/VendorOrders';
+import VendorWallet from '@/pages/vendor/VendorWallet';
+import VendorReviews from '@/pages/vendor/VendorReviews';
+import VendorCustomers from '@/pages/vendor/VendorCustomers';
+import VendorMarketing from '@/pages/vendor/VendorMarketing';
+import VendorDisputes from '@/pages/vendor/VendorDisputes';
+import VendorAnalytics from '@/pages/vendor/VendorAnalytics';
 import NotFound from './pages/NotFound';
 import SuperAdminLogin from './pages/SuperAdminLogin';
 import { CreateSuperAdminButton } from '@/components/CreateSuperAdminButton';
@@ -111,14 +119,14 @@ const App = () => (
           </CustomProtectedRoute>
         }>
           <Route index element={<VendorDashboardHome />} />
-          <Route path="products" element={<div>Products Page</div>} />
-          <Route path="orders" element={<div>Orders Page</div>} />
-          <Route path="wallet" element={<div>Wallet Page</div>} />
-          <Route path="reviews" element={<div>Reviews Page</div>} />
-          <Route path="customers" element={<div>Customers Page</div>} />
-          <Route path="marketing" element={<div>Marketing Page</div>} />
-          <Route path="disputes" element={<div>Disputes Page</div>} />
-          <Route path="analytics" element={<div>Analytics Page</div>} />
+          <Route path="products" element={<VendorProducts />} />
+          <Route path="orders" element={<VendorOrders />} />
+          <Route path="wallet" element={<VendorWallet />} />
+          <Route path="reviews" element={<VendorReviews />} />
+          <Route path="customers" element={<VendorCustomers />} />
+          <Route path="marketing" element={<VendorMarketing />} />
+          <Route path="disputes" element={<VendorDisputes />} />
+          <Route path="analytics" element={<VendorAnalytics />} />
           <Route path="profile" element={<VendorProfile />} />
         </Route>
         
