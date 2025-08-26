@@ -44,6 +44,8 @@ interface VendorSignupData {
   businessType: string;
   governmentIdType: 'nin' | 'drivers_license' | 'passport';
   governmentIdNumber: string;
+  cacDocument?: File | null;
+  businessPermit?: File | null;
 }
 
 const businessTypes = [
@@ -69,6 +71,8 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
     businessType: '',
     governmentIdType: 'nin',
     governmentIdNumber: '',
+    cacDocument: null,
+    businessPermit: null,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -78,7 +82,7 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const updateFormData = (field: keyof VendorSignupData, value: string) => {
+  const updateFormData = (field: keyof VendorSignupData, value: string | File | null) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     setError('');
   };
@@ -451,15 +455,54 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
                     disabled={isSubmitting}
                   />
                 </div>
+                </div>
               </div>
-            </div>
 
-            <Alert>
-              <Crown className="h-4 w-4" />
-              <AlertDescription>
-                <strong>Start Selling Immediately:</strong> Get instant Tier 1 access with 20 product uploads. Upgrade later with CAC/Business Permit for Tier 2 (50 products) or Tier 3 (unlimited products).
-              </AlertDescription>
-            </Alert>
+              {/* Optional Documents Section */}
+              <div className="space-y-4 border-t pt-4">
+                <h4 className="text-md font-medium text-muted-foreground">Optional Documents (for future tier upgrades)</h4>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="cacDocument">CAC Document (Optional)</Label>
+                    <div className="relative">
+                      <Upload className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                      <Input
+                        id="cacDocument"
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        onChange={(e) => updateFormData('cacDocument', e.target.files?.[0] || null)}
+                        className="pl-10"
+                        disabled={isSubmitting}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">Required for Tier 3 upgrade only</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="businessPermit">Business Permit (Optional)</Label>
+                    <div className="relative">
+                      <Upload className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                      <Input
+                        id="businessPermit"
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        onChange={(e) => updateFormData('businessPermit', e.target.files?.[0] || null)}
+                        className="pl-10"
+                        disabled={isSubmitting}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">Required for Tier 3 upgrade only</p>
+                  </div>
+                </div>
+              </div>
+
+              <Alert>
+                <Crown className="h-4 w-4" />
+                <AlertDescription>
+                  <strong>Start Selling Immediately:</strong> Get instant Tier 1 access with 20 product uploads. Upgrade later with CAC/Business Permit for Tier 2 (50 products) or Tier 3 (unlimited products).
+                </AlertDescription>
+              </Alert>
           </div>
         )}
 
