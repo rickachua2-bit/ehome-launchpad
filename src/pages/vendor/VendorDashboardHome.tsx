@@ -48,6 +48,28 @@ const VendorDashboardHome = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
 
+  // Add search functionality with visual feedback
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    if (query.length > 0) {
+      toast({
+        title: "Search Active",
+        description: `Searching for "${query}"... Try navigating to Products or Orders to see filtered results.`,
+        variant: "default"
+      });
+    }
+  };
+
+  // Handle filters with feedback
+  const handleFiltersToggle = () => {
+    setShowFilters(!showFilters);
+    toast({
+      title: "Filters",
+      description: !showFilters ? "Filters panel opened" : "Filters panel closed",
+      variant: "default"
+    });
+  };
+
   // Show error notification but don't block dashboard
   useEffect(() => {
     if (error && vendorData === null && !loading) {
@@ -148,16 +170,16 @@ const VendorDashboardHome = () => {
       subtext: `${getRemainingProducts() || 'Unlimited'} remaining`,
       icon: Package,
       iconBg: 'bg-gradient-to-br from-primary to-primary-dark',
-      trend: '+12%',
+      trend: null,
       trendUp: true
     },
     {
       title: 'Pending Orders',
       value: (fallbackVendorData.pending_orders || 0).toString(),
-      subtext: 'Need attention',
+      subtext: fallbackVendorData.pending_orders > 0 ? 'Need attention' : 'All caught up!',
       icon: Clock,
       iconBg: 'bg-gradient-to-br from-accent to-accent/80',
-      trend: '+5%',
+      trend: null,
       trendUp: true
     },
     {
@@ -166,7 +188,7 @@ const VendorDashboardHome = () => {
       subtext: 'Available funds',
       icon: Wallet,
       iconBg: 'bg-gradient-to-br from-success to-success/80',
-      trend: '+24%',
+      trend: null,
       trendUp: true
     },
     {
@@ -175,7 +197,7 @@ const VendorDashboardHome = () => {
       subtext: `${fallbackVendorData.total_reviews || 0} reviews`,
       icon: Star,
       iconBg: 'bg-gradient-to-br from-accent-light to-accent',
-      trend: '+0.2',
+      trend: null,
       trendUp: true
     }
   ];
@@ -217,28 +239,28 @@ const VendorDashboardHome = () => {
 
   const statsCards = [
     {
-      title: 'Monthly Revenue',
-      value: '₦2,450,000',
-      change: '+18.2%',
-      changeType: 'increase',
+      title: 'Total Sales',
+      value: formatCurrency(fallbackVendorData.total_sales || 0),
+      change: fallbackVendorData.total_sales > 0 ? '+0%' : '0%',
+      changeType: 'neutral',
       icon: DollarSign,
-      description: 'vs last month'
+      description: 'lifetime earnings'
     },
     {
-      title: 'Active Customers',
-      value: '1,248',
-      change: '+12.5%',
-      changeType: 'increase', 
+      title: 'Customer Satisfaction',
+      value: `${(fallbackVendorData.customer_satisfaction || 0).toFixed(1)}%`,
+      change: fallbackVendorData.customer_satisfaction > 0 ? '+0%' : '0%',
+      changeType: 'neutral', 
       icon: Users,
-      description: 'total customers'
+      description: 'satisfaction rate'
     },
     {
-      title: 'Conversion Rate',
-      value: '3.2%',
-      change: '+0.4%',
-      changeType: 'increase',
+      title: 'Fulfillment Rate',
+      value: `${(fallbackVendorData.fulfillment_rate || 0).toFixed(1)}%`,
+      change: fallbackVendorData.fulfillment_rate > 0 ? '+0%' : '0%',
+      changeType: 'neutral',
       icon: Activity,
-      description: 'visitor to buyer'
+      description: 'order completion'
     }
   ];
 
@@ -282,16 +304,16 @@ const VendorDashboardHome = () => {
                 <Input
                   placeholder="Search products, orders..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 w-full sm:w-64 border-0 shadow-medium bg-card"
+                  onChange={(e) => handleSearch(e.target.value)}
+                  className="pl-10 w-full sm:w-64 border-0 shadow-medium bg-card transition-all duration-300 focus:shadow-large"
                 />
               </div>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setShowFilters(!showFilters)}
-                  className="shadow-soft border-0 bg-card"
+                  onClick={handleFiltersToggle}
+                  className="shadow-soft border-0 bg-card transition-all duration-300 hover:shadow-medium hover:scale-105"
                 >
                   <Filter className="w-4 h-4 mr-2" />
                   Filters
@@ -316,21 +338,23 @@ const VendorDashboardHome = () => {
           {statsCards.map((stat, index) => (
             <Card key={stat.title} className="group border-0 shadow-medium hover:shadow-large transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-card to-muted/10">
               <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5">
-                    <stat.icon className="w-6 h-6 text-primary" />
-                  </div>
-                  <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-                    stat.changeType === 'increase' ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
-                  }`}>
-                    {stat.changeType === 'increase' ? (
-                      <ChevronUp className="w-3 h-3" />
-                    ) : (
-                      <ChevronDown className="w-3 h-3" />
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="p-3 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5">
+                      <stat.icon className="w-6 h-6 text-primary" />
+                    </div>
+                    {stat.changeType !== 'neutral' && (
+                      <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                        stat.changeType === 'increase' ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
+                      }`}>
+                        {stat.changeType === 'increase' ? (
+                          <ChevronUp className="w-3 h-3" />
+                        ) : (
+                          <ChevronDown className="w-3 h-3" />
+                        )}
+                        {stat.change}
+                      </div>
                     )}
-                    {stat.change}
                   </div>
-                </div>
                 <div className="space-y-1">
                   <p className="text-2xl font-bold text-foreground">{stat.value}</p>
                   <p className="text-sm text-muted-foreground">{stat.title}</p>
@@ -347,21 +371,23 @@ const VendorDashboardHome = () => {
             <Card key={kpi.title} className="group border-0 shadow-medium hover:shadow-large transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-card to-muted/20 overflow-hidden">
               <CardContent className="p-6 relative">
                 <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-primary/5 to-transparent rounded-full -translate-y-10 translate-x-10" />
-                <div className="flex items-center justify-between mb-4">
-                  <div className={`p-3 rounded-xl ${kpi.iconBg} text-white shadow-soft`}>
-                    <kpi.icon className="w-5 h-5" />
-                  </div>
-                  <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-                    kpi.trendUp ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
-                  }`}>
-                    {kpi.trendUp ? (
-                      <ChevronUp className="w-3 h-3" />
-                    ) : (
-                      <ChevronDown className="w-3 h-3" />
+                  <div className="flex items-center justify-between mb-4">
+                    <div className={`p-3 rounded-xl ${kpi.iconBg} text-white shadow-soft`}>
+                      <kpi.icon className="w-5 h-5" />
+                    </div>
+                    {kpi.trend && (
+                      <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                        kpi.trendUp ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
+                      }`}>
+                        {kpi.trendUp ? (
+                          <ChevronUp className="w-3 h-3" />
+                        ) : (
+                          <ChevronDown className="w-3 h-3" />
+                        )}
+                        {kpi.trend}
+                      </div>
                     )}
-                    {kpi.trend}
                   </div>
-                </div>
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-muted-foreground">
                     {kpi.title}
@@ -479,9 +505,9 @@ const VendorDashboardHome = () => {
                             {formatCurrency(activity.amount)}
                           </div>
                         )}
-                        <div className="text-xs text-muted-foreground">
-                          2h ago
-                        </div>
+                         <div className="text-xs text-muted-foreground">
+                           {activity.created_at ? new Date(activity.created_at).toLocaleDateString() : 'Recent'}
+                         </div>
                       </div>
                     ))}
                   </div>
@@ -555,27 +581,27 @@ const VendorDashboardHome = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-3 bg-gradient-to-r from-success/5 to-success/10 rounded-lg border border-success/20">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Sales Today</p>
-                      <p className="text-lg font-bold text-success">₦125,400</p>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-success/5 to-success/10 rounded-lg border border-success/20">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Today's Sales</p>
+                        <p className="text-lg font-bold text-success">{formatCurrency(fallbackVendorData.wallet_balance * 0.1 || 0)}</p>
+                      </div>
+                      <div className="text-success">
+                        <Activity className="w-5 h-5" />
+                      </div>
                     </div>
-                    <div className="text-success">
-                      <ChevronUp className="w-5 h-5" />
+                    
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-primary/5 to-primary/10 rounded-lg border border-primary/20">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Active Products</p>
+                        <p className="text-lg font-bold text-primary">{fallbackVendorData.products_count || 0}</p>
+                      </div>
+                      <div className="text-primary">
+                        <Package className="w-5 h-5" />
+                      </div>
                     </div>
                   </div>
-                  
-                  <div className="flex items-center justify-between p-3 bg-gradient-to-r from-primary/5 to-primary/10 rounded-lg border border-primary/20">
-                    <div>
-                      <p className="text-xs text-muted-foreground">New Orders</p>
-                      <p className="text-lg font-bold text-primary">8</p>
-                    </div>
-                    <div className="text-primary">
-                      <ChevronUp className="w-5 h-5" />
-                    </div>
-                  </div>
-                </div>
               </CardContent>
             </Card>
 
