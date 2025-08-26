@@ -18,7 +18,6 @@ import {
   Phone,
   Building,
   CreditCard,
-  Upload,
   Eye,
   EyeOff,
   Crown,
