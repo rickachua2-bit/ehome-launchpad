@@ -1,75 +1,39 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.56.0";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-interface VendorWelcomeRequest {
-  vendor_id: string;
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") as string;
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") as string;
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+interface WelcomeEmailRequest {
+  user_id: string;
   email: string;
   business_name: string;
-  full_name: string;
-  tier?: string;
 }
 
-const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-
   try {
-    // Initialize Supabase client
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const { user_id, email, business_name }: WelcomeEmailRequest = await req.json();
 
-    const { vendor_id, email, business_name, full_name, tier = 'tier_1_basic' }: VendorWelcomeRequest = await req.json();
-
-    if (!vendor_id || !email || !business_name || !full_name) {
-      return new Response(JSON.stringify({ 
-        success: false, 
-        error: 'Missing required fields: vendor_id, email, business_name, full_name' 
-      }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    if (!user_id || !email || !business_name) {
+      return new Response(
+        JSON.stringify({ error: "Missing required fields" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
     }
 
-    // Check if welcome email was already sent
-    const { data: existingEmail } = await supabase
-      .from('vendor_welcome_emails')
-      .select('id')
-      .eq('vendor_id', vendor_id)
-      .single();
-
-    if (existingEmail) {
-      return new Response(JSON.stringify({ 
-        success: true, 
-        message: 'Welcome email already sent' 
-      }), {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Get tier information
-    const tierInfo = {
-      'tier_1_basic': { label: 'Basic', maxProducts: 20, features: 'Upload up to 20 products' },
-      'tier_2_verified': { label: 'Verified', maxProducts: 50, features: 'Upload up to 50 products, create promotions, bulk upload' },
-      'tier_3_trusted': { label: 'Trusted', maxProducts: 'Unlimited', features: 'Unlimited products, featured ads, priority support, advanced analytics' }
-    }[tier as keyof typeof tierInfo] || { label: 'Basic', maxProducts: 20, features: 'Upload up to 20 products' };
-
-    // Prepare welcome email content
+    // Create email content
     const emailHtml = `
       <!DOCTYPE html>
       <html>
@@ -78,141 +42,152 @@ const handler = async (req: Request): Promise<Response> => {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Welcome to eHomes Vendor Marketplace</title>
         <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f8fafc; }
-          .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
-          .header { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 40px 30px; text-align: center; }
-          .header h1 { margin: 0; font-size: 28px; font-weight: 700; }
-          .header p { margin: 10px 0 0; font-size: 16px; opacity: 0.9; }
-          .content { padding: 40px 30px; }
-          .welcome-message { font-size: 18px; margin-bottom: 30px; }
-          .tier-badge { display: inline-block; background: #10b981; color: white; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 20px; }
-          .features { background: #f8fafc; border-radius: 8px; padding: 20px; margin: 20px 0; }
-          .features h3 { margin: 0 0 15px; color: #1f2937; font-size: 16px; }
-          .features ul { margin: 0; padding-left: 20px; }
-          .features li { margin-bottom: 8px; color: #4b5563; }
-          .cta-button { display: inline-block; background: #10b981; color: white; text-decoration: none; padding: 14px 28px; border-radius: 6px; font-weight: 600; margin: 20px 0; }
-          .next-steps { border-left: 4px solid #10b981; padding-left: 20px; margin: 30px 0; }
-          .footer { background: #f9fafb; padding: 30px; text-align: center; font-size: 14px; color: #6b7280; }
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
+          .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
+          .tier-badge { background: #6b7280; color: white; padding: 8px 16px; border-radius: 20px; display: inline-block; font-size: 14px; margin: 10px 0; }
+          .benefits { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; }
+          .benefit-item { display: flex; align-items: center; margin: 10px 0; }
+          .checkmark { color: #10b981; margin-right: 10px; font-weight: bold; }
+          .cta-button { background: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+          .footer { text-align: center; color: #6b7280; margin-top: 30px; font-size: 14px; }
         </style>
       </head>
       <body>
         <div class="container">
           <div class="header">
-            <h1>Welcome to eHomes Vendor Marketplace!</h1>
-            <p>Your journey to success starts here</p>
+            <h1>🎉 Welcome to eHomes Vendor Marketplace!</h1>
+            <p>Your vendor account has been successfully activated</p>
           </div>
           
           <div class="content">
-            <div class="welcome-message">
-              Hi ${full_name},<br><br>
-              Congratulations! Your vendor account for <strong>${business_name}</strong> has been successfully created on eHomes Vendor Marketplace.
-            </div>
+            <h2>Hello ${business_name}!</h2>
+            <p>Congratulations! Your vendor account has been verified and you now have immediate access to our marketplace with <strong>Tier 1 (Basic Vendor)</strong> privileges.</p>
             
-            <div class="tier-badge">${tierInfo.label} Tier Account</div>
+            <div class="tier-badge">Basic Vendor (Tier 1)</div>
             
-            <div class="features">
-              <h3>Your Account Features:</h3>
-              <ul>
-                <li>Upload up to ${tierInfo.maxProducts} products</li>
-                <li>Access to vendor dashboard and analytics</li>
-                <li>Customer order management</li>
-                <li>Secure payment processing with escrow protection</li>
-                ${tier !== 'tier_1_basic' ? '<li>Create promotional campaigns</li>' : ''}
-                ${tier === 'tier_3_trusted' ? '<li>Priority customer support</li>' : ''}
-                ${tier === 'tier_3_trusted' ? '<li>Advanced analytics and insights</li>' : ''}
-              </ul>
+            <div class="benefits">
+              <h3>🚀 You can now:</h3>
+              <div class="benefit-item">
+                <span class="checkmark">✓</span>
+                <span>List up to <strong>20 products</strong> on our marketplace</span>
+              </div>
+              <div class="benefit-item">
+                <span class="checkmark">✓</span>
+                <span>Access <strong>escrow-protected transactions</strong> for safe payments</span>
+              </div>
+              <div class="benefit-item">
+                <span class="checkmark">✓</span>
+                <span>Manage orders through your vendor dashboard</span>
+              </div>
+              <div class="benefit-item">
+                <span class="checkmark">✓</span>
+                <span>Connect your <strong>Paystack wallet</strong> for seamless payments</span>
+              </div>
+              <div class="benefit-item">
+                <span class="checkmark">✓</span>
+                <span>Access CRM tools and customer messaging</span>
+              </div>
+              <div class="benefit-item">
+                <span class="checkmark">✓</span>
+                <span>View analytics and track your business performance</span>
+              </div>
             </div>
-            
-            <div style="text-align: center;">
-              <a href="${supabaseUrl.replace('https://', 'https://').replace('.supabase.co', '')}.lovable.app/dashboard/vendor" class="cta-button">
-                Access Your Dashboard
-              </a>
-            </div>
-            
-            <div class="next-steps">
-              <h3>Next Steps:</h3>
-              <ol>
-                <li><strong>Complete your profile:</strong> Add your business logo, description, and contact information</li>
-                <li><strong>Upload your first products:</strong> Start showcasing your services to thousands of potential customers</li>
-                <li><strong>Set up your wallet:</strong> Configure payment methods for receiving payments</li>
-                ${tier === 'tier_1_basic' ? '<li><strong>Upgrade your tier:</strong> Upload CAC document to unlock more features</li>' : ''}
-              </ol>
-            </div>
-            
-            <div style="margin-top: 30px; padding: 20px; background: #eff6ff; border-radius: 8px;">
-              <h3 style="margin: 0 0 10px; color: #1e40af;">Need Help?</h3>
-              <p style="margin: 0; color: #1e40af;">
-                Our support team is here to help you succeed. Contact us at 
-                <a href="mailto:vendors@ehomes.ng" style="color: #1e40af;">vendors@ehomes.ng</a> 
-                or visit our <a href="#" style="color: #1e40af;">Vendor Help Center</a>.
-              </p>
-            </div>
+
+            <h3>🔝 Ready to Upgrade?</h3>
+            <p>Complete your business document verification to unlock higher tiers:</p>
+            <ul>
+              <li><strong>Tier 2 (Verified):</strong> Up to 50 products + promotional features</li>
+              <li><strong>Tier 3 (Trusted):</strong> Unlimited products + featured listings + advanced analytics</li>
+            </ul>
+
+            <a href="https://nkqqwzehyakeegrockyt.lovable.app/dashboard/vendor" class="cta-button">
+              Access Your Dashboard
+            </a>
+
+            <h3>📞 Need Help?</h3>
+            <p>Our support team is here to help you get started. Contact us anytime for assistance with:</p>
+            <ul>
+              <li>Setting up your store and uploading products</li>
+              <li>Understanding the tier upgrade process</li>
+              <li>Payment and wallet configuration</li>
+              <li>General marketplace questions</li>
+            </ul>
           </div>
           
           <div class="footer">
-            <p>
-              <strong>eHomes</strong> - Nigeria's Premier Home Services Marketplace<br>
-              Making home ownership and management easier for everyone.
-            </p>
-            <p style="margin-top: 20px; font-size: 12px;">
-              This email was sent to ${email}. If you didn't create this account, please contact our support team.
-            </p>
+            <p>Welcome to the eHomes family! 🏠</p>
+            <p>Start selling today and grow your business with us.</p>
+            <p><em>This is an automated message. Please do not reply to this email.</em></p>
           </div>
         </div>
       </body>
       </html>
     `;
 
-    // Send email using unified email sender
-    console.log('Sending welcome email to:', email);
-    const { data: emailResult, error: emailError } = await supabase.functions.invoke('unified-email-sender', {
-      body: {
-        to: email,
-        subject: `Welcome to eHomes Vendor Marketplace - ${business_name}`,
-        html: emailHtml,
-        purpose: 'vendor_welcome'
-      }
-    });
-
-    let emailStatus = 'sent';
-    if (emailError) {
-      console.error('Email sending failed:', emailError);
-      emailStatus = 'failed';
+    // Send email using Resend
+    if (!RESEND_API_KEY) {
+      console.log('RESEND_API_KEY not configured, skipping email send');
+      return new Response(
+        JSON.stringify({ success: true, message: "Email sending skipped (no API key)" }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
     }
 
-    // Log the welcome email
-    const { error: logError } = await supabase
-      .from('vendor_welcome_emails')
+    const emailResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "eHomes Marketplace <noreply@ehomes.ng>",
+        to: [email],
+        subject: "🎉 Welcome to eHomes Vendor Marketplace - Tier 1 Access Activated!",
+        html: emailHtml,
+      }),
+    });
+
+    if (!emailResponse.ok) {
+      const errorText = await emailResponse.text();
+      console.error("Resend API error:", errorText);
+      throw new Error(`Email sending failed: ${errorText}`);
+    }
+
+    const emailResult = await emailResponse.json();
+    console.log("Welcome email sent successfully:", emailResult);
+
+    // Log the email event
+    await supabase
+      .from('vendor_email_logs')
       .insert({
-        vendor_id,
-        email,
-        email_status: emailStatus,
+        vendor_user_id: user_id,
+        email_type: 'welcome',
+        recipient_email: email,
+        email_status: 'sent',
+        provider_response: emailResult,
         sent_at: new Date().toISOString()
       });
 
-    if (logError) {
-      console.error('Error logging welcome email:', logError);
-    }
-
-    return new Response(JSON.stringify({ 
-      success: true, 
-      message: 'Welcome email sent successfully',
-      email_status: emailStatus
-    }), {
-      status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return new Response(
+      JSON.stringify({ 
+        success: true, 
+        message: "Welcome email sent successfully",
+        email_id: emailResult.id 
+      }),
+      { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+    );
 
   } catch (error: any) {
-    console.error('Error in vendor-welcome-email function:', error);
-    return new Response(JSON.stringify({ 
-      success: false, 
-      error: error.message || 'Internal server error' 
-    }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    console.error("Error sending welcome email:", error);
+    
+    return new Response(
+      JSON.stringify({ 
+        success: false, 
+        error: error.message || "Failed to send welcome email" 
+      }),
+      { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+    );
   }
-};
-
-serve(handler);
+});

@@ -112,33 +112,7 @@ export default function VendorProfile() {
       if (error) {
         console.error('Vendor fetch error:', error);
         if (error.code === 'PGRST116') {
-          // Auto-create vendor profile if missing (fallback for edge cases)
-          console.log('Creating missing vendor profile...');
-          const vendorData = {
-            user_id: user.id,
-            business_name: user.user_metadata?.name || user.email,
-            business_type: 'General Services',
-            contact_person: user.user_metadata?.name || user.email,
-            email: user.email,
-            phone: user.user_metadata?.phone || '',
-            address: '',
-            tier: 'tier_1_basic' as const,
-            is_verified: true,
-            is_active: true
-          };
-          
-          const { data: newVendor, error: createError } = await supabase
-            .from('vendors')
-            .insert(vendorData)
-            .select()
-            .single();
-            
-          if (createError) {
-            throw new Error('Failed to create vendor profile. Please contact support.');
-          }
-          
-          setProfile(newVendor);
-          return;
+          throw new Error('Vendor profile not found. Please contact support to set up your vendor account.');
         }
         throw error;
       }

@@ -95,42 +95,9 @@ export const VendorServiceDashboard = () => {
 
       if (!vendor) {
         toast({
-          title: "Setup Required",
-          description: "Setting up your vendor profile...",
-        });
-        
-        // Auto-create vendor profile if missing
-        const vendorData = {
-          user_id: user.id,
-          business_name: user.user_metadata?.name || user.email,
-          business_type: 'General Services',
-          contact_person: user.user_metadata?.name || user.email,
-          email: user.email,
-          phone: user.user_metadata?.phone || '',
-          address: '',
-          tier: 'tier_1_basic' as const,
-          is_verified: true,
-          is_active: true
-        };
-        
-        const { data: newVendor, error: createError } = await supabase
-          .from('vendors')
-          .insert(vendorData)
-          .select()
-          .single();
-          
-        if (createError) {
-          toast({
-            title: "Error", 
-            description: "Failed to set up vendor profile. Please contact support.",
-            variant: "destructive"
-          });
-          return;
-        }
-        
-        toast({
-          title: "Success",
-          description: "Vendor profile set up successfully!",
+          title: "Error",
+          description: "Vendor profile not found. Please contact support.",
+          variant: "destructive"
         });
         return;
       }

@@ -121,6 +121,79 @@ serve(async (req) => {
       );
     }
 
+    // If this is signup verification, mark user as verified and create role-specific profile
+    if (purpose === 'signup' && otpRecord.user_id) {
+      console.log(`Activating user account for signup verification: ${otpRecord.user_id}`);
+      
+      // Update user as verified
+      const { error: userUpdateError } = await supabase
+        .from('users')
+        .update({ 
+          is_verified: true,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', otpRecord.user_id);
+
+      if (userUpdateError) {
+        console.error('Error updating user verification status:', userUpdateError);
+      }
+
+      // Get user info to determine role
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('role, name, email, business_name, store_address, business_type')
+        .eq('id', otpRecord.user_id)
+        .single();
+
+      if (!userError && userData?.role === 'vendor') {
+        console.log('Creating vendor profile for verified user');
+        
+        // Create vendor profile with Tier 1 defaults
+        const vendorData = {
+          user_id: otpRecord.user_id,
+          business_name: userData.business_name || userData.name || userData.email,
+          business_type: userData.business_type || 'General Services',
+          contact_person: userData.name || userData.email,
+          email: userData.email,
+          phone: '',
+          address: userData.store_address || '',
+          tier: 'tier_1_basic',
+          is_verified: true,
+          is_active: true,
+          rating: 0.0,
+          total_sales: 0,
+          total_reviews: 0,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+
+        const { error: vendorError } = await supabase
+          .from('vendors')
+          .insert(vendorData);
+
+        if (vendorError) {
+          console.error('Error creating vendor profile:', vendorError);
+          // Don't fail the OTP verification if vendor profile creation fails
+        } else {
+          console.log('Vendor profile created successfully');
+          
+          // Send welcome email
+          try {
+            await supabase.functions.invoke('vendor-welcome-email', {
+              body: {
+                user_id: otpRecord.user_id,
+                email: userData.email,
+                business_name: vendorData.business_name
+              }
+            });
+          } catch (emailError) {
+            console.error('Error sending welcome email:', emailError);
+            // Don't fail the verification if email fails
+          }
+        }
+      }
+    }
+
     console.log(`OTP verified successfully for ${email} with purpose ${purpose}`);
 
     return new Response(
