@@ -32,6 +32,17 @@ const VendorDashboardHome = () => {
   const { vendorData, recentActivity, topProducts, loading, error } = useVendorData();
   const { permissions, getRemainingProducts, getUpgradeMessage, getNextTierRequirements } = useVendorPermissions();
 
+  // Show error notification but don't block dashboard
+  useEffect(() => {
+    if (error && vendorData === null && !loading) {
+      toast({
+        title: "Dashboard Notice",
+        description: "Some data may be incomplete. Your profile is being set up.",
+        variant: "default"
+      });
+    }
+  }, [error, vendorData, loading, toast]);
+
   const getTierIcon = (tier: string) => {
     switch (tier) {
       case 'tier_1_basic': return <Shield className="w-4 h-4" />;
@@ -91,16 +102,6 @@ const VendorDashboardHome = () => {
     customer_satisfaction: 0
   };
 
-  // Show error notification but don't block dashboard
-  useEffect(() => {
-    if (error && vendorData === null && !loading) {
-      toast({
-        title: "Dashboard Notice",
-        description: "Some data may be incomplete. Your profile is being set up.",
-        variant: "default"
-      });
-    }
-  }, [error, vendorData, loading, toast]);
 
   const kpiData = [
     {
