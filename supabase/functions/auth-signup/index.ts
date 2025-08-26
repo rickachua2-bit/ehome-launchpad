@@ -256,6 +256,27 @@ serve(async (req) => {
 
     console.log('User created successfully, generating OTP...');
     
+    // Create logistics_users record for logistics_provider role
+    if (role === 'logistics_provider') {
+      console.log('Creating logistics_users record...');
+      const { error: logisticsUserError } = await supabaseServiceRole
+        .from('logistics_users')
+        .insert({
+          user_id: newUser.id,
+          tier: 1,
+          status: 'active',
+          wallet_balance: 0,
+          vehicles_allowed: 2
+        });
+        
+      if (logisticsUserError) {
+        console.error('Failed to create logistics_users record:', logisticsUserError);
+        // Continue with signup - the user can be created manually later
+      } else {
+        console.log('Logistics_users record created successfully');
+      }
+    }
+    
     // If role-specific data exists, update the profile
     if (Object.keys(roleData).length > 0) {
       console.log('Updating profile with role-specific data...');
