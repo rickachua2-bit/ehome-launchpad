@@ -20,7 +20,16 @@ import {
   Package,
   Star,
   Eye,
-  EyeOff
+  EyeOff,
+  Grid3X3,
+  List,
+  SortAsc,
+  MoreVertical,
+  TrendingUp,
+  Zap,
+  Crown,
+  RefreshCw,
+  BarChart3
 } from 'lucide-react';
 
 interface Product {
@@ -53,6 +62,9 @@ export default function VendorProducts() {
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [vendorTier, setVendorTier] = useState<string>('tier_1_basic');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [sortBy, setSortBy] = useState<'newest' | 'price' | 'stock' | 'sold'>('newest');
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
@@ -295,23 +307,66 @@ export default function VendorProducts() {
     }
   };
 
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await fetchProducts();
+    setIsRefreshing(false);
+    toast({
+      title: "Products refreshed",
+      description: "Your product list has been updated.",
+      variant: "default"
+    });
+  };
+
   const filteredProducts = products.filter(product => {
     const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         product.description.toLowerCase().includes(searchTerm.toLowerCase());
+                         product.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         product.brand?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = !selectedCategory || product.brand === selectedCategory;
     return matchesSearch && matchesCategory;
+  }).sort((a, b) => {
+    switch (sortBy) {
+      case 'price':
+        return a.price - b.price;
+      case 'stock':
+        return b.stock_quantity - a.stock_quantity;
+      case 'sold':
+        return (b.total_sold || 0) - (a.total_sold || 0);
+      case 'newest':
+      default:
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    }
   });
 
   const tierLimit = getTierLimits(vendorTier);
 
   if (loading) {
     return (
-      <div className="p-6">
-        <div className="animate-pulse space-y-6">
-          <div className="h-8 bg-gray-200 rounded w-1/4"></div>
+      <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+        <div className="p-4 md:p-6 space-y-8 animate-fade-in">
+          <div className="flex items-center gap-4 mb-8">
+            <div className="w-12 h-12 bg-gradient-to-r from-primary to-primary-dark rounded-xl animate-pulse" />
+            <div className="space-y-2">
+              <div className="h-8 bg-muted rounded-lg w-48 animate-pulse" />
+              <div className="h-4 bg-muted rounded w-32 animate-pulse" />
+            </div>
+          </div>
+          
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="h-64 bg-gray-200 rounded-lg"></div>
+            {[1, 2, 3, 4, 5, 6].map(i => (
+              <Card key={i} className="overflow-hidden border-0 shadow-medium animate-pulse">
+                <div className="aspect-square bg-muted" />
+                <CardContent className="p-4 space-y-3">
+                  <div className="h-6 bg-muted rounded w-3/4" />
+                  <div className="h-4 bg-muted rounded w-full" />
+                  <div className="h-4 bg-muted rounded w-2/3" />
+                  <div className="flex gap-2 mt-4">
+                    <div className="h-8 bg-muted rounded flex-1" />
+                    <div className="h-8 w-8 bg-muted rounded" />
+                    <div className="h-8 w-8 bg-muted rounded" />
+                  </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
         </div>
@@ -320,34 +375,76 @@ export default function VendorProducts() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Products</h1>
-          <p className="text-gray-600 mt-1">
-            {products.length}/{tierLimit === Infinity ? '∞' : tierLimit} products used
-          </p>
-        </div>
-        <div className="flex space-x-3 mt-4 sm:mt-0">
-          <Button variant="outline">
-            <Upload className="w-4 h-4 mr-2" />
-            Bulk Upload
-          </Button>
-          <Dialog open={showAddProduct} onOpenChange={setShowAddProduct}>
-            <DialogTrigger asChild>
-              <Button disabled={!canAddProduct()}>
-                <Plus className="w-4 h-4 mr-2" />
-                Add Product
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+      <div className="p-4 md:p-6 space-y-8 animate-fade-in">
+        {/* Header */}
+        <div className="space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-gradient-to-r from-primary to-primary-dark rounded-xl flex items-center justify-center shadow-primary">
+                  <Package className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold text-foreground">Products</h1>
+                  <p className="text-muted-foreground">
+                    Manage your product catalog and inventory
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-4">
+                <Badge className="bg-gradient-to-r from-primary/10 to-primary/5 text-primary border-primary/20 px-3 py-1">
+                  <Package className="w-3 h-3 mr-1" />
+                  {products.length}/{tierLimit === Infinity ? '∞' : tierLimit} products
+                </Badge>
+                <Badge variant="outline" className="px-3 py-1">
+                  <TrendingUp className="w-3 h-3 mr-1" />
+                  {products.filter(p => p.is_available).length} active
+                </Badge>
+                {vendorTier === 'tier_1_basic' && (
+                  <Badge className="bg-gradient-to-r from-accent/10 to-accent/5 text-accent border-accent/20 px-3 py-1">
+                    <Crown className="w-3 h-3 mr-1" />
+                    Upgrade for more
+                  </Badge>
+                )}
+              </div>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button variant="outline" className="shadow-soft border-0 bg-card">
+                <Upload className="w-4 h-4 mr-2" />
+                Bulk Upload
               </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+              <Button
+                variant="outline"
+                onClick={handleRefresh}
+                disabled={isRefreshing}
+                className="shadow-soft border-0 bg-card"
+              >
+                <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
+                Refresh
+              </Button>
+              <Dialog open={showAddProduct} onOpenChange={setShowAddProduct}>
+                <DialogTrigger asChild>
+                  <Button 
+                    disabled={!canAddProduct()}
+                    className={`shadow-primary ${!canAddProduct() ? 'opacity-60 cursor-not-allowed' : 'bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary'}`}
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Product
+                  </Button>
+                </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>
+                <DialogTitle className="flex items-center gap-3 text-xl">
+                  <div className="p-2 rounded-lg bg-gradient-to-r from-primary to-primary-dark">
+                    <Package className="w-5 h-5 text-white" />
+                  </div>
                   {editingProduct ? 'Edit Product' : 'Add New Product'}
                 </DialogTitle>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="name">Product Name</Label>
@@ -414,7 +511,7 @@ export default function VendorProducts() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex justify-end space-x-3 pt-4">
+                <div className="flex justify-end space-x-3 pt-6 border-t border-border">
                   <Button type="button" variant="outline" onClick={() => {
                     setShowAddProduct(false);
                     setEditingProduct(null);
@@ -427,11 +524,24 @@ export default function VendorProducts() {
                       category_id: '',
                       images: []
                     });
-                  }}>
+                  }} className="shadow-soft">
                     Cancel
                   </Button>
-                  <Button type="submit">
-                    {editingProduct ? 'Update Product' : 'Add Product'}
+                  <Button 
+                    type="submit"
+                    className="bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary shadow-primary"
+                  >
+                    {editingProduct ? (
+                      <>
+                        <Edit className="w-4 h-4 mr-2" />
+                        Update Product
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Product
+                      </>
+                    )}
                   </Button>
                 </div>
               </form>
@@ -440,102 +550,181 @@ export default function VendorProducts() {
         </div>
       </div>
 
-      {/* Filters */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
-                <Input
-                  placeholder="Search products..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
+        {/* Filters & Controls */}
+        <Card className="shadow-large border-0 bg-gradient-to-r from-card via-card to-muted/10">
+          <CardContent className="p-6">
+            <div className="flex flex-col lg:flex-row gap-4">
+              <div className="flex-1">
+                <div className="relative">
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    placeholder="Search products, brands, descriptions..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 border-0 shadow-soft bg-background"
+                  />
+                </div>
+              </div>
+              
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                  <SelectTrigger className="w-full sm:w-48 border-0 shadow-soft bg-background">
+                    <Filter className="w-4 h-4 mr-2" />
+                    <SelectValue placeholder="All Brands" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">All Brands</SelectItem>
+                    {[...new Set(products.map(p => p.brand).filter(Boolean))].map(brand => (
+                      <SelectItem key={brand} value={brand!}>{brand}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                
+                <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+                  <SelectTrigger className="w-full sm:w-48 border-0 shadow-soft bg-background">
+                    <SortAsc className="w-4 h-4 mr-2" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="newest">Newest First</SelectItem>
+                    <SelectItem value="price">Price: Low to High</SelectItem>
+                    <SelectItem value="stock">Stock: High to Low</SelectItem>
+                    <SelectItem value="sold">Most Sold</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                <div className="flex border border-border/50 rounded-lg p-1 bg-background shadow-soft">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setViewMode('grid')}
+                    className={`p-2 ${viewMode === 'grid' ? 'bg-primary text-white' : 'text-muted-foreground'}`}
+                  >
+                    <Grid3X3 className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setViewMode('list')}
+                    className={`p-2 ${viewMode === 'list' ? 'bg-primary text-white' : 'text-muted-foreground'}`}
+                  >
+                    <List className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
             </div>
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-full sm:w-48">
-                <SelectValue placeholder="Filter by brand" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">All Brands</SelectItem>
-                {[...new Set(products.map(p => p.brand).filter(Boolean))].map(brand => (
-                  <SelectItem key={brand} value={brand!}>{brand}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+        </div>
 
-      {/* Products Grid */}
-      {filteredProducts.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProducts.map((product) => (
-            <Card key={product.id} className="hover:shadow-md transition-shadow">
-              <CardContent className="p-0">
-                <div className="aspect-square bg-gray-100 rounded-t-lg overflow-hidden relative">
+        {/* Products Display */}
+        {filteredProducts.length > 0 ? (
+          <div className={`gap-6 ${viewMode === 'grid' 
+            ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3' 
+            : 'flex flex-col space-y-4'
+          }`}>
+            {filteredProducts.map((product, index) => (
+              <Card 
+                key={product.id} 
+                className={`group border-0 shadow-medium hover:shadow-large transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-card to-muted/20 overflow-hidden animate-scale-in ${
+                  viewMode === 'list' ? 'flex flex-row' : ''
+                }`}
+                style={{ animationDelay: `${index * 0.1}s` }}
+              >
+                <div className={`relative bg-gradient-to-br from-muted/20 to-muted/40 ${
+                  viewMode === 'grid' ? 'aspect-square' : 'w-32 h-32'
+                } overflow-hidden`}>
                   <img 
                     src={product.images?.[0] || '/placeholder.svg'} 
                     alt={product.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute top-2 left-2 flex gap-2">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+                  
+                  {/* Status Badges */}
+                  <div className="absolute top-3 left-3 flex flex-wrap gap-2">
                     {product.is_featured && (
-                      <Badge className="bg-yellow-500 text-white">Featured</Badge>
+                      <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white shadow-soft">
+                        <Zap className="w-3 h-3 mr-1" />
+                        Featured
+                      </Badge>
                     )}
                     {!product.is_available && (
-                      <Badge variant="secondary">Unavailable</Badge>
+                      <Badge variant="secondary" className="bg-muted text-muted-foreground shadow-soft">
+                        Unavailable
+                      </Badge>
                     )}
                     {product.stock_quantity <= 5 && product.stock_quantity > 0 && (
-                      <Badge variant="outline" className="text-orange-600 border-orange-200">
+                      <Badge className="bg-gradient-to-r from-accent/90 to-accent text-white shadow-soft">
                         <AlertTriangle className="w-3 h-3 mr-1" />
                         Low Stock
                       </Badge>
                     )}
                     {product.stock_quantity === 0 && (
-                      <Badge variant="destructive">Out of Stock</Badge>
+                      <Badge variant="destructive" className="shadow-soft">
+                        Out of Stock
+                      </Badge>
                     )}
                   </div>
                 </div>
-                <div className="p-4">
-                  <div className="flex items-start justify-between mb-2">
-                    <h3 className="font-semibold text-gray-900 line-clamp-2">{product.name}</h3>
-                    <div className="flex items-center ml-2">
-                      <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                      <span className="text-sm text-gray-600 ml-1">{product.rating?.toFixed(1) || '0.0'}</span>
+                
+                <CardContent className={`${viewMode === 'grid' ? 'p-6' : 'p-4 flex-1'}`}>
+                  <div className="flex items-start justify-between mb-3">
+                    <h3 className="font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors">
+                      {product.name}
+                    </h3>
+                    <div className="flex items-center ml-2 bg-gradient-to-r from-accent/10 to-accent/5 px-2 py-1 rounded-full">
+                      <Star className="w-4 h-4 text-accent fill-current" />
+                      <span className="text-sm text-accent ml-1 font-medium">
+                        {product.rating?.toFixed(1) || '0.0'}
+                      </span>
                     </div>
                   </div>
-                  <p className="text-sm text-gray-600 line-clamp-2 mb-3">{product.description}</p>
                   
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="text-lg font-bold text-primary">₦{product.price.toLocaleString()}</div>
-                    <div className="text-sm text-gray-500">Stock: {product.stock_quantity}</div>
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                    {product.description}
+                  </p>
+                  
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="text-xl font-bold bg-gradient-to-r from-primary to-primary-dark bg-clip-text text-transparent">
+                      ₦{product.price.toLocaleString()}
+                    </div>
+                    <div className="text-sm text-muted-foreground bg-muted/50 px-2 py-1 rounded-full">
+                      Stock: {product.stock_quantity}
+                    </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
-                    <span>{product.total_sold || 0} sold</span>
-                    <span>{product.total_reviews || 0} reviews</span>
+                  <div className="flex items-center justify-between text-sm text-muted-foreground mb-6">
+                    <div className="flex items-center gap-1">
+                      <BarChart3 className="w-3 h-3" />
+                      <span>{product.total_sold || 0} sold</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Star className="w-3 h-3" />
+                      <span>{product.total_reviews || 0} reviews</span>
+                    </div>
                   </div>
 
-                  <div className="flex space-x-2">
+                  <div className="flex gap-3">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => toggleAvailability(product)}
-                      className="flex-1"
+                      className={`flex-1 shadow-soft border-0 transition-all duration-200 ${
+                        product.is_available 
+                          ? 'bg-success/10 text-success hover:bg-success/20' 
+                          : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                      }`}
                     >
                       {product.is_available ? (
                         <>
-                          <EyeOff className="w-4 h-4 mr-1" />
-                          Hide
+                          <Eye className="w-4 h-4 mr-2" />
+                          Active
                         </>
                       ) : (
                         <>
-                          <Eye className="w-4 h-4 mr-1" />
-                          Show
+                          <EyeOff className="w-4 h-4 mr-2" />
+                          Hidden
                         </>
                       )}
                     </Button>
@@ -543,6 +732,7 @@ export default function VendorProducts() {
                       variant="outline"
                       size="sm"
                       onClick={() => handleEdit(product)}
+                      className="shadow-soft border-0 bg-primary/10 text-primary hover:bg-primary/20"
                     >
                       <Edit className="w-4 h-4" />
                     </Button>
@@ -550,38 +740,55 @@ export default function VendorProducts() {
                       variant="outline"
                       size="sm"
                       onClick={() => deleteProduct(product)}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      className="shadow-soft border-0 bg-destructive/10 text-destructive hover:bg-destructive/20"
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <Card>
-          <CardContent className="text-center py-12">
-            <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              {searchTerm || selectedCategory ? 'No products found' : 'No products yet'}
-            </h3>
-            <p className="text-gray-600 mb-6">
-              {searchTerm || selectedCategory 
-                ? 'Try adjusting your search or filters'
-                : 'Add your first product to start selling on eHomes'
-              }
-            </p>
-            {!searchTerm && !selectedCategory && canAddProduct() && (
-              <Button onClick={() => setShowAddProduct(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                Add Your First Product
-              </Button>
-            )}
-          </CardContent>
-        </Card>
-      )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card className="shadow-large border-0 bg-gradient-to-br from-card to-muted/20">
+            <CardContent className="text-center py-16">
+              <div className="w-20 h-20 bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl flex items-center justify-center mx-auto mb-6">
+                <Package className="w-10 h-10 text-primary" />
+              </div>
+              <h3 className="text-xl font-bold text-foreground mb-3">
+                {searchTerm || selectedCategory ? 'No products found' : 'No products yet'}
+              </h3>
+              <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+                {searchTerm || selectedCategory 
+                  ? 'Try adjusting your search terms or clearing the filters to see more results'
+                  : 'Start building your catalog by adding your first product to the eHomes marketplace'
+                }
+              </p>
+              {!searchTerm && !selectedCategory && canAddProduct() && (
+                <Button 
+                  onClick={() => setShowAddProduct(true)}
+                  className="bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary shadow-primary"
+                >
+                  <Plus className="w-5 h-5 mr-2" />
+                  Add Your First Product
+                </Button>
+              )}
+              {(searchTerm || selectedCategory) && (
+                <Button 
+                  variant="outline" 
+                  onClick={() => {
+                    setSearchTerm('');
+                    setSelectedCategory('');
+                  }}
+                  className="shadow-soft border-0 bg-background"
+                >
+                  Clear Filters
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        )}
+      </div>
     </div>
   );
 }
