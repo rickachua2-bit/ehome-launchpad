@@ -47,36 +47,7 @@ export default function VendorCampaigns() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('overview');
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [campaigns, setCampaigns] = useState<Campaign[]>([
-    {
-      id: '1',
-      name: 'Summer Sale 2024',
-      type: 'discount',
-      status: 'active',
-      startDate: '2024-01-20',
-      endDate: '2024-02-20',
-      budget: 50000,
-      spent: 32000,
-      clicks: 1250,
-      conversions: 89,
-      revenue: 245000,
-      products: 15
-    },
-    {
-      id: '2',
-      name: 'Flash Weekend Deal',
-      type: 'flash_sale',
-      status: 'ended',
-      startDate: '2024-01-15',
-      endDate: '2024-01-17',
-      budget: 20000,
-      spent: 18500,
-      clicks: 890,
-      conversions: 45,
-      revenue: 125000,
-      products: 8
-    }
-  ]);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
 
   const handleCreateCampaign = () => {
     toast({
@@ -249,10 +220,7 @@ export default function VendorCampaigns() {
           <CardContent>
             <div className="space-y-1">
               <span className="text-3xl font-bold">{formatCurrency(stats.totalRevenue)}</span>
-              <div className="flex items-center gap-1 text-sm">
-                <TrendingUp className="w-4 h-4 text-success" />
-                <span className="text-success">+12.5%</span>
-              </div>
+              <p className="text-xs text-muted-foreground">From all campaigns</p>
             </div>
           </CardContent>
         </Card>
