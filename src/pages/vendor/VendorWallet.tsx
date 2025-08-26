@@ -21,7 +21,7 @@ import {
   BarChart3
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -45,6 +45,7 @@ const itemVariants = {
 export default function VendorWallet() {
   const [refreshing, setRefreshing] = useState(false);
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   // Handle payment status from URL
   useEffect(() => {
@@ -357,7 +358,11 @@ export default function VendorWallet() {
                   Your escrow transactions will appear here when customers place orders. 
                   Start selling to see your earnings grow!
                 </p>
-                <Button variant="outline" className="mt-4 hover:scale-105 transition-transform">
+                <Button 
+                  variant="outline" 
+                  className="mt-4 hover:scale-105 transition-transform"
+                  onClick={() => navigate('/dashboard/vendor/upgrade')}
+                >
                   <Zap className="w-4 h-4 mr-2" />
                   Boost Your Sales
                 </Button>
