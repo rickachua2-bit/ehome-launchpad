@@ -7900,10 +7900,14 @@ export type Database = {
       }
       profiles: {
         Row: {
+          address: string | null
           avatar_url: string | null
           bio: string | null
+          company_name: string | null
           created_at: string
           full_name: string
+          government_id_number: string | null
+          government_id_type: string | null
           id: string
           is_active: boolean | null
           is_verified: boolean | null
@@ -7915,10 +7919,14 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          address?: string | null
           avatar_url?: string | null
           bio?: string | null
+          company_name?: string | null
           created_at?: string
           full_name: string
+          government_id_number?: string | null
+          government_id_type?: string | null
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
@@ -7930,10 +7938,14 @@ export type Database = {
           user_id: string
         }
         Update: {
+          address?: string | null
           avatar_url?: string | null
           bio?: string | null
+          company_name?: string | null
           created_at?: string
           full_name?: string
+          government_id_number?: string | null
+          government_id_type?: string | null
           id?: string
           is_active?: boolean | null
           is_verified?: boolean | null
