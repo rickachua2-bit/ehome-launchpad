@@ -7,6 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { formatCurrency } from '@/lib/utils';
@@ -28,7 +31,10 @@ import {
   DollarSign,
   X,
   Archive,
-  Settings
+  Settings,
+  Upload,
+  FileText,
+  Download
 } from 'lucide-react';
 import { VendorLayout } from '@/components/VendorLayout';
 
@@ -58,6 +64,9 @@ export default function VendorProducts() {
   const [activeTab, setActiveTab] = useState('all');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [isImporting, setIsImporting] = useState(false);
   const { toast } = useToast();
 
   const fetchProducts = useCallback(async () => {
@@ -116,6 +125,112 @@ export default function VendorProducts() {
                       (activeTab === 'draft' && !product.is_available);
     return matchesSearch && matchesTab;
   });
+
+  const handleImportProducts = async () => {
+    if (!importFile) {
+      toast({
+        title: "No file selected",
+        description: "Please select a CSV or JSON file to import.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsImporting(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('User not authenticated');
+
+      const { data: vendor } = await supabase
+        .from('vendors')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (!vendor) throw new Error('Vendor profile not found');
+
+      const fileText = await importFile.text();
+      let productsData: any[] = [];
+
+      if (importFile.name.endsWith('.json')) {
+        productsData = JSON.parse(fileText);
+      } else if (importFile.name.endsWith('.csv')) {
+        const lines = fileText.split('\n').filter(line => line.trim());
+        const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+        
+        for (let i = 1; i < lines.length; i++) {
+          const values = lines[i].split(',').map(v => v.trim().replace(/"/g, ''));
+          const product: any = {};
+          headers.forEach((header, index) => {
+            product[header] = values[index] || '';
+          });
+          productsData.push(product);
+        }
+      }
+
+      // Validate and format products data
+      const formattedProducts = productsData.map(product => ({
+        vendor_id: vendor.id,
+        name: product.name || product.title || 'Unnamed Product',
+        description: product.description || '',
+        price: parseFloat(product.price) || 0,
+        stock_quantity: parseInt(product.stock_quantity || product.stock) || 0,
+        is_available: product.is_available === 'true' || product.is_available === true || true,
+        is_featured: product.is_featured === 'true' || product.is_featured === true || false,
+        brand: product.brand || '',
+        category_id: product.category_id || 'general', // Use category_id for database compatibility
+        images: product.images ? (typeof product.images === 'string' ? [product.images] : product.images) : []
+      }));
+
+      // Insert products in batches
+      const { error } = await supabase
+        .from('products')
+        .insert(formattedProducts);
+
+      if (error) throw error;
+
+      toast({
+        title: "Products imported successfully!",
+        description: `${formattedProducts.length} products have been added to your inventory.`,
+        variant: "default"
+      });
+
+      setShowImportModal(false);
+      setImportFile(null);
+      fetchProducts(); // Refresh the products list
+
+    } catch (error: any) {
+      toast({
+        title: "Import failed",
+        description: error.message || "There was an error importing your products.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
+  const downloadTemplate = () => {
+    const template = `name,description,price,stock_quantity,brand,category_id,is_available,is_featured
+Sample Product 1,This is a sample product description,29.99,100,Sample Brand,general,true,false
+Sample Product 2,Another sample product,15.50,50,Another Brand,general,true,false`;
+
+    const blob = new Blob([template], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'product_import_template.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "Template downloaded",
+      description: "Use this template to format your product data for import.",
+      variant: "default"
+    });
+  };
 
   if (loading) {
     return (
@@ -342,14 +457,119 @@ export default function VendorProducts() {
                     <Plus className="w-6 h-6 mr-3 animate-bounce" />
                     Create First Product
                   </Button>
-                  <Button 
-                    variant="outline"
-                    size="lg"
-                    className="border-2 border-primary/30 hover:border-primary bg-gradient-to-r from-card to-primary/5 hover:from-primary/10 hover:to-primary/20 transition-all duration-300 hover-scale px-8 py-4 font-semibold"
-                  >
-                    <Zap className="w-5 h-5 mr-2" />
-                    Import Products
-                  </Button>
+                  <Dialog open={showImportModal} onOpenChange={setShowImportModal}>
+                    <DialogTrigger asChild>
+                      <Button 
+                        variant="outline"
+                        size="lg"
+                        className="border-2 border-primary/30 hover:border-primary bg-gradient-to-r from-card to-primary/5 hover:from-primary/10 hover:to-primary/20 transition-all duration-300 hover-scale px-8 py-4 font-semibold"
+                      >
+                        <Zap className="w-5 h-5 mr-2" />
+                        Import Products
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl">
+                      <DialogHeader>
+                        <DialogTitle className="text-2xl font-bold flex items-center gap-2">
+                          <Upload className="w-6 h-6 text-primary" />
+                          Import Products
+                        </DialogTitle>
+                        <DialogDescription className="text-base">
+                          Upload a CSV or JSON file to bulk import your products. Make sure your file follows the correct format.
+                        </DialogDescription>
+                      </DialogHeader>
+                      
+                      <div className="space-y-6">
+                        <div className="space-y-4">
+                          <Label htmlFor="import-file" className="text-sm font-semibold">
+                            Select File (CSV or JSON)
+                          </Label>
+                          <div className="border-2 border-dashed border-primary/30 rounded-lg p-8 text-center hover:border-primary/60 transition-colors duration-300">
+                            <Input
+                              id="import-file"
+                              type="file"
+                              accept=".csv,.json"
+                              onChange={(e) => setImportFile(e.target.files?.[0] || null)}
+                              className="hidden"
+                            />
+                            <Label 
+                              htmlFor="import-file" 
+                              className="cursor-pointer flex flex-col items-center gap-4"
+                            >
+                              <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-accent/20 rounded-full flex items-center justify-center">
+                                <FileText className="w-8 h-8 text-primary" />
+                              </div>
+                              {importFile ? (
+                                <div className="text-center">
+                                  <p className="font-semibold text-foreground">{importFile.name}</p>
+                                  <p className="text-sm text-muted-foreground">
+                                    {(importFile.size / 1024).toFixed(2)} KB
+                                  </p>
+                                </div>
+                              ) : (
+                                <div className="text-center">
+                                  <p className="font-semibold text-foreground">Click to select file</p>
+                                  <p className="text-sm text-muted-foreground">
+                                    or drag and drop your CSV/JSON file here
+                                  </p>
+                                </div>
+                              )}
+                            </Label>
+                          </div>
+                        </div>
+
+                        <div className="bg-muted/30 rounded-lg p-4 space-y-3">
+                          <h4 className="font-semibold text-foreground flex items-center gap-2">
+                            <FileText className="w-4 h-4" />
+                            File Format Requirements
+                          </h4>
+                           <div className="text-sm space-y-2 text-muted-foreground">
+                             <p><strong>CSV:</strong> Include headers: name, description, price, stock_quantity, brand, category_id, is_available, is_featured</p>
+                             <p><strong>JSON:</strong> Array of product objects with the same properties</p>
+                           </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={downloadTemplate}
+                            className="mt-3"
+                          >
+                            <Download className="w-4 h-4 mr-2" />
+                            Download CSV Template
+                          </Button>
+                        </div>
+
+                        <div className="flex gap-3 justify-end">
+                          <Button
+                            variant="outline"
+                            onClick={() => {
+                              setShowImportModal(false);
+                              setImportFile(null);
+                            }}
+                            disabled={isImporting}
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            onClick={handleImportProducts}
+                            disabled={!importFile || isImporting}
+                            className="bg-gradient-to-r from-primary to-accent"
+                          >
+                            {isImporting ? (
+                              <>
+                                <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                                Importing...
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="w-4 h-4 mr-2" />
+                                Import Products
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </div>
                 
                 <div className="mt-8 flex items-center justify-center gap-6 text-sm text-muted-foreground">
