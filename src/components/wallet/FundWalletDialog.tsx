@@ -1,11 +1,24 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { CreditCard, Building2, Smartphone, QrCode, AlertCircle, Sparkles, Shield, Zap } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { 
+  CreditCard, 
+  Building2, 
+  Wallet, 
+  Smartphone, 
+  ArrowLeft, 
+  ArrowRight, 
+  Check, 
+  Sparkles, 
+  Shield,
+  Clock,
+  Copy
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 interface FundWalletDialogProps {
@@ -15,552 +28,488 @@ interface FundWalletDialogProps {
   loading?: boolean;
 }
 
+type PaymentMethod = 'card' | 'bank_transfer' | 'paystack_wallet' | 'mobile_money';
+type Step = 1 | 2 | 3 | 4 | 5;
+
 export const FundWalletDialog = ({
   open,
   onOpenChange,
   onFundWallet,
   loading = false
 }: FundWalletDialogProps) => {
+  const [currentStep, setCurrentStep] = useState<Step>(1);
   const [amount, setAmount] = useState('');
-  const [selectedMethod, setSelectedMethod] = useState<'paystack' | 'payscribe'>('paystack');
+  const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('card');
   const [processing, setProcessing] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState(false);
+
+  // Reset state when dialog opens/closes
+  useEffect(() => {
+    if (open) {
+      setCurrentStep(1);
+      setAmount('');
+      setSelectedMethod('card');
+      setProcessing(false);
+      setPaymentSuccess(false);
+    }
+  }, [open]);
 
   const quickAmounts = [1000, 5000, 10000, 25000, 50000, 100000];
 
-  const handleFundWallet = async () => {
+  const paymentMethods = [
+    {
+      id: 'card' as const,
+      name: 'Debit/Credit Card',
+      description: 'Visa, Mastercard, Verve cards',
+      icon: CreditCard,
+      recommended: true
+    },
+    {
+      id: 'bank_transfer' as const,
+      name: 'Bank Transfer',
+      description: 'Direct bank transfer (USSD, Internet Banking)',
+      icon: Building2,
+      recommended: false
+    },
+    {
+      id: 'paystack_wallet' as const,
+      name: 'Paystack Wallet',
+      description: 'Pay from your Paystack wallet balance',
+      icon: Wallet,
+      recommended: false
+    },
+    {
+      id: 'mobile_money' as const,
+      name: 'Mobile Money',
+      description: 'MTN MoMo, Airtel Money, etc.',
+      icon: Smartphone,
+      recommended: false
+    }
+  ];
+
+  const steps = [
+    { number: 1, title: 'Enter Amount', description: 'How much to add?' },
+    { number: 2, title: 'Payment Method', description: 'Choose your method' },
+    { number: 3, title: 'Confirm Details', description: 'Review your payment' },
+    { number: 4, title: 'Processing', description: 'Complete payment' },
+    { number: 5, title: 'Success', description: 'Wallet funded!' }
+  ];
+
+  const validateAmount = () => {
     const fundAmount = parseFloat(amount);
-    
     if (isNaN(fundAmount) || fundAmount <= 0) {
       toast.error('Please enter a valid amount');
-      return;
+      return false;
     }
-
     if (fundAmount < 100) {
       toast.error('Minimum funding amount is ₦100');
-      return;
+      return false;
     }
-
     if (fundAmount > 10000000) {
       toast.error('Maximum funding amount is ₦10,000,000');
-      return;
+      return false;
     }
+    return true;
+  };
+
+  const handleNext = () => {
+    if (currentStep === 1) {
+      if (!validateAmount()) return;
+      setCurrentStep(2);
+    } else if (currentStep === 2) {
+      setCurrentStep(3);
+    } else if (currentStep === 3) {
+      handleProceedToPayment();
+    }
+  };
+
+  const handleProceedToPayment = async () => {
+    setCurrentStep(4);
+    setProcessing(true);
 
     try {
-      setProcessing(true);
-      const success = await onFundWallet(fundAmount, selectedMethod);
+      // Map our payment methods to the actual implementation
+      const paymentProvider: 'paystack' | 'payscribe' = selectedMethod === 'mobile_money' ? 'payscribe' : 'paystack';
+      
+      const success = await onFundWallet(parseFloat(amount), paymentProvider);
       
       if (success) {
-        setAmount('');
-        onOpenChange(false);
+        setPaymentSuccess(true);
+        setCurrentStep(5);
+      } else {
+        // Reset to step 3 on failure
+        setCurrentStep(3);
       }
     } catch (error) {
-      toast.error('Failed to initiate payment');
+      toast.error('Payment failed. Please try again.');
+      setCurrentStep(3);
     } finally {
       setProcessing(false);
     }
   };
 
-  const paymentMethods = [
-    {
-      id: 'paystack' as const,
-      name: 'Paystack',
-      description: 'Cards, Bank Transfer, USSD',
-      icon: CreditCard,
-      recommended: true
-    },
-    {
-      id: 'payscribe' as const,
-      name: 'Payscribe',
-      description: 'Alternative payment gateway',
-      icon: Building2,
-      recommended: false
+  const handleBack = () => {
+    if (currentStep > 1 && currentStep < 4) {
+      setCurrentStep((prev) => (prev - 1) as Step);
     }
-  ];
+  };
+
+  const handleClose = () => {
+    if (paymentSuccess) {
+      // Only close if payment was successful
+      onOpenChange(false);
+    } else if (currentStep < 4) {
+      // Allow closing if not in processing state
+      onOpenChange(false);
+    }
+  };
+
+  const getProgressPercentage = () => {
+    return ((currentStep - 1) / 4) * 100;
+  };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-0 overflow-hidden bg-gradient-to-br from-background via-background to-muted/20 border-0 shadow-2xl max-h-[90vh]">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          transition={{ duration: 0.2 }}
-          className="relative flex flex-col h-full"
-        >
-          {/* Fixed Header with gradient */}
-          <div className="relative bg-gradient-to-r from-emerald-500 via-emerald-600 to-emerald-700 p-6 pb-8 flex-shrink-0">
-            <motion.div 
-              className="absolute inset-0 bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-cyan-500/20"
-              animate={{ 
-                background: [
-                  "linear-gradient(45deg, rgba(236, 72, 153, 0.2), rgba(168, 85, 247, 0.2), rgba(6, 182, 212, 0.2))",
-                  "linear-gradient(90deg, rgba(168, 85, 247, 0.2), rgba(6, 182, 212, 0.2), rgba(236, 72, 153, 0.2))",
-                  "linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(236, 72, 153, 0.2), rgba(168, 85, 247, 0.2))"
-                ]
-              }}
-              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-            />
-            
-            {/* Floating elements */}
-            <motion.div 
-              className="absolute top-2 right-2 w-16 h-16 bg-white/10 rounded-full"
-              animate={{ 
-                rotate: 360,
-                scale: [1, 1.1, 1]
-              }}
-              transition={{ 
-                rotate: { duration: 20, repeat: Infinity, ease: "linear" },
-                scale: { duration: 3, repeat: Infinity }
-              }}
-            />
-            <motion.div 
-              className="absolute top-4 right-20 w-3 h-3 bg-white/30 rounded-full"
-              animate={{ 
-                y: [-5, 5, -5],
-                opacity: [0.3, 0.8, 0.3]
-              }}
-              transition={{ duration: 2, repeat: Infinity }}
-            />
-            <motion.div 
-              className="absolute top-16 right-8 w-2 h-2 bg-yellow-300/50 rounded-full"
-              animate={{ 
-                x: [-3, 3, -3],
-                opacity: [0.5, 1, 0.5]
-              }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-            />
-            <motion.div 
-              className="absolute -bottom-4 -left-4 w-20 h-20 bg-white/5 rounded-full"
-              animate={{ 
-                scale: [1, 1.3, 1],
-                rotate: [0, -180, -360]
-              }}
-              transition={{ duration: 8, repeat: Infinity }}
-            />
-            
-            <DialogHeader className="relative z-10">
-              <DialogTitle className="flex items-center gap-3 text-white text-xl">
-                <motion.div 
-                  className="p-3 bg-white/20 rounded-full backdrop-blur-sm relative overflow-hidden"
-                  whileHover={{ scale: 1.05, rotate: 5 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 10 }}
-                >
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-pink-400/30 to-purple-400/30"
-                    animate={{ rotate: [0, 360] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-                  />
-                  <Sparkles className="w-6 h-6 text-white relative z-10" />
-                </motion.div>
-                <div>
-                  <motion.div 
-                    className="font-bold text-2xl"
-                    animate={{ 
-                      textShadow: [
-                        "0 0 10px rgba(255,255,255,0.5)",
-                        "0 0 20px rgba(255,255,255,0.8)",
-                        "0 0 10px rgba(255,255,255,0.5)"
-                      ]
-                    }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  >
-                    💰 Fund Your Wallet
-                  </motion.div>
-                  <motion.div 
-                    className="text-emerald-100 text-sm font-normal"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                  >
-                    ⚡ Add money securely in seconds
-                  </motion.div>
-                </div>
-              </DialogTitle>
-            </DialogHeader>
-          </div>
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="max-w-md mx-auto bg-background border-border/50 shadow-2xl">
+        {/* Header with Progress */}
+        <DialogHeader className="space-y-4 pb-4 border-b border-border/50">
+          <DialogTitle className="flex items-center gap-3 text-foreground">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Sparkles className="w-5 h-5 text-primary" />
+            </div>
+            Fund Your Wallet
+          </DialogTitle>
           
-          {/* Scrollable Content */}
-          <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-emerald-300 scrollbar-track-transparent">
-            <div className="p-6 space-y-6">
-              {/* Amount Input Section with enhanced styling */}
-              <motion.div 
-                className="space-y-4"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-              >
-                <div className="relative">
-                  <Label htmlFor="amount" className="text-base font-semibold text-foreground flex items-center gap-2">
-                    <motion.span
-                      animate={{ rotate: [0, 10, -10, 0] }}
-                      transition={{ duration: 2, repeat: Infinity, delay: 1 }}
-                    >
-                      💎
-                    </motion.span>
-                    How much would you like to add?
-                  </Label>
-                  <motion.div
-                    className="absolute -right-2 -top-2 text-2xl"
-                    animate={{ 
-                      rotate: [0, 20, -20, 0],
-                      scale: [1, 1.2, 1]
-                    }}
-                    transition={{ duration: 3, repeat: Infinity, delay: 2 }}
-                  >
-                    ✨
-                  </motion.div>
-                </div>
-                
-                <motion.div 
-                  className="relative group"
-                  whileHover={{ scale: 1.02 }}
-                  transition={{ type: "spring", stiffness: 300 }}
+          {/* Progress Indicator */}
+          <div className="space-y-3">
+            <Progress value={getProgressPercentage()} className="h-2" />
+            <div className="flex justify-between text-xs">
+              {steps.map((step) => (
+                <div 
+                  key={step.number}
+                  className={`text-center ${
+                    step.number === currentStep 
+                      ? 'text-primary font-semibold' 
+                      : step.number < currentStep 
+                        ? 'text-muted-foreground' 
+                        : 'text-muted-foreground/60'
+                  }`}
                 >
-                  <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 to-cyan-400/20 rounded-xl blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="relative bg-gradient-to-r from-card/90 to-card/70 backdrop-blur-sm rounded-xl border-2 border-emerald-200/50 p-1">
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-3xl font-bold text-emerald-600 z-10">
-                      ₦
-                    </div>
-                    <Input
-                      id="amount"
-                      type="number"
-                      placeholder="0"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      min="100"
-                      max="10000000"
-                      className="pl-12 pr-4 text-3xl font-bold h-16 bg-transparent border-0 focus:ring-0 focus:outline-none"
-                    />
-                    <motion.div
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xl"
-                      animate={{ 
-                        scale: amount ? [1, 1.2, 1] : 1,
-                        rotate: amount ? [0, 10, -10, 0] : 0
-                      }}
-                      transition={{ duration: 0.5 }}
-                    >
-                      {amount && parseFloat(amount) > 0 ? "🚀" : "💫"}
-                    </motion.div>
+                  <div className={`w-6 h-6 rounded-full mx-auto mb-1 flex items-center justify-center text-xs ${
+                    step.number < currentStep 
+                      ? 'bg-primary text-primary-foreground' 
+                      : step.number === currentStep 
+                        ? 'bg-primary text-primary-foreground' 
+                        : 'bg-muted text-muted-foreground'
+                  }`}>
+                    {step.number < currentStep ? <Check className="w-3 h-3" /> : step.number}
                   </div>
-                </motion.div>
-                
-                {/* Enhanced Quick Amount Selection */}
-                <div className="space-y-3">
-                  <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                    <motion.span
-                      animate={{ rotate: [0, 360] }}
-                      transition={{ duration: 4, repeat: Infinity }}
-                    >
-                      ⚡
-                    </motion.span>
-                    Quick select amounts:
-                  </p>
-                  <div className="grid grid-cols-3 gap-3">
-                    {quickAmounts.map((quickAmount, index) => (
-                      <motion.div
-                        key={quickAmount}
-                        initial={{ opacity: 0, scale: 0.8, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        transition={{ 
-                          delay: 0.1 + index * 0.1,
-                          type: "spring",
-                          stiffness: 300
-                        }}
-                        whileHover={{ 
-                          scale: 1.1, 
-                          rotate: [0, -2, 2, 0],
-                          transition: { duration: 0.3 }
-                        }}
-                        whileTap={{ scale: 0.95 }}
-                      >
+                  <div className="font-medium">{step.title}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogHeader>
+
+        {/* Step Content */}
+        <div className="py-6 space-y-6">
+          <AnimatePresence mode="wait">
+            {/* Step 1: Enter Amount */}
+            {currentStep === 1 && (
+              <motion.div
+                key="step1"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-6"
+              >
+                <div className="text-center space-y-2">
+                  <h3 className="text-lg font-semibold text-foreground">Enter Amount</h3>
+                  <p className="text-sm text-muted-foreground">How much would you like to add to your wallet?</p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="relative">
+                    <Label htmlFor="amount" className="text-sm font-medium">Amount in NGN</Label>
+                    <div className="relative mt-2">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lg font-bold text-muted-foreground">₦</span>
+                      <Input
+                        id="amount"
+                        type="number"
+                        placeholder="0"
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        min="100"
+                        max="10000000"
+                        className="pl-8 text-lg h-12 border-border/50 focus:border-primary"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Quick Amount Selection */}
+                  <div className="space-y-3">
+                    <Label className="text-sm font-medium">Quick Select</Label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {quickAmounts.map((quickAmount) => (
                         <Button
+                          key={quickAmount}
                           variant={amount === quickAmount.toString() ? "default" : "outline"}
                           size="sm"
                           onClick={() => setAmount(quickAmount.toString())}
-                          className={`w-full h-12 font-semibold relative overflow-hidden transition-all duration-300 ${
-                            amount === quickAmount.toString() 
-                              ? "bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white shadow-lg border-0" 
-                              : "hover:border-emerald-400 hover:bg-gradient-to-r hover:from-emerald-50 hover:to-cyan-50 hover:text-emerald-700"
-                          }`}
+                          className="h-10 text-sm"
                         >
-                          <span className="relative z-10">₦{quickAmount.toLocaleString()}</span>
-                          {amount === quickAmount.toString() && (
-                            <motion.div
-                              className="absolute inset-0 bg-gradient-to-r from-pink-400/20 to-purple-400/20"
-                              animate={{ x: [-100, 100] }}
-                              transition={{ duration: 2, repeat: Infinity }}
-                            />
-                          )}
+                          ₦{quickAmount.toLocaleString()}
                         </Button>
-                      </motion.div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 rounded-lg p-3">
+                    <Shield className="w-4 h-4 text-primary" />
+                    <span>Minimum: ₦100 • Maximum: ₦10,000,000</span>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Step 2: Select Payment Method */}
+            {currentStep === 2 && (
+              <motion.div
+                key="step2"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-6"
+              >
+                <div className="text-center space-y-2">
+                  <h3 className="text-lg font-semibold text-foreground">Select Payment Method</h3>
+                  <p className="text-sm text-muted-foreground">Choose how you'd like to fund your wallet</p>
+                </div>
+
+                <RadioGroup value={selectedMethod} onValueChange={(value) => setSelectedMethod(value as PaymentMethod)}>
+                  <div className="space-y-3">
+                    {paymentMethods.map((method) => (
+                      <Label
+                        key={method.id}
+                        htmlFor={method.id}
+                        className={`flex items-center space-x-4 p-4 border rounded-lg cursor-pointer transition-colors ${
+                          selectedMethod === method.id 
+                            ? 'border-primary bg-primary/5' 
+                            : 'border-border/50 hover:border-border'
+                        }`}
+                      >
+                        <RadioGroupItem value={method.id} id={method.id} />
+                        <div className="flex items-center space-x-3 flex-1">
+                          <div className={`p-2 rounded-lg ${
+                            selectedMethod === method.id ? 'bg-primary/10' : 'bg-muted/50'
+                          }`}>
+                            <method.icon className={`w-5 h-5 ${
+                              selectedMethod === method.id ? 'text-primary' : 'text-muted-foreground'
+                            }`} />
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-foreground">{method.name}</span>
+                              {method.recommended && (
+                                <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                                  Recommended
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm text-muted-foreground">{method.description}</p>
+                          </div>
+                        </div>
+                      </Label>
                     ))}
                   </div>
-                </div>
-                
-                <motion.div 
-                  className="flex items-center gap-2 text-xs text-muted-foreground bg-gradient-to-r from-emerald-50/50 to-cyan-50/50 rounded-xl p-4 border border-emerald-200/30"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.3 }}
-                >
-                  <motion.div
-                    animate={{ 
-                      rotate: [0, 360],
-                      scale: [1, 1.1, 1]
-                    }}
-                    transition={{ duration: 3, repeat: Infinity }}
-                  >
-                    <Shield className="w-5 h-5 text-emerald-600" />
-                  </motion.div>
-                  <span className="font-medium">🔐 Bank-level security • Min: ₦100 • Max: ₦10,000,000</span>
-                </motion.div>
+                </RadioGroup>
               </motion.div>
+            )}
 
-              {/* Enhanced Payment Method Selection */}
-              <motion.div 
-                className="space-y-4"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-              >
-                <Label className="text-base font-semibold text-foreground flex items-center gap-2">
-                  <motion.span
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
-                  >
-                    🎯
-                  </motion.span>
-                  Choose your payment method
-                </Label>
-                <div className="space-y-4">
-                  {paymentMethods.map((method, index) => (
-                    <motion.div
-                      key={method.id}
-                      initial={{ opacity: 0, x: -30 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.2 + index * 0.15 }}
-                      whileHover={{ scale: 1.03, x: 5 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      <div
-                        className={`relative p-5 border-2 rounded-2xl cursor-pointer transition-all duration-300 overflow-hidden ${
-                          selectedMethod === method.id
-                            ? 'border-emerald-500 bg-gradient-to-r from-emerald-50/80 to-cyan-50/80 shadow-xl'
-                            : 'border-border hover:border-emerald-300 hover:bg-gradient-to-r hover:from-muted/50 hover:to-muted/30 hover:shadow-lg'
-                        }`}
-                        onClick={() => setSelectedMethod(method.id)}
-                      >
-                        {/* Background animation */}
-                        {selectedMethod === method.id && (
-                          <motion.div
-                            className="absolute inset-0 bg-gradient-to-r from-emerald-400/10 via-cyan-400/10 to-emerald-400/10"
-                            animate={{ x: [-100, 100] }}
-                            transition={{ duration: 3, repeat: Infinity }}
-                          />
-                        )}
-                        
-                        <div className="flex items-center justify-between relative z-10">
-                          <div className="flex items-center gap-4">
-                            <motion.div 
-                              className={`p-4 rounded-2xl ${
-                                selectedMethod === method.id 
-                                  ? 'bg-gradient-to-r from-emerald-100 to-cyan-100 shadow-lg' 
-                                  : 'bg-muted/50'
-                              }`}
-                              whileHover={{ rotate: [0, -5, 5, 0] }}
-                              transition={{ duration: 0.5 }}
-                            >
-                              <method.icon className={`w-6 h-6 ${
-                                selectedMethod === method.id 
-                                  ? 'text-emerald-600' 
-                                  : 'text-muted-foreground'
-                              }`} />
-                            </motion.div>
-                            <div>
-                              <div className="flex items-center gap-3">
-                                <span className="font-bold text-lg text-foreground">{method.name}</span>
-                                {method.recommended && (
-                                  <motion.div
-                                    animate={{ 
-                                      rotate: [0, 5, -5, 0],
-                                      scale: [1, 1.05, 1]
-                                    }}
-                                    transition={{ duration: 2, repeat: Infinity }}
-                                  >
-                                    <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white border-0 shadow-md">
-                                      <Sparkles className="w-3 h-3 mr-1" />
-                                      ⭐ Best Choice
-                                    </Badge>
-                                  </motion.div>
-                                )}
-                              </div>
-                              <p className="text-sm text-muted-foreground font-medium">
-                                {method.description}
-                              </p>
-                            </div>
-                          </div>
-                          <motion.div 
-                            className={`w-6 h-6 rounded-full border-3 flex items-center justify-center ${
-                              selectedMethod === method.id
-                                ? 'border-emerald-500 bg-emerald-500 shadow-lg'
-                                : 'border-muted-foreground'
-                            }`}
-                            animate={{ 
-                              scale: selectedMethod === method.id ? [1, 1.2, 1] : 1,
-                              rotate: selectedMethod === method.id ? [0, 360] : 0
-                            }}
-                            transition={{ 
-                              scale: { duration: 0.3 },
-                              rotate: { duration: 0.5 }
-                            }}
-                          >
-                            <AnimatePresence>
-                              {selectedMethod === method.id && (
-                                <motion.div
-                                  initial={{ scale: 0 }}
-                                  animate={{ scale: 1 }}
-                                  exit={{ scale: 0 }}
-                                  className="w-3 h-3 bg-white rounded-full"
-                                />
-                              )}
-                            </AnimatePresence>
-                          </motion.div>
-                        </div>
-                        
-                        {selectedMethod === method.id && (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="mt-4 pt-4 border-t border-emerald-200/50"
-                          >
-                            <div className="flex flex-wrap gap-2">
-                              {[
-                                { icon: CreditCard, label: "Cards", emoji: "💳" },
-                                { icon: Building2, label: "Bank Transfer", emoji: "🏦" },
-                                { icon: Smartphone, label: "USSD", emoji: "📱" },
-                                { icon: QrCode, label: "QR Code", emoji: "📱" }
-                              ].map((option, idx) => (
-                                <motion.div
-                                  key={option.label}
-                                  initial={{ opacity: 0, scale: 0.8 }}
-                                  animate={{ opacity: 1, scale: 1 }}
-                                  transition={{ delay: idx * 0.1 }}
-                                >
-                                  <Badge variant="outline" className="text-xs flex items-center gap-1 bg-white/70 hover:bg-white/90 transition-colors">
-                                    <span>{option.emoji}</span>
-                                    <option.icon className="w-3 h-3" />
-                                    {option.label}
-                                  </Badge>
-                                </motion.div>
-                              ))}
-                            </div>
-                          </motion.div>
-                        )}
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
-
-              {/* Promotional/Trust Section */}
+            {/* Step 3: Confirm Payment Details */}
+            {currentStep === 3 && (
               <motion.div
-                className="bg-gradient-to-r from-purple-50/50 via-pink-50/50 to-cyan-50/50 rounded-2xl p-5 border border-purple-200/30"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
+                key="step3"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-6"
               >
-                <div className="text-center space-y-3">
-                  <motion.div
-                    className="text-3xl"
-                    animate={{ 
-                      rotate: [0, 10, -10, 0],
-                      scale: [1, 1.1, 1]
-                    }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  >
-                    🎉
-                  </motion.div>
-                  <h4 className="font-bold text-lg text-foreground">Why fund your wallet?</h4>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div className="flex items-center gap-2">
-                      <span>⚡</span>
-                      <span>Instant payments</span>
+                <div className="text-center space-y-2">
+                  <h3 className="text-lg font-semibold text-foreground">Confirm Payment Details</h3>
+                  <p className="text-sm text-muted-foreground">Please review your payment information</p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="bg-muted/30 rounded-lg p-4 space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium text-muted-foreground">Amount:</span>
+                      <span className="text-lg font-bold text-foreground">₦{parseFloat(amount).toLocaleString()}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span>🛡️</span>
-                      <span>Secure transactions</span>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium text-muted-foreground">Payment Method:</span>
+                      <span className="text-sm font-medium text-foreground">
+                        {paymentMethods.find(m => m.id === selectedMethod)?.name}
+                      </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span>💸</span>
-                      <span>No hidden fees</span>
+                    <div className="flex justify-between items-center pt-2 border-t border-border/50">
+                      <span className="text-sm font-semibold text-foreground">Total:</span>
+                      <span className="text-lg font-bold text-primary">₦{parseFloat(amount).toLocaleString()}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span>🎯</span>
-                      <span>Easy tracking</span>
-                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 rounded-lg p-3">
+                    <Shield className="w-4 h-4 text-primary" />
+                    <span>Your payment is secured with bank-level encryption</span>
                   </div>
                 </div>
               </motion.div>
+            )}
 
-              {/* Enhanced Action Buttons */}
-              <motion.div 
-                className="flex gap-3 pt-4 pb-2"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6 }}
+            {/* Step 4: Payment Processing */}
+            {currentStep === 4 && (
+              <motion.div
+                key="step4"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="space-y-6 text-center"
               >
-                <motion.div className="flex-1">
-                  <Button
-                    onClick={handleFundWallet}
-                    disabled={!amount || processing}
-                    className="w-full h-14 bg-gradient-to-r from-emerald-600 via-emerald-700 to-cyan-600 hover:from-emerald-700 hover:via-emerald-800 hover:to-cyan-700 text-white font-bold shadow-xl hover:shadow-2xl transition-all duration-300 relative overflow-hidden text-lg"
-                  >
-                    {processing ? (
-                      <motion.div className="flex items-center">
-                        <motion.div 
-                          className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full mr-3"
-                          animate={{ rotate: 360 }}
-                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                        />
-                        <span>Processing Payment...</span>
-                        <motion.span
-                          className="ml-2"
-                          animate={{ opacity: [0, 1, 0] }}
-                          transition={{ duration: 1, repeat: Infinity }}
-                        >
-                          ⚡
-                        </motion.span>
-                      </motion.div>
-                    ) : (
-                      <motion.div 
-                        className="flex items-center justify-center"
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                      >
-                        <Zap className="w-6 h-6 mr-3" />
-                        <span>🚀 Fund ₦{amount ? parseFloat(amount).toLocaleString() : '0'}</span>
-                      </motion.div>
-                    )}
+                <div className="space-y-4">
+                  <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
                     <motion.div
-                      className="absolute inset-0 bg-gradient-to-r from-pink-400/20 to-purple-400/20"
-                      animate={{ x: [-200, 200] }}
-                      transition={{ duration: 3, repeat: Infinity }}
-                    />
-                  </Button>
-                </motion.div>
-                <Button
-                  variant="outline"
-                  onClick={() => onOpenChange(false)}
-                  disabled={processing}
-                  className="h-14 px-8 hover:bg-muted/50 transition-all duration-200 font-semibold"
-                >
-                  Cancel
-                </Button>
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                    >
+                      <Clock className="w-8 h-8 text-primary" />
+                    </motion.div>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-foreground">Processing Payment</h3>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      {selectedMethod === 'card' && "Opening secure payment window..."}
+                      {selectedMethod === 'bank_transfer' && "Preparing bank transfer details..."}
+                      {selectedMethod === 'paystack_wallet' && "Connecting to Paystack wallet..."}
+                      {selectedMethod === 'mobile_money' && "Initiating mobile money payment..."}
+                    </p>
+                  </div>
+                </div>
+
+                {selectedMethod === 'bank_transfer' && (
+                  <div className="bg-muted/30 rounded-lg p-4 text-left">
+                    <h4 className="font-semibold text-sm mb-3">Transfer Details:</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Account Name:</span>
+                        <span className="font-medium">eHomes Virtual Account</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">Account Number:</span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono">9876543210</span>
+                          <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                            <Copy className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Bank:</span>
+                        <span className="font-medium">Providus Bank</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Amount:</span>
+                        <span className="font-bold text-primary">₦{parseFloat(amount).toLocaleString()}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </motion.div>
-            </div>
-          </div>
-        </motion.div>
+            )}
+
+            {/* Step 5: Payment Success */}
+            {currentStep === 5 && (
+              <motion.div
+                key="step5"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="space-y-6 text-center"
+              >
+                <div className="space-y-4">
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                    className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center"
+                  >
+                    <Check className="w-8 h-8 text-green-600" />
+                  </motion.div>
+                  <div>
+                    <motion.h3
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.4 }}
+                      className="text-lg font-semibold text-foreground"
+                    >
+                      Wallet Funded Successfully! 🎉
+                    </motion.h3>
+                    <motion.p
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.6 }}
+                      className="text-sm text-muted-foreground mt-2"
+                    >
+                      ₦{parseFloat(amount).toLocaleString()} has been added to your wallet
+                    </motion.p>
+                  </div>
+                </div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.8 }}
+                  className="bg-green-50 rounded-lg p-4 border border-green-200"
+                >
+                  <p className="text-sm text-green-800">
+                    Your wallet balance has been updated and is ready to use for transactions.
+                  </p>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="flex gap-3 pt-4 border-t border-border/50">
+          {currentStep > 1 && currentStep < 4 && (
+            <Button variant="outline" onClick={handleBack} className="flex-1">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+          )}
+          
+          {currentStep < 3 && (
+            <Button 
+              onClick={handleNext} 
+              disabled={currentStep === 1 && !amount}
+              className="flex-1"
+            >
+              Next
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          )}
+
+          {currentStep === 3 && (
+            <Button onClick={handleNext} disabled={processing} className="flex-1">
+              {processing ? 'Processing...' : 'Proceed to Payment'}
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          )}
+
+          {currentStep === 5 && (
+            <Button onClick={() => onOpenChange(false)} className="flex-1">
+              Go to Wallet
+            </Button>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );
