@@ -9,8 +9,19 @@ interface CustomProtectedRouteProps {
 }
 
 const CustomProtectedRoute = ({ children, allowedRoles = [] }: CustomProtectedRouteProps) => {
-  const { user, loading } = useCustomAuth();
   const location = useLocation();
+  
+  // Use try-catch to handle auth context issues gracefully
+  let user, loading;
+  try {
+    const authContext = useCustomAuth();
+    user = authContext.user;
+    loading = authContext.loading;
+  } catch (error) {
+    console.error('Auth context error:', error);
+    // If auth context is not available, redirect to auth page
+    return <Navigate to="/auth" state={{ from: location }} replace />;
+  }
 
   useEffect(() => {
     // Clean up expired sessions and OTP codes periodically

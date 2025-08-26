@@ -45,7 +45,6 @@ import { CreateSuperAdminButton } from '@/components/CreateSuperAdminButton';
 import PropertyForm from './pages/PropertyForm';
 import PropertyDetails from './pages/PropertyDetails';
 import InspectionDetails from './pages/InspectionDetails';
-import { useCustomAuth } from './hooks/useCustomAuth';
 import Properties from "./pages/Properties";
 import PropertiesListing from "./pages/PropertiesListing";
 import MarketplaceListings from "./pages/MarketplaceListings";
