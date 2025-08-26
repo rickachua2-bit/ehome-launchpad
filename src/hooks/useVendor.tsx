@@ -8,7 +8,7 @@ export interface VendorData {
   id: string;
   user_id: string;
   business_name: string;
-  tier: 'tier_1_basic' | 'tier_2_verified' | 'tier_3_trusted';
+  tier: string;
   business_type: string;
   contact_person: string;
   email: string;
@@ -99,7 +99,7 @@ export const useVendor = () => {
         .insert({
           user_id: user.id,
           business_name: vendorInfo.business_name || user.name || 'My Business',
-          tier: 'tier_1_basic' as const,
+          tier: 'tier_1_basic',
           business_type: vendorInfo.business_type || 'individual',
           contact_person: user.name || '',
           email: user.email || '',
@@ -196,24 +196,7 @@ export const useVendor = () => {
         return;
       }
 
-      // Map database products to VendorProduct interface using only known fields
-      const mappedProducts: VendorProduct[] = (data || []).map(product => ({
-        id: product.id,
-        vendor_id: product.vendor_id,
-        name: product.name,
-        description: product.description,
-        price: product.price,
-        discount_price: product.discount_price,
-        currency: 'NGN', // default since 'currency' isn't in the typed schema
-        images: product.images || [],
-        category: (product as any).category ?? product.category_id ?? 'general', // prefer typed category_id if present
-        stock_quantity: (product as any).stock_quantity ?? 0,
-        is_active: true, // default to true since 'is_active' isn't in the typed schema
-        created_at: product.created_at,
-        updated_at: product.updated_at,
-      }));
-
-      setProducts(mappedProducts);
+      setProducts(data || []);
     } catch (error) {
       console.error('Error in fetchProducts:', error);
     }

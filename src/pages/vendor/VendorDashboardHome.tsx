@@ -1,3 +1,4 @@
+
 import { useVendor } from '@/hooks/useVendor';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,7 +44,7 @@ export const VendorDashboardHome = () => {
     );
   }
 
-  const isPremium = vendorData?.tier === 'tier_3_trusted';
+  const isPremium = vendorData?.tier === 'tier_3_premium';
   const isVerified = vendorData?.is_verified || false;
 
   return (
