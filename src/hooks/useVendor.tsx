@@ -8,7 +8,7 @@ export interface VendorData {
   id: string;
   user_id: string;
   business_name: string;
-  tier: string;
+  tier: 'tier_1_basic' | 'tier_2_verified' | 'tier_3_trusted';
   business_type: string;
   contact_person: string;
   email: string;
@@ -99,7 +99,7 @@ export const useVendor = () => {
         .insert({
           user_id: user.id,
           business_name: vendorInfo.business_name || user.name || 'My Business',
-          tier: 'tier_1_basic',
+          tier: 'tier_1_basic' as const,
           business_type: vendorInfo.business_type || 'individual',
           contact_person: user.name || '',
           email: user.email || '',
@@ -196,7 +196,24 @@ export const useVendor = () => {
         return;
       }
 
-      setProducts(data || []);
+      // Map database products to VendorProduct interface
+      const mappedProducts: VendorProduct[] = (data || []).map(product => ({
+        id: product.id,
+        vendor_id: product.vendor_id,
+        name: product.name,
+        description: product.description,
+        price: product.price,
+        discount_price: product.discount_price,
+        currency: product.currency || 'NGN',
+        images: product.images || [],
+        category: product.category || 'general',
+        stock_quantity: product.stock_quantity || 0,
+        is_active: product.is_active !== false,
+        created_at: product.created_at,
+        updated_at: product.updated_at,
+      }));
+
+      setProducts(mappedProducts);
     } catch (error) {
       console.error('Error in fetchProducts:', error);
     }

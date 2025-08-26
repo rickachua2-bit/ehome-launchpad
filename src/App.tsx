@@ -24,7 +24,7 @@ import UserDashboard from "./pages/user/UserDashboard";
 import { ModernDashboardLayout } from "@/components/modern/ModernDashboardLayout";
 import { AgentDashboardLayout } from "@/components/AgentDashboardLayout";
 import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout";
-import VendorDashboardHome from '@/pages/vendor/VendorDashboardHome';
+import { VendorDashboardHome } from '@/pages/vendor/VendorDashboardHome';
 import VendorProfile from '@/pages/vendor/VendorProfile';
 import VendorProductAdd from '@/pages/vendor/VendorProductAdd';
 import VendorUpgrade from '@/pages/vendor/VendorUpgrade';
