@@ -21,7 +21,7 @@ import {
   BarChart3
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -48,6 +48,7 @@ export default function VendorWallet() {
   const [refreshing, setRefreshing] = useState(false);
   const [searchParams] = useSearchParams();
   const [isHovered, setIsHovered] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   // Handle payment status from URL
   useEffect(() => {
@@ -443,6 +444,12 @@ export default function VendorWallet() {
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                     <Button 
                       className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                      onClick={() => {
+                        toast.success('🚀 Welcome to your selling journey!', {
+                          description: 'Add your first product to start earning money'
+                        });
+                        navigate('/dashboard/vendor/products');
+                      }}
                     >
                       <Zap className="w-4 h-4 mr-2" />
                       Start Selling Now
