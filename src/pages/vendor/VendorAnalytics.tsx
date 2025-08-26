@@ -472,10 +472,298 @@ export default function VendorAnalytics() {
   };
 
   const handleMarketingGuide = () => {
-    toast.info('📖 Marketing guide opening...', {
-      description: 'Learn effective marketing strategies for your business'
+    // Create comprehensive marketing guide modal
+    const marketingModal = document.createElement('div');
+    marketingModal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+    marketingModal.innerHTML = `
+      <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="sticky top-0 bg-gradient-to-r from-orange-500 to-red-500 text-white p-6 rounded-t-2xl">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="p-2 bg-white/20 rounded-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold">Complete Marketing Mastery Guide</h2>
+                <p class="text-orange-100">Proven strategies to accelerate your business growth</p>
+              </div>
+            </div>
+            <button onclick="this.closest('.fixed').remove()" class="p-2 hover:bg-white/20 rounded-lg transition-colors">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        
+        <div class="p-6 space-y-8">
+          <!-- Marketing Channels Grid -->
+          <div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+              <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+              </svg>
+              Marketing Channels & Strategies
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-5 rounded-xl border border-blue-200 hover:shadow-lg transition-all">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="p-2 bg-blue-500 text-white rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"></path>
+                    </svg>
+                  </div>
+                  <h4 class="font-bold text-blue-800">Social Media Marketing</h4>
+                </div>
+                <ul class="text-sm text-blue-700 space-y-2">
+                  <li>• <strong>Facebook/Instagram:</strong> Visual products, target demographics</li>
+                  <li>• <strong>WhatsApp Business:</strong> Direct customer communication</li>
+                  <li>• <strong>LinkedIn:</strong> B2B networking and professional services</li>
+                  <li>• <strong>TikTok:</strong> Creative content for younger audiences</li>
+                </ul>
+                <div class="mt-3 p-2 bg-blue-100 rounded text-xs text-blue-800">
+                  <strong>ROI:</strong> High for visual products | <strong>Timeline:</strong> 2-4 weeks
+                </div>
+              </div>
+              
+              <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 p-5 rounded-xl border border-emerald-200 hover:shadow-lg transition-all">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="p-2 bg-emerald-500 text-white rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                  </div>
+                  <h4 class="font-bold text-emerald-800">Search Engine Marketing</h4>
+                </div>
+                <ul class="text-sm text-emerald-700 space-y-2">
+                  <li>• <strong>Google Ads:</strong> Targeted keyword campaigns</li>
+                  <li>• <strong>SEO Optimization:</strong> Improve organic visibility</li>
+                  <li>• <strong>Local SEO:</strong> "Near me" searches optimization</li>
+                  <li>• <strong>Google My Business:</strong> Complete profile setup</li>
+                </ul>
+                <div class="mt-3 p-2 bg-emerald-100 rounded text-xs text-emerald-800">
+                  <strong>ROI:</strong> Very High | <strong>Timeline:</strong> 1-3 months
+                </div>
+              </div>
+              
+              <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-5 rounded-xl border border-purple-200 hover:shadow-lg transition-all">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="p-2 bg-purple-500 text-white rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                  </div>
+                  <h4 class="font-bold text-purple-800">Email Marketing</h4>
+                </div>
+                <ul class="text-sm text-purple-700 space-y-2">
+                  <li>• <strong>Welcome Series:</strong> Onboard new customers</li>
+                  <li>• <strong>Product Updates:</strong> New arrivals notifications</li>
+                  <li>• <strong>Abandoned Cart:</strong> Recovery campaigns</li>
+                  <li>• <strong>Newsletter:</strong> Weekly value-driven content</li>
+                </ul>
+                <div class="mt-3 p-2 bg-purple-100 rounded text-xs text-purple-800">
+                  <strong>ROI:</strong> Excellent | <strong>Timeline:</strong> Immediate
+                </div>
+              </div>
+              
+              <div class="bg-gradient-to-br from-amber-50 to-amber-100 p-5 rounded-xl border border-amber-200 hover:shadow-lg transition-all">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="p-2 bg-amber-500 text-white rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                    </svg>
+                  </div>
+                  <h4 class="font-bold text-amber-800">Influencer Partnerships</h4>
+                </div>
+                <ul class="text-sm text-amber-700 space-y-2">
+                  <li>• <strong>Micro-Influencers:</strong> 1K-100K followers, high engagement</li>
+                  <li>• <strong>Product Reviews:</strong> Authentic recommendations</li>
+                  <li>• <strong>Collaborative Content:</strong> Co-created posts</li>
+                  <li>• <strong>Ambassador Programs:</strong> Long-term partnerships</li>
+                </ul>
+                <div class="mt-3 p-2 bg-amber-100 rounded text-xs text-amber-800">
+                  <strong>ROI:</strong> High for lifestyle products | <strong>Timeline:</strong> 2-6 weeks
+                </div>
+              </div>
+              
+              <div class="bg-gradient-to-br from-rose-50 to-rose-100 p-5 rounded-xl border border-rose-200 hover:shadow-lg transition-all">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="p-2 bg-rose-500 text-white rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2h4a1 1 0 011 1v2a1 1 0 01-1 1h-1v12a2 2 0 01-2 2H6a2 2 0 01-2-2V8H3a1 1 0 01-1-1V5a1 1 0 011-1h4z"></path>
+                    </svg>
+                  </div>
+                  <h4 class="font-bold text-rose-800">Content Marketing</h4>
+                </div>
+                <ul class="text-sm text-rose-700 space-y-2">
+                  <li>• <strong>Blog Articles:</strong> Educational and how-to content</li>
+                  <li>• <strong>Video Tutorials:</strong> Product demonstrations</li>
+                  <li>• <strong>User Stories:</strong> Customer success cases</li>
+                  <li>• <strong>Industry Insights:</strong> Market trends and tips</li>
+                </ul>
+                <div class="mt-3 p-2 bg-rose-100 rounded text-xs text-rose-800">
+                  <strong>ROI:</strong> Long-term compound | <strong>Timeline:</strong> 3-6 months
+                </div>
+              </div>
+              
+              <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 p-5 rounded-xl border border-indigo-200 hover:shadow-lg transition-all">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="p-2 bg-indigo-500 text-white rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                  </div>
+                  <h4 class="font-bold text-indigo-800">Referral Marketing</h4>
+                </div>
+                <ul class="text-sm text-indigo-700 space-y-2">
+                  <li>• <strong>Customer Referrals:</strong> Incentivized recommendations</li>
+                  <li>• <strong>Affiliate Programs:</strong> Commission-based partnerships</li>
+                  <li>• <strong>Word-of-Mouth:</strong> Exceptional service triggers</li>
+                  <li>• <strong>Review Incentives:</strong> Encourage testimonials</li>
+                </ul>
+                <div class="mt-3 p-2 bg-indigo-100 rounded text-xs text-indigo-800">
+                  <strong>ROI:</strong> Exceptional | <strong>Timeline:</strong> 4-8 weeks
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Campaign Planning Section -->
+          <div class="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200">
+            <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+              </svg>
+              30-Day Marketing Campaign Planner
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div class="bg-white p-4 rounded-lg border border-green-200">
+                <div class="flex items-center gap-2 mb-3">
+                  <div class="bg-green-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">1</div>
+                  <h4 class="font-semibold text-green-800">Week 1: Foundation</h4>
+                </div>
+                <ul class="text-sm text-gray-700 space-y-1">
+                  <li>✓ Define target audience</li>
+                  <li>✓ Set campaign goals</li>
+                  <li>✓ Create content calendar</li>
+                  <li>✓ Set up tracking tools</li>
+                </ul>
+              </div>
+              
+              <div class="bg-white p-4 rounded-lg border border-blue-200">
+                <div class="flex items-center gap-2 mb-3">
+                  <div class="bg-blue-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">2</div>
+                  <h4 class="font-semibold text-blue-800">Week 2: Launch</h4>
+                </div>
+                <ul class="text-sm text-gray-700 space-y-1">
+                  <li>✓ Launch social campaigns</li>
+                  <li>✓ Start email sequences</li>
+                  <li>✓ Begin content creation</li>
+                  <li>✓ Monitor initial metrics</li>
+                </ul>
+              </div>
+              
+              <div class="bg-white p-4 rounded-lg border border-amber-200">
+                <div class="flex items-center gap-2 mb-3">
+                  <div class="bg-amber-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">3</div>
+                  <h4 class="font-semibold text-amber-800">Week 3: Optimize</h4>
+                </div>
+                <ul class="text-sm text-gray-700 space-y-1">
+                  <li>✓ Analyze performance data</li>
+                  <li>✓ A/B test variations</li>
+                  <li>✓ Adjust targeting</li>
+                  <li>✓ Scale winning campaigns</li>
+                </ul>
+              </div>
+              
+              <div class="bg-white p-4 rounded-lg border border-purple-200">
+                <div class="flex items-center gap-2 mb-3">
+                  <div class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">4</div>
+                  <h4 class="font-semibold text-purple-800">Week 4: Scale</h4>
+                </div>
+                <ul class="text-sm text-gray-700 space-y-1">
+                  <li>✓ Increase successful budgets</li>
+                  <li>✓ Expand to new channels</li>
+                  <li>✓ Create case studies</li>
+                  <li>✓ Plan next campaign</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Marketing Tools & Resources -->
+          <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-200">
+            <h3 class="text-xl font-bold text-blue-800 mb-4 flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+              Essential Marketing Tools (Free & Paid)
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="bg-white p-4 rounded-lg">
+                <h4 class="font-semibold text-gray-800 mb-2">📱 Social Media</h4>
+                <ul class="text-sm text-gray-600 space-y-1">
+                  <li>• <strong>Free:</strong> Meta Business Suite, Canva</li>
+                  <li>• <strong>Paid:</strong> Hootsuite, Buffer Pro</li>
+                </ul>
+              </div>
+              <div class="bg-white p-4 rounded-lg">
+                <h4 class="font-semibold text-gray-800 mb-2">📧 Email Marketing</h4>
+                <ul class="text-sm text-gray-600 space-y-1">
+                  <li>• <strong>Free:</strong> Mailchimp (basic), Gmail</li>
+                  <li>• <strong>Paid:</strong> ConvertKit, ActiveCampaign</li>
+                </ul>
+              </div>
+              <div class="bg-white p-4 rounded-lg">
+                <h4 class="font-semibold text-gray-800 mb-2">📊 Analytics</h4>
+                <ul class="text-sm text-gray-600 space-y-1">
+                  <li>• <strong>Free:</strong> Google Analytics, Facebook Insights</li>
+                  <li>• <strong>Paid:</strong> Hotjar, Google Ads</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-3 justify-center pt-6 border-t border-gray-200">
+            <button onclick="window.open('/dashboard/vendor/marketing', '_self')" class="px-6 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:from-orange-600 hover:to-red-600 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
+              <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
+              </svg>
+              Start Marketing Campaign
+            </button>
+            <button onclick="window.open('https://wa.me/2348123456789?text=Hi, I need help with marketing strategies for my business', '_blank')" class="px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg hover:from-green-600 hover:to-green-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
+              <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+              </svg>
+              Get Marketing Consultation
+            </button>
+            <button onclick="navigator.clipboard.writeText(this.closest('.bg-white').outerHTML).then(() => alert('Marketing guide copied to clipboard!'))" class="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
+              <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+              Save Guide
+            </button>
+            <button onclick="this.closest('.fixed').remove()" class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium">
+              Close Guide
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(marketingModal);
+    
+    // Show success toast
+    toast.success('🚀 Complete Marketing Guide Loaded!', {
+      description: 'Your comprehensive roadmap to marketing success'
     });
-    // Could open marketing documentation or tutorial
   };
 
   return (
