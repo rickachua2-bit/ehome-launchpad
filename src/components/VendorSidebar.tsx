@@ -50,7 +50,7 @@ export const VendorSidebar = ({ onClose }: VendorSidebarProps) => {
         description: "You have been logged out of your account."
       });
       
-      navigate('/auth');
+      navigate('/');
     } catch (error: any) {
       toast({
         title: "Error logging out",
