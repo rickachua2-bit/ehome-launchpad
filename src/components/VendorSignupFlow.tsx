@@ -108,6 +108,7 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
   };
 
   const validateStep2 = () => {
+    // Only validate required core business fields - CAC and Business Permit are optional
     if (!formData.businessName || !formData.storeAddress || !formData.businessType || !formData.governmentIdNumber) {
       setError('Please fill in all required business information');
       return false;

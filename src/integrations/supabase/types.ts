@@ -12804,8 +12804,10 @@ export type Database = {
           business_address: string | null
           business_category: string | null
           business_name: string
+          business_permit_url: string | null
           business_registration: string | null
           business_type: string
+          cac_certificate_url: string | null
           commission_rate: number | null
           completed_transactions: number | null
           contact_person: string
@@ -12850,8 +12852,10 @@ export type Database = {
           business_address?: string | null
           business_category?: string | null
           business_name: string
+          business_permit_url?: string | null
           business_registration?: string | null
           business_type: string
+          cac_certificate_url?: string | null
           commission_rate?: number | null
           completed_transactions?: number | null
           contact_person: string
@@ -12896,8 +12900,10 @@ export type Database = {
           business_address?: string | null
           business_category?: string | null
           business_name?: string
+          business_permit_url?: string | null
           business_registration?: string | null
           business_type?: string
+          cac_certificate_url?: string | null
           commission_rate?: number | null
           completed_transactions?: number | null
           contact_person?: string
