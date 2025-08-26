@@ -317,6 +317,87 @@ serve(async (req) => {
             }
           }
         }
+
+        // Handle logistics provider role - ensure Tier 1 profile creation
+        if (userData.role === 'logistics_provider') {
+          console.log('Setting up logistics provider Tier 1 profile after OTP verification...');
+          
+          // Assign logistics_provider role in user_roles table
+          await supabaseServiceRole
+            .from('user_roles')
+            .upsert(
+              { user_id: userData.id, role: 'logistics_provider', is_active: true },
+              { onConflict: 'user_id,role' }
+            );
+
+          // Ensure logistics_users record exists with Tier 1 defaults
+          const { error: logisticsError } = await supabaseServiceRole
+            .from('logistics_users')
+            .insert({
+              user_id: userData.id,
+              tier: 1,
+              status: 'active',
+              wallet_balance: 0,
+              vehicles_allowed: 2
+            })
+            .select()
+            .single();
+
+          if (logisticsError && logisticsError.code !== '23505') { // Ignore unique constraint violation
+            console.error('Failed to create logistics_users record:', logisticsError);
+          } else {
+            console.log('Logistics provider Tier 1 profile created/verified successfully');
+            
+            // Send welcome email for new logistics provider
+            try {
+              await supabaseServiceRole.functions.invoke('smtp-email-sender', {
+                body: {
+                  to: userData.email,
+                  subject: 'Welcome to eHomes Logistics Network! 🚚',
+                  html: `
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                      <h1 style="color: #2563eb; text-align: center;">Welcome to eHomes Logistics Network!</h1>
+                      <p>Dear ${userData.name},</p>
+                      <p>Congratulations! Your logistics provider account has been successfully created and verified.</p>
+                      
+                      <div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                        <h3 style="color: #1e40af; margin-top: 0;">🏆 Your Tier 1 (Basic Provider) Benefits:</h3>
+                        <ul style="list-style-type: none; padding: 0;">
+                          <li>✅ Add up to <strong>2 vehicles</strong></li>
+                          <li>✅ Accept local delivery requests</li>
+                          <li>✅ <strong>Wallet & earnings management</strong></li>
+                          <li>✅ <strong>Start taking orders immediately</strong></li>
+                          <li>✅ Basic provider badge</li>
+                        </ul>
+                      </div>
+                      
+                      <p><strong>Ready to start delivering?</strong> Log in to your logistics dashboard and add your first vehicle today!</p>
+                      
+                      <div style="background-color: #fef3c7; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                        <h4 style="color: #92400e; margin-top: 0;">💡 Want More Features?</h4>
+                        <p style="margin-bottom: 0;">Upgrade to Tier 2 (Verified) or Tier 3 (Trusted) by uploading your documents for:</p>
+                        <ul>
+                          <li>Add unlimited vehicles</li>
+                          <li>Interstate delivery access</li>
+                          <li>Higher earning rates</li>
+                          <li>Priority support</li>
+                        </ul>
+                      </div>
+                      
+                      <p>Thank you for joining eHomes Logistics Network. We're excited to help you grow your delivery business!</p>
+                      <p>Best regards,<br>The eHomes Team</p>
+                    </div>
+                  `,
+                  text: `Welcome to eHomes Logistics Network! You're now a Tier 1 (Basic) Provider. Start adding vehicles and taking delivery orders today. Upgrade anytime to unlock more features.`,
+                  template_type: 'logistics_welcome'
+                }
+              });
+            } catch (emailError) {
+              console.error('Failed to send logistics welcome email:', emailError);
+              // Don't fail the process if email fails
+            }
+          }
+        }
       } catch (roleErr) {
         console.error('Failed to set up vendor account:', roleErr);
         // Do not block OTP success if vendor setup fails

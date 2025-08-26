@@ -228,7 +228,7 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
         // Direct login without OTP - create session
         await createUserSession(data.user);
         
-          // Role-based redirect for direct login
+        // Role-based redirect for direct login
         let redirectPath = '/dashboard/user';
         if (data.user.role === 'agent') {
           redirectPath = '/dashboard/agent';
@@ -236,6 +236,8 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
           redirectPath = '/dashboard/developer';
         } else if (data.user.role === 'vendor') {
           redirectPath = '/dashboard/vendor';
+        } else if (data.user.role === 'logistics_provider') {
+          redirectPath = '/dashboard/logistics';
         } else if (data.user.role === 'super_admin' || data.user.role === 'admin') {
           redirectPath = '/admin';
         }
@@ -420,6 +422,8 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
             redirectPath = '/dashboard/developer';
           } else if (data.user.role === 'vendor') {
             redirectPath = '/dashboard/vendor';
+          } else if (data.user.role === 'logistics_provider') {
+            redirectPath = '/dashboard/logistics';
           } else if (data.user.role === 'super_admin' || data.user.role === 'admin') {
             redirectPath = '/admin';
           }
