@@ -231,6 +231,12 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
         // Auto-create logistics profile if user is logistics_provider
         if (data.user.role === 'logistics_provider') {
           try {
+            // First establish auth session for Supabase client
+            await supabase.auth.setSession({
+              access_token: data.access_token || '',
+              refresh_token: data.refresh_token || ''
+            });
+            
             // Check if profile already exists
             const { data: existingProfile, error: fetchError } = await supabase
               .from('logistics_users')
@@ -449,6 +455,14 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
           // Auto-create logistics profile if user is logistics_provider
           if (data.user.role === 'logistics_provider') {
             try {
+              // First establish auth session for Supabase client
+              if (data.access_token && data.refresh_token) {
+                await supabase.auth.setSession({
+                  access_token: data.access_token,
+                  refresh_token: data.refresh_token
+                });
+              }
+              
               // Check if profile already exists
               const { data: existingProfile, error: fetchError } = await supabase
                 .from('logistics_users')
