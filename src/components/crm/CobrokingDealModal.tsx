@@ -166,7 +166,7 @@ export function CobrokingDealModal({ open, onClose, onSubmit, leads = [], proper
                       <SelectValue placeholder="Select a lead (optional)" />
                     </SelectTrigger>
                     <SelectContent>
-                      {leads.map((lead) => (
+                      {leads.filter(lead => lead.id && lead.id.trim() !== '').map((lead) => (
                         <SelectItem key={lead.id} value={lead.id}>{lead.name}</SelectItem>
                       ))}
                     </SelectContent>
@@ -183,7 +183,7 @@ export function CobrokingDealModal({ open, onClose, onSubmit, leads = [], proper
                       <SelectValue placeholder="Select a property (optional)" />
                     </SelectTrigger>
                     <SelectContent>
-                      {properties.map((property) => (
+                      {properties.filter(property => property.id && property.id.trim() !== '').map((property) => (
                         <SelectItem key={property.id} value={property.id}>{property.title}</SelectItem>
                       ))}
                     </SelectContent>

@@ -503,7 +503,10 @@ export default function VendorProducts() {
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
-                      {categories.map(category => (
+                      {categories.filter(category => {
+                        console.log('Category:', category);
+                        return category.id && category.id.trim() !== '';
+                      }).map(category => (
                         <SelectItem key={category.id} value={category.id}>
                           {category.name}
                         </SelectItem>
@@ -572,12 +575,15 @@ export default function VendorProducts() {
                     <Filter className="w-4 h-4 mr-2" />
                     <SelectValue placeholder="All Brands" />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Brands</SelectItem>
-                    {[...new Set(products.map(p => p.brand).filter(Boolean))].map(brand => (
-                      <SelectItem key={brand} value={brand!}>{brand}</SelectItem>
-                    ))}
-                  </SelectContent>
+                    <SelectContent>
+                      <SelectItem value="all">All Brands</SelectItem>
+                      {[...new Set(products.map(p => p.brand).filter(Boolean))].filter(brand => {
+                        console.log('Brand:', brand);
+                        return brand && brand.trim() !== '';
+                      }).map(brand => (
+                        <SelectItem key={brand} value={brand!}>{brand}</SelectItem>
+                      ))}
+                    </SelectContent>
                 </Select>
                 
                 <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
