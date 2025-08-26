@@ -23,6 +23,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { formatCurrency } from '@/lib/utils';
 import { format } from 'date-fns';
+import { VendorLayout } from '@/components/VendorLayout';
 
 interface Order {
   id: string;
@@ -162,16 +163,10 @@ export default function VendorOrders() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-4">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-foreground">Orders</h1>
-          <p className="text-muted-foreground">
-            Manage your customer orders and track fulfillment ({orders.length} total orders)
-          </p>
-        </div>
-        
+    <VendorLayout
+      title="Orders & Fulfillment"
+      description="Manage customer orders, track shipments, and update order status"
+      actions={
         <div className="flex gap-3">
           <Button variant="outline" onClick={fetchOrders}>
             <RefreshCw className="w-4 h-4 mr-2" />
@@ -182,7 +177,8 @@ export default function VendorOrders() {
             Export
           </Button>
         </div>
-      </div>
+      }
+    >
 
       {/* Filters */}
       <Card>
@@ -338,6 +334,6 @@ export default function VendorOrders() {
           })}
         </div>
       )}
-    </div>
+    </VendorLayout>
   );
 }

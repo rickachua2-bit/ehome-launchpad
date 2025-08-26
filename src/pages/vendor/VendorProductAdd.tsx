@@ -22,6 +22,7 @@ import {
   Info
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { VendorLayout } from '@/components/VendorLayout';
 
 interface ProductForm {
   name: string;
@@ -203,40 +204,22 @@ export default function VendorProductAdd() {
   };
 
   return (
-    <div className="p-4 md:p-6 space-y-4 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center gap-4">
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          onClick={() => navigate('/dashboard/vendor/products')}
-          className="p-2"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </Button>
-        <div className="flex-1">
-          <h1 className="text-2xl lg:text-3xl font-bold text-foreground flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-gradient-to-r from-primary to-primary-dark">
-              <Package className="w-6 h-6 text-white" />
-            </div>
-            Add New Product
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Create a new product listing for your store
-          </p>
-        </div>
+    <VendorLayout
+      title="Add New Product"
+      description="Create a new product listing for your store"
+      actions={
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleSaveDraft}>
             <Save className="w-4 h-4 mr-2" />
             Save Draft
           </Button>
           <Button variant="outline" onClick={() => navigate('/dashboard/vendor/products')}>
-            <Eye className="w-4 h-4 mr-2" />
-            Preview
+            <ChevronLeft className="w-4 h-4 mr-2" />
+            Back to Products
           </Button>
         </div>
-      </div>
-
+      }
+    >
       {/* Basic Information */}
       <Card>
         <CardHeader>
@@ -565,6 +548,6 @@ export default function VendorProductAdd() {
           )}
         </Button>
       </div>
-    </div>
+    </VendorLayout>
   );
 }

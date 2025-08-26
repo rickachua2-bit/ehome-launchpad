@@ -250,6 +250,6 @@ export default function VendorNotifications() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </VendorLayout>
   );
 }

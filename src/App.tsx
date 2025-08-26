@@ -30,6 +30,8 @@ import VendorProfile from '@/pages/vendor/VendorProfile';
 import VendorProductAdd from '@/pages/vendor/VendorProductAdd';
 import VendorUpgrade from '@/pages/vendor/VendorUpgrade';
 import VendorNotifications from '@/pages/vendor/VendorNotifications';
+import VendorCRM from '@/pages/vendor/VendorCRM';
+import VendorMessages from '@/pages/vendor/VendorMessages';
 import VendorProducts from '@/pages/vendor/VendorProducts';
 import VendorOrders from '@/pages/vendor/VendorOrders';
 import VendorWallet from '@/pages/vendor/VendorWallet';
@@ -134,6 +136,8 @@ const App = () => (
           <Route path="profile" element={<VendorProfile />} />
           <Route path="upgrade" element={<VendorUpgrade />} />
           <Route path="notifications" element={<VendorNotifications />} />
+          <Route path="crm" element={<VendorCRM />} />
+          <Route path="messages" element={<VendorMessages />} />
         </Route>
         
         <Route path="/admin" element={
