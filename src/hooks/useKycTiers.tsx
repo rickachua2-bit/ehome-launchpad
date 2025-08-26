@@ -40,7 +40,7 @@ interface UseKycTiersReturn {
 
 const tierLimitsMap: Record<KycTier, KycTierLimits> = {
   tier_1_basic: {
-    maxProperties: 5,
+    maxProperties: 20, // Updated for vendor product limit
     escrowLimit: 500000,
     canAccessFeaturedListings: false,
     canAccessPremiumServices: false,
@@ -51,13 +51,13 @@ const tierLimitsMap: Record<KycTier, KycTierLimits> = {
     escrow_allowed: true,
     rent_to_own_allowed: false,
     featured_ads: false,
-    listing_limit: 5
+    listing_limit: 20 // Updated for vendor product limit
   },
   tier_2_business_lite: {
-    maxProperties: 20,
+    maxProperties: 50, // Increased for verified vendors
     escrowLimit: 5000000,
     canAccessFeaturedListings: true,
-    canAccessPremiumServices: false,
+    canAccessPremiumServices: true,
     canAccessPrioritySupport: true,
     // Legacy compatibility
     wallet_cap: 5000000,
@@ -65,7 +65,7 @@ const tierLimitsMap: Record<KycTier, KycTierLimits> = {
     escrow_allowed: true,
     rent_to_own_allowed: true,
     featured_ads: true,
-    listing_limit: 20
+    listing_limit: 50 // Updated to match maxProperties
   },
   tier_3_verified_business: {
     maxProperties: -1, // Unlimited

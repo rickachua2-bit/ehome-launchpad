@@ -103,9 +103,9 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
   };
 
   const validateStep2 = () => {
-    // Only validate required core business fields - CAC and Business Permit are optional
+    // Only validate required core business fields for Tier 1 access
     if (!formData.businessName || !formData.storeAddress || !formData.businessType || !formData.governmentIdNumber) {
-      setError('Please fill in all required business information');
+      setError('Please fill in all required business information for Tier 1 access');
       return false;
     }
     return true;

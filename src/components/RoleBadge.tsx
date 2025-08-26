@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { useCustomAuth } from "@/hooks/useCustomAuth";
-import { Shield, Crown, Building, User } from "lucide-react";
+import { Shield, Crown, Building, User, Store } from "lucide-react";
 
 export const RoleBadge = () => {
   const { user } = useCustomAuth();
@@ -44,6 +44,13 @@ export const RoleBadge = () => {
           icon: Shield,
           variant: 'destructive' as const,
           className: 'bg-red-100 text-red-800 border-red-200'
+        };
+      case 'vendor':
+        return {
+          label: 'Vendor Dashboard',
+          icon: Store,
+          variant: 'default' as const,
+          className: 'bg-orange-100 text-orange-800 border-orange-200'
         };
       default:
         return {
