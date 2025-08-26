@@ -228,6 +228,43 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
         // Direct login without OTP - create session
         await createUserSession(data.user);
         
+        // Auto-create logistics profile if user is logistics_provider
+        if (data.user.role === 'logistics_provider') {
+          try {
+            // Check if profile already exists
+            const { data: existingProfile, error: fetchError } = await supabase
+              .from('logistics_users')
+              .select('id')
+              .eq('user_id', data.user.id)
+              .maybeSingle();
+
+            if (fetchError && fetchError.code !== 'PGRST116') {
+              console.error('Error checking logistics profile:', fetchError);
+            }
+
+            // Create profile if it doesn't exist
+            if (!existingProfile) {
+              const { error: insertError } = await supabase
+                .from('logistics_users')
+                .insert({
+                  user_id: data.user.id,
+                  tier: 1,
+                  status: 'active',
+                  wallet_balance: 0,
+                  vehicles_allowed: 2
+                });
+
+              if (insertError) {
+                console.error('Error creating logistics profile:', insertError);
+                // Don't fail the login process for profile creation errors
+              }
+            }
+          } catch (error) {
+            console.error('Unexpected error creating logistics profile:', error);
+            // Don't fail the login process for profile creation errors
+          }
+        }
+        
         // Role-based redirect for direct login
         let redirectPath = '/dashboard/user';
         if (data.user.role === 'agent') {
@@ -408,6 +445,43 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
         if (data.user) {
           // Create session for the verified user
           await createUserSession(data.user);
+          
+          // Auto-create logistics profile if user is logistics_provider
+          if (data.user.role === 'logistics_provider') {
+            try {
+              // Check if profile already exists
+              const { data: existingProfile, error: fetchError } = await supabase
+                .from('logistics_users')
+                .select('id')
+                .eq('user_id', data.user.id)
+                .maybeSingle();
+
+              if (fetchError && fetchError.code !== 'PGRST116') {
+                console.error('Error checking logistics profile:', fetchError);
+              }
+
+              // Create profile if it doesn't exist
+              if (!existingProfile) {
+                const { error: insertError } = await supabase
+                  .from('logistics_users')
+                  .insert({
+                    user_id: data.user.id,
+                    tier: 1,
+                    status: 'active',
+                    wallet_balance: 0,
+                    vehicles_allowed: 2
+                  });
+
+                if (insertError) {
+                  console.error('Error creating logistics profile:', insertError);
+                  // Don't fail the login process for profile creation errors
+                }
+              }
+            } catch (error) {
+              console.error('Unexpected error creating logistics profile:', error);
+              // Don't fail the login process for profile creation errors
+            }
+          }
           
           // Trust the device after successful OTP verification
           if (purpose === 'login') {

@@ -74,25 +74,25 @@ export default function CustomAuth() {
 
   useEffect(() => {
     if (!authLoading && user) {
-      // Redirect based on user role
+      // Redirect based on user role with replace: true for proper history management
       switch (user.role) {
         case 'super_admin':
         case 'admin':
-          navigate('/dashboard/admin');
+          navigate('/dashboard/admin', { replace: true });
           break;
         case 'agent':
         case 'developer':
-          navigate('/dashboard/agent');
+          navigate('/dashboard/agent', { replace: true });
           break;
         case 'vendor':
-          navigate('/dashboard/vendor');
+          navigate('/dashboard/vendor', { replace: true });
           break;
         case 'logistics':
         case 'logistics_provider':
-          navigate('/dashboard/logistics');
+          navigate('/dashboard/logistics', { replace: true });
           break;
         default:
-          navigate('/dashboard/user');
+          navigate('/dashboard/user', { replace: true });
       }
     }
   }, [user, authLoading, navigate]);
@@ -113,13 +113,36 @@ export default function CustomAuth() {
       <CustomOTPVerification
         email={otpState.email}
         purpose={otpState.purpose}
-        onSuccess={(user) => {
+        onSuccess={(userData) => {
           if (otpState.purpose === 'password_reset') {
             // Redirect to password reset form
             navigate('/reset-password', { state: { email: otpState.email } });
           } else {
-            // Login/signup success - redirect to dashboard
-            navigate('/dashboard/user');
+            // Login/signup success - use role-based redirect
+            if (userData?.redirect) {
+              navigate(userData.redirect, { replace: true });
+            } else {
+              // Fallback redirect based on user role
+              switch (userData?.role) {
+                case 'super_admin':
+                case 'admin':
+                  navigate('/dashboard/admin', { replace: true });
+                  break;
+                case 'agent':
+                case 'developer':
+                  navigate('/dashboard/agent', { replace: true });
+                  break;
+                case 'vendor':
+                  navigate('/dashboard/vendor', { replace: true });
+                  break;
+                case 'logistics':
+                case 'logistics_provider':
+                  navigate('/dashboard/logistics', { replace: true });
+                  break;
+                default:
+                  navigate('/dashboard/user', { replace: true });
+              }
+            }
           }
         }}
         onBack={() => setOtpState({ show: false, email: '', purpose: 'login' })}
