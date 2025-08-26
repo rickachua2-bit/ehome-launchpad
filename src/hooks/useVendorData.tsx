@@ -98,12 +98,29 @@ export const useVendorData = () => {
         var vendorToUse = vendor;
       }
 
-      // Fetch wallet balance
-      const { data: wallet } = await supabase
+      // Fetch or create wallet balance
+      let { data: wallet, error: walletError } = await supabase
         .from('wallets')
         .select('*')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
+
+      // Create wallet if it doesn't exist
+      if (!wallet && !walletError) {
+        const { data: newWallet, error: createWalletError } = await supabase
+          .from('wallets')
+          .insert({
+            user_id: user.id,
+            balance: 0,
+            currency: 'NGN'
+          })
+          .select()
+          .single();
+
+        if (!createWalletError) {
+          wallet = newWallet;
+        }
+      }
 
       // Fetch products count
       const { count: productsCount } = await supabase
