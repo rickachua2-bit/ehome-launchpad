@@ -6149,6 +6149,47 @@ export type Database = {
         }
         Relationships: []
       }
+      logistics_users: {
+        Row: {
+          created_at: string
+          id: string
+          status: string
+          tier: number
+          updated_at: string
+          user_id: string
+          vehicles_allowed: number
+          wallet_balance: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          status?: string
+          tier?: number
+          updated_at?: string
+          user_id: string
+          vehicles_allowed?: number
+          wallet_balance?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          status?: string
+          tier?: number
+          updated_at?: string
+          user_id?: string
+          vehicles_allowed?: number
+          wallet_balance?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "logistics_users_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       loyalty_redemptions: {
         Row: {
           applied_to_transaction_id: string | null

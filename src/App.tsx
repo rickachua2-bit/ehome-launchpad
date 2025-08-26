@@ -58,6 +58,7 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import { LogisticsKycTierReview } from "@/components/admin/LogisticsKycTierReview";
 import LogisticsKycUpgrade from "./pages/logistics/LogisticsKycUpgrade";
+import { LogisticsDashboardLayout } from "@/components/LogisticsDashboardLayout";
 
 const queryClient = new QueryClient();
 
@@ -142,6 +143,13 @@ const App = () => (
           <Route path="upgrade" element={<VendorUpgrade />} />
           <Route path="notifications" element={<VendorNotifications />} />
         </Route>
+
+        {/* Logistics Provider Dashboard */}
+        <Route path="/dashboard/logistics/*" element={
+          <CustomProtectedRoute allowedRoles={['logistics_provider']}>
+            <LogisticsDashboardLayout />
+          </CustomProtectedRoute>
+        } />
         
         <Route path="/admin" element={
           <CustomProtectedRoute allowedRoles={['super_admin']}>
