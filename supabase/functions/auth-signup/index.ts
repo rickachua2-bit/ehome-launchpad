@@ -259,16 +259,33 @@ serve(async (req) => {
     // If role-specific data exists, update the profile
     if (Object.keys(roleData).length > 0) {
       console.log('Updating profile with role-specific data...');
-      const { error: profileError } = await supabaseServiceRole
+      
+      // First try to create the profile if it doesn't exist
+      const { error: insertProfileError } = await supabaseServiceRole
         .from('profiles')
-        .update(roleData)
-        .eq('user_id', newUser.id);
+        .insert({
+          user_id: newUser.id,
+          full_name: name,
+          role: role,
+          ...roleData
+        });
         
-      if (profileError) {
-        console.error('Profile update error:', profileError);
-        // Continue with signup even if profile update fails - user can update later
+      if (insertProfileError) {
+        console.log('Profile already exists, updating instead...');
+        // If insert fails (profile exists), update it instead
+        const { error: profileError } = await supabaseServiceRole
+          .from('profiles')
+          .update(roleData)
+          .eq('user_id', newUser.id);
+          
+        if (profileError) {
+          console.error('Profile update error:', profileError);
+          // Continue with signup even if profile update fails - user can update later
+        } else {
+          console.log('Profile updated successfully');
+        }
       } else {
-        console.log('Profile updated successfully');
+        console.log('Profile created successfully');
       }
     }
     
