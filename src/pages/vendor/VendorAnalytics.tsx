@@ -126,10 +126,156 @@ export default function VendorAnalytics() {
   };
 
   const handleLearnStrategies = () => {
-    toast.info('🎯 Customer retention strategies...', {
-      description: 'Learn how to build lasting customer relationships'
+    // Create and show a comprehensive strategies modal
+    const strategiesModal = document.createElement('div');
+    strategiesModal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+    strategiesModal.innerHTML = `
+      <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="sticky top-0 bg-gradient-to-r from-purple-500 to-purple-600 text-white p-6 rounded-t-2xl">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="p-2 bg-white/20 rounded-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold">Customer Retention Strategies</h2>
+                <p class="text-purple-100">Proven methods to build lasting customer relationships</p>
+              </div>
+            </div>
+            <button onclick="this.closest('.fixed').remove()" class="p-2 hover:bg-white/20 rounded-lg transition-colors">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        
+        <div class="p-6 space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 p-5 rounded-xl border border-emerald-200">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="p-2 bg-emerald-500 text-white rounded-lg">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                  </svg>
+                </div>
+                <h3 class="font-bold text-emerald-800">Exceptional Service</h3>
+              </div>
+              <ul class="space-y-2 text-sm text-emerald-700">
+                <li>• Respond to inquiries within 2 hours</li>
+                <li>• Follow up after every purchase</li>
+                <li>• Personalize communication</li>
+                <li>• Exceed delivery expectations</li>
+              </ul>
+            </div>
+            
+            <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-5 rounded-xl border border-blue-200">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="p-2 bg-blue-500 text-white rounded-lg">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                  </svg>
+                </div>
+                <h3 class="font-bold text-blue-800">Loyalty Programs</h3>
+              </div>
+              <ul class="space-y-2 text-sm text-blue-700">
+                <li>• Create point-based rewards</li>
+                <li>• Offer exclusive discounts</li>
+                <li>• VIP customer tiers</li>
+                <li>• Birthday & anniversary deals</li>
+              </ul>
+            </div>
+            
+            <div class="bg-gradient-to-br from-amber-50 to-amber-100 p-5 rounded-xl border border-amber-200">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="p-2 bg-amber-500 text-white rounded-lg">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                  </svg>
+                </div>
+                <h3 class="font-bold text-amber-800">Regular Communication</h3>
+              </div>
+              <ul class="space-y-2 text-sm text-amber-700">
+                <li>• Send monthly newsletters</li>
+                <li>• Share product updates</li>
+                <li>• Request feedback regularly</li>
+                <li>• Seasonal promotions</li>
+              </ul>
+            </div>
+            
+            <div class="bg-gradient-to-br from-rose-50 to-rose-100 p-5 rounded-xl border border-rose-200">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="p-2 bg-rose-500 text-white rounded-lg">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                </div>
+                <h3 class="font-bold text-rose-800">Quality Assurance</h3>
+              </div>
+              <ul class="space-y-2 text-sm text-rose-700">
+                <li>• Maintain product standards</li>
+                <li>• Handle complaints promptly</li>
+                <li>• Offer easy returns/exchanges</li>
+                <li>• Monitor customer satisfaction</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div class="bg-gradient-to-r from-indigo-50 to-purple-50 p-6 rounded-xl border border-indigo-200">
+            <h3 class="font-bold text-indigo-800 mb-4 flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+              </svg>
+              Quick Implementation Tips
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="text-center">
+                <div class="bg-indigo-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <span class="font-bold text-indigo-600">1</span>
+                </div>
+                <h4 class="font-semibold text-indigo-800 mb-1">Start Small</h4>
+                <p class="text-sm text-indigo-600">Pick 2-3 strategies to implement first</p>
+              </div>
+              <div class="text-center">
+                <div class="bg-indigo-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <span class="font-bold text-indigo-600">2</span>
+                </div>
+                <h4 class="font-semibold text-indigo-800 mb-1">Measure Results</h4>
+                <p class="text-sm text-indigo-600">Track customer retention rates</p>
+              </div>
+              <div class="text-center">
+                <div class="bg-indigo-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <span class="font-bold text-indigo-600">3</span>
+                </div>
+                <h4 class="font-semibold text-indigo-800 mb-1">Iterate</h4>
+                <p class="text-sm text-indigo-600">Continuously improve based on feedback</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex flex-col sm:flex-row gap-3 justify-center pt-4 border-t border-gray-200">
+            <button onclick="window.open('/dashboard/vendor/marketing', '_self')" class="px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-lg hover:from-purple-600 hover:to-purple-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl">
+              <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+              </svg>
+              Start Marketing Campaign
+            </button>
+            <button onclick="this.closest('.fixed').remove()" class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(strategiesModal);
+    
+    // Show success toast
+    toast.success('🎯 Customer Retention Strategies Loaded!', {
+      description: 'Discover proven methods to keep customers coming back'
     });
-    // Could open a modal with customer strategies or navigate to resources
   };
 
   const handleCreateCampaign = () => {
