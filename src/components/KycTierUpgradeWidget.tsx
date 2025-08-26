@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { 
   Shield, 
@@ -14,10 +16,21 @@ import {
   Hash,
   ArrowRight,
   CheckCircle,
-  Lock
+  Lock,
+  Clock,
+  AlertCircle,
+  Trophy,
+  Zap,
+  Eye,
+  FileText,
+  Users,
+  Calendar,
+  Award,
+  Sparkles
 } from 'lucide-react';
 import { KycDocumentUpload } from './KycDocumentUpload';
 import { KycTier } from '@/hooks/useKycTiers';
+import { useToast } from '@/hooks/use-toast';
 
 interface KycTierUpgradeWidgetProps {
   currentTier: KycTier;
@@ -86,6 +99,9 @@ export const KycTierUpgradeWidget: React.FC<KycTierUpgradeWidgetProps> = ({
 }) => {
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [selectedUpgradeTier, setSelectedUpgradeTier] = useState<KycTier>('tier_2_business_lite');
+  const [activeTab, setActiveTab] = useState('overview');
+  const [isAnimating, setIsAnimating] = useState(false);
+  const { toast } = useToast();
 
   const getCurrentTierInfo = () => {
     return tierBenefits.find(tier => tier.tier === currentTier) || tierBenefits[0];
@@ -115,77 +131,157 @@ export const KycTierUpgradeWidget: React.FC<KycTierUpgradeWidgetProps> = ({
     return `₦${amount}`;
   };
 
-  const renderTierCard = (tier: TierBenefits, isCurrent: boolean, isNext: boolean) => {
+  const handleUpgradeClick = (tier: KycTier) => {
+    setIsAnimating(true);
+    setTimeout(() => {
+      setSelectedUpgradeTier(tier);
+      setUpgradeModalOpen(true);
+      setIsAnimating(false);
+    }, 200);
+    
+    toast({
+      title: "Starting KYC Upgrade",
+      description: `Preparing documents for ${tierBenefits.find(t => t.tier === tier)?.badge} verification`,
+      duration: 3000,
+    });
+  };
+
+  const getTierComparison = () => {
+    const currentIndex = tierBenefits.findIndex(tier => tier.tier === currentTier);
+    return tierBenefits.map((tier, index) => ({
+      ...tier,
+      isCurrent: index === currentIndex,
+      isNext: index === currentIndex + 1,
+      isAvailable: index <= currentIndex + 1,
+      isCompleted: index < currentIndex
+    }));
+  };
+
+  const renderFeatureList = (features: string[], limit = 3) => (
+    <div className="space-y-2">
+      {features.slice(0, limit).map((feature, index) => (
+        <div key={index} className="flex items-center gap-2 text-sm group">
+          <CheckCircle className="w-4 h-4 text-emerald-500 group-hover:scale-110 transition-transform" />
+          <span className="group-hover:text-primary transition-colors">{feature}</span>
+        </div>
+      ))}
+      {features.length > limit && (
+        <div className="text-sm text-muted-foreground font-medium">
+          +{features.length - limit} more features
+        </div>
+      )}
+    </div>
+  );
+
+  const renderRequirementsList = (requirements: string[]) => (
+    <div className="space-y-2">
+      {requirements.map((requirement, index) => (
+        <div key={index} className="flex items-center gap-2 text-sm">
+          <Clock className="w-4 h-4 text-amber-500" />
+          <span>{requirement}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const renderTierCard = (tier: TierBenefits & { isCurrent: boolean; isNext: boolean; isAvailable: boolean; isCompleted: boolean }) => {
     const TierIcon = tier.icon;
     
     return (
-      <div 
+      <Card 
         key={tier.tier}
         className={`
-          relative p-4 rounded-lg border-2 transition-all
-          ${isCurrent 
-            ? 'border-primary bg-primary/5 shadow-md' 
-            : isNext 
-              ? 'border-dashed border-muted-foreground/30 bg-muted/20 hover:border-primary/50' 
-              : 'border-muted bg-muted/10 opacity-60'
+          relative transition-all duration-300 hover:shadow-lg border-2
+          ${tier.isCurrent 
+            ? 'border-primary bg-gradient-to-br from-primary/10 to-primary/5 shadow-md' 
+            : tier.isNext 
+              ? 'border-dashed border-primary/50 bg-gradient-to-br from-accent/5 to-accent/10 hover:border-primary hover:shadow-xl cursor-pointer group' 
+              : tier.isCompleted
+                ? 'border-emerald-500 bg-gradient-to-br from-emerald/10 to-emerald/5'
+                : 'border-muted bg-muted/10 opacity-60'
           }
+          ${tier.isNext ? 'hover-scale' : ''}
         `}
+        onClick={() => tier.isNext && handleUpgradeClick(tier.tier)}
       >
-        {isCurrent && (
-          <Badge className="absolute -top-2 left-4 bg-primary text-primary-foreground">
-            Current Tier
-          </Badge>
-        )}
-        
-        <div className="flex items-center gap-3 mb-3">
-          <div className={`p-2 rounded-full ${tier.color} text-white`}>
-            <TierIcon className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className="font-semibold">{tier.badge}</h4>
-            <p className="text-sm text-muted-foreground">{tier.name}</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 mb-3 text-sm">
-          <div>
-            <span className="text-muted-foreground">Properties:</span>
-            <div className="font-medium">{tier.properties}</div>
-          </div>
-          <div>
-            <span className="text-muted-foreground">Escrow:</span>
-            <div className="font-medium">{tier.escrow}</div>
-          </div>
-        </div>
-
-        <div className="space-y-1">
-          {tier.features.slice(0, 3).map((feature, index) => (
-            <div key={index} className="flex items-center gap-2 text-xs">
-              <CheckCircle className="w-3 h-3 text-green-500" />
-              <span>{feature}</span>
-            </div>
-          ))}
-          {tier.features.length > 3 && (
-            <div className="text-xs text-muted-foreground">
-              +{tier.features.length - 3} more features
-            </div>
+        <CardContent className="p-4">
+          {tier.isCurrent && (
+            <Badge className="absolute -top-2 left-4 bg-primary text-primary-foreground animate-pulse">
+              <Award className="w-3 h-3 mr-1" />
+              Current Tier
+            </Badge>
           )}
-        </div>
+          
+          {tier.isCompleted && (
+            <Badge className="absolute -top-2 left-4 bg-emerald-500 text-white">
+              <CheckCircle className="w-3 h-3 mr-1" />
+              Completed
+            </Badge>
+          )}
+          
+          <div className="flex items-center gap-3 mb-4">
+            <div className={`p-3 rounded-xl ${tier.color} text-white shadow-lg ${tier.isNext ? 'group-hover:scale-110' : ''} transition-transform`}>
+              <TierIcon className="w-5 h-5" />
+            </div>
+            <div className="flex-1">
+              <h4 className="font-bold text-lg">{tier.badge}</h4>
+              <p className="text-sm text-muted-foreground">{tier.name}</p>
+            </div>
+            {tier.isNext && (
+              <Sparkles className="w-5 h-5 text-primary animate-pulse" />
+            )}
+          </div>
 
-        {isNext && (
-          <Button
-            size="sm"
-            className="w-full mt-3"
-            onClick={() => {
-              setSelectedUpgradeTier(tier.tier);
-              setUpgradeModalOpen(true);
-            }}
-          >
-            Upgrade to {tier.badge}
-            <ArrowRight className="w-3 h-3 ml-1" />
-          </Button>
-        )}
-      </div>
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            <div className="p-2 bg-muted/50 rounded-lg">
+              <div className="text-xs text-muted-foreground mb-1">Properties</div>
+              <div className="font-bold text-primary">{tier.properties}</div>
+            </div>
+            <div className="p-2 bg-muted/50 rounded-lg">
+              <div className="text-xs text-muted-foreground mb-1">Escrow</div>
+              <div className="font-bold text-emerald-600">{tier.escrow}</div>
+            </div>
+          </div>
+
+          <Tabs defaultValue="features" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 h-8">
+              <TabsTrigger value="features" className="text-xs">Features</TabsTrigger>
+              <TabsTrigger value="requirements" className="text-xs">Requirements</TabsTrigger>
+            </TabsList>
+            <TabsContent value="features" className="mt-3">
+              {renderFeatureList(tier.features, 4)}
+            </TabsContent>
+            <TabsContent value="requirements" className="mt-3">
+              {renderRequirementsList(tier.requirements)}
+            </TabsContent>
+          </Tabs>
+
+          {tier.isNext && (
+            <Button
+              size="sm"
+              className="w-full mt-4 bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 transition-all duration-300"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleUpgradeClick(tier.tier);
+              }}
+              disabled={isAnimating}
+            >
+              {isAnimating ? (
+                <>
+                  <Clock className="w-3 h-3 mr-2 animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                <>
+                  <Shield className="w-3 h-3 mr-2" />
+                  Upgrade to {tier.badge}
+                  <ArrowRight className="w-3 h-3 ml-2" />
+                </>
+              )}
+            </Button>
+          )}
+        </CardContent>
+      </Card>
     );
   };
 
@@ -207,122 +303,230 @@ export const KycTierUpgradeWidget: React.FC<KycTierUpgradeWidgetProps> = ({
           </CardTitle>
         </CardHeader>
 
-        <CardContent className="space-y-4">
-          {/* Progress Section with Modern Design */}
-          <div className="space-y-3 p-4 bg-muted/30 rounded-xl border">
-            <div className="flex justify-between items-center">
-              <span className="text-sm font-medium text-foreground">Verification Level</span>
-              <span className="text-sm font-bold text-primary">{getProgressPercentage()}%</span>
-            </div>
-            <div className="relative">
-              <Progress 
-                value={getProgressPercentage()} 
-                className="w-full h-2 bg-muted" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 rounded-full animate-pulse opacity-50" />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {currentTier === 'tier_3_verified_business' 
-                ? 'Fully verified! All features unlocked.' 
-                : `${nextTierInfo?.requirements.length || 0} requirements to unlock next tier`
-              }
-            </p>
-          </div>
-
-          {/* Quick Stats with Modern Cards */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 rounded-lg border border-blue-200 dark:border-blue-800 hover-scale transition-all duration-200">
-              <div className="text-xs text-blue-600 dark:text-blue-400 font-medium mb-1">Properties</div>
-              <div className="text-lg font-bold text-blue-900 dark:text-blue-100">
-                {propertiesCount} / {maxProperties === -1 ? '∞' : maxProperties}
-              </div>
-              {maxProperties !== -1 && propertiesCount >= maxProperties * 0.8 && (
-                <div className="text-xs text-amber-600 mt-1 font-medium animate-pulse">
-                  Nearly at limit!
-                </div>
-              )}
-            </div>
-            
-            <div className="p-3 bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 rounded-lg border border-green-200 dark:border-green-800 hover-scale transition-all duration-200">
-              <div className="text-xs text-green-600 dark:text-green-400 font-medium mb-1">Escrow Limit</div>
-              <div className="text-lg font-bold text-green-900 dark:text-green-100">
-                {escrowLimit === -1 ? 'No Limit' : formatCurrency(escrowLimit)}
-              </div>
-            </div>
-          </div>
-
-          {/* Upgrade CTA with Enhanced Design */}
-          {nextTierInfo && (
-            <div className="relative overflow-hidden bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 border border-primary/20 rounded-xl p-4 animate-fade-in">
+        <ScrollArea className="max-h-96">
+          <div className="space-y-4 pr-4">
+            {/* Enhanced Progress Section */}
+            <div className="relative overflow-hidden bg-gradient-to-br from-primary/5 via-background to-accent/5 rounded-xl p-4 border border-primary/20">
               <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 animate-pulse opacity-30" />
-              <div className="relative flex items-start space-x-3">
-                <div className="p-2 bg-primary/10 rounded-full">
-                  <TrendingUp className="w-4 h-4 text-primary" />
+              <div className="relative space-y-3">
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2">
+                    <Trophy className="w-4 h-4 text-primary" />
+                    <span className="text-sm font-semibold text-foreground">Verification Progress</span>
+                  </div>
+                  <Badge className="bg-primary/10 text-primary border-primary/20 font-bold">
+                    {getProgressPercentage()}%
+                  </Badge>
                 </div>
-                <div className="flex-1">
-                  <h4 className="font-bold text-foreground mb-1">Ready for {nextTierInfo.badge}?</h4>
-                  <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
-                    Upload <span className="font-medium text-primary">{nextTierInfo.requirements.join(' & ')}</span> to unlock 
-                    <span className="font-medium text-accent"> {nextTierInfo.properties}</span> and 
-                    <span className="font-medium text-accent"> {nextTierInfo.escrow}</span> escrow limit.
-                  </p>
+                <div className="relative">
+                  <Progress 
+                    value={getProgressPercentage()} 
+                    className="w-full h-3 bg-muted" 
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-accent/30 rounded-full animate-pulse opacity-50" />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {currentTier === 'tier_3_verified_business' 
+                    ? '🎉 Fully verified! All premium features unlocked.' 
+                    : `📋 ${nextTierInfo?.requirements.length || 0} documents needed for next tier`
+                  }
+                </p>
+              </div>
+            </div>
+
+            {/* Enhanced Quick Stats */}
+            <div className="grid grid-cols-2 gap-3">
+              <Card className="p-3 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 border-blue-200 dark:border-blue-800 hover-scale transition-all duration-300 group">
+                <div className="flex items-center gap-2 mb-2">
+                  <Building className="w-4 h-4 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform" />
+                  <span className="text-xs text-blue-600 dark:text-blue-400 font-semibold">Properties</span>
+                </div>
+                <div className="text-lg font-bold text-blue-900 dark:text-blue-100">
+                  {propertiesCount} / {maxProperties === -1 ? '∞' : maxProperties}
+                </div>
+                {maxProperties !== -1 && propertiesCount >= maxProperties * 0.8 && (
+                  <div className="flex items-center gap-1 text-xs text-amber-600 mt-1 font-medium animate-pulse">
+                    <AlertCircle className="w-3 h-3" />
+                    Nearly at limit!
+                  </div>
+                )}
+              </Card>
+              
+              <Card className="p-3 bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-950 dark:to-emerald-900 border-emerald-200 dark:border-emerald-800 hover-scale transition-all duration-300 group">
+                <div className="flex items-center gap-2 mb-2">
+                  <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform" />
+                  <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Escrow Limit</span>
+                </div>
+                <div className="text-lg font-bold text-emerald-900 dark:text-emerald-100">
+                  {escrowLimit === -1 ? 'No Limit' : formatCurrency(escrowLimit)}
+                </div>
+              </Card>
+            </div>
+
+            {/* Current Tier Benefits */}
+            <Card className="p-4 bg-gradient-to-br from-muted/30 to-muted/10 border border-muted">
+              <h5 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-emerald-500" />
+                Your Current Benefits
+              </h5>
+              <div className="grid gap-2">
+                {currentTierInfo.features.map((feature, index) => (
+                  <div key={index} className="flex items-center gap-2 text-sm group">
+                    <div className="w-2 h-2 bg-primary rounded-full group-hover:scale-125 transition-transform"></div>
+                    <span className="group-hover:text-primary transition-colors">{feature}</span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            {/* Upgrade CTA */}
+            {nextTierInfo && (
+              <div className="relative overflow-hidden bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 border-2 border-primary/30 rounded-xl p-4 animate-fade-in">
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 animate-pulse opacity-40" />
+                <div className="relative">
+                  <div className="flex items-start gap-3 mb-3">
+                    <div className="p-2 bg-primary/20 rounded-full">
+                      <Zap className="w-5 h-5 text-primary animate-pulse" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-bold text-foreground mb-1 text-lg">
+                        🚀 Ready for {nextTierInfo.badge}?
+                      </h4>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        Upload <span className="font-bold text-primary">{nextTierInfo.requirements.join(' & ')}</span> to unlock:
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-2 mb-4">
+                    <div className="flex items-center gap-2 text-sm">
+                      <Building className="w-4 h-4 text-accent" />
+                      <span className="font-semibold text-accent">{nextTierInfo.properties}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm">
+                      <Shield className="w-4 h-4 text-emerald-600" />
+                      <span className="font-semibold text-emerald-600">{nextTierInfo.escrow}</span>
+                    </div>
+                  </div>
+                  
                   <Button 
-                    size="sm"
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-md hover:shadow-lg transition-all duration-200 hover-scale"
-                    onClick={() => {
-                      setSelectedUpgradeTier(nextTierInfo.tier);
-                      setUpgradeModalOpen(true);
-                    }}
+                    className="w-full bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover-scale"
+                    onClick={() => handleUpgradeClick(nextTierInfo.tier)}
+                    disabled={isAnimating}
                   >
-                    <Shield className="w-3 h-3 mr-2" />
-                    Upgrade to {nextTierInfo.badge}
-                    <ArrowRight className="w-3 h-3 ml-2" />
+                    {isAnimating ? (
+                      <>
+                        <Clock className="w-4 h-4 mr-2 animate-spin" />
+                        Preparing upgrade...
+                      </>
+                    ) : (
+                      <>
+                        <Star className="w-4 h-4 mr-2" />
+                        Start {nextTierInfo.badge} Upgrade
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </>
+                    )}
                   </Button>
                 </div>
               </div>
-            </div>
-          )}
-
-          {/* Quick Features Preview */}
-          <div className="space-y-2">
-            <h5 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Current Benefits</h5>
-            <div className="flex flex-wrap gap-1">
-              {currentTierInfo.features.slice(0, 3).map((feature, index) => (
-                <Badge 
-                  key={index} 
-                  variant="outline" 
-                  className="text-xs bg-muted/50 hover:bg-muted transition-colors duration-200"
-                >
-                  <CheckCircle className="w-2.5 h-2.5 mr-1 text-green-500" />
-                  {feature}
-                </Badge>
-              ))}
-              {currentTierInfo.features.length > 3 && (
-                <Badge variant="outline" className="text-xs text-muted-foreground">
-                  +{currentTierInfo.features.length - 3} more
-                </Badge>
-              )}
-            </div>
+            )}
           </div>
-        </CardContent>
+        </ScrollArea>
       </Card>
 
-      {/* Upgrade Modal */}
+      {/* Enhanced Upgrade Modal with Scrollable Content */}
       <Dialog open={upgradeModalOpen} onOpenChange={setUpgradeModalOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Upgrade Your KYC Tier</DialogTitle>
-            <DialogDescription>
-              Upload the required documents to upgrade to {tierBenefits.find(t => t.tier === selectedUpgradeTier)?.badge} and unlock more features.
+        <DialogContent className="max-w-6xl max-h-[95vh] p-0 overflow-hidden">
+          <DialogHeader className="p-6 pb-4 border-b bg-gradient-to-r from-primary/5 to-accent/5">
+            <DialogTitle className="flex items-center gap-3 text-xl">
+              <div className="p-2 bg-primary/10 rounded-full">
+                <Shield className="w-5 h-5 text-primary" />
+              </div>
+              Upgrade Your KYC Tier
+            </DialogTitle>
+            <DialogDescription className="text-base">
+              Complete verification for <span className="font-bold text-primary">
+                {tierBenefits.find(t => t.tier === selectedUpgradeTier)?.badge}
+              </span> to unlock advanced features and higher limits.
             </DialogDescription>
           </DialogHeader>
           
-          <KycDocumentUpload
-            userRole={userRole}
-            currentTier={selectedUpgradeTier}
-            showOptionalDocuments={true}
-            isSignupFlow={false}
-          />
+          <ScrollArea className="flex-1 max-h-[75vh]">
+            <div className="p-6">
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-3 mb-6">
+                  <TabsTrigger value="overview" className="flex items-center gap-2">
+                    <Eye className="w-4 h-4" />
+                    Overview
+                  </TabsTrigger>
+                  <TabsTrigger value="documents" className="flex items-center gap-2">
+                    <FileText className="w-4 h-4" />
+                    Documents
+                  </TabsTrigger>
+                  <TabsTrigger value="benefits" className="flex items-center gap-2">
+                    <Star className="w-4 h-4" />
+                    All Benefits
+                  </TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="overview">
+                  <div className="grid gap-4 lg:grid-cols-3">
+                    {getTierComparison().map(tier => renderTierCard(tier))}
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="documents">
+                  <KycDocumentUpload
+                    userRole={userRole}
+                    currentTier={selectedUpgradeTier}
+                    showOptionalDocuments={true}
+                    isSignupFlow={false}
+                  />
+                </TabsContent>
+                
+                <TabsContent value="benefits">
+                  <div className="space-y-6">
+                    {tierBenefits.map((tier, index) => {
+                      const TierIcon = tier.icon;
+                      return (
+                        <Card key={tier.tier} className="p-6">
+                          <div className="flex items-center gap-4 mb-4">
+                            <div className={`p-3 rounded-xl ${tier.color} text-white`}>
+                              <TierIcon className="w-6 h-6" />
+                            </div>
+                            <div>
+                              <h3 className="text-xl font-bold">{tier.badge} - {tier.name}</h3>
+                              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                                <span>📊 {tier.properties}</span>
+                                <span>💰 {tier.escrow}</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="grid md:grid-cols-2 gap-4">
+                            <div>
+                              <h4 className="font-semibold mb-2 flex items-center gap-2">
+                                <CheckCircle className="w-4 h-4 text-emerald-500" />
+                                Features & Benefits
+                              </h4>
+                              {renderFeatureList(tier.features, tier.features.length)}
+                            </div>
+                            <div>
+                              <h4 className="font-semibold mb-2 flex items-center gap-2">
+                                <Clock className="w-4 h-4 text-amber-500" />
+                                Requirements
+                              </h4>
+                              {renderRequirementsList(tier.requirements)}
+                            </div>
+                          </div>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
     </>
