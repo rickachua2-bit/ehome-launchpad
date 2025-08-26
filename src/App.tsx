@@ -26,6 +26,7 @@ import { AgentDashboardLayout } from "@/components/AgentDashboardLayout";
 import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout";
 import { VendorDashboardLayout } from "@/components/VendorDashboardLayout";
 import VendorDashboardHome from '@/pages/vendor/VendorDashboardHome';
+import VendorProfile from '@/pages/vendor/VendorProfile';
 import NotFound from './pages/NotFound';
 import SuperAdminLogin from './pages/SuperAdminLogin';
 import { CreateSuperAdminButton } from '@/components/CreateSuperAdminButton';
@@ -118,7 +119,7 @@ const App = () => (
           <Route path="marketing" element={<div>Marketing Page</div>} />
           <Route path="disputes" element={<div>Disputes Page</div>} />
           <Route path="analytics" element={<div>Analytics Page</div>} />
-          <Route path="profile" element={<div>Profile Page</div>} />
+          <Route path="profile" element={<VendorProfile />} />
         </Route>
         
         <Route path="/admin" element={
