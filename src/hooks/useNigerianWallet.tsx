@@ -177,7 +177,7 @@ export const useNigerianWallet = () => {
           amount: amount * 100, // Convert to kobo
           email: user.email,
           currency: 'NGN',
-          callback_url: `${window.location.origin}/dashboard/vendor/wallet`,
+          callback_url: `${window.location.origin}/dashboard/user/wallet`,
           metadata: {
             purpose: 'wallet_funding',
             user_id: user.id,
@@ -186,13 +186,18 @@ export const useNigerianWallet = () => {
         }
       });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Paystack function error:', error);
+        throw new Error(error.message || 'Failed to initialize payment');
+      }
 
       // Open Paystack payment page in new tab
       if (data?.authorization_url) {
         window.open(data.authorization_url, '_blank');
         toast.success('Payment window opened. Complete your payment to fund your wallet.');
         return data;
+      } else if (data?.error) {
+        throw new Error(data.error);
       }
 
       return data;
