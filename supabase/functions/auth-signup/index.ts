@@ -234,6 +234,7 @@ serve(async (req) => {
       email: email.toLowerCase(),
       password_hash: passwordHash,
       role: role,
+      kyc_tier: 'tier_1_basic', // Explicitly set default KYC tier
       is_verified: false,
       is_active: true
     };
@@ -248,8 +249,17 @@ serve(async (req) => {
 
     if (userError) {
       console.error('User insert error:', userError);
+      console.error('User insert error details:', JSON.stringify(userError, null, 2));
+      console.error('User data that failed:', JSON.stringify(userData, null, 2));
+      
+      // Return more detailed error for debugging
+      const errorMessage = userError.message || userError.details || 'Failed to create user account';
       return new Response(
-        JSON.stringify({ success: false, error: 'Failed to create user account' }),
+        JSON.stringify({ 
+          success: false, 
+          error: errorMessage,
+          details: userError.hint || undefined
+        }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
