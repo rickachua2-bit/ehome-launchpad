@@ -165,12 +165,19 @@ export const useNigerianWallet = () => {
 
   // Fund wallet via Paystack
   const fundWallet = async (amount: number, paymentMethod: string = 'paystack') => {
+    console.log('🟢 fundWallet called with:', { amount, paymentMethod });
+    console.log('🟢 User:', user);
+    console.log('🟢 Wallet:', wallet);
+    
     if (!user || !wallet) {
+      console.log('❌ No user or wallet found');
       toast.error('Please login to fund your wallet');
       return null;
     }
 
     try {
+      console.log('🟡 Calling paystack-payment function...');
+      
       // Call Paystack payment function
       const { data, error } = await supabase.functions.invoke('paystack-payment', {
         body: {
@@ -186,8 +193,10 @@ export const useNigerianWallet = () => {
         }
       });
 
+      console.log('🟡 Paystack function response:', { data, error });
+
       if (error) {
-        console.error('Paystack function error:', error);
+        console.error('❌ Paystack function error:', error);
         throw new Error(error.message || 'Failed to initialize payment');
       }
 

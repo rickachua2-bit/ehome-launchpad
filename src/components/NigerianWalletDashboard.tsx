@@ -64,17 +64,25 @@ export const NigerianWalletDashboard = () => {
   ];
 
   const handleFundWallet = async () => {
+    console.log('🔵 Fund Wallet button clicked');
+    console.log('🔵 Fund Amount:', fundAmount);
+    
     const amount = parseFloat(fundAmount);
+    console.log('🔵 Parsed amount:', amount);
+    
     if (isNaN(amount) || amount <= 0) {
+      console.log('❌ Invalid amount');
       toast.error('Please enter a valid amount');
       return;
     }
 
     if (amount < 100) {
+      console.log('❌ Amount too small');
       toast.error('Minimum funding amount is ₦100');
       return;
     }
 
+    console.log('✅ Calling fundWallet function...');
     await fundWallet(amount, 'paystack');
     setShowFundDialog(false);
     setFundAmount('');
