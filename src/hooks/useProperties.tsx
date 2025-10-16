@@ -99,7 +99,23 @@ export const useProperties = (filters?: PropertyFilters) => {
 
   useEffect(() => {
     fetchProperties();
-  }, [filters]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    filters?.location,
+    filters?.propertyType,
+    filters?.listingType,
+    filters?.availability,
+    filters?.minPrice,
+    filters?.maxPrice,
+    filters?.bedrooms,
+    filters?.bathrooms,
+    filters?.agentTrustLevel,
+    filters?.furnishing,
+    filters?.isNewlyBuilt,
+    filters?.minInspectionFee,
+    filters?.maxInspectionFee,
+    filters?.searchQuery
+  ]);
 
   const fetchProperties = async () => {
     try {
@@ -221,6 +237,7 @@ export const useProperty = (id: string) => {
     if (id) {
       fetchProperty();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const fetchProperty = async () => {
