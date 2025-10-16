@@ -1,8 +1,13 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { User } from "lucide-react";
+import { PersonalInfo } from "@/components/profile/PersonalInfo";
+import { useState } from "react";
 
 const UserProfile = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
     <div className="space-y-6">
       <div>
@@ -17,7 +22,17 @@ const UserProfile = () => {
           <p className="text-muted-foreground mb-4">
             Update your personal information and security settings
           </p>
-          <Button>Edit Profile</Button>
+          <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>
+              <Button>Edit Profile</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Edit Profile</DialogTitle>
+              </DialogHeader>
+              <PersonalInfo />
+            </DialogContent>
+          </Dialog>
         </CardContent>
       </Card>
     </div>
