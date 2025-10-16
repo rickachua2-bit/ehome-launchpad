@@ -144,56 +144,74 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
 
   const signUp = async (name: string, email: string, password: string, role: string = 'end_user', roleData?: RoleSpecificData) => {
     try {
-      console.log('🔄 Invoking auth-signup function...');
+      console.log('🔄 Starting signup process...', { name, email, role });
+      
+      const requestBody = {
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+        role,
+        ...roleData
+      };
+
+      console.log('📤 Invoking auth-signup function with:', {
+        ...requestBody,
+        password: '[HIDDEN]'
+      });
       
       // Add timeout to the function call
       const signupPromise = supabase.functions.invoke('auth-signup', {
-        body: {
-          name,
-          email,
-          password,
-          role,
-          ...roleData
-        }
+        body: requestBody
       });
       
       const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Signup request timeout. Please try again.')), 30000)
+        setTimeout(() => reject(new Error('Request timeout. The server took too long to respond. Please try again.')), 30000)
       );
       
       const { data, error } = await Promise.race([signupPromise, timeoutPromise]) as any;
 
       if (error) {
-        console.error('Signup invoke error:', error);
-        return { success: false, error: error.message || 'Signup failed' };
+        console.error('❌ Signup invoke error:', error);
+        return { 
+          success: false, 
+          error: error.message || 'Unable to connect to server. Please check your internet connection and try again.' 
+        };
       }
 
       if (!data) {
-        console.error('No data received from signup function');
-        return { success: false, error: 'No response from server. Please try again.' };
+        console.error('❌ No data received from signup function');
+        return { 
+          success: false, 
+          error: 'No response from server. Please try again or contact support if the problem persists.' 
+        };
       }
 
       console.log('📨 Signup response received:', data);
 
       // Handle both success and failure cases
       if (!data.success) {
-        return { success: false, error: data.error || 'Signup failed' };
+        console.error('❌ Signup failed:', data.error);
+        return { 
+          success: false, 
+          error: data.error || 'Failed to create account. Please try again.' 
+        };
       }
 
+      console.log('✅ Signup successful!');
       return { 
         success: true, 
         requiresOTP: data.requiresOTP || true,
         status: data.status || 'success',
-        message: data.message || 'Account created successfully',
+        message: data.message || 'Account created successfully! Please check your email for verification.',
         redirect: data.redirect || '/verify-otp',
         email: data.email || email,
         user_id: data.user_id
       };
     } catch (error: any) {
-      console.error('Signup error:', error);
+      console.error('❌ Signup exception:', error);
       return { 
         success: false, 
-        error: error.message || 'Network error. Please check your connection and try again.' 
+        error: error.message || 'An unexpected error occurred. Please try again.' 
       };
     }
   };

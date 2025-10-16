@@ -1,6 +1,6 @@
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -12,14 +12,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { AgentDeveloperSignup } from '@/components/AgentDeveloperSignup';
 import { VendorSignup } from '@/components/VendorSignup';
+import { CustomOTPVerification } from '@/components/CustomOTPVerification';
 
 const Auth = () => {
   const { user, signIn, signUp, resetPassword, loading } = useCustomAuth();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('signin');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showAgentDeveloperSignup, setShowAgentDeveloperSignup] = useState(false);
   const [showVendorSignup, setShowVendorSignup] = useState(false);
+  const [showOTPVerification, setShowOTPVerification] = useState(false);
+  const [otpEmail, setOtpEmail] = useState('');
+  const [otpPurpose, setOtpPurpose] = useState<'signup' | 'login' | 'password_reset'>('signup');
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -70,6 +75,38 @@ const Auth = () => {
     e.preventDefault();
     setError('');
 
+    // Validation
+    if (!formData.fullName.trim()) {
+      setError('Full name is required');
+      return;
+    }
+
+    if (!formData.email.trim()) {
+      setError('Email is required');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      setError('Please enter a valid email address');
+      return;
+    }
+
+    if (!formData.password) {
+      setError('Password is required');
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      setError('Password must be at least 6 characters long');
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
+
     // Redirect to specialized signup for professional accounts
     if (formData.role === 'agent' || formData.role === 'developer') {
       setShowAgentDeveloperSignup(true);
@@ -81,28 +118,72 @@ const Auth = () => {
       return;
     }
 
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-
-    if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters long');
-      return;
-    }
-
     setIsSubmitting(true);
 
     try {
-      const result = await signUp(formData.fullName, formData.email, formData.password, formData.role);
+      console.log('Starting signup with:', {
+        name: formData.fullName,
+        email: formData.email,
+        role: formData.role,
+        hasPhone: !!formData.phone
+      });
+
+      const roleData = formData.phone ? { phone: formData.phone } : undefined;
+      const result = await signUp(
+        formData.fullName, 
+        formData.email, 
+        formData.password, 
+        formData.role,
+        roleData
+      );
       
-      if (result && !result.success) {
-        setError(result.error || 'Sign up failed');
+      console.log('Signup result:', result);
+
+      if (!result) {
+        setError('No response from server. Please try again.');
+        return;
       }
-    } catch (err) {
-      setError('An unexpected error occurred');
+
+      if (!result.success) {
+        setError(result.error || 'Sign up failed. Please try again.');
+      } else {
+        // Success - show OTP verification
+        console.log('Signup successful! Showing OTP verification');
+        setOtpEmail(formData.email);
+        setOtpPurpose('signup');
+        setShowOTPVerification(true);
+      }
+    } catch (err: any) {
+      console.error('Signup exception:', err);
+      setError(err?.message || 'An unexpected error occurred. Please try again.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleOTPSuccess = (userData: any) => {
+    console.log('OTP verification successful:', userData);
+    // Navigate to appropriate dashboard based on role
+    const role = userData.role || formData.role;
+    switch (role) {
+      case 'super_admin':
+      case 'admin':
+        navigate('/dashboard/admin', { replace: true });
+        break;
+      case 'agent':
+        navigate('/dashboard/agent', { replace: true });
+        break;
+      case 'developer':
+        navigate('/dashboard/developer', { replace: true });
+        break;
+      case 'vendor':
+        navigate('/dashboard/vendor', { replace: true });
+        break;
+      case 'logistics_provider':
+        navigate('/dashboard/logistics', { replace: true });
+        break;
+      default:
+        navigate('/dashboard', { replace: true });
     }
   };
 
@@ -142,6 +223,21 @@ const Auth = () => {
           <span>Loading...</span>
         </div>
       </div>
+    );
+  }
+
+  // Show OTP Verification
+  if (showOTPVerification) {
+    return (
+      <CustomOTPVerification
+        email={otpEmail}
+        purpose={otpPurpose}
+        onSuccess={handleOTPSuccess}
+        onBack={() => {
+          setShowOTPVerification(false);
+          setOtpEmail('');
+        }}
+      />
     );
   }
 
@@ -326,13 +422,13 @@ const Auth = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="signup-phone">Phone Number</Label>
+                  <Label htmlFor="signup-phone">Phone Number (Optional)</Label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                     <Input
                       id="signup-phone"
                       type="tel"
-                      placeholder="Enter your phone number"
+                      placeholder="Enter your phone number (optional)"
                       value={formData.phone}
                       onChange={(e) => updateFormData('phone', e.target.value)}
                       className="pl-10"
