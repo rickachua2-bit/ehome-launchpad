@@ -14301,6 +14301,17 @@ export type Database = {
           permission: Database["public"]["Enums"]["permission_type"]
         }[]
       }
+      get_user_wallet: {
+        Args: { p_user_id: string }
+        Returns: {
+          balance: number
+          created_at: string
+          currency: string
+          id: string
+          updated_at: string
+          user_id: string
+        }[]
+      }
       has_permission: {
         Args: {
           _module: Database["public"]["Enums"]["module_type"]

@@ -49,39 +49,32 @@ export const useNigerianWallet = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch wallet data
+  // Fetch wallet data using RPC function to bypass RLS
   const fetchWallet = async () => {
     if (!user) return;
     
     try {
+      console.log('🟡 Fetching wallet for user:', user.id);
+      
       const { data, error } = await supabase
-        .from('wallets')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
+        .rpc('get_user_wallet', { p_user_id: user.id });
 
-      if (error && error.code !== 'PGRST116') {
+      console.log('🟡 Wallet fetch result:', { data, error });
+
+      if (error) {
+        console.error('❌ Error fetching wallet:', error);
         throw error;
       }
 
-      if (!data) {
-        // Create wallet if it doesn't exist
-        const { data: newWallet, error: createError } = await supabase
-          .from('wallets')
-          .insert({
-            user_id: user.id,
-            balance: 0,
-            currency: 'NGN'
-          })
-          .select()
-          .single();
-
-        if (createError) throw createError;
-        setWallet(newWallet);
+      if (data && data.length > 0) {
+        console.log('✅ Wallet found:', data[0]);
+        setWallet(data[0]);
       } else {
-        setWallet(data);
+        console.log('❌ No wallet found for user');
+        setWallet(null);
       }
     } catch (err: any) {
+      console.error('❌ Wallet fetch error:', err);
       setError(err.message);
       toast.error('Failed to fetch wallet data');
     }
