@@ -32,16 +32,14 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_ANON_KEY') ?? ''
     );
 
-    // Get the authenticated user
-    const authHeader = req.headers.get('Authorization')!;
-    const token = authHeader.replace('Bearer ', '');
-    const { data } = await supabaseClient.auth.getUser(token);
-    const user = data.user;
+    const paymentData: PaymentRequest = await req.json();
+    console.log('Payment request data:', paymentData);
 
-    if (!user) {
-      console.error('User not authenticated');
+    // Validate user_id from request body
+    if (!paymentData.metadata?.user_id) {
+      console.error('User ID not provided');
       return new Response(
-        JSON.stringify({ error: 'Authentication required' }),
+        JSON.stringify({ error: 'User ID is required' }),
         { 
           status: 401, 
           headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
@@ -49,8 +47,7 @@ serve(async (req) => {
       );
     }
 
-    const paymentData: PaymentRequest = await req.json();
-    console.log('Payment request data:', paymentData);
+    const userId = paymentData.metadata.user_id;
 
     // Validate required fields
     if (!paymentData.email || !paymentData.amount) {
@@ -68,10 +65,10 @@ serve(async (req) => {
       email: paymentData.email,
       amount: paymentData.amount,
       currency: paymentData.currency || 'NGN',
-      callback_url: paymentData.callback_url || `${req.headers.get('origin')}/dashboard/vendor/wallet`,
+      callback_url: paymentData.callback_url || `${req.headers.get('origin')}/dashboard/user/wallet`,
       metadata: {
         ...paymentData.metadata,
-        user_id: user.id,
+        user_id: userId,
         custom_fields: [
           {
             display_name: "Purpose",
@@ -119,7 +116,7 @@ serve(async (req) => {
     await supabaseService
       .from('wallet_transactions')
       .insert({
-        user_id: user.id,
+        user_id: userId,
         wallet_id: paymentData.metadata?.wallet_id,
         transaction_type: 'credit',
         amount: paymentData.amount / 100, // Convert back to Naira
