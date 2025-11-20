@@ -13,6 +13,7 @@ import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { PropertyAvailabilitySettings } from '@/components/PropertyAvailabilitySettings';
+import { PropertyLocationInput } from '@/components/PropertyLocationInput';
 
 const PropertyForm: React.FC = () => {
   const navigate = useNavigate();
@@ -28,6 +29,8 @@ const PropertyForm: React.FC = () => {
     property_category: '', // apartment, house, villa, duplex, land, commercial
     listing_type: '', // rent, sale, rent-to-own, pay-to-own, service-apartment
     location: '',
+    latitude: null as number | null,
+    longitude: null as number | null,
     description: '',
     bedrooms: '',
     bathrooms: '',
@@ -359,13 +362,54 @@ const PropertyForm: React.FC = () => {
                     <SelectTrigger className="h-11">
                       <SelectValue placeholder="Select property category" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-background z-50">
+                      {/* Residential */}
                       <SelectItem value="apartment">Apartment</SelectItem>
-                      <SelectItem value="house">House</SelectItem>
-                      <SelectItem value="villa">Villa</SelectItem>
+                      <SelectItem value="flat">Flat</SelectItem>
+                      <SelectItem value="house">House (Detached)</SelectItem>
+                      <SelectItem value="semi-detached">Semi-Detached House</SelectItem>
+                      <SelectItem value="terraced">Terraced House</SelectItem>
+                      <SelectItem value="bungalow">Bungalow</SelectItem>
                       <SelectItem value="duplex">Duplex</SelectItem>
-                      <SelectItem value="land">Land</SelectItem>
-                      <SelectItem value="commercial">Commercial</SelectItem>
+                      <SelectItem value="triplex">Triplex</SelectItem>
+                      <SelectItem value="villa">Villa</SelectItem>
+                      <SelectItem value="mansion">Mansion</SelectItem>
+                      <SelectItem value="penthouse">Penthouse</SelectItem>
+                      <SelectItem value="studio">Studio Apartment</SelectItem>
+                      <SelectItem value="maisonette">Maisonette</SelectItem>
+                      <SelectItem value="cottage">Cottage</SelectItem>
+                      <SelectItem value="townhouse">Townhouse</SelectItem>
+                      <SelectItem value="mini-flat">Mini Flat</SelectItem>
+                      <SelectItem value="self-contain">Self Contain</SelectItem>
+                      <SelectItem value="room-parlor">Room & Parlour</SelectItem>
+                      <SelectItem value="boys-quarters">Boys Quarters (BQ)</SelectItem>
+                      
+                      {/* Commercial */}
+                      <SelectItem value="office-space">Office Space</SelectItem>
+                      <SelectItem value="shop">Shop/Retail Space</SelectItem>
+                      <SelectItem value="warehouse">Warehouse</SelectItem>
+                      <SelectItem value="plaza">Plaza/Shopping Complex</SelectItem>
+                      <SelectItem value="factory">Factory</SelectItem>
+                      <SelectItem value="hotel">Hotel/Guest House</SelectItem>
+                      <SelectItem value="restaurant">Restaurant/Lounge</SelectItem>
+                      <SelectItem value="event-center">Event Center</SelectItem>
+                      <SelectItem value="filling-station">Filling Station</SelectItem>
+                      <SelectItem value="hospital">Hospital/Clinic</SelectItem>
+                      <SelectItem value="school">School Building</SelectItem>
+                      <SelectItem value="commercial-building">Commercial Building</SelectItem>
+                      
+                      {/* Land */}
+                      <SelectItem value="residential-land">Residential Land</SelectItem>
+                      <SelectItem value="commercial-land">Commercial Land</SelectItem>
+                      <SelectItem value="industrial-land">Industrial Land</SelectItem>
+                      <SelectItem value="agricultural-land">Agricultural/Farm Land</SelectItem>
+                      <SelectItem value="mixed-use-land">Mixed-Use Land</SelectItem>
+                      
+                      {/* Other */}
+                      <SelectItem value="garage">Garage</SelectItem>
+                      <SelectItem value="co-working-space">Co-working Space</SelectItem>
+                      <SelectItem value="storage-facility">Storage Facility</SelectItem>
+                      <SelectItem value="showroom">Showroom</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -387,21 +431,18 @@ const PropertyForm: React.FC = () => {
                 </div>
               </div>
 
-              {/* Location */}
-              <div className="space-y-2">
-                <Label htmlFor="location" className="text-sm font-medium flex items-center gap-2">
-                  <MapPin className="h-4 w-4" />
-                  Location *
-                </Label>
-                <Input
-                  id="location"
-                  value={formData.location}
-                  onChange={(e) => handleInputChange('location', e.target.value)}
-                  placeholder="e.g., Lekki Phase 1, Lagos State"
-                  className="h-11"
-                  required
-                />
-              </div>
+              {/* Location with Google Places + Mapbox */}
+              <PropertyLocationInput
+                value={formData.location}
+                onChange={(address) => handleInputChange('location', address)}
+                onCoordinatesChange={(lat, lng) => {
+                  handleInputChange('latitude', lat.toString());
+                  handleInputChange('longitude', lng.toString());
+                }}
+                placeholder="Start typing to search for address..."
+                label="Property Location"
+                required
+              />
 
               {/* Property Details */}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
