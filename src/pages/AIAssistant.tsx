@@ -3,7 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TrustGuardVerification } from "@/components/ai/TrustGuardVerification";
 import { SmartNegotiator } from "@/components/ai/SmartNegotiator";
 import { Shield, MessageSquare, Sparkles, Plus } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +15,7 @@ export default function AIAssistant() {
   const { user } = useCustomAuth();
   const [properties, setProperties] = useState<any[]>([]);
   const [selectedProperty, setSelectedProperty] = useState<any>(null);
+  const navigate = useNavigate();
   
   const propertyIdFromUrl = searchParams.get("propertyId") || "";
   const propertyPriceFromUrl = Number(searchParams.get("price") || "0");
@@ -101,7 +102,7 @@ export default function AIAssistant() {
             <p className="text-sm text-muted-foreground mb-4">
               You need to have at least one property listed to use TrustGuard AI and SmartNegotiator AI features.
             </p>
-            <Button onClick={() => window.location.href = '/dashboard/agent/add-property'} variant="outline">
+            <Button onClick={() => navigate('/dashboard/agent/add-property')} variant="outline">
               <Plus className="mr-2 h-4 w-4" />
               Add Your First Property
             </Button>
