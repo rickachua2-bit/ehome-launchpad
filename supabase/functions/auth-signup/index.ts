@@ -160,7 +160,7 @@ serve(async (req) => {
           });
           
           const timeoutPromise = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error('Email sending timeout')), 30000)
+            setTimeout(() => reject(new Error('Email sending timeout')), 10000)
           );
           
           const { error } = await Promise.race([emailPromise, timeoutPromise]) as any;
@@ -376,7 +376,7 @@ serve(async (req) => {
       });
       
       const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Email sending timeout')), 30000)
+        setTimeout(() => reject(new Error('Email sending timeout')), 10000)
       );
       
       const { error } = await Promise.race([emailPromise, timeoutPromise]) as any;
