@@ -105,7 +105,7 @@ export const SecuritySettings = () => {
               <div>
                 <h3 className="font-semibold">Change Password</h3>
                 <p className="text-sm text-muted-foreground">
-                  Last changed 30 days ago
+                  Update your account password
                 </p>
               </div>
               <Button 
