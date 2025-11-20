@@ -35,6 +35,7 @@ import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { KycTierUpgradeWidget } from "./KycTierUpgradeWidget";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useNotificationCount } from "@/hooks/useNotificationCount";
 
 interface ProfileHeaderProps {
   role: "agent" | "developer";
@@ -45,6 +46,7 @@ export const ProfileHeader = ({ role, onQuickAction }: ProfileHeaderProps) => {
   const { user, signOut } = useCustomAuth();
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { unreadCount } = useNotificationCount();
   
   const getRoleConfig = () => {
     if (role === "agent") {
@@ -134,9 +136,11 @@ export const ProfileHeader = ({ role, onQuickAction }: ProfileHeaderProps) => {
           className="relative h-10 w-10 rounded-full hover:bg-primary/10 transition-all duration-200 group"
         >
           <Bell className="h-4 w-4 group-hover:scale-110 transition-transform" />
-          <div className="absolute -top-1 -right-1 w-5 h-5 bg-destructive rounded-full text-[10px] text-white flex items-center justify-center font-medium animate-pulse">
-            3
-          </div>
+          {unreadCount > 0 && (
+            <div className="absolute -top-1 -right-1 min-w-5 h-5 bg-destructive rounded-full text-[10px] text-white flex items-center justify-center font-medium animate-pulse px-1">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </div>
+          )}
         </Button>
 
         {/* Mobile Menu Button */}
