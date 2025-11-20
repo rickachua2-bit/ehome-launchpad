@@ -228,7 +228,7 @@ serve(async (req) => {
     console.log('Hashing password...');
     const passwordHash = await hash(password);
 
-    // Prepare user data (basic fields only - role-specific fields will be handled by the trigger)
+    // Prepare user data (basic fields only - some role-specific fields are duplicated for convenience)
     const userData = {
       name,
       email: email.toLowerCase(),
@@ -236,7 +236,9 @@ serve(async (req) => {
       role: role,
       kyc_tier: 'tier_1_basic', // Explicitly set default KYC tier
       is_verified: false,
-      is_active: true
+      is_active: true,
+      phone: signupData.phone || null,
+      preferred_location: signupData.preferred_location || null
     };
 
     // Insert user using service role key (bypasses RLS)
