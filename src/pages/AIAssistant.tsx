@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TrustGuardVerification } from "@/components/ai/TrustGuardVerification";
 import { SmartNegotiator } from "@/components/ai/SmartNegotiator";
-import { Shield, MessageSquare, Sparkles } from "lucide-react";
+import { Shield, MessageSquare, Sparkles, Plus } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -62,8 +63,8 @@ export default function AIAssistant() {
         </p>
       </div>
 
-      {/* Property Selection */}
-      {properties.length > 0 && (
+      {/* Property Selection or Empty State */}
+      {properties.length > 0 ? (
         <Card className="mb-6 border-primary/20">
           <CardHeader>
             <CardTitle className="text-lg">Select Property</CardTitle>
@@ -88,6 +89,22 @@ export default function AIAssistant() {
                 ))}
               </SelectContent>
             </Select>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="mb-6 border-orange-500/20 bg-orange-50 dark:bg-orange-950/20">
+          <CardHeader>
+            <CardTitle className="text-lg text-orange-600 dark:text-orange-400">No Properties Available</CardTitle>
+            <CardDescription>Add a property to start using AI Assistant features</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground mb-4">
+              You need to have at least one property listed to use TrustGuard AI and SmartNegotiator AI features.
+            </p>
+            <Button onClick={() => window.location.href = '/dashboard/agent/add-property'} variant="outline">
+              <Plus className="mr-2 h-4 w-4" />
+              Add Your First Property
+            </Button>
           </CardContent>
         </Card>
       )}

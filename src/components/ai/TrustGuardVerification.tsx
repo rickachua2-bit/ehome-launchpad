@@ -17,8 +17,19 @@ export const TrustGuardVerification = ({ propertyId, onVerificationComplete }: T
   const [verificationResult, setVerificationResult] = useState<any>(null);
   const [documentData, setDocumentData] = useState("");
   const { toast } = useToast();
+  
+  const hasValidProperty = propertyId && propertyId.trim() !== "";
 
   const handleVerify = async () => {
+    if (!hasValidProperty) {
+      toast({
+        title: "Property Required",
+        description: "Please select a property before verifying documents.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (!documentData.trim()) {
       toast({
         title: "Document Required",
@@ -98,7 +109,7 @@ export const TrustGuardVerification = ({ propertyId, onVerificationComplete }: T
 
             <Button
               onClick={handleVerify}
-              disabled={isVerifying || !documentData.trim()}
+              disabled={isVerifying || !documentData.trim() || !hasValidProperty}
               className="w-full"
             >
               {isVerifying ? (

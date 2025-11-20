@@ -18,10 +18,14 @@ interface SmartNegotiatorProps {
 }
 
 export const SmartNegotiator = ({ propertyId, propertyPrice, propertyLocation }: SmartNegotiatorProps) => {
+  const hasValidProperty = propertyId && propertyPrice > 0;
+  
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: `Hello! I'm your SmartNegotiator AI assistant. I can help you navigate negotiations for this property listed at ₦${propertyPrice.toLocaleString()} in ${propertyLocation}. I understand Nigerian real estate culture and can provide data-driven advice. How can I assist you today?`,
+      content: hasValidProperty
+        ? `Hello! I'm your SmartNegotiator AI assistant. I can help you navigate negotiations for this property listed at ₦${propertyPrice.toLocaleString()} in ${propertyLocation}. I understand Nigerian real estate culture and can provide data-driven advice. How can I assist you today?`
+        : "Please select a property from the dropdown above to start using SmartNegotiator AI.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -35,6 +39,15 @@ export const SmartNegotiator = ({ propertyId, propertyPrice, propertyLocation }:
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
+
+    if (!hasValidProperty) {
+      toast({
+        title: "Property Required",
+        description: "Please select a property before using SmartNegotiator AI.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     const userMessage: Message = { role: "user", content: input };
     setMessages((prev) => [...prev, userMessage]);
@@ -192,14 +205,18 @@ export const SmartNegotiator = ({ propertyId, propertyPrice, propertyLocation }:
         <div className="flex gap-2">
           <input
             type="text"
-            placeholder="Ask about pricing, negotiation strategy, or market insights..."
+            placeholder={
+              hasValidProperty
+                ? "Ask about pricing, negotiation strategy, or market insights..."
+                : "Select a property to start chatting..."
+            }
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={(e) => e.key === "Enter" && handleSend()}
-            disabled={isLoading}
-            className="flex-1 p-2 border rounded-md"
+            disabled={isLoading || !hasValidProperty}
+            className="flex-1 p-2 border rounded-md disabled:opacity-50"
           />
-          <Button onClick={handleSend} disabled={isLoading || !input.trim()}>
+          <Button onClick={handleSend} disabled={isLoading || !input.trim() || !hasValidProperty}>
             <Send className="h-4 w-4" />
           </Button>
         </div>
