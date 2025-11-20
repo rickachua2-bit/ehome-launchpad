@@ -47,6 +47,52 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
+    // Helper to send OTP emails in the background so the main request
+    // can complete without waiting for external SMTP providers.
+    const sendOtpEmailInBackground = (
+      email: string,
+      userId: string | null,
+      metadata: Record<string, any>
+    ) => {
+      try {
+        // EdgeRuntime is provided by Supabase Edge Functions runtime
+        // and lets us run long tasks after sending the response.
+        // @ts-ignore
+        EdgeRuntime.waitUntil((async () => {
+          console.log('Background OTP email send started for', email);
+
+          const { error } = await supabaseServiceRole.functions.invoke('otp-smtp-sender', {
+            body: {
+              email: email.toLowerCase(),
+              purpose: 'signup',
+              user_id: userId
+            }
+          });
+
+          const eventType = error ? 'failed' : 'sent';
+
+          await supabaseServiceRole.from('otp_events').insert({
+            user_id: userId,
+            email: email.toLowerCase(),
+            event_type: eventType,
+            otp_purpose: 'signup',
+            success: !error,
+            provider_used: 'smtp',
+            error_message: error?.message || null,
+            metadata
+          });
+
+          if (error) {
+            console.error('Background OTP email send failed:', error);
+          } else {
+            console.log('Background OTP email sent successfully for', email);
+          }
+        })());
+      } catch (backgroundError) {
+        console.error('Failed to schedule background OTP email send:', backgroundError);
+      }
+    };
+
     console.log('Starting signup process...');
     const signupData: SignupRequest = await req.json();
     console.log('Signup data received:', { email: signupData.email, role: signupData.role });
@@ -144,68 +190,27 @@ serve(async (req) => {
           metadata: { reason: 'resend_for_existing_unverified_user' }
         });
 
-        // Send OTP via Custom SMTP with timeout handling
-        console.log('Sending OTP email for existing unverified user...');
-        let emailSent = false;
-        let emailError: any = null;
-        
-        try {
-          // Add timeout to prevent hanging
-          const emailPromise = supabaseServiceRole.functions.invoke('otp-smtp-sender', {
-            body: {
-              email: email.toLowerCase(),
-              purpose: 'signup',
-              user_id: null
-            }
-          });
-          
-          const timeoutPromise = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error('Email sending timeout')), 10000)
-          );
-          
-          const { error } = await Promise.race([emailPromise, timeoutPromise]) as any;
-          emailError = error;
-          emailSent = !error;
-        } catch (error: any) {
-          console.error('Email sending error:', error);
-          emailError = error;
-        }
-
-        if (!emailSent) {
-          console.error('Email sending failed:', emailError);
-          // Log failed email sending
-          await supabaseServiceRole.from('otp_events').insert({
-            email: email.toLowerCase(),
-            event_type: 'failed',
-            otp_purpose: 'signup',
-            success: false,
-            error_message: emailError?.message || 'Email sending failed',
-            provider_used: 'smtp',
-            metadata: { reason: 'email_send_failed', existing_user: true }
-          });
-          
-          return new Response(
-            JSON.stringify({ 
-              success: true,
-              requiresOTP: true,
-              status: 'partial',
-              message: 'Account already exists but is not verified. Failed to send OTP. Please click resend OTP.',
-              redirect: '/verify-otp',
-              email: email.toLowerCase()
-            }),
-            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          );
-        }
-
-        // Log successful email sending
-        await supabaseServiceRole.from('otp_events').insert({
-          email: email.toLowerCase(),
-          event_type: 'sent',
-          otp_purpose: 'signup',
-          success: true,
-          provider_used: 'smtp',
-          metadata: { reason: 'resend_for_existing_unverified_user' }
+        // Send OTP via background task so the main request doesn't time out
+        console.log('Queuing OTP email for existing unverified user (background)...');
+        sendOtpEmailInBackground(email.toLowerCase(), null, {
+          reason: 'resend_for_existing_unverified_user',
+          existing_user: true
         });
+
+        return new Response(
+          JSON.stringify({ 
+            success: true, 
+            requiresOTP: true,
+            status: 'success',
+            message: 'Account already exists but is not verified. A new OTP has been queued and will be sent shortly.',
+            redirect: '/verify-otp',
+            email: email.toLowerCase()
+          }),
+          { 
+            status: 200, 
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+          }
+        );
 
         return new Response(
           JSON.stringify({ 
@@ -360,70 +365,11 @@ serve(async (req) => {
       metadata: { reason: 'new_user_signup' }
     });
 
-    // Send OTP via Custom SMTP with timeout handling
-    console.log('Sending OTP email...');
-    let emailSent = false;
-    let emailError: any = null;
-    
-    try {
-      // Add timeout to prevent hanging
-      const emailPromise = supabaseServiceRole.functions.invoke('otp-smtp-sender', {
-        body: {
-          email: email.toLowerCase(),
-          purpose: 'signup',
-          user_id: newUser.id
-        }
-      });
-      
-      const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Email sending timeout')), 10000)
-      );
-      
-      const { error } = await Promise.race([emailPromise, timeoutPromise]) as any;
-      emailError = error;
-      emailSent = !error;
-    } catch (error: any) {
-      console.error('Email sending error:', error);
-      emailError = error;
-    }
-
-    if (!emailSent) {
-      console.error('Email sending failed:', emailError);
-      // Log failed email sending
-      await supabaseServiceRole.from('otp_events').insert({
-        user_id: newUser.id,
-        email: email.toLowerCase(),
-        event_type: 'failed',
-        otp_purpose: 'signup',
-        success: false,
-        error_message: emailError?.message || 'Email sending failed',
-        provider_used: 'smtp',
-        metadata: { reason: 'email_send_failed', new_user: true }
-      });
-      
-      return new Response(
-        JSON.stringify({ 
-          success: true,
-          requiresOTP: true,
-          status: 'partial',
-          message: 'Account created, but failed to send OTP. Please click resend OTP.',
-          redirect: '/verify-otp',
-          email: email.toLowerCase(),
-          user_id: newUser.id
-        }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Log successful email sending
-    await supabaseServiceRole.from('otp_events').insert({
-      user_id: newUser.id,
-      email: email.toLowerCase(),
-      event_type: 'sent',
-      otp_purpose: 'signup',
-      success: true,
-      provider_used: 'smtp',
-      metadata: { reason: 'new_user_signup' }
+    // Queue OTP email in background to avoid request timeouts
+    console.log('Queuing OTP email for new user (background)...');
+    sendOtpEmailInBackground(email.toLowerCase(), newUser.id, {
+      reason: 'new_user_signup',
+      new_user: true
     });
 
     console.log('Signup process completed successfully');
