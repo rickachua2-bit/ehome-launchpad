@@ -22,16 +22,32 @@ serve(async (req) => {
 
     console.log("SmartNegotiator request:", { propertyId, userId });
 
+    // Validate required fields
+    if (!propertyId || !userMessage) {
+      return new Response(
+        JSON.stringify({ error: "Property ID and message are required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // Fetch property details
     const { data: property, error: propertyError } = await supabase
       .from("properties")
       .select("*, agents(*)")
       .eq("id", propertyId)
-      .single();
+      .maybeSingle();
 
-    if (propertyError || !property) {
+    if (propertyError) {
+      console.error("Error fetching property:", propertyError);
       return new Response(
-        JSON.stringify({ error: "Property not found" }),
+        JSON.stringify({ error: "Failed to fetch property details" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (!property) {
+      return new Response(
+        JSON.stringify({ error: "Property not found. Please select a valid property." }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
