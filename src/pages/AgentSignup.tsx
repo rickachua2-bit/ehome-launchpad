@@ -169,7 +169,7 @@ const AgentSignup = () => {
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center text-white mb-12">
             <Badge className="mb-6 bg-accent/20 text-accent-foreground border-accent/30">
-              Agent Registration
+              Agent / Realtor Registration
             </Badge>
             <h1 className="text-4xl sm:text-5xl font-bold mb-6">
               Join Nigeria's Leading
@@ -212,7 +212,7 @@ const AgentSignup = () => {
                   <ArrowLeft className="w-5 h-5" />
                 </Link>
                 <div>
-                  <CardTitle className="text-2xl">Agent Registration</CardTitle>
+                  <CardTitle className="text-2xl">Agent / Realtor Registration</CardTitle>
                   <p className="text-muted-foreground mt-1">
                     Step {step} of 2: {step === 1 ? 'Personal Information' : 'Professional Details'}
                   </p>

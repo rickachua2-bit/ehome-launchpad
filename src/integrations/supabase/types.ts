@@ -49,7 +49,7 @@ export type Database = {
           admin_user_id: string
           created_at: string | null
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           module_name: string
           target_id: string | null
           target_type: string | null
@@ -62,7 +62,7 @@ export type Database = {
           admin_user_id: string
           created_at?: string | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           module_name: string
           target_id?: string | null
           target_type?: string | null
@@ -75,7 +75,7 @@ export type Database = {
           admin_user_id?: string
           created_at?: string | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           module_name?: string
           target_id?: string | null
           target_type?: string | null
@@ -7114,7 +7114,7 @@ export type Database = {
           error_message: string | null
           event_type: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           metadata: Json | null
           otp_purpose: string
           provider_used: string | null
@@ -7128,7 +7128,7 @@ export type Database = {
           error_message?: string | null
           event_type: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           metadata?: Json | null
           otp_purpose: string
           provider_used?: string | null
@@ -7142,7 +7142,7 @@ export type Database = {
           error_message?: string | null
           event_type?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           metadata?: Json | null
           otp_purpose?: string
           provider_used?: string | null
@@ -10800,7 +10800,7 @@ export type Database = {
           device_name: string
           first_login_at: string | null
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           is_active: boolean | null
           is_trusted: boolean | null
           last_login_at: string | null
@@ -10817,7 +10817,7 @@ export type Database = {
           device_name: string
           first_login_at?: string | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           is_active?: boolean | null
           is_trusted?: boolean | null
           last_login_at?: string | null
@@ -10834,7 +10834,7 @@ export type Database = {
           device_name?: string
           first_login_at?: string | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           is_active?: boolean | null
           is_trusted?: boolean | null
           last_login_at?: string | null
@@ -14113,26 +14113,11 @@ export type Database = {
         }
         Returns: Json
       }
-      claim_shared_lead: {
-        Args: { p_shared_lead_id: string }
-        Returns: Json
-      }
-      cleanup_expired_otp_codes: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      cleanup_expired_sessions: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      cleanup_expired_virtual_tour_signals: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      cleanup_expired_webrtc_signals: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      claim_shared_lead: { Args: { p_shared_lead_id: string }; Returns: Json }
+      cleanup_expired_otp_codes: { Args: never; Returns: undefined }
+      cleanup_expired_sessions: { Args: never; Returns: undefined }
+      cleanup_expired_virtual_tour_signals: { Args: never; Returns: undefined }
+      cleanup_expired_webrtc_signals: { Args: never; Returns: undefined }
       confirm_commission_deal: {
         Args: { p_confirming_user_id: string; p_escrow_id: string }
         Returns: boolean
@@ -14190,10 +14175,7 @@ export type Database = {
         }
         Returns: string
       }
-      generate_booking_reference: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      generate_booking_reference: { Args: never; Returns: string }
       generate_device_fingerprint: {
         Args: {
           additional_info?: Json
@@ -14202,34 +14184,16 @@ export type Database = {
         }
         Returns: string
       }
-      generate_order_number: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
-      generate_receipt_number: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
-      generate_referral_code: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      generate_order_number: { Args: never; Returns: string }
+      generate_receipt_number: { Args: never; Returns: string }
+      generate_referral_code: { Args: never; Returns: string }
       generate_secure_download_url: {
         Args: { expires_in_minutes?: number; file_id: string }
         Returns: string
       }
-      generate_service_booking_reference: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
-      generate_session_token: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
-      generate_transaction_reference: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      generate_service_booking_reference: { Args: never; Returns: string }
+      generate_session_token: { Args: never; Returns: string }
+      generate_transaction_reference: { Args: never; Returns: string }
       get_agent_available_slots: {
         Args: {
           slot_duration_minutes?: number
@@ -14243,7 +14207,7 @@ export type Database = {
         }[]
       }
       get_current_user_role: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: Database["public"]["Enums"]["app_role"]
       }
       get_default_kyc_tier_for_role: {
@@ -14251,7 +14215,7 @@ export type Database = {
         Returns: Database["public"]["Enums"]["kyc_tier"]
       }
       get_due_payments_for_auto_debit: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           amount: number
           auto_debit_enabled: boolean
@@ -14327,10 +14291,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      hash_password: {
-        Args: { password: string }
-        Returns: string
-      }
+      hash_password: { Args: { password: string }; Returns: string }
       increment_provider_upload_count: {
         Args: { provider_id_param: string; provider_type_param: string }
         Returns: undefined
@@ -14339,10 +14300,7 @@ export type Database = {
         Args: { device_id_param: string; user_id_param: string }
         Returns: boolean
       }
-      is_super_admin: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
+      is_super_admin: { Args: never; Returns: boolean }
       is_transaction_otp_required: {
         Args: { amount?: number; transaction_type: string }
         Returns: boolean
@@ -14381,10 +14339,7 @@ export type Database = {
         }
         Returns: string
       }
-      notify_admin_alert: {
-        Args: { payload: Json }
-        Returns: undefined
-      }
+      notify_admin_alert: { Args: { payload: Json }; Returns: undefined }
       process_review_reward: {
         Args: {
           p_review_id: string
@@ -14478,10 +14433,7 @@ export type Database = {
         Args: { target_agent_id: string }
         Returns: string
       }
-      update_cross_provider_leaderboard: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      update_cross_provider_leaderboard: { Args: never; Returns: undefined }
       update_dispute_status: {
         Args: {
           p_admin_id: string
@@ -14502,10 +14454,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      update_expired_featured_listings: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      update_expired_featured_listings: { Args: never; Returns: undefined }
       update_legal_request_status: {
         Args: { admin_notes?: string; new_status: string; request_id: string }
         Returns: boolean
@@ -14524,10 +14473,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      update_provider_rankings: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      update_provider_rankings: { Args: never; Returns: undefined }
       user_has_required_documents: {
         Args: { user_id_param: string; user_role: string }
         Returns: boolean
