@@ -48,10 +48,6 @@ const CustomProtectedRoute = ({ children, allowedRoles = [] }: CustomProtectedRo
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
-  if (!user.is_verified) {
-    return <Navigate to="/auth" state={{ from: location, needsVerification: true }} replace />;
-  }
-
   if (!user.is_active) {
     return (
       <div className="min-h-screen flex items-center justify-center">
