@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useVerifications } from '@/hooks/useVerifications';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -36,12 +37,49 @@ const AgentProfile = () => {
   const verificationLevel = getVerificationLevel();
   const badges = getVerificationBadges();
 
-  // Mock stats - in real app would come from database
-  const stats = {
-    propertiesListed: 12,
-    dealsClosed: 8,
-    earnings: 45000
-  };
+  const [stats, setStats] = useState({
+    propertiesListed: 0,
+    dealsClosed: 0,
+    earnings: 0
+  });
+
+  useEffect(() => {
+    const fetchAgentStats = async () => {
+      if (!user?.id) return;
+
+      try {
+        const { data: agentData } = await supabase
+          .from('agents')
+          .select('completed_transactions, user_id')
+          .eq('user_id', user.id)
+          .single();
+
+        const { count: propertiesCount } = await supabase
+          .from('properties')
+          .select('*', { count: 'exact', head: true })
+          .eq('agent_id', user.id);
+
+        const { data: walletData } = await supabase
+          .from('wallet_transactions')
+          .select('amount')
+          .eq('user_id', user.id)
+          .eq('transaction_type', 'credit')
+          .eq('status', 'completed');
+
+        const totalEarnings = walletData?.reduce((sum, t) => sum + (t.amount || 0), 0) || 0;
+
+        setStats({
+          propertiesListed: propertiesCount || 0,
+          dealsClosed: agentData?.completed_transactions || 0,
+          earnings: totalEarnings
+        });
+      } catch (error) {
+        console.error('Error fetching agent stats:', error);
+      }
+    };
+
+    fetchAgentStats();
+  }, [user?.id]);
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
