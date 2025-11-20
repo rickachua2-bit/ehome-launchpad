@@ -238,7 +238,8 @@ serve(async (req) => {
       is_verified: false,
       is_active: true,
       phone: signupData.phone || null,
-      preferred_location: signupData.preferred_location || null
+      preferred_location: signupData.preferred_location || null,
+      company_name: signupData.company_name || null
     };
 
     // Insert user using service role key (bypasses RLS)
