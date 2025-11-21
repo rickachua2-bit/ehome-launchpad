@@ -78,7 +78,7 @@ export default function CustomAuth() {
       switch (user.role) {
         case 'super_admin':
         case 'admin':
-          navigate('/dashboard/admin', { replace: true });
+          navigate('/admin', { replace: true });
           break;
         case 'agent':
         case 'developer':
@@ -126,7 +126,7 @@ export default function CustomAuth() {
               switch (userData?.role) {
                 case 'super_admin':
                 case 'admin':
-                  navigate('/dashboard/admin', { replace: true });
+                  navigate('/admin', { replace: true });
                   break;
                 case 'agent':
                 case 'developer':
