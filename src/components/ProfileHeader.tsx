@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -91,8 +92,11 @@ export const ProfileHeader = ({ role, onQuickAction }: ProfileHeaderProps) => {
 
   return (
     <div className="sticky top-0 z-50 flex items-center justify-between p-4 bg-background/95 backdrop-blur-md border-b border-border/40 shadow-sm">
-      {/* Left Section - Logo & Title */}
+      {/* Left Section - Sidebar Toggle + Logo & Title */}
       <div className="flex items-center gap-4">
+        {/* Sidebar trigger for mobile and desktop */}
+        <SidebarTrigger className="h-10 w-10 hover:bg-primary/10 transition-all" />
+        
         <div className={`w-10 h-10 bg-gradient-to-br ${config.color} rounded-xl flex items-center justify-center shadow-lg hover-scale`}>
           <Icon className="w-5 h-5 text-white" />
         </div>

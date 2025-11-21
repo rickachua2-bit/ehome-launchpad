@@ -118,7 +118,7 @@ const bottomItems = [
 ];
 
 export function AgentSidebar() {
-  const { open } = useSidebar();
+  const { open, isMobile, setOpenMobile } = useSidebar();
   const location = useLocation();
   const currentPath = location.pathname;
   const { user, signOut } = useCustomAuth();
@@ -131,6 +131,13 @@ export function AgentSidebar() {
   const handleLogout = async () => {
     await signOut();
     window.location.href = "/";
+  };
+
+  // Close sidebar on mobile when clicking a link
+  const handleMobileClick = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
   };
 
   return (
@@ -170,7 +177,8 @@ export function AgentSidebar() {
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild className="p-0">
                     <NavLink 
-                      to={item.url} 
+                      to={item.url}
+                      onClick={handleMobileClick}
                       className={({ isActive }) => cn(
                         "flex items-center w-full h-12 px-4 rounded-xl transition-all duration-300 group relative overflow-hidden",
                         isActive 
@@ -218,7 +226,8 @@ export function AgentSidebar() {
                       </button>
                     ) : (
                       <NavLink 
-                        to={item.url} 
+                        to={item.url}
+                        onClick={handleMobileClick}
                         className={({ isActive }) => cn(
                           "flex items-center w-full h-12 px-4 rounded-xl transition-all duration-300 group relative overflow-hidden",
                           isActive 
