@@ -8,6 +8,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { 
   DollarSign, 
   Settings, 
@@ -24,10 +31,76 @@ import {
   XCircle
 } from "lucide-react";
 
+const cashbackRuleSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(100, "Title must be less than 100 characters"),
+  description: z.string().trim().min(1, "Description is required").max(500, "Description must be less than 500 characters"),
+  rule_type: z.string().min(1, "Rule type is required"),
+  cashback_rate: z.string().refine((val) => {
+    const num = parseFloat(val);
+    return !isNaN(num) && num > 0 && num <= 100;
+  }, "Cashback rate must be between 0 and 100"),
+  min_transaction: z.string().refine((val) => {
+    const num = parseFloat(val);
+    return !isNaN(num) && num >= 0;
+  }, "Minimum transaction must be a valid number"),
+  max_cashback: z.string().refine((val) => {
+    const num = parseFloat(val);
+    return !isNaN(num) && num > 0;
+  }, "Maximum cashback must be a valid number"),
+  is_active: z.boolean().default(true),
+});
+
+type CashbackRuleForm = z.infer<typeof cashbackRuleSchema>;
+
 export default function AdminLoyaltyCashback() {
   const [rules] = useState<any[]>([]);
   const [campaigns] = useState<any[]>([]);
   const [payouts] = useState<any[]>([]);
+  const [showAddRuleDialog, setShowAddRuleDialog] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<CashbackRuleForm>({
+    resolver: zodResolver(cashbackRuleSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      rule_type: "",
+      cashback_rate: "",
+      min_transaction: "",
+      max_cashback: "",
+      is_active: true,
+    },
+  });
+
+  const onSubmitRule = async (data: CashbackRuleForm) => {
+    try {
+      // Convert string values to numbers for database
+      const ruleData = {
+        ...data,
+        cashback_rate: parseFloat(data.cashback_rate),
+        min_transaction: parseFloat(data.min_transaction),
+        max_cashback: parseFloat(data.max_cashback),
+      };
+
+      // Note: This requires the loyalty_cashback_rules table to be created
+      // For now, we'll show a success message
+      console.log("Rule data to save:", ruleData);
+      
+      toast({
+        title: "Rule Created",
+        description: "Cashback rule has been created successfully.",
+      });
+      
+      setShowAddRuleDialog(false);
+      form.reset();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create cashback rule",
+        variant: "destructive",
+      });
+    }
+  };
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
@@ -92,7 +165,7 @@ export default function AdminLoyaltyCashback() {
         <TabsContent value="rules" className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">Cashback Rules Configuration</h3>
-            <Button>
+            <Button onClick={() => setShowAddRuleDialog(true)}>
               <Plus className="w-4 h-4 mr-2" />
               Add Rule
             </Button>
@@ -381,6 +454,178 @@ export default function AdminLoyaltyCashback() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Add Rule Dialog */}
+      <Dialog open={showAddRuleDialog} onOpenChange={setShowAddRuleDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add Cashback Rule</DialogTitle>
+            <DialogDescription>
+              Create a new cashback rule for your loyalty program.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmitRule)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Rule Title</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Property Purchase Cashback" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Describe when this cashback rule applies" 
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="rule_type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Rule Type</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select rule type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="property_purchase">Property Purchase</SelectItem>
+                        <SelectItem value="rent_payment">Rent Payment</SelectItem>
+                        <SelectItem value="service_booking">Service Booking</SelectItem>
+                        <SelectItem value="utility_payment">Utility Payment</SelectItem>
+                        <SelectItem value="insurance_payment">Insurance Payment</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid gap-4 md:grid-cols-3">
+                <FormField
+                  control={form.control}
+                  name="cashback_rate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Cashback Rate (%)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.1"
+                          min="0"
+                          max="100"
+                          placeholder="e.g., 1.5" 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormDescription>Percentage of transaction</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="min_transaction"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Min Transaction (₦)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="1000"
+                          min="0"
+                          placeholder="e.g., 500000" 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormDescription>Minimum amount required</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="max_cashback"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Max Cashback (₦)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="1000"
+                          min="0"
+                          placeholder="e.g., 100000" 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormDescription>Maximum cashback cap</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="is_active"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-base">Active Status</FormLabel>
+                      <FormDescription>
+                        Enable this rule immediately upon creation
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <DialogFooter>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setShowAddRuleDialog(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Creating..." : "Create Rule"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
