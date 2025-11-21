@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,10 @@ import {
 } from "lucide-react";
 
 export default function AdminAffiliates() {
+  const [partners] = useState<any[]>([]);
+  const [tiers] = useState<any[]>([]);
+  const [payouts] = useState<any[]>([]);
+  const [applications] = useState<any[]>([]);
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
@@ -44,10 +49,8 @@ export default function AdminAffiliates() {
             <Handshake className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">247</div>
-            <p className="text-xs text-muted-foreground">
-              +12 new this month
-            </p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No affiliates yet</p>
           </CardContent>
         </Card>
         
@@ -57,10 +60,8 @@ export default function AdminAffiliates() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₦45,847,230</div>
-            <p className="text-xs text-muted-foreground">
-              +28.4% from last month
-            </p>
+            <div className="text-2xl font-bold">₦0</div>
+            <p className="text-xs text-muted-foreground">No sales yet</p>
           </CardContent>
         </Card>
         
@@ -70,10 +71,8 @@ export default function AdminAffiliates() {
             <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₦6,877,084</div>
-            <p className="text-xs text-muted-foreground">
-              +15.2% from last month
-            </p>
+            <div className="text-2xl font-bold">₦0</div>
+            <p className="text-xs text-muted-foreground">No commissions paid</p>
           </CardContent>
         </Card>
         
@@ -83,10 +82,8 @@ export default function AdminAffiliates() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">15%</div>
-            <p className="text-xs text-muted-foreground">
-              Standard rate across partners
-            </p>
+            <div className="text-2xl font-bold">0%</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
       </div>
@@ -143,156 +140,66 @@ export default function AdminAffiliates() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell>
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                          <Globe className="w-5 h-5 text-blue-600" />
-                        </div>
-                        <div>
-                          <p className="font-medium">PropertyHub Nigeria</p>
-                          <p className="text-sm text-muted-foreground">propertyhub.ng</p>
-                          <p className="text-xs text-muted-foreground">AFF001234</p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-yellow-100 text-yellow-800">
-                        <Award className="w-3 h-3 mr-1" />
-                        Gold
-                      </Badge>
-                    </TableCell>
-                    <TableCell>18%</TableCell>
-                    <TableCell>₦12,450,000</TableCell>
-                    <TableCell>₦2,241,000</TableCell>
-                    <TableCell>
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span>Monthly Target</span>
-                          <span>124%</span>
-                        </div>
-                        <Progress value={124} className="h-2" />
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">
-                        <CheckCircle className="w-3 h-3 mr-1" />
-                        Active
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex space-x-1">
-                        <Button size="sm" variant="ghost">
-                          <Eye className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="ghost">
-                          <Edit className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="ghost">
-                          <ExternalLink className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                          <Users className="w-5 h-5 text-green-600" />
-                        </div>
-                        <div>
-                          <p className="font-medium">Lagos Property Network</p>
-                          <p className="text-sm text-muted-foreground">lagosproperty.com</p>
-                          <p className="text-xs text-muted-foreground">AFF005678</p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-gray-100 text-gray-800">
-                        <Award className="w-3 h-3 mr-1" />
-                        Silver
-                      </Badge>
-                    </TableCell>
-                    <TableCell>15%</TableCell>
-                    <TableCell>₦8,320,000</TableCell>
-                    <TableCell>₦1,248,000</TableCell>
-                    <TableCell>
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span>Monthly Target</span>
-                          <span>89%</span>
-                        </div>
-                        <Progress value={89} className="h-2" />
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">
-                        <CheckCircle className="w-3 h-3 mr-1" />
-                        Active
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex space-x-1">
-                        <Button size="sm" variant="ghost">
-                          <Eye className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="ghost">
-                          <Edit className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="ghost">
-                          <ExternalLink className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                          <Target className="w-5 h-5 text-red-600" />
-                        </div>
-                        <div>
-                          <p className="font-medium">Abuja Realty Solutions</p>
-                          <p className="text-sm text-muted-foreground">abujarealty.ng</p>
-                          <p className="text-xs text-muted-foreground">AFF009012</p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-amber-100 text-amber-800">
-                        <Award className="w-3 h-3 mr-1" />
-                        Bronze
-                      </Badge>
-                    </TableCell>
-                    <TableCell>12%</TableCell>
-                    <TableCell>₦3,150,000</TableCell>
-                    <TableCell>₦378,000</TableCell>
-                    <TableCell>
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span>Monthly Target</span>
-                          <span>45%</span>
-                        </div>
-                        <Progress value={45} className="h-2" />
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-yellow-100 text-yellow-800">
-                        <Clock className="w-3 h-3 mr-1" />
-                        Under Review
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex space-x-1">
-                        <Button size="sm" variant="ghost">
-                          <Eye className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="ghost">
-                          <Edit className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
+                  {partners.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={8} className="text-center py-12">
+                        <Handshake className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                        <h3 className="text-lg font-semibold mb-2">No Affiliate Partners</h3>
+                        <p className="text-muted-foreground">Add your first affiliate partner to get started.</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    partners.map((partner: any) => (
+                      <TableRow key={partner.id}>
+                        <TableCell>
+                          <div className="flex items-center space-x-3">
+                            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                              <Globe className="w-5 h-5 text-blue-600" />
+                            </div>
+                            <div>
+                              <p className="font-medium">{partner.name}</p>
+                              <p className="text-sm text-muted-foreground">{partner.website}</p>
+                              <p className="text-xs text-muted-foreground">{partner.code}</p>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge>{partner.tier}</Badge>
+                        </TableCell>
+                        <TableCell>{partner.commission_rate}%</TableCell>
+                        <TableCell>₦{partner.total_sales?.toLocaleString()}</TableCell>
+                        <TableCell>₦{partner.commissions_earned?.toLocaleString()}</TableCell>
+                        <TableCell>
+                          <div className="space-y-1">
+                            <div className="flex justify-between text-xs">
+                              <span>Monthly Target</span>
+                              <span>{partner.performance}%</span>
+                            </div>
+                            <Progress value={partner.performance} className="h-2" />
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={partner.is_active ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}>
+                            {partner.is_active ? <CheckCircle className="w-3 h-3 mr-1" /> : <Clock className="w-3 h-3 mr-1" />}
+                            {partner.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex space-x-1">
+                            <Button size="sm" variant="ghost">
+                              <Eye className="w-3 h-3" />
+                            </Button>
+                            <Button size="sm" variant="ghost">
+                              <Edit className="w-3 h-3" />
+                            </Button>
+                            <Button size="sm" variant="ghost">
+                              <ExternalLink className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
@@ -500,78 +407,48 @@ export default function AdminAffiliates() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">PropertyHub Nigeria</p>
-                        <p className="text-xs text-muted-foreground">AFF001234</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>Jan 2024</TableCell>
-                    <TableCell>₦12,450,000</TableCell>
-                    <TableCell>18%</TableCell>
-                    <TableCell>₦2,241,000</TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">
-                        <CheckCircle className="w-3 h-3 mr-1" />
-                        Processed
-                      </Badge>
-                    </TableCell>
-                    <TableCell>2024-02-05</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Lagos Property Network</p>
-                        <p className="text-xs text-muted-foreground">AFF005678</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>Jan 2024</TableCell>
-                    <TableCell>₦8,320,000</TableCell>
-                    <TableCell>15%</TableCell>
-                    <TableCell>₦1,248,000</TableCell>
-                    <TableCell>
-                      <Badge className="bg-yellow-100 text-yellow-800">
-                        <Clock className="w-3 h-3 mr-1" />
-                        Pending
-                      </Badge>
-                    </TableCell>
-                    <TableCell>-</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Abuja Realty Solutions</p>
-                        <p className="text-xs text-muted-foreground">AFF009012</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>Dec 2023</TableCell>
-                    <TableCell>₦2,890,000</TableCell>
-                    <TableCell>12%</TableCell>
-                    <TableCell>₦346,800</TableCell>
-                    <TableCell>
-                      <Badge className="bg-red-100 text-red-800">
-                        <XCircle className="w-3 h-3 mr-1" />
-                        Failed
-                      </Badge>
-                    </TableCell>
-                    <TableCell>-</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  {payouts.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={8} className="text-center py-12">
+                        <DollarSign className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                        <h3 className="text-lg font-semibold mb-2">No Commission Payouts</h3>
+                        <p className="text-muted-foreground">Commission payout history will appear here.</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    payouts.map((payout: any) => (
+                      <TableRow key={payout.id}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{payout.partner_name}</p>
+                            <p className="text-xs text-muted-foreground">{payout.partner_code}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>{payout.period}</TableCell>
+                        <TableCell>₦{payout.total_sales?.toLocaleString()}</TableCell>
+                        <TableCell>{payout.commission_rate}%</TableCell>
+                        <TableCell>₦{payout.commission_amount?.toLocaleString()}</TableCell>
+                        <TableCell>
+                          <Badge className={
+                            payout.status === 'processed' ? "bg-green-100 text-green-800" :
+                            payout.status === 'pending' ? "bg-yellow-100 text-yellow-800" :
+                            "bg-red-100 text-red-800"
+                          }>
+                            {payout.status === 'processed' && <CheckCircle className="w-3 h-3 mr-1" />}
+                            {payout.status === 'pending' && <Clock className="w-3 h-3 mr-1" />}
+                            {payout.status === 'failed' && <XCircle className="w-3 h-3 mr-1" />}
+                            {payout.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{payout.payment_date || '-'}</TableCell>
+                        <TableCell>
+                          <Button size="sm" variant="ghost">
+                            <Eye className="w-3 h-3" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
@@ -604,82 +481,56 @@ export default function AdminAffiliates() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Michael Adebayo</p>
-                        <p className="text-sm text-muted-foreground">michael@realtyplus.ng</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">RealtyPlus Nigeria</p>
-                        <p className="text-sm text-muted-foreground">realtyplus.ng</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-gray-100 text-gray-800">Silver</Badge>
-                    </TableCell>
-                    <TableCell>₦8,000,000</TableCell>
-                    <TableCell>2024-01-15</TableCell>
-                    <TableCell>
-                      <Badge className="bg-yellow-100 text-yellow-800">
-                        <Clock className="w-3 h-3 mr-1" />
-                        Under Review
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex space-x-1">
-                        <Button size="sm" variant="ghost">
-                          <Eye className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="default">
-                          <CheckCircle className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="destructive">
-                          <XCircle className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Sarah Okafor</p>
-                        <p className="text-sm text-muted-foreground">sarah@nigeriaproperties.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Nigeria Properties Online</p>
-                        <p className="text-sm text-muted-foreground">nigeriaproperties.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-yellow-100 text-yellow-800">Gold</Badge>
-                    </TableCell>
-                    <TableCell>₦25,000,000</TableCell>
-                    <TableCell>2024-01-12</TableCell>
-                    <TableCell>
-                      <Badge className="bg-blue-100 text-blue-800">
-                        <Clock className="w-3 h-3 mr-1" />
-                        Documentation Review
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex space-x-1">
-                        <Button size="sm" variant="ghost">
-                          <Eye className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="default">
-                          <CheckCircle className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="destructive">
-                          <XCircle className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
+                  {applications.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-12">
+                        <Users className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                        <h3 className="text-lg font-semibold mb-2">No Applications</h3>
+                        <p className="text-muted-foreground">New affiliate applications will appear here for review.</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    applications.map((app: any) => (
+                      <TableRow key={app.id}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{app.contact_name}</p>
+                            <p className="text-sm text-muted-foreground">{app.email}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{app.company_name}</p>
+                            <p className="text-sm text-muted-foreground">{app.website}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge>{app.proposed_tier}</Badge>
+                        </TableCell>
+                        <TableCell>₦{app.expected_sales?.toLocaleString()}</TableCell>
+                        <TableCell>{app.application_date}</TableCell>
+                        <TableCell>
+                          <Badge className="bg-yellow-100 text-yellow-800">
+                            <Clock className="w-3 h-3 mr-1" />
+                            {app.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex space-x-1">
+                            <Button size="sm" variant="ghost">
+                              <Eye className="w-3 h-3" />
+                            </Button>
+                            <Button size="sm" variant="default">
+                              <CheckCircle className="w-3 h-3" />
+                            </Button>
+                            <Button size="sm" variant="destructive">
+                              <XCircle className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
