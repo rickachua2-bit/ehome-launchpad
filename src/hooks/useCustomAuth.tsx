@@ -237,6 +237,14 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       }
 
       if (data.requiresOTP) {
+        // Temporary: bypass OTP for super admins/admins so they can log in
+        // and configure SMTP/OTP settings from the dashboard.
+        if (data.user?.role === 'super_admin' || data.user?.role === 'admin') {
+          console.warn('Bypassing OTP for admin user due to temporary configuration.');
+          await createUserSession(data.user);
+          return { success: true, redirect: '/admin' };
+        }
+
         return { 
           success: true, 
           requiresOTP: true,
