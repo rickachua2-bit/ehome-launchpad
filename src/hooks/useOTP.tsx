@@ -138,12 +138,17 @@ export const useOTP = () => {
   };
 
   const isOTPEnabled = (purpose: string): boolean => {
-    if (!settings) return true; // Default to enabled if settings not loaded
+    // Temporarily treat OTP as disabled when settings have not been loaded.
+    // This allows Super Admin and other flows to work even if SMTP/OTP
+    // configuration is not yet completed.
+    if (!settings) {
+      console.warn(`OTP check for "${purpose}" requested before settings loaded; treating as disabled.`);
+      return false;
+    }
     
     const enabledKey = `${purpose}_enabled` as keyof OTPSettings;
     return settings[enabledKey] === true;
   };
-
   return {
     loading,
     settings,
