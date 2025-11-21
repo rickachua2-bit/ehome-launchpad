@@ -18,12 +18,14 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
   const [otpCode, setOtpCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [expiryLeft, setExpiryLeft] = useState(600); // 10 minutes code expiry
   const [resendLeft, setResendLeft] = useState(60); // 60 seconds resend cooldown
   const [isExpired, setIsExpired] = useState(false);
   const [showWarning, setShowWarning] = useState(false);
   const [isAutoResending, setIsAutoResending] = useState(false);
   const [isFirstLoad, setIsFirstLoad] = useState(true); // Track if this is first load
+  const [remainingAttempts, setRemainingAttempts] = useState<number | null>(null);
 
   const { verifyOTP, generateOTP, resendOTP } = useCustomAuth();
 
@@ -112,20 +114,28 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
 
     setLoading(true);
     setError('');
+    setSuccess('');
 
     try {
       const result = await verifyOTP(email, otpCode, purpose);
       
       if (result.success) {
+        setSuccess('✅ Verification successful! Redirecting...');
         toast.success('Verification successful!');
-        onSuccess(result.user);
+        setTimeout(() => onSuccess(result.user), 1000);
       } else if ((result as any)?.status === 'expired') {
         setError((result as any)?.message || 'Your OTP expired. A new one has been sent.');
         setExpiryLeft(600);
         setResendLeft(60);
         toast.info('Your OTP expired. We sent a new one to your email.');
       } else {
-        setError(result.error || 'Verification failed');
+        // Show remaining attempts if available
+        if (result.remainingAttempts !== undefined) {
+          setRemainingAttempts(result.remainingAttempts);
+          setError(`Invalid code. ${result.remainingAttempts} attempts remaining.`);
+        } else {
+          setError(result.error || 'Verification failed');
+        }
       }
     } catch (error: any) {
       setError(error.message || 'An unexpected error occurred');
@@ -137,18 +147,21 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
   const handleResend = async () => {
     setLoading(true);
     setError('');
+    setSuccess('');
 
     try {
       const result = await resendOTP(email, purpose);
       
       if (result.success) {
-        toast.success('New verification code sent!');
         setExpiryLeft(result.expires_in || 600);
         setResendLeft(60);
         setIsExpired(false);
         setShowWarning(false);
+        setRemainingAttempts(null);
+        setSuccess('✅ New code sent! Check your email.');
+        toast.success('New verification code sent! Check your spam folder if you don\'t see it.');
       } else {
-        setError(result.error || 'Failed to resend code');
+        setError(result.error || 'Failed to resend code. Please try again in a few minutes.');
       }
     } catch (error: any) {
       setError(error.message || 'Failed to resend code');
@@ -204,9 +217,21 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
         </CardHeader>
         
         <CardContent className="space-y-6">
+          {success && (
+            <Alert className="bg-green-50 border-green-200">
+              <CheckCircle className="h-4 w-4 text-green-600" />
+              <AlertDescription className="text-green-700 font-medium">{success}</AlertDescription>
+            </Alert>
+          )}
+
           {error && (
             <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
+              <AlertDescription>
+                {error}
+                {remainingAttempts !== null && remainingAttempts === 0 && (
+                  <p className="mt-2 font-semibold">Please request a new code to try again.</p>
+                )}
+              </AlertDescription>
             </Alert>
           )}
 

@@ -42,7 +42,7 @@ interface CustomAuthContextType {
   signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; message?: string; deviceInfo?: any; redirect?: string }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string; requiresOTP?: boolean; message?: string }>;
-  verifyOTP: (email: string, otpCode: string, purpose: string) => Promise<{ success: boolean; error?: string; user?: User }>;
+  verifyOTP: (email: string, otpCode: string, purpose: string) => Promise<{ success: boolean; error?: string; user?: User; remainingAttempts?: number; expired?: boolean; maxAttemptsExceeded?: boolean }>;
   generateOTP: (email: string, purpose: string, userId?: string) => Promise<{ success: boolean; error?: string }>;
   resendOTP: (email: string, purpose: string) => Promise<{ success: boolean; error?: string; message?: string; expires_in?: number }>;
   isAuthorized: (allowedRoles: string[]) => boolean;
@@ -414,11 +414,17 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
 
       // Handle expired flow (backend will auto-resend)
       if (data?.status === 'expired') {
-        return { success: false, error: data.message, ...(data || {}) } as any;
+        return { success: false, error: data.message, expired: true, ...(data || {}) } as any;
       }
 
       if (!data.success) {
-        return { success: false, error: data.error || 'OTP verification failed' };
+        return { 
+          success: false, 
+          error: data.error || 'OTP verification failed',
+          remainingAttempts: data.remaining_attempts,
+          expired: data.expired,
+          maxAttemptsExceeded: data.max_attempts_exceeded
+        };
       }
 
       // Handle different purposes
