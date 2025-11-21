@@ -44,6 +44,7 @@ import AdminDisputesEscalated from "./pages/admin/AdminDisputesEscalated";
 import AdminSupportOversight from "./pages/admin/AdminSupportOversight";
 import AdminServicesUtilities from "./pages/admin/AdminServicesUtilities";
 import AdminServicesInsurance from "./pages/admin/AdminServicesInsurance";
+import AdminServicesHome from "./pages/admin/AdminServicesHome";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminEmailSettings from "./pages/admin/AdminEmailSettings";
 import SuperAdminVendors from "./pages/admin/SuperAdminVendors";
@@ -721,6 +722,22 @@ const App = () => (
                   <DashboardHeader />
                   <main className="flex-1 p-6 overflow-auto">
                     <AdminServicesInsurance />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/services/home" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <AdminServicesHome />
                   </main>
                 </div>
               </div>
