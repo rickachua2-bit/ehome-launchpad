@@ -8,8 +8,8 @@ import { Shield } from "lucide-react";
 
 export function CreateSuperAdminButton() {
   const [showForm, setShowForm] = useState(true);
-  const [email, setEmail] = useState("info@travsify.com");
-  const [password, setPassword] = useState("12345678");
+  const [email, setEmail] = useState("admin@ehomesng.com");
+  const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("Super Administrator");
   
   const { createSuperAdmin, loading } = useCreateSuperAdmin();
@@ -25,8 +25,8 @@ export function CreateSuperAdminButton() {
     if (result.success) {
       setShowForm(false);
       // Reset form
-      setEmail("info@travsify.com");
-      setPassword("12345678");
+      setEmail("admin@ehomesng.com");
+      setPassword("");
       setFullName("Super Administrator");
     }
   };
