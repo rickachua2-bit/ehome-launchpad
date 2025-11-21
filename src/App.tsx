@@ -51,6 +51,7 @@ import AdminReferrals from "./pages/admin/AdminReferrals";
 import AdminAffiliates from "./pages/admin/AdminAffiliates";
 import AdminReportsRevenue from "./pages/admin/AdminReportsRevenue";
 import AdminAnalyticsUsers from "./pages/admin/AdminAnalyticsUsers";
+import AdminAuditTrail from "./pages/admin/AdminAuditTrail";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminEmailSettings from "./pages/admin/AdminEmailSettings";
 import SuperAdminVendors from "./pages/admin/SuperAdminVendors";
@@ -840,6 +841,22 @@ const App = () => (
                   <DashboardHeader />
                   <main className="flex-1 p-6 overflow-auto">
                     <AdminAnalyticsUsers />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/audit/trail" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <AdminAuditTrail />
                   </main>
                 </div>
               </div>
