@@ -21,23 +21,32 @@ import {
   Settings,
   Phone,
   Activity,
-  Loader2
+  Loader2,
+  GraduationCap,
+  Shield
 } from 'lucide-react';
 
 interface UtilityProvider {
   id: string;
   providerName: string;
-  utilityType: 'electricity' | 'water' | 'cable_tv' | 'internet' | 'waste_management';
+  utilityType: 'electricity' | 'water' | 'cable_tv' | 'internet' | 'waste_management' | 'betting' | 'education' | 'insurance';
+  serviceCode: string;
   apiIntegration: 'payscribe' | 'onepipe' | 'flutterwave' | 'paystack' | 'direct';
   status: 'active' | 'inactive' | 'maintenance' | 'suspended';
-  monthlyTransactions: number;
-  totalRevenue: number;
-  commissionRate: number;
-  averageAmount: number;
-  successRate: number;
-  serviceAreas: string[];
+  monthlyTransactions?: number;
+  totalRevenue?: number;
+  commissionRate?: number;
+  averageAmount?: number;
+  successRate?: number;
+  serviceAreas?: string[];
   lastSync: string;
   apiStatus: 'connected' | 'disconnected' | 'error';
+  minAmount?: number;
+  maxAmount?: number | null;
+  serviceType?: string;
+  variationCodes?: any[];
+  convenienceFee?: number;
+  metadata?: any;
 }
 
 interface BettingProvider {
@@ -73,12 +82,26 @@ export function AdminUtilitiesManagement() {
   const [activeTab, setActiveTab] = useState('utilities');
   const [loading, setLoading] = useState(true);
 
-  // Simulate loading
+  // Fetch Payscribe utility providers
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 500);
-    return () => clearTimeout(timer);
+    const fetchPayscribeProviders = async () => {
+      setLoading(true);
+      try {
+        const { data, error } = await supabase.functions.invoke('payscribe-providers');
+        
+        if (!error && data?.success && data.providers) {
+          setProviders(data.providers);
+        } else {
+          console.error('Error fetching Payscribe providers:', error);
+        }
+      } catch (error) {
+        console.error('Error fetching Payscribe providers:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPayscribeProviders();
   }, []);
 
   // Fetch betting providers from database
@@ -202,7 +225,9 @@ export function AdminUtilitiesManagement() {
       cable_tv: Tv,
       internet: Wifi,
       waste_management: AlertTriangle,
-      betting: TrendingUp
+      betting: TrendingUp,
+      education: GraduationCap,
+      insurance: Shield
     };
     return icons[type as keyof typeof icons] || Zap;
   };
@@ -214,7 +239,9 @@ export function AdminUtilitiesManagement() {
       cable_tv: 'Cable TV',
       internet: 'Telecom/Data',
       waste_management: 'Waste Management',
-      betting: 'Betting'
+      betting: 'Betting',
+      education: 'Education',
+      insurance: 'Insurance'
     };
     return labels[type as keyof typeof labels] || type;
   };
@@ -236,10 +263,12 @@ export function AdminUtilitiesManagement() {
   const utilityStats = {
     totalProviders: providers.length,
     activeProviders: providers.filter(p => p.status === 'active').length,
-    monthlyTransactions: providers.reduce((sum, p) => sum + p.monthlyTransactions, 0),
-    totalRevenue: providers.reduce((sum, p) => sum + p.totalRevenue, 0),
-    averageSuccessRate: providers.reduce((sum, p) => sum + p.successRate, 0) / providers.length,
-    commissionsEarned: providers.reduce((sum, p) => sum + (p.totalRevenue * p.commissionRate / 100), 0)
+    monthlyTransactions: providers.reduce((sum, p) => sum + (p.monthlyTransactions || 0), 0),
+    totalRevenue: providers.reduce((sum, p) => sum + (p.totalRevenue || 0), 0),
+    averageSuccessRate: providers.length > 0 
+      ? providers.reduce((sum, p) => sum + (p.successRate || 0), 0) / providers.length 
+      : 0,
+    commissionsEarned: providers.reduce((sum, p) => sum + ((p.totalRevenue || 0) * (p.commissionRate || 0) / 100), 0)
   };
 
   const bettingStats = {
@@ -377,6 +406,10 @@ export function AdminUtilitiesManagement() {
                     <SelectItem value="electricity">Electricity</SelectItem>
                     <SelectItem value="cable_tv">Cable TV</SelectItem>
                     <SelectItem value="internet">Telecom/Data</SelectItem>
+                    <SelectItem value="water">Water</SelectItem>
+                    <SelectItem value="betting">Betting</SelectItem>
+                    <SelectItem value="education">Education</SelectItem>
+                    <SelectItem value="insurance">Insurance</SelectItem>
                   </SelectContent>
                 </Select>
               )}
@@ -424,7 +457,11 @@ export function AdminUtilitiesManagement() {
                               <div>
                                 <p className="font-medium">{provider.providerName}</p>
                                 <p className="text-sm text-muted-foreground">
-                                  Last sync: {new Date(provider.lastSync).toLocaleString()}
+                                  Code: {provider.serviceCode || provider.id}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                  {provider.minAmount && `Min: ₦${provider.minAmount.toLocaleString()}`}
+                                  {provider.maxAmount && ` | Max: ₦${provider.maxAmount.toLocaleString()}`}
                                 </p>
                               </div>
                             </div>
@@ -451,43 +488,65 @@ export function AdminUtilitiesManagement() {
                           </TableCell>
                           <TableCell>
                             <div className="space-y-1">
-                              <div className="text-sm">
-                                <span className="font-medium">{provider.monthlyTransactions.toLocaleString()}</span>
-                                <span className="text-muted-foreground"> transactions</span>
-                              </div>
-                              <div className="text-sm">
-                                <span className="font-medium text-success">{provider.successRate}%</span>
-                                <span className="text-muted-foreground"> success rate</span>
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                Avg: ₦{(provider.averageAmount / 100).toLocaleString()}
-                              </div>
+                              {provider.monthlyTransactions !== undefined ? (
+                                <>
+                                  <div className="text-sm">
+                                    <span className="font-medium">{provider.monthlyTransactions.toLocaleString()}</span>
+                                    <span className="text-muted-foreground"> transactions</span>
+                                  </div>
+                                  <div className="text-sm">
+                                    <span className="font-medium text-success">{provider.successRate}%</span>
+                                    <span className="text-muted-foreground"> success rate</span>
+                                  </div>
+                                  <div className="text-xs text-muted-foreground">
+                                    Avg: ₦{((provider.averageAmount || 0) / 100).toLocaleString()}
+                                  </div>
+                                </>
+                              ) : (
+                                <div className="text-sm text-muted-foreground">
+                                  No transaction data yet
+                                </div>
+                              )}
                             </div>
                           </TableCell>
                           <TableCell>
                             <div className="space-y-1">
-                              <div className="text-sm">
-                                <span className="font-medium">₦{(provider.totalRevenue / 100).toLocaleString()}</span>
-                              </div>
-                              <div className="text-xs text-success">
-                                {provider.commissionRate}% commission
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                Earned: ₦{((provider.totalRevenue * provider.commissionRate / 100) / 100).toLocaleString()}
-                              </div>
+                              {provider.totalRevenue !== undefined ? (
+                                <>
+                                  <div className="text-sm">
+                                    <span className="font-medium">₦{(provider.totalRevenue / 100).toLocaleString()}</span>
+                                  </div>
+                                  <div className="text-xs text-success">
+                                    {provider.commissionRate}% commission
+                                  </div>
+                                  <div className="text-xs text-muted-foreground">
+                                    Earned: ₦{((provider.totalRevenue * (provider.commissionRate || 0) / 100) / 100).toLocaleString()}
+                                  </div>
+                                </>
+                              ) : (
+                                <div className="text-sm text-muted-foreground">
+                                  {provider.convenienceFee ? `Fee: ₦${provider.convenienceFee}` : 'No revenue data'}
+                                </div>
+                              )}
                             </div>
                           </TableCell>
                           <TableCell>
                             <div className="max-w-32">
-                              {provider.serviceAreas.slice(0, 2).map((area, index) => (
-                                <Badge key={index} variant="outline" className="text-xs mr-1 mb-1">
-                                  {area}
-                                </Badge>
-                              ))}
-                              {provider.serviceAreas.length > 2 && (
-                                <Badge variant="outline" className="text-xs">
-                                  +{provider.serviceAreas.length - 2}
-                                </Badge>
+                              {provider.serviceAreas && provider.serviceAreas.length > 0 ? (
+                                <>
+                                  {provider.serviceAreas.slice(0, 2).map((area, index) => (
+                                    <Badge key={index} variant="outline" className="text-xs mr-1 mb-1">
+                                      {area}
+                                    </Badge>
+                                  ))}
+                                  {provider.serviceAreas.length > 2 && (
+                                    <Badge variant="outline" className="text-xs">
+                                      +{provider.serviceAreas.length - 2}
+                                    </Badge>
+                                  )}
+                                </>
+                              ) : (
+                                <span className="text-sm text-muted-foreground">Nationwide</span>
                               )}
                             </div>
                           </TableCell>
