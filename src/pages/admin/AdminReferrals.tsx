@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,9 @@ import {
 } from "lucide-react";
 
 export default function AdminReferrals() {
+  const [programs] = useState<any[]>([]);
+  const [referrers] = useState<any[]>([]);
+  const [transactions] = useState<any[]>([]);
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
@@ -41,10 +45,8 @@ export default function AdminReferrals() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1,847</div>
-            <p className="text-xs text-muted-foreground">
-              +23% from last month
-            </p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No referrers yet</p>
           </CardContent>
         </Card>
         
@@ -54,10 +56,8 @@ export default function AdminReferrals() {
             <UserPlus className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">4,329</div>
-            <p className="text-xs text-muted-foreground">
-              +15.2% from last month
-            </p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No referrals yet</p>
           </CardContent>
         </Card>
         
@@ -67,10 +67,8 @@ export default function AdminReferrals() {
             <Gift className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₦8,547,320</div>
-            <p className="text-xs text-muted-foreground">
-              +28.1% from last month
-            </p>
+            <div className="text-2xl font-bold">₦0</div>
+            <p className="text-xs text-muted-foreground">No rewards paid</p>
           </CardContent>
         </Card>
         
@@ -80,10 +78,8 @@ export default function AdminReferrals() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12.3%</div>
-            <p className="text-xs text-muted-foreground">
-              +2.4% from last month
-            </p>
+            <div className="text-2xl font-bold">0%</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
       </div>
@@ -105,156 +101,66 @@ export default function AdminReferrals() {
             </Button>
           </div>
           
-          <div className="grid gap-4">
+          {programs.length === 0 ? (
             <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg">Standard User Referral</CardTitle>
-                    <CardDescription>Refer friends to earn rewards for property transactions</CardDescription>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge className="bg-green-100 text-green-800">Active</Badge>
-                    <Switch defaultChecked />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4 md:grid-cols-4">
-                  <div>
-                    <Label className="text-sm font-medium">Referrer Reward</Label>
-                    <p className="text-2xl font-bold text-green-600">₦5,000</p>
-                    <p className="text-xs text-muted-foreground">Per successful referral</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Referee Bonus</Label>
-                    <p className="text-2xl font-bold text-blue-600">₦2,500</p>
-                    <p className="text-xs text-muted-foreground">Welcome bonus</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Min Transaction</Label>
-                    <p className="text-lg font-semibold">₦100,000</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Active Referrals</Label>
-                    <p className="text-lg font-semibold">3,247</p>
-                  </div>
-                </div>
-                <div className="flex space-x-2 mt-4">
-                  <Button size="sm" variant="outline">
-                    <Edit className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    <Eye className="w-3 h-3 mr-1" />
-                    View Details
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    <Share2 className="w-3 h-3 mr-1" />
-                    Share Program
-                  </Button>
-                </div>
+              <CardContent className="p-12 text-center">
+                <Gift className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                <h3 className="text-lg font-semibold mb-2">No Referral Programs</h3>
+                <p className="text-muted-foreground">Create your first referral program to start rewarding users.</p>
               </CardContent>
             </Card>
-
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg">Agent Referral Program</CardTitle>
-                    <CardDescription>Agents earn higher rewards for referring property developers</CardDescription>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge className="bg-green-100 text-green-800">Active</Badge>
-                    <Switch defaultChecked />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4 md:grid-cols-4">
-                  <div>
-                    <Label className="text-sm font-medium">Agent Reward</Label>
-                    <p className="text-2xl font-bold text-green-600">₦25,000</p>
-                    <p className="text-xs text-muted-foreground">Per developer referral</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Developer Bonus</Label>
-                    <p className="text-2xl font-bold text-blue-600">₦10,000</p>
-                    <p className="text-xs text-muted-foreground">Welcome bonus</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Min Portfolio</Label>
-                    <p className="text-lg font-semibold">5 properties</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Active Referrals</Label>
-                    <p className="text-lg font-semibold">148</p>
-                  </div>
-                </div>
-                <div className="flex space-x-2 mt-4">
-                  <Button size="sm" variant="outline">
-                    <Edit className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    <Eye className="w-3 h-3 mr-1" />
-                    View Details
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    <Share2 className="w-3 h-3 mr-1" />
-                    Share Program
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg">Premium Service Referral</CardTitle>
-                    <CardDescription>Special rewards for referring premium service users</CardDescription>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge className="bg-yellow-100 text-yellow-800">Paused</Badge>
-                    <Switch />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4 md:grid-cols-4">
-                  <div>
-                    <Label className="text-sm font-medium">Referrer Reward</Label>
-                    <p className="text-2xl font-bold text-gray-500">₦15,000</p>
-                    <p className="text-xs text-muted-foreground">Per premium user</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Referee Discount</Label>
-                    <p className="text-2xl font-bold text-gray-500">20%</p>
-                    <p className="text-xs text-muted-foreground">First month premium</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Min Subscription</Label>
-                    <p className="text-lg font-semibold">₦50,000/month</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Active Referrals</Label>
-                    <p className="text-lg font-semibold">89</p>
-                  </div>
-                </div>
-                <div className="flex space-x-2 mt-4">
-                  <Button size="sm" variant="outline">
-                    <Edit className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    <Eye className="w-3 h-3 mr-1" />
-                    View Details
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          ) : (
+            <div className="grid gap-4">
+              {programs.map((program: any) => (
+                <Card key={program.id}>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <CardTitle className="text-lg">{program.title}</CardTitle>
+                        <CardDescription>{program.description}</CardDescription>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Badge className={program.is_active ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}>
+                          {program.is_active ? "Active" : "Inactive"}
+                        </Badge>
+                        <Switch checked={program.is_active} />
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid gap-4 md:grid-cols-4">
+                      <div>
+                        <Label className="text-sm font-medium">Referrer Reward</Label>
+                        <p className="text-2xl font-bold text-green-600">₦{program.referrer_reward?.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <Label className="text-sm font-medium">Referee Bonus</Label>
+                        <p className="text-2xl font-bold text-blue-600">₦{program.referee_bonus?.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <Label className="text-sm font-medium">Min Transaction</Label>
+                        <p className="text-lg font-semibold">₦{program.min_transaction?.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <Label className="text-sm font-medium">Active Referrals</Label>
+                        <p className="text-lg font-semibold">{program.active_referrals}</p>
+                      </div>
+                    </div>
+                    <div className="flex space-x-2 mt-4">
+                      <Button size="sm" variant="outline">
+                        <Edit className="w-3 h-3 mr-1" />
+                        Edit
+                      </Button>
+                      <Button size="sm" variant="ghost">
+                        <Eye className="w-3 h-3 mr-1" />
+                        View Details
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="referrers" className="space-y-4">
@@ -295,93 +201,47 @@ export default function AdminReferrals() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell>
-                      <div className="flex items-center">
-                        <Award className="w-4 h-4 text-yellow-500 mr-2" />
-                        1
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">David Chen</p>
-                        <p className="text-sm text-muted-foreground">david@example.com</p>
-                        <p className="text-xs text-muted-foreground">REF001234</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-purple-100 text-purple-800">Agent</Badge>
-                    </TableCell>
-                    <TableCell>247</TableCell>
-                    <TableCell>189</TableCell>
-                    <TableCell>₦4,725,000</TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">76.5%</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div className="flex items-center">
-                        <Award className="w-4 h-4 text-gray-400 mr-2" />
-                        2
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Sarah Johnson</p>
-                        <p className="text-sm text-muted-foreground">sarah@example.com</p>
-                        <p className="text-xs text-muted-foreground">REF005678</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">User</Badge>
-                    </TableCell>
-                    <TableCell>198</TableCell>
-                    <TableCell>142</TableCell>
-                    <TableCell>₦710,000</TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">71.7%</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div className="flex items-center">
-                        <Award className="w-4 h-4 text-amber-600 mr-2" />
-                        3
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Michael Rodriguez</p>
-                        <p className="text-sm text-muted-foreground">michael@example.com</p>
-                        <p className="text-xs text-muted-foreground">REF009012</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-blue-100 text-blue-800">Developer</Badge>
-                    </TableCell>
-                    <TableCell>156</TableCell>
-                    <TableCell>121</TableCell>
-                    <TableCell>₦3,025,000</TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">77.6%</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  {referrers.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={8} className="text-center py-12">
+                        <Users className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                        <h3 className="text-lg font-semibold mb-2">No Referrers</h3>
+                        <p className="text-muted-foreground">Top performing referrers will appear here.</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    referrers.map((referrer: any, index: number) => (
+                      <TableRow key={referrer.id}>
+                        <TableCell>
+                          <div className="flex items-center">
+                            <Award className={`w-4 h-4 mr-2 ${index === 0 ? 'text-yellow-500' : index === 1 ? 'text-gray-400' : 'text-amber-600'}`} />
+                            {index + 1}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{referrer.name}</p>
+                            <p className="text-sm text-muted-foreground">{referrer.email}</p>
+                            <p className="text-xs text-muted-foreground">{referrer.referral_code}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge>{referrer.user_type}</Badge>
+                        </TableCell>
+                        <TableCell>{referrer.total_referrals}</TableCell>
+                        <TableCell>{referrer.successful_referrals}</TableCell>
+                        <TableCell>₦{referrer.total_rewards?.toLocaleString()}</TableCell>
+                        <TableCell>
+                          <Badge className="bg-green-100 text-green-800">{referrer.conversion_rate}%</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Button size="sm" variant="ghost">
+                            <Eye className="w-3 h-3" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
@@ -427,93 +287,52 @@ export default function AdminReferrals() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Alice Cooper</p>
-                        <p className="text-xs text-muted-foreground">REF001234</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">John Doe</p>
-                        <p className="text-sm text-muted-foreground">john@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>Standard User Referral</TableCell>
-                    <TableCell>₦2,500,000</TableCell>
-                    <TableCell>₦5,000</TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">
-                        <CheckCircle className="w-3 h-3 mr-1" />
-                        Paid
-                      </Badge>
-                    </TableCell>
-                    <TableCell>2024-01-20</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Bob Wilson</p>
-                        <p className="text-xs text-muted-foreground">REF005678</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Jane Smith</p>
-                        <p className="text-sm text-muted-foreground">jane@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>Agent Referral Program</TableCell>
-                    <TableCell>₦15,000,000</TableCell>
-                    <TableCell>₦25,000</TableCell>
-                    <TableCell>
-                      <Badge className="bg-blue-100 text-blue-800">
-                        <Clock className="w-3 h-3 mr-1" />
-                        Confirmed
-                      </Badge>
-                    </TableCell>
-                    <TableCell>2024-01-19</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Carol Davis</p>
-                        <p className="text-xs text-muted-foreground">REF009012</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Mike Johnson</p>
-                        <p className="text-sm text-muted-foreground">mike@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>Standard User Referral</TableCell>
-                    <TableCell>₦850,000</TableCell>
-                    <TableCell>₦5,000</TableCell>
-                    <TableCell>
-                      <Badge className="bg-yellow-100 text-yellow-800">
-                        <Clock className="w-3 h-3 mr-1" />
-                        Pending
-                      </Badge>
-                    </TableCell>
-                    <TableCell>2024-01-18</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  {transactions.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={8} className="text-center py-12">
+                        <Share2 className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                        <h3 className="text-lg font-semibold mb-2">No Transactions</h3>
+                        <p className="text-muted-foreground">Referral transactions will appear here.</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    transactions.map((transaction: any) => (
+                      <TableRow key={transaction.id}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{transaction.referrer_name}</p>
+                            <p className="text-xs text-muted-foreground">{transaction.referrer_code}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{transaction.referee_name}</p>
+                            <p className="text-sm text-muted-foreground">{transaction.referee_email}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>{transaction.program_name}</TableCell>
+                        <TableCell>₦{transaction.transaction_value?.toLocaleString()}</TableCell>
+                        <TableCell>₦{transaction.reward_amount?.toLocaleString()}</TableCell>
+                        <TableCell>
+                          <Badge className={
+                            transaction.status === 'paid' ? "bg-green-100 text-green-800" :
+                            transaction.status === 'confirmed' ? "bg-blue-100 text-blue-800" :
+                            "bg-yellow-100 text-yellow-800"
+                          }>
+                            {transaction.status === 'paid' && <CheckCircle className="w-3 h-3 mr-1" />}
+                            {transaction.status !== 'paid' && <Clock className="w-3 h-3 mr-1" />}
+                            {transaction.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{transaction.date}</TableCell>
+                        <TableCell>
+                          <Button size="sm" variant="ghost">
+                            <Eye className="w-3 h-3" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
