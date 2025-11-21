@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,9 +34,11 @@ import {
   AlertTriangle,
   CheckCircle,
   Building,
-  Users
+  Users,
+  Loader2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ServicePricing {
   id: string;
@@ -71,103 +73,21 @@ interface DynamicPricingRule {
 
 export function AdminPricingManagement() {
   const { toast } = useToast();
+  const [loading, setLoading] = useState(true);
 
   // Service Pricing
-  const [servicePricing, setServicePricing] = useState<ServicePricing[]>([
-    {
-      id: "1",
-      service: "Property Inspection",
-      category: "Inspection Services",
-      basePrice: 50000,
-      currency: "NGN",
-      isActive: true,
-      lastUpdated: "2024-01-15",
-      updatedBy: "Admin User"
-    },
-    {
-      id: "2", 
-      service: "Service Apartment Booking",
-      category: "Accommodation",
-      basePrice: 25000,
-      currency: "NGN",
-      isActive: true,
-      lastUpdated: "2024-01-10",
-      updatedBy: "Admin User"
-    },
-    {
-      id: "3",
-      service: "Logistics Service",
-      category: "Moving Services", 
-      basePrice: 15000,
-      currency: "NGN",
-      isActive: true,
-      lastUpdated: "2024-01-08",
-      updatedBy: "Admin User"
-    }
-  ]);
+  const [servicePricing, setServicePricing] = useState<ServicePricing[]>([]);
 
   // Commission Rates
-  const [commissionRates, setCommissionRates] = useState<CommissionRate[]>([
-    {
-      id: "1",
-      service: "Property Inspections",
-      type: "percentage",
-      rate: 10,
-      isActive: true
-    },
-    {
-      id: "2",
-      service: "Rent-to-Own Contracts",
-      type: "percentage", 
-      rate: 5,
-      isActive: true
-    },
-    {
-      id: "3",
-      service: "Pay-to-Own Contracts",
-      type: "percentage",
-      rate: 5,
-      isActive: true
-    },
-    {
-      id: "4",
-      service: "Service Apartment Bookings",
-      type: "percentage",
-      rate: 8,
-      isActive: true
-    }
-  ]);
+  const [commissionRates, setCommissionRates] = useState<CommissionRate[]>([]);
 
   // Dynamic Pricing Rules
-  const [dynamicRules, setDynamicRules] = useState<DynamicPricingRule[]>([
-    {
-      id: "1",
-      name: "Weekend Premium",
-      condition: "Weekend bookings",
-      adjustment: 20,
-      adjustmentType: "percentage",
-      isActive: true,
-      priority: 1
-    },
-    {
-      id: "2", 
-      name: "Peak Season Rate",
-      condition: "December - January",
-      adjustment: 50,
-      adjustmentType: "percentage",
-      isActive: true,
-      priority: 2
-    },
-    {
-      id: "3",
-      name: "Last Minute Discount",
-      condition: "Booking within 24 hours",
-      adjustment: -15,
-      adjustmentType: "percentage",
-      isActive: false,
-      priority: 3
-    }
-  ]);
+  const [dynamicRules, setDynamicRules] = useState<DynamicPricingRule[]>([]);
+
+  useEffect(() => {
+    // Simulating data load - in production, fetch from database
+    setLoading(false);
+  }, []);
 
   const [newServicePrice, setNewServicePrice] = useState({
     service: "",
@@ -224,6 +144,14 @@ export function AdminPricingManagement() {
       minimumFractionDigits: 0,
     }).format(amount);
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -364,35 +292,43 @@ export function AdminPricingManagement() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {servicePricing.map((service) => (
-                        <TableRow key={service.id}>
-                          <TableCell className="font-medium">{service.service}</TableCell>
-                          <TableCell>{service.category}</TableCell>
-                          <TableCell className="font-medium">
-                            {formatCurrency(service.basePrice)}
-                          </TableCell>
-                          <TableCell>
-                            {service.isActive ? (
-                              <Badge className="bg-green-100 text-green-800">Active</Badge>
-                            ) : (
-                              <Badge variant="secondary">Inactive</Badge>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-sm text-muted-foreground">
-                            {new Date(service.lastUpdated).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex gap-2 justify-end">
-                              <Button size="sm" variant="outline">
-                                Edit Price
-                              </Button>
-                              <Button size="sm" variant="outline">
-                                {service.isActive ? 'Disable' : 'Enable'}
-                              </Button>
-                            </div>
+                      {servicePricing.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                            No service pricing configured yet. Add your first service above.
                           </TableCell>
                         </TableRow>
-                      ))}
+                      ) : (
+                        servicePricing.map((service) => (
+                          <TableRow key={service.id}>
+                            <TableCell className="font-medium">{service.service}</TableCell>
+                            <TableCell>{service.category}</TableCell>
+                            <TableCell className="font-medium">
+                              {formatCurrency(service.basePrice)}
+                            </TableCell>
+                            <TableCell>
+                              {service.isActive ? (
+                                <Badge className="bg-green-100 text-green-800">Active</Badge>
+                              ) : (
+                                <Badge variant="secondary">Inactive</Badge>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-sm text-muted-foreground">
+                              {new Date(service.lastUpdated).toLocaleDateString()}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex gap-2 justify-end">
+                                <Button size="sm" variant="outline">
+                                  Edit Price
+                                </Button>
+                                <Button size="sm" variant="outline">
+                                  {service.isActive ? 'Disable' : 'Enable'}
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
                     </TableBody>
                   </Table>
                 </div>
@@ -477,34 +413,42 @@ export function AdminPricingManagement() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {commissionRates.map((rate) => (
-                        <TableRow key={rate.id}>
-                          <TableCell className="font-medium">{rate.service}</TableCell>
-                          <TableCell className="capitalize">
-                            <Badge variant="outline">{rate.type}</Badge>
-                          </TableCell>
-                          <TableCell className="font-medium">
-                            {rate.type === 'percentage' ? `${rate.rate}%` : formatCurrency(rate.rate)}
-                          </TableCell>
-                          <TableCell>
-                            {rate.isActive ? (
-                              <Badge className="bg-green-100 text-green-800">Active</Badge>
-                            ) : (
-                              <Badge variant="secondary">Inactive</Badge>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex gap-2 justify-end">
-                              <Button size="sm" variant="outline">
-                                Edit Rate
-                              </Button>
-                              <Button size="sm" variant="outline">
-                                {rate.isActive ? 'Disable' : 'Enable'}
-                              </Button>
-                            </div>
+                      {commissionRates.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                            No commission rates configured yet. Add your first rate above.
                           </TableCell>
                         </TableRow>
-                      ))}
+                      ) : (
+                        commissionRates.map((rate) => (
+                          <TableRow key={rate.id}>
+                            <TableCell className="font-medium">{rate.service}</TableCell>
+                            <TableCell className="capitalize">
+                              <Badge variant="outline">{rate.type}</Badge>
+                            </TableCell>
+                            <TableCell className="font-medium">
+                              {rate.type === 'percentage' ? `${rate.rate}%` : formatCurrency(rate.rate)}
+                            </TableCell>
+                            <TableCell>
+                              {rate.isActive ? (
+                                <Badge className="bg-green-100 text-green-800">Active</Badge>
+                              ) : (
+                                <Badge variant="secondary">Inactive</Badge>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex gap-2 justify-end">
+                                <Button size="sm" variant="outline">
+                                  Edit Rate
+                                </Button>
+                                <Button size="sm" variant="outline">
+                                  {rate.isActive ? 'Disable' : 'Enable'}
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
                     </TableBody>
                   </Table>
                 </div>
@@ -528,37 +472,43 @@ export function AdminPricingManagement() {
               <div className="space-y-6">
                 {/* Dynamic Rules */}
                 <div className="space-y-4">
-                  {dynamicRules.map((rule) => (
-                    <div key={rule.id} className="border rounded-lg p-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-3">
-                          <Switch
-                            checked={rule.isActive}
-                            onCheckedChange={() => handleToggleRule(rule.id)}
-                          />
-                          <div>
-                            <h4 className="font-medium">{rule.name}</h4>
-                            <p className="text-sm text-muted-foreground">{rule.condition}</p>
+                  {dynamicRules.length === 0 ? (
+                    <div className="border rounded-lg p-8 text-center text-muted-foreground">
+                      No dynamic pricing rules configured yet. Add your first rule below.
+                    </div>
+                  ) : (
+                    dynamicRules.map((rule) => (
+                      <div key={rule.id} className="border rounded-lg p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-3">
+                            <Switch
+                              checked={rule.isActive}
+                              onCheckedChange={() => handleToggleRule(rule.id)}
+                            />
+                            <div>
+                              <h4 className="font-medium">{rule.name}</h4>
+                              <p className="text-sm text-muted-foreground">{rule.condition}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge className={rule.adjustment > 0 ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800"}>
+                              {rule.adjustment > 0 ? '+' : ''}{rule.adjustment}
+                              {rule.adjustmentType === 'percentage' ? '%' : ' NGN'}
+                            </Badge>
+                            <Badge variant="outline">Priority {rule.priority}</Badge>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Badge className={rule.adjustment > 0 ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800"}>
-                            {rule.adjustment > 0 ? '+' : ''}{rule.adjustment}
-                            {rule.adjustmentType === 'percentage' ? '%' : ' NGN'}
-                          </Badge>
-                          <Badge variant="outline">Priority {rule.priority}</Badge>
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="outline">
+                            Edit Rule
+                          </Button>
+                          <Button size="sm" variant="outline">
+                            Test Rule
+                          </Button>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="outline">
-                          Edit Rule
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          Test Rule
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
 
                 <Button className="w-full">
