@@ -27,89 +27,9 @@ import {
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
-// Mock compliance data
-const complianceChecks = [
-  {
-    id: 1,
-    category: "Data Protection",
-    check: "GDPR Cookie Consent",
-    status: "compliant",
-    lastCheck: "2024-01-15T10:30:00Z",
-    nextCheck: "2024-02-15T10:30:00Z",
-    severity: "high",
-    description: "Cookie consent mechanism is properly implemented"
-  },
-  {
-    id: 2,
-    category: "Security",
-    check: "SSL Certificate Validation",
-    status: "compliant",
-    lastCheck: "2024-01-15T08:15:00Z",
-    nextCheck: "2024-01-16T08:15:00Z",
-    severity: "critical",
-    description: "SSL certificate is valid and properly configured"
-  },
-  {
-    id: 3,
-    category: "Financial",
-    check: "PCI DSS Compliance",
-    status: "non-compliant",
-    lastCheck: "2024-01-10T14:20:00Z",
-    nextCheck: "2024-01-17T14:20:00Z",
-    severity: "critical",
-    description: "Payment processing does not meet PCI DSS requirements"
-  },
-  {
-    id: 4,
-    category: "Data Protection",
-    check: "Data Retention Policy",
-    status: "warning",
-    lastCheck: "2024-01-12T16:45:00Z",
-    nextCheck: "2024-02-12T16:45:00Z",
-    severity: "medium",
-    description: "Some data retention policies need updating"
-  },
-  {
-    id: 5,
-    category: "Security",
-    check: "Access Control Audit",
-    status: "pending",
-    lastCheck: null,
-    nextCheck: "2024-01-16T12:00:00Z",
-    severity: "high",
-    description: "Scheduled access control review"
-  }
-];
+const complianceChecks: any[] = [];
 
-const complianceReports = [
-  {
-    id: 1,
-    title: "Monthly Security Compliance Report",
-    type: "Security",
-    generatedDate: "2024-01-01T00:00:00Z",
-    status: "completed",
-    fileSize: "2.4 MB",
-    compliance: 94
-  },
-  {
-    id: 2,
-    title: "GDPR Compliance Assessment",
-    type: "Data Protection",
-    generatedDate: "2023-12-28T00:00:00Z",
-    status: "completed",
-    fileSize: "1.8 MB",
-    compliance: 88
-  },
-  {
-    id: 3,
-    title: "Financial Compliance Audit",
-    type: "Financial",
-    generatedDate: "2024-01-15T00:00:00Z",
-    status: "pending",
-    fileSize: null,
-    compliance: null
-  }
-];
+const complianceReports: any[] = [];
 
 const AdminAuditCompliance = () => {
   const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({
@@ -175,7 +95,7 @@ const AdminAuditCompliance = () => {
   });
 
   const complianceStats = {
-    overall: 88,
+    overall: 0,
     compliant: complianceChecks.filter(c => c.status === 'compliant').length,
     nonCompliant: complianceChecks.filter(c => c.status === 'non-compliant').length,
     warnings: complianceChecks.filter(c => c.status === 'warning').length,
@@ -213,10 +133,7 @@ const AdminAuditCompliance = () => {
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Overall Compliance</p>
                 <p className="text-3xl font-bold text-foreground">{complianceStats.overall}%</p>
-                <div className="flex items-center text-sm text-green-600 mt-1">
-                  <TrendingUp className="w-4 h-4 mr-1" />
-                  <span>+2% from last month</span>
-                </div>
+                <p className="text-sm text-muted-foreground mt-1">No data available</p>
               </div>
               <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
                 <Shield className="w-8 h-8 text-green-600" />
