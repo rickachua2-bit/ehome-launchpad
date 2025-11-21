@@ -19,7 +19,8 @@ import {
   Clock, 
   User,
   Filter,
-  Plus
+  Plus,
+  Loader2
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -43,97 +44,10 @@ interface SupportTicket {
   attachments?: string[];
 }
 
-const mockTickets: SupportTicket[] = [
-  {
-    id: "ticket_001",
-    ticketNumber: "TKT-2024-001",
-    user: {
-      name: "John Doe",
-      email: "john.doe@email.com",
-      phone: "+234 801 234 5678"
-    },
-    subject: "Payment not reflecting in wallet",
-    category: "billing",
-    priority: "high",
-    status: "open",
-    assignedTo: "Sarah Johnson",
-    createdAt: "2024-02-15T09:30:00Z",
-    updatedAt: "2024-02-15T10:15:00Z",
-    description: "I made a payment of ₦50,000 to my wallet 3 hours ago but it's not showing up in my account balance.",
-    attachments: ["payment_receipt.pdf"]
-  },
-  {
-    id: "ticket_002",
-    ticketNumber: "TKT-2024-002",
-    user: {
-      name: "Mary Smith",
-      email: "mary.smith@email.com",
-      phone: "+234 803 456 7890"
-    },
-    subject: "Unable to upload property images",
-    category: "technical",
-    priority: "medium",
-    status: "in_progress",
-    assignedTo: "Mike Wilson",
-    createdAt: "2024-02-15T08:45:00Z",
-    updatedAt: "2024-02-15T11:20:00Z",
-    description: "I'm trying to upload images for my property listing but keep getting an error message. The images are under 5MB.",
-    response: "We're investigating the image upload issue. Our technical team is working on a fix."
-  },
-  {
-    id: "ticket_003",
-    ticketNumber: "TKT-2024-003",
-    user: {
-      name: "David Brown",
-      email: "david.brown@email.com"
-    },
-    subject: "Account verification pending for 2 weeks",
-    category: "account",
-    priority: "medium",
-    status: "resolved",
-    assignedTo: "Lisa Davis",
-    createdAt: "2024-02-01T14:20:00Z",
-    updatedAt: "2024-02-14T16:30:00Z",
-    description: "My account verification has been pending for 2 weeks. I've submitted all required documents.",
-    response: "Account verification has been completed. You can now access all features."
-  },
-  {
-    id: "ticket_004",
-    ticketNumber: "TKT-2024-004",
-    user: {
-      name: "Grace Johnson",
-      email: "grace.johnson@email.com",
-      phone: "+234 807 890 1234"
-    },
-    subject: "Property not showing in search results",
-    category: "property",
-    priority: "low",
-    status: "closed",
-    createdAt: "2024-02-10T11:15:00Z",
-    updatedAt: "2024-02-12T09:45:00Z",
-    description: "My property listing is not appearing in search results even though it's active.",
-    response: "Issue resolved. Property visibility settings have been updated."
-  },
-  {
-    id: "ticket_005",
-    ticketNumber: "TKT-2024-005",
-    user: {
-      name: "Ahmed Ibrahim",
-      email: "ahmed.ibrahim@email.com"
-    },
-    subject: "Escrow payment stuck in pending",
-    category: "billing",
-    priority: "urgent",
-    status: "open",
-    createdAt: "2024-02-15T13:00:00Z",
-    updatedAt: "2024-02-15T13:00:00Z",
-    description: "My escrow payment of ₦2,000,000 has been pending for 24 hours. The seller is waiting for confirmation."
-  }
-];
 
 export function AdminTicketManagement() {
-  const [tickets, setTickets] = useState<SupportTicket[]>(mockTickets);
-  const [filteredTickets, setFilteredTickets] = useState<SupportTicket[]>(mockTickets);
+  const [tickets, setTickets] = useState<SupportTicket[]>([]);
+  const [filteredTickets, setFilteredTickets] = useState<SupportTicket[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -141,6 +55,15 @@ export function AdminTicketManagement() {
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
   const [responseText, setResponseText] = useState("");
   const [isResponseDialogOpen, setIsResponseDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate loading
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     let filtered = tickets.filter(ticket => {
@@ -430,7 +353,21 @@ export function AdminTicketManagement() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredTickets.map((ticket) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={9} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                        <p className="text-muted-foreground mt-2">Loading tickets...</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredTickets.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={9} className="text-center py-8">
+                        <p className="text-muted-foreground">No support tickets found</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredTickets.map((ticket) => (
                     <TableRow key={ticket.id}>
                       <TableCell>
                         <div className="flex items-center space-x-2">
@@ -514,7 +451,7 @@ export function AdminTicketManagement() {
                         </DropdownMenu>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )))}
                 </TableBody>
               </Table>
             </CardContent>
@@ -539,9 +476,23 @@ export function AdminTicketManagement() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredTickets
-                    .filter(ticket => ticket.status === 'open')
-                    .map((ticket) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                        <p className="text-muted-foreground mt-2">Loading tickets...</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredTickets.filter(ticket => ticket.status === 'open').length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center py-8">
+                        <p className="text-muted-foreground">No open tickets</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredTickets
+                      .filter(ticket => ticket.status === 'open')
+                      .map((ticket) => (
                     <TableRow key={ticket.id}>
                       <TableCell>
                         <div className="flex items-center space-x-2">
@@ -566,7 +517,7 @@ export function AdminTicketManagement() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )))}
                 </TableBody>
               </Table>
             </CardContent>
@@ -591,9 +542,23 @@ export function AdminTicketManagement() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredTickets
-                    .filter(ticket => ticket.priority === 'urgent')
-                    .map((ticket) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                        <p className="text-muted-foreground mt-2">Loading tickets...</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredTickets.filter(ticket => ticket.priority === 'urgent').length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center py-8">
+                        <p className="text-muted-foreground">No urgent tickets</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredTickets
+                      .filter(ticket => ticket.priority === 'urgent')
+                      .map((ticket) => (
                     <TableRow key={ticket.id}>
                       <TableCell>
                         <div className="flex items-center space-x-2">
@@ -613,7 +578,7 @@ export function AdminTicketManagement() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )))}
                 </TableBody>
               </Table>
             </CardContent>
