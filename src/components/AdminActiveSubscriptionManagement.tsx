@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MoreHorizontal, Search, Users, DollarSign, Calendar, TrendingUp } from "lucide-react";
+import { MoreHorizontal, Search, Users, DollarSign, Calendar, TrendingUp, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface ActiveSubscription {
@@ -30,92 +30,23 @@ interface ActiveSubscription {
   revenue: number;
 }
 
-const mockActiveSubscriptions: ActiveSubscription[] = [
-  {
-    id: "sub_001",
-    user: {
-      name: "John Smith",
-      email: "john.smith@email.com",
-      avatar: "/placeholder.svg"
-    },
-    plan: {
-      name: "Agent Pro",
-      type: "agent",
-      tier: "pro"
-    },
-    monthlyFee: 15000,
-    startDate: "2024-01-15",
-    nextBilling: "2024-02-15",
-    daysRemaining: 12,
-    autoRenew: true,
-    revenue: 45000
-  },
-  {
-    id: "sub_002",
-    user: {
-      name: "Sarah Johnson",
-      email: "sarah.johnson@email.com",
-      avatar: "/placeholder.svg"
-    },
-    plan: {
-      name: "Developer Premium",
-      type: "developer",
-      tier: "premium"
-    },
-    monthlyFee: 50000,
-    startDate: "2024-01-10",
-    nextBilling: "2024-02-10",
-    daysRemaining: 7,
-    autoRenew: true,
-    revenue: 150000
-  },
-  {
-    id: "sub_003",
-    user: {
-      name: "Mike Wilson",
-      email: "mike.wilson@email.com",
-      avatar: "/placeholder.svg"
-    },
-    plan: {
-      name: "Basic Plan",
-      type: "user",
-      tier: "basic"
-    },
-    monthlyFee: 5000,
-    startDate: "2024-01-20",
-    nextBilling: "2024-02-20",
-    daysRemaining: 17,
-    autoRenew: false,
-    revenue: 15000
-  },
-  {
-    id: "sub_004",
-    user: {
-      name: "Lisa Davis",
-      email: "lisa.davis@email.com",
-      avatar: "/placeholder.svg"
-    },
-    plan: {
-      name: "Agent Premium",
-      type: "agent",
-      tier: "premium"
-    },
-    monthlyFee: 25000,
-    startDate: "2024-01-05",
-    nextBilling: "2024-02-05",
-    daysRemaining: 2,
-    autoRenew: true,
-    revenue: 75000
-  }
-];
 
 export function AdminActiveSubscriptionManagement() {
-  const [subscriptions, setSubscriptions] = useState<ActiveSubscription[]>(mockActiveSubscriptions);
-  const [filteredSubscriptions, setFilteredSubscriptions] = useState<ActiveSubscription[]>(mockActiveSubscriptions);
+  const [subscriptions, setSubscriptions] = useState<ActiveSubscription[]>([]);
+  const [filteredSubscriptions, setFilteredSubscriptions] = useState<ActiveSubscription[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [tierFilter, setTierFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("nextBilling");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate loading
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     let filtered = subscriptions.filter(subscription => {
@@ -336,7 +267,21 @@ export function AdminActiveSubscriptionManagement() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredSubscriptions.map((subscription) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                        <p className="text-muted-foreground mt-2">Loading subscriptions...</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredSubscriptions.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8">
+                        <p className="text-muted-foreground">No active subscriptions found</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredSubscriptions.map((subscription) => (
                     <TableRow key={subscription.id}>
                       <TableCell>
                         <div className="flex items-center space-x-3">
@@ -395,7 +340,7 @@ export function AdminActiveSubscriptionManagement() {
                         </DropdownMenu>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )))}
                 </TableBody>
               </Table>
             </CardContent>
@@ -419,9 +364,23 @@ export function AdminActiveSubscriptionManagement() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredSubscriptions
-                    .filter(sub => sub.daysRemaining <= 7)
-                    .map((subscription) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                        <p className="text-muted-foreground mt-2">Loading subscriptions...</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredSubscriptions.filter(sub => sub.daysRemaining <= 7).length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center py-8">
+                        <p className="text-muted-foreground">No subscriptions expiring soon</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredSubscriptions
+                      .filter(sub => sub.daysRemaining <= 7)
+                      .map((subscription) => (
                     <TableRow key={subscription.id}>
                       <TableCell>
                         <div className="flex items-center space-x-3">
@@ -458,7 +417,7 @@ export function AdminActiveSubscriptionManagement() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )))}
                 </TableBody>
               </Table>
             </CardContent>
