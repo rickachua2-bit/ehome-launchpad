@@ -7,10 +7,11 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
   DollarSign, TrendingUp, Percent, Calendar, Download, 
-  Settings, PieChart, BarChart3, Target, Coins
+  Settings, PieChart, BarChart3, Target, Coins, Loader2
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 interface CommissionSettings {
   inspectionFees: number;
@@ -40,53 +41,183 @@ export const AdminRevenueManagement = () => {
   });
 
   const [selectedPeriod, setSelectedPeriod] = useState('thisMonth');
+  const [revenueData, setRevenueData] = useState<RevenueData[]>([]);
+  const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  // Mock revenue data
-  const revenueData: RevenueData[] = [
-    {
-      category: 'Inspection Fees',
-      thisMonth: 2500000,
-      lastMonth: 2100000,
-      growth: 19,
-      color: 'blue'
-    },
-    {
-      category: 'Rent-to-Own Commissions',
-      thisMonth: 4200000,
-      lastMonth: 3800000,
-      growth: 11,
-      color: 'green'
-    },
-    {
-      category: 'Pay-to-Own Commissions', 
-      thisMonth: 3100000,
-      lastMonth: 2900000,
-      growth: 7,
-      color: 'purple'
-    },
-    {
-      category: 'Late Payment Penalties',
-      thisMonth: 850000,
-      lastMonth: 720000,
-      growth: 18,
-      color: 'orange'
-    },
-    {
-      category: 'Agent Subscriptions',
-      thisMonth: 1200000,
-      lastMonth: 1150000,
-      growth: 4,
-      color: 'indigo'
-    },
-    {
-      category: 'Property Promotions',
-      thisMonth: 680000,
-      lastMonth: 590000,
-      growth: 15,
-      color: 'pink'
+  useEffect(() => {
+    fetchRevenueData();
+  }, []);
+
+  const fetchRevenueData = async () => {
+    try {
+      setLoading(true);
+      
+      const now = new Date();
+      const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
+
+      // Fetch contract payments data
+      const { data: contractPayments, error: contractError } = await supabase
+        .from('contract_payments')
+        .select('amount, payment_date, contract_type, payment_status, late_fee')
+        .eq('payment_status', 'paid');
+
+      // Fetch billing history data
+      const { data: billingHistory, error: billingError } = await supabase
+        .from('billing_history')
+        .select('amount, transaction_date, billing_type, status')
+        .eq('status', 'completed');
+
+      // Fetch agent subscriptions data
+      const { data: subscriptions, error: subsError } = await supabase
+        .from('agent_subscriptions')
+        .select('monthly_amount, current_period_start, status')
+        .eq('status', 'active');
+
+      if (contractError || billingError || subsError) {
+        console.error('Error fetching revenue data:', contractError || billingError || subsError);
+        return;
+      }
+
+      // Calculate revenue by category
+      const calculateCategoryRevenue = (data: any[], dateField: string, thisMonthFilter: boolean) => {
+        if (!data) return 0;
+        
+        const startDate = thisMonthFilter ? thisMonthStart : lastMonthStart;
+        const endDate = thisMonthFilter ? now : lastMonthEnd;
+        
+        return data
+          .filter(item => {
+            const date = new Date(item[dateField]);
+            return date >= startDate && date <= endDate;
+          })
+          .reduce((sum, item) => sum + (item.amount || item.monthly_amount || 0), 0);
+      };
+
+      // Calculate revenue for each category
+      const rentToOwnThisMonth = calculateCategoryRevenue(
+        contractPayments?.filter(p => p.contract_type === 'rent_to_own') || [],
+        'payment_date',
+        true
+      );
+      const rentToOwnLastMonth = calculateCategoryRevenue(
+        contractPayments?.filter(p => p.contract_type === 'rent_to_own') || [],
+        'payment_date',
+        false
+      );
+
+      const payToOwnThisMonth = calculateCategoryRevenue(
+        contractPayments?.filter(p => p.contract_type === 'pay_to_own') || [],
+        'payment_date',
+        true
+      );
+      const payToOwnLastMonth = calculateCategoryRevenue(
+        contractPayments?.filter(p => p.contract_type === 'pay_to_own') || [],
+        'payment_date',
+        false
+      );
+
+      const penaltiesThisMonth = calculateCategoryRevenue(
+        contractPayments?.filter(p => p.late_fee && p.late_fee > 0) || [],
+        'payment_date',
+        true
+      );
+      const penaltiesLastMonth = calculateCategoryRevenue(
+        contractPayments?.filter(p => p.late_fee && p.late_fee > 0) || [],
+        'payment_date',
+        false
+      );
+
+      const subscriptionsThisMonth = calculateCategoryRevenue(
+        subscriptions || [],
+        'current_period_start',
+        true
+      );
+      const subscriptionsLastMonth = calculateCategoryRevenue(
+        subscriptions || [],
+        'current_period_start',
+        false
+      );
+
+      const inspectionThisMonth = calculateCategoryRevenue(
+        billingHistory?.filter(b => b.billing_type === 'inspection') || [],
+        'transaction_date',
+        true
+      );
+      const inspectionLastMonth = calculateCategoryRevenue(
+        billingHistory?.filter(b => b.billing_type === 'inspection') || [],
+        'transaction_date',
+        false
+      );
+
+      const promotionsThisMonth = calculateCategoryRevenue(
+        billingHistory?.filter(b => b.billing_type === 'promotion') || [],
+        'transaction_date',
+        true
+      );
+      const promotionsLastMonth = calculateCategoryRevenue(
+        billingHistory?.filter(b => b.billing_type === 'promotion') || [],
+        'transaction_date',
+        false
+      );
+
+      setRevenueData([
+        {
+          category: 'Inspection Fees',
+          thisMonth: inspectionThisMonth,
+          lastMonth: inspectionLastMonth,
+          growth: inspectionLastMonth > 0 ? ((inspectionThisMonth - inspectionLastMonth) / inspectionLastMonth) * 100 : 0,
+          color: 'blue'
+        },
+        {
+          category: 'Rent-to-Own Commissions',
+          thisMonth: rentToOwnThisMonth,
+          lastMonth: rentToOwnLastMonth,
+          growth: rentToOwnLastMonth > 0 ? ((rentToOwnThisMonth - rentToOwnLastMonth) / rentToOwnLastMonth) * 100 : 0,
+          color: 'green'
+        },
+        {
+          category: 'Pay-to-Own Commissions',
+          thisMonth: payToOwnThisMonth,
+          lastMonth: payToOwnLastMonth,
+          growth: payToOwnLastMonth > 0 ? ((payToOwnThisMonth - payToOwnLastMonth) / payToOwnLastMonth) * 100 : 0,
+          color: 'purple'
+        },
+        {
+          category: 'Late Payment Penalties',
+          thisMonth: penaltiesThisMonth,
+          lastMonth: penaltiesLastMonth,
+          growth: penaltiesLastMonth > 0 ? ((penaltiesThisMonth - penaltiesLastMonth) / penaltiesLastMonth) * 100 : 0,
+          color: 'orange'
+        },
+        {
+          category: 'Agent Subscriptions',
+          thisMonth: subscriptionsThisMonth,
+          lastMonth: subscriptionsLastMonth,
+          growth: subscriptionsLastMonth > 0 ? ((subscriptionsThisMonth - subscriptionsLastMonth) / subscriptionsLastMonth) * 100 : 0,
+          color: 'indigo'
+        },
+        {
+          category: 'Property Promotions',
+          thisMonth: promotionsThisMonth,
+          lastMonth: promotionsLastMonth,
+          growth: promotionsLastMonth > 0 ? ((promotionsThisMonth - promotionsLastMonth) / promotionsLastMonth) * 100 : 0,
+          color: 'pink'
+        }
+      ]);
+    } catch (error) {
+      console.error('Error calculating revenue:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load revenue data. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
 
   const totalThisMonth = revenueData.reduce((sum, item) => sum + item.thisMonth, 0);
   const totalLastMonth = revenueData.reduce((sum, item) => sum + item.lastMonth, 0);
@@ -126,6 +257,17 @@ export const AdminRevenueManagement = () => {
       description: `${period} revenue report has been downloaded.`,
     });
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">Loading revenue data...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -492,24 +634,9 @@ export const AdminRevenueManagement = () => {
                     <CardTitle className="text-lg">Recent Reports</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-3">
-                      {[
-                        { name: 'January 2024 Revenue Report', date: '2024-01-31', size: '2.4 MB' },
-                        { name: 'Q4 2023 Summary', date: '2024-01-01', size: '1.8 MB' },
-                        { name: 'December 2023 Commission Report', date: '2023-12-31', size: '1.2 MB' }
-                      ].map((report, index) => (
-                        <div key={index} className="flex items-center justify-between p-2 border rounded">
-                          <div>
-                            <div className="font-medium text-sm">{report.name}</div>
-                            <div className="text-xs text-muted-foreground">
-                              {new Date(report.date).toLocaleDateString()} • {report.size}
-                            </div>
-                          </div>
-                          <Button variant="ghost" size="sm">
-                            <Download className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      ))}
+                    <div className="text-center py-8 text-muted-foreground">
+                      <p className="text-sm">No reports generated yet</p>
+                      <p className="text-xs mt-2">Reports will appear here once generated</p>
                     </div>
                   </CardContent>
                 </Card>
