@@ -8,6 +8,7 @@ import { DashboardHeader } from "@/components/DashboardHeader";
 import CustomAuth from "./pages/CustomAuth";
 import ResetPassword from "./pages/ResetPassword";
 import CustomProtectedRoute from "./components/CustomProtectedRoute";
+import { AdminProtectedRoute } from "@/components/AdminProtectedRoute";
 import SuperDashboard from "./pages/SuperDashboard";
 import Homepage from "./pages/Homepage";
 import MarketplaceShop from "./pages/MarketplaceShop";
@@ -153,8 +154,9 @@ const App = () => (
         {/* Redirect /dashboard/admin to /admin */}
         <Route path="/dashboard/admin" element={<Navigate to="/admin" replace />} />
         
+        {/* Super Admin & Admin routes - use Supabase auth + roles */}
         <Route path="/admin" element={
-          <CustomProtectedRoute allowedRoles={['super_admin']}>
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
             <SidebarProvider>
               <div className="min-h-screen flex w-full bg-background">
                 <AppSidebar />
@@ -166,11 +168,11 @@ const App = () => (
                 </div>
               </div>
             </SidebarProvider>
-          </CustomProtectedRoute>
+          </AdminProtectedRoute>
         } />
         
         <Route path="/admin/users" element={
-          <CustomProtectedRoute allowedRoles={['super_admin']}>
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
             <SidebarProvider>
               <div className="min-h-screen flex w-full bg-background">
                 <AppSidebar />
@@ -182,11 +184,11 @@ const App = () => (
                 </div>
               </div>
             </SidebarProvider>
-          </CustomProtectedRoute>
+          </AdminProtectedRoute>
         } />
         
         <Route path="/admin/vendors" element={
-          <CustomProtectedRoute allowedRoles={['super_admin']}>
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
             <SidebarProvider>
               <div className="min-h-screen flex w-full bg-background">
                 <AppSidebar />
@@ -198,11 +200,11 @@ const App = () => (
                 </div>
               </div>
             </SidebarProvider>
-          </CustomProtectedRoute>
+          </AdminProtectedRoute>
         } />
         
         <Route path="/admin/disputes" element={
-          <CustomProtectedRoute allowedRoles={['super_admin']}>
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
             <SidebarProvider>
               <div className="min-h-screen flex w-full bg-background">
                 <AppSidebar />
@@ -214,12 +216,12 @@ const App = () => (
                 </div>
               </div>
             </SidebarProvider>
-          </CustomProtectedRoute>
+          </AdminProtectedRoute>
         } />
         
         {/* Admin Routes */}
         <Route path="/admin/logistics-kyc" element={
-          <CustomProtectedRoute allowedRoles={['super_admin']}>
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
             <SidebarProvider>
               <div className="min-h-screen flex w-full bg-background">
                 <AppSidebar />
@@ -231,11 +233,11 @@ const App = () => (
                 </div>
               </div>
             </SidebarProvider>
-          </CustomProtectedRoute>
+          </AdminProtectedRoute>
         } />
         
         <Route path="/admin/agents" element={
-          <CustomProtectedRoute allowedRoles={['super_admin']}>
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
             <SidebarProvider>
               <div className="min-h-screen flex w-full bg-background">
                 <AppSidebar />
@@ -247,7 +249,7 @@ const App = () => (
                 </div>
               </div>
             </SidebarProvider>
-          </CustomProtectedRoute>
+          </AdminProtectedRoute>
         } />
         
         {/* User Dashboard - Only for end users */}
