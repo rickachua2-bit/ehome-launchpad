@@ -20,6 +20,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminAgents from "./pages/admin/AdminAgents";
 import AdminSettings from "./pages/admin/AdminSettings";
+import AdminEmailSettings from "./pages/admin/AdminEmailSettings";
 import SuperAdminVendors from "./pages/admin/SuperAdminVendors";
 import { AdminCommissionSettings } from "@/components/AdminCommissionSettings";
 import { DisputeManagementPanel } from "@/components/DisputeManagementPanel";
@@ -279,6 +280,22 @@ const App = () => (
                   <DashboardHeader />
                   <main className="flex-1 p-6 overflow-auto">
                     <AdminCommissionSettings />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/email-settings" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <AdminEmailSettings />
                   </main>
                 </div>
               </div>
