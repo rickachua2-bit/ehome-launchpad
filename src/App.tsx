@@ -150,6 +150,9 @@ const App = () => (
           </CustomProtectedRoute>
         } />
         
+        {/* Redirect /dashboard/admin to /admin */}
+        <Route path="/dashboard/admin" element={<Navigate to="/admin" replace />} />
+        
         <Route path="/admin" element={
           <CustomProtectedRoute allowedRoles={['super_admin']}>
             <SidebarProvider>
