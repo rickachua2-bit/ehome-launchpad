@@ -168,7 +168,7 @@ export const AuthWithOTPProvider = ({ children }: { children: React.ReactNode })
     try {
       // Check if login OTP is enabled
       if (isOTPEnabled('login')) {
-        // First verify credentials without signing in
+        // First verify credentials
         const { error: authError } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -183,21 +183,24 @@ export const AuthWithOTPProvider = ({ children }: { children: React.ReactNode })
           return { error: authError };
         }
 
-        // Sign out immediately and generate OTP
-        await supabase.auth.signOut();
-        
+        // Try to generate and send OTP
         const otpResult = await generateOTP({
           email,
           purpose: 'login'
         });
 
         if (otpResult.success) {
+          // Enforce OTP verification by clearing current session
+          await supabase.auth.signOut();
+
           setOtpRequired(true);
           setOtpPurpose('login');
           setOtpEmail(email);
           return { error: null };
         } else {
-          return { error: { message: otpResult.error } };
+          // Fallback: keep the user logged in without OTP if email sending fails
+          console.warn('OTP generation failed, falling back to password-only login:', otpResult.error);
+          return { error: null };
         }
       } else {
         // Normal login without OTP
