@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ModernSidebar } from "./ModernSidebar";
 import { BottomNavigation } from "./BottomNavigation";
 import { FloatingActionButton } from "./FloatingActionButton";
@@ -51,14 +51,15 @@ export const ModernDashboardLayout = () => {
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-gradient-to-br from-background to-emerald-50/30">
-        {/* Sidebar for desktop */}
-        {!isMobile && <ModernSidebar />}
+        {/* Sidebar for both desktop and mobile */}
+        <ModernSidebar />
         
         <div className="flex-1 flex flex-col">
           {/* Dynamic Header */}
           <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
             <div className="flex h-16 items-center justify-between px-4 lg:px-6">
               <div className="flex items-center space-x-4">
+                <SidebarTrigger className="h-10 w-10 hover:bg-primary/10 transition-all" />
                 <div className="flex flex-col">
                   <p className="text-sm font-medium text-foreground">
                     {greeting}
@@ -107,11 +108,6 @@ export const ModernDashboardLayout = () => {
           </main>
         </div>
 
-        {/* Bottom Navigation for mobile */}
-        {isMobile && <BottomNavigation />}
-        
-        {/* Floating Action Button */}
-        <FloatingActionButton />
       </div>
     </SidebarProvider>
   );

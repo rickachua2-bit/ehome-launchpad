@@ -115,7 +115,7 @@ const secondaryItems = [
 export const ModernSidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [unreadMessagesCount, setUnreadMessagesCount] = useState<number>(0);
@@ -143,6 +143,14 @@ export const ModernSidebar = () => {
       return unreadMessagesCount > 0 ? unreadMessagesCount.toString() : undefined;
     }
     return undefined;
+  };
+
+  // Close sidebar on mobile when clicking a link
+  const handleNavigate = (path: string) => {
+    navigate(path);
+    if (isMobile) {
+      setOpenMobile(false);
+    }
   };
 
   return (
@@ -173,7 +181,7 @@ export const ModernSidebar = () => {
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.path}>
                 <SidebarMenuButton
-                  onClick={() => navigate(item.path)}
+                  onClick={() => handleNavigate(item.path)}
                   isActive={isActive(item.path)}
                   className={`
                     group relative h-12 rounded-xl transition-all duration-200
@@ -230,7 +238,7 @@ export const ModernSidebar = () => {
             {secondaryItems.map((item) => (
               <SidebarMenuItem key={item.path}>
                 <SidebarMenuButton
-                  onClick={() => navigate(item.path)}
+                  onClick={() => handleNavigate(item.path)}
                   isActive={isActive(item.path)}
                   className={`
                     h-10 rounded-lg transition-all duration-200
