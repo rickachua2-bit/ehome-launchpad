@@ -912,6 +912,7 @@ const App = () => (
         <Route path="/insurance" element={<Navigate to="/dashboard/user/insurance" replace />} />
         <Route path="/logistics" element={<Navigate to="/dashboard/user/logistics" replace />} />
         <Route path="/utilities" element={<Navigate to="/dashboard/user/utilities" replace />} />
+        <Route path="/dashboard/messages" element={<Navigate to="/dashboard/user/messages" replace />} />
         
         <Route path="*" element={<NotFound />} />
       </Routes>
