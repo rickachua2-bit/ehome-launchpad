@@ -29,103 +29,17 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 
-const realtimeActivity = [
-  {
-    id: 1,
-    user: "John Doe",
-    avatar: "/avatars/john.jpg",
-    action: "Viewed property listing",
-    target: "3-bedroom apartment in Victoria Island",
-    timestamp: "2 minutes ago",
-    location: "Lagos, Nigeria",
-    device: "Desktop",
-    status: "online"
-  },
-  {
-    id: 2,
-    user: "Sarah Agent",
-    avatar: "/avatars/sarah.jpg",
-    action: "Updated property status",
-    target: "Property #12345",
-    timestamp: "5 minutes ago",
-    location: "Abuja, Nigeria",
-    device: "Mobile",
-    status: "online"
-  },
-  {
-    id: 3,
-    user: "Mike Admin",
-    avatar: "/avatars/mike.jpg",
-    action: "Approved inspection booking",
-    target: "Booking #IB-2024-001",
-    timestamp: "8 minutes ago",
-    location: "Port Harcourt, Nigeria",
-    device: "Desktop",
-    status: "online"
-  },
-  {
-    id: 4,
-    user: "Lisa Vendor",
-    avatar: "/avatars/lisa.jpg",
-    action: "Added new service listing",
-    target: "Home Cleaning Service",
-    timestamp: "12 minutes ago",
-    location: "Kano, Nigeria",
-    device: "Tablet",
-    status: "away"
-  },
-  {
-    id: 5,
-    user: "David User",
-    avatar: "/avatars/david.jpg",
-    action: "Completed payment",
-    target: "Rent payment for Feb 2024",
-    timestamp: "15 minutes ago",
-    location: "Ibadan, Nigeria",
-    device: "Mobile",
-    status: "offline"
-  }
-];
+const realtimeActivity: any[] = [];
 
-const activityData = [
-  { time: "00:00", users: 45, actions: 120, pageViews: 340 },
-  { time: "04:00", users: 32, actions: 89, pageViews: 234 },
-  { time: "08:00", users: 158, actions: 456, pageViews: 1240 },
-  { time: "12:00", users: 245, actions: 678, pageViews: 1890 },
-  { time: "16:00", users: 198, actions: 589, pageViews: 1650 },
-  { time: "20:00", users: 167, actions: 445, pageViews: 1320 }
-];
+const activityData: any[] = [];
 
-const userTypeActivity = [
-  { type: "End Users", count: 1250, color: "#3b82f6", percentage: 68 },
-  { type: "Agents", count: 285, color: "#10b981", percentage: 15 },
-  { type: "Vendors", count: 180, color: "#f59e0b", percentage: 10 },
-  { type: "Admins", count: 65, color: "#8b5cf6", percentage: 4 },
-  { type: "Logistics", count: 55, color: "#ef4444", percentage: 3 }
-];
+const userTypeActivity: any[] = [];
 
-const topPages = [
-  { page: "Property Listings", views: 12500, uniqueViews: 8900, avgTime: "3:45" },
-  { page: "Property Details", views: 9800, uniqueViews: 7200, avgTime: "5:20" },
-  { page: "Agent Profiles", views: 6500, uniqueViews: 4800, avgTime: "2:30" },
-  { page: "Search Results", views: 5900, uniqueViews: 4200, avgTime: "4:15" },
-  { page: "Dashboard", views: 4200, uniqueViews: 2800, avgTime: "8:30" }
-];
+const topPages: any[] = [];
 
-const deviceStats = [
-  { device: "Mobile", percentage: 65, count: 1195 },
-  { device: "Desktop", percentage: 28, count: 515 },
-  { device: "Tablet", percentage: 7, count: 129 }
-];
+const deviceStats: any[] = [];
 
-const locationData = [
-  { city: "Lagos", users: 540, percentage: 35 },
-  { city: "Abuja", users: 380, percentage: 25 },
-  { city: "Port Harcourt", users: 245, percentage: 16 },
-  { city: "Kano", users: 189, percentage: 12 },
-  { city: "Ibadan", users: 156, percentage: 10 },
-  { city: "Others", users: 98, percentage: 6 }
-];
+const locationData: any[] = [];
 
 export default function AdminAuditActivity() {
   const { toast } = useToast();
@@ -170,10 +84,8 @@ export default function AdminAuditActivity() {
               <Activity className="h-5 w-5 text-blue-600" />
               <span className="text-sm font-medium">Active Users</span>
             </div>
-            <div className="text-2xl font-bold">1,847</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+12%</span> from yesterday
-            </p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
         
@@ -183,10 +95,8 @@ export default function AdminAuditActivity() {
               <MousePointer className="h-5 w-5 text-green-600" />
               <span className="text-sm font-medium">Page Views</span>
             </div>
-            <div className="text-2xl font-bold">24,567</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+8%</span> from yesterday
-            </p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
         
@@ -196,10 +106,8 @@ export default function AdminAuditActivity() {
               <Clock className="h-5 w-5 text-orange-600" />
               <span className="text-sm font-medium">Avg. Session</span>
             </div>
-            <div className="text-2xl font-bold">4:23</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-red-600">-5%</span> from yesterday
-            </p>
+            <div className="text-2xl font-bold">0:00</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
         
@@ -209,10 +117,8 @@ export default function AdminAuditActivity() {
               <TrendingUp className="h-5 w-5 text-purple-600" />
               <span className="text-sm font-medium">Actions/Hour</span>
             </div>
-            <div className="text-2xl font-bold">1,249</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+15%</span> from yesterday
-            </p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
       </div>
