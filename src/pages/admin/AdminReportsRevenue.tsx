@@ -55,11 +55,8 @@ export default function AdminReportsRevenue() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₦847,230,450</div>
-            <div className="flex items-center text-xs text-green-600">
-              <ArrowUpRight className="w-3 h-3 mr-1" />
-              +18.2% from last month
-            </div>
+            <div className="text-2xl font-bold">₦0</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
         
@@ -69,11 +66,8 @@ export default function AdminReportsRevenue() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₦45,847,230</div>
-            <div className="flex items-center text-xs text-green-600">
-              <ArrowUpRight className="w-3 h-3 mr-1" />
-              +12.5% from last month
-            </div>
+            <div className="text-2xl font-bold">₦0</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
         
@@ -83,11 +77,8 @@ export default function AdminReportsRevenue() {
             <BarChart3 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₦2,347,890</div>
-            <div className="flex items-center text-xs text-red-600">
-              <ArrowDownRight className="w-3 h-3 mr-1" />
-              -3.2% from last month
-            </div>
+            <div className="text-2xl font-bold">₦0</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
         
@@ -97,11 +88,8 @@ export default function AdminReportsRevenue() {
             <PieChart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₦127,234,567</div>
-            <div className="flex items-center text-xs text-green-600">
-              <ArrowUpRight className="w-3 h-3 mr-1" />
-              +22.8% from last month
-            </div>
+            <div className="text-2xl font-bold">₦0</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
       </div>
@@ -207,55 +195,10 @@ export default function AdminReportsRevenue() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                      <span className="text-sm">Property Sales</span>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold">₦450,234,567</p>
-                      <p className="text-xs text-muted-foreground">53.2%</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                      <span className="text-sm">Rent Payments</span>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold">₦234,567,890</p>
-                      <p className="text-xs text-muted-foreground">27.7%</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                      <span className="text-sm">Service Fees</span>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold">₦89,234,567</p>
-                      <p className="text-xs text-muted-foreground">10.5%</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
-                      <span className="text-sm">Subscriptions</span>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold">₦45,678,901</p>
-                      <p className="text-xs text-muted-foreground">5.4%</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                      <span className="text-sm">Other</span>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold">₦27,514,525</p>
-                      <p className="text-xs text-muted-foreground">3.2%</p>
-                    </div>
+                  <div className="flex flex-col items-center justify-center py-8">
+                    <PieChart className="w-12 h-12 text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">No Revenue Data</h3>
+                    <p className="text-muted-foreground text-center">Revenue breakdown will appear here once data is available.</p>
                   </div>
                 </div>
               </CardContent>
@@ -271,65 +214,10 @@ export default function AdminReportsRevenue() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                        <Home className="w-4 h-4 text-blue-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium">Luxury Properties</p>
-                        <p className="text-xs text-muted-foreground">High-end residential sales</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold">₦234M</p>
-                      <Badge className="bg-green-100 text-green-800 text-xs">+24%</Badge>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                        <Users className="w-4 h-4 text-green-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium">Agent Commissions</p>
-                        <p className="text-xs text-muted-foreground">Sales commission revenue</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold">₦127M</p>
-                      <Badge className="bg-green-100 text-green-800 text-xs">+18%</Badge>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
-                        <CreditCard className="w-4 h-4 text-yellow-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium">Premium Services</p>
-                        <p className="text-xs text-muted-foreground">Enhanced service packages</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold">₦89M</p>
-                      <Badge className="bg-green-100 text-green-800 text-xs">+12%</Badge>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                        <Banknote className="w-4 h-4 text-purple-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium">Rent-to-Own</p>
-                        <p className="text-xs text-muted-foreground">Monthly payment plans</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold">₦67M</p>
-                      <Badge className="bg-green-100 text-green-800 text-xs">+8%</Badge>
-                    </div>
+                  <div className="flex flex-col items-center justify-center py-8">
+                    <TrendingUp className="w-12 h-12 text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">No Revenue Generators</h3>
+                    <p className="text-muted-foreground text-center">Top revenue sources will appear here once data is available.</p>
                   </div>
                 </div>
               </CardContent>
@@ -373,118 +261,10 @@ export default function AdminReportsRevenue() {
                 </TableHeader>
                 <TableBody>
                   <TableRow>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        <Home className="w-4 h-4 text-blue-600" />
-                        <span className="font-medium">Property Sales Commission</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>₦450,234,567</TableCell>
-                    <TableCell>₦398,567,890</TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">
-                        <ArrowUpRight className="w-3 h-3 mr-1" />
-                        +13.0%
-                      </Badge>
-                    </TableCell>
-                    <TableCell>53.2%</TableCell>
-                    <TableCell>₦4,502,345,670</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        <Banknote className="w-4 h-4 text-green-600" />
-                        <span className="font-medium">Rent Payment Processing</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>₦234,567,890</TableCell>
-                    <TableCell>₦245,678,901</TableCell>
-                    <TableCell>
-                      <Badge className="bg-red-100 text-red-800">
-                        <ArrowDownRight className="w-3 h-3 mr-1" />
-                        -4.5%
-                      </Badge>
-                    </TableCell>
-                    <TableCell>27.7%</TableCell>
-                    <TableCell>₦2,812,234,680</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        <Users className="w-4 h-4 text-yellow-600" />
-                        <span className="font-medium">Service & Inspection Fees</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>₦89,234,567</TableCell>
-                    <TableCell>₦76,543,210</TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">
-                        <ArrowUpRight className="w-3 h-3 mr-1" />
-                        +16.6%
-                      </Badge>
-                    </TableCell>
-                    <TableCell>10.5%</TableCell>
-                    <TableCell>₦890,234,567</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        <CreditCard className="w-4 h-4 text-purple-600" />
-                        <span className="font-medium">Subscription Revenue</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>₦45,678,901</TableCell>
-                    <TableCell>₦41,234,567</TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">
-                        <ArrowUpRight className="w-3 h-3 mr-1" />
-                        +10.8%
-                      </Badge>
-                    </TableCell>
-                    <TableCell>5.4%</TableCell>
-                    <TableCell>₦456,789,012</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        <DollarSign className="w-4 h-4 text-red-600" />
-                        <span className="font-medium">Other Revenue</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>₦27,514,525</TableCell>
-                    <TableCell>₦23,456,789</TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">
-                        <ArrowUpRight className="w-3 h-3 mr-1" />
-                        +17.3%
-                      </Badge>
-                    </TableCell>
-                    <TableCell>3.2%</TableCell>
-                    <TableCell>₦275,145,250</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
+                    <TableCell colSpan={7} className="text-center py-12">
+                      <BarChart3 className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                      <h3 className="text-lg font-semibold mb-2">No Revenue Data</h3>
+                      <p className="text-muted-foreground">Revenue breakdown will appear here once transactions are recorded.</p>
                     </TableCell>
                   </TableRow>
                 </TableBody>
@@ -504,19 +284,19 @@ export default function AdminReportsRevenue() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Month-over-Month Growth</span>
-                    <Badge className="bg-green-100 text-green-800">+18.2%</Badge>
+                    <span className="text-sm text-muted-foreground">No data</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Quarter-over-Quarter Growth</span>
-                    <Badge className="bg-green-100 text-green-800">+34.7%</Badge>
+                    <span className="text-sm text-muted-foreground">No data</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Year-over-Year Growth</span>
-                    <Badge className="bg-green-100 text-green-800">+67.3%</Badge>
+                    <span className="text-sm text-muted-foreground">No data</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Average Monthly Growth</span>
-                    <Badge className="bg-blue-100 text-blue-800">+12.8%</Badge>
+                    <span className="text-sm text-muted-foreground">No data</span>
                   </div>
                 </div>
               </CardContent>
@@ -531,19 +311,19 @@ export default function AdminReportsRevenue() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Average Revenue Per User (ARPU)</span>
-                    <span className="font-semibold">₦234,567</span>
+                    <span className="font-semibold">₦0</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Customer Lifetime Value (CLV)</span>
-                    <span className="font-semibold">₦2,847,390</span>
+                    <span className="font-semibold">₦0</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Monthly Revenue Per User</span>
-                    <span className="font-semibold">₦89,234</span>
+                    <span className="font-semibold">₦0</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Revenue Growth Per User</span>
-                    <Badge className="bg-green-100 text-green-800">+15.6%</Badge>
+                    <span className="text-sm text-muted-foreground">No data</span>
                   </div>
                 </div>
               </CardContent>
@@ -573,18 +353,18 @@ export default function AdminReportsRevenue() {
               <div className="grid gap-4 md:grid-cols-3">
                 <div className="text-center p-4 border rounded-lg">
                   <p className="text-sm text-muted-foreground">Next Month Forecast</p>
-                  <p className="text-2xl font-bold">₦892,345,670</p>
-                  <Badge className="bg-green-100 text-green-800">+5.3% confidence</Badge>
+                  <p className="text-2xl font-bold">₦0</p>
+                  <p className="text-xs text-muted-foreground mt-2">Insufficient data</p>
                 </div>
                 <div className="text-center p-4 border rounded-lg">
                   <p className="text-sm text-muted-foreground">Next Quarter Forecast</p>
-                  <p className="text-2xl font-bold">₦2,677,037,010</p>
-                  <Badge className="bg-yellow-100 text-yellow-800">+12.8% growth</Badge>
+                  <p className="text-2xl font-bold">₦0</p>
+                  <p className="text-xs text-muted-foreground mt-2">Insufficient data</p>
                 </div>
                 <div className="text-center p-4 border rounded-lg">
                   <p className="text-sm text-muted-foreground">Next Year Forecast</p>
-                  <p className="text-2xl font-bold">₦12,876,544,320</p>
-                  <Badge className="bg-blue-100 text-blue-800">52% growth</Badge>
+                  <p className="text-2xl font-bold">₦0</p>
+                  <p className="text-xs text-muted-foreground mt-2">Insufficient data</p>
                 </div>
               </div>
               
@@ -600,19 +380,19 @@ export default function AdminReportsRevenue() {
                   <CardContent className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span>Market Growth Rate</span>
-                      <span>8.5% annually</span>
+                      <span className="text-muted-foreground">Not configured</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>User Acquisition Rate</span>
-                      <span>15% monthly</span>
+                      <span className="text-muted-foreground">Not configured</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>Churn Rate</span>
-                      <span>2.3% monthly</span>
+                      <span className="text-muted-foreground">Not configured</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>Price Inflation</span>
-                      <span>4.2% annually</span>
+                      <span className="text-muted-foreground">Not configured</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -624,19 +404,19 @@ export default function AdminReportsRevenue() {
                   <CardContent className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span>Economic Downturn</span>
-                      <Badge variant="outline" className="text-xs">Low Risk</Badge>
+                      <span className="text-muted-foreground">Not assessed</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>Competition Impact</span>
-                      <Badge variant="outline" className="text-xs">Medium Risk</Badge>
+                      <span className="text-muted-foreground">Not assessed</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>Regulatory Changes</span>
-                      <Badge variant="outline" className="text-xs">Low Risk</Badge>
+                      <span className="text-muted-foreground">Not assessed</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>Technology Disruption</span>
-                      <Badge variant="outline" className="text-xs">Medium Risk</Badge>
+                      <span className="text-muted-foreground">Not assessed</span>
                     </div>
                   </CardContent>
                 </Card>
