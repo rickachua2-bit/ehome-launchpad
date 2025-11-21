@@ -49,6 +49,7 @@ import AdminLoyaltyPoints from "./pages/admin/AdminLoyaltyPoints";
 import AdminLoyaltyCashback from "./pages/admin/AdminLoyaltyCashback";
 import AdminReferrals from "./pages/admin/AdminReferrals";
 import AdminAffiliates from "./pages/admin/AdminAffiliates";
+import AdminReportsRevenue from "./pages/admin/AdminReportsRevenue";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminEmailSettings from "./pages/admin/AdminEmailSettings";
 import SuperAdminVendors from "./pages/admin/SuperAdminVendors";
@@ -806,6 +807,22 @@ const App = () => (
                   <DashboardHeader />
                   <main className="flex-1 p-6 overflow-auto">
                     <AdminAffiliates />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/reports/revenue" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <AdminReportsRevenue />
                   </main>
                 </div>
               </div>
