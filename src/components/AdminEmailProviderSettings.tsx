@@ -211,6 +211,7 @@ export function AdminEmailProviderSettings() {
             from_email: settings.from_email,
             from_name: settings.from_name,
             test_email: recipient,
+            use_saved_credentials: !settings.smtp_password && !!settings.id, // Use saved credentials if password is empty but settings exist
           }
         });
 
@@ -304,7 +305,7 @@ export function AdminEmailProviderSettings() {
     return missingFields;
   };
 
-  // Validate SMTP fields specifically for testing (requires password)
+  // Validate SMTP fields specifically for testing
   const validateSMTPForTest = () => {
     const missingFields = [];
     
@@ -312,7 +313,8 @@ export function AdminEmailProviderSettings() {
     if (!settings.smtp_port) missingFields.push("Port");
     if (!settings.encryption_type) missingFields.push("Encryption Type");
     if (!settings.smtp_username.trim()) missingFields.push("Username");
-    if (!settings.smtp_password.trim()) missingFields.push("Password");
+    // Password is only required if no saved settings exist
+    if (!settings.smtp_password.trim() && !settings.id) missingFields.push("Password");
     if (!settings.from_email.trim()) missingFields.push("From Email");
     
     return missingFields;
@@ -663,12 +665,12 @@ export function AdminEmailProviderSettings() {
               <Input
                 id="smtp_password"
                 type="password"
-                placeholder={settings.id ? "Enter password to test or update" : "Enter password"}
+                placeholder={settings.id ? "Leave blank to use saved password" : "Enter password"}
                 value={settings.smtp_password}
                 onChange={(e) => setSettings(prev => ({ ...prev, smtp_password: e.target.value }))}
               />
               <p className="text-xs text-muted-foreground">
-                {settings.id ? "Password is required for testing. Leave blank when saving to keep existing password." : "Password is required for SMTP authentication."}
+                {settings.id ? "Leave blank to use saved credentials. Enter a new password to update." : "Password is required for SMTP authentication."}
               </p>
             </div>
           </div>
@@ -682,6 +684,12 @@ export function AdminEmailProviderSettings() {
                 value={settings.from_email}
                 onChange={(e) => setSettings(prev => ({ ...prev, from_email: e.target.value }))}
               />
+              {settings.smtp_username && settings.from_email && 
+               settings.smtp_username.toLowerCase() !== settings.from_email.toLowerCase() && (
+                <p className="text-xs text-amber-600">
+                  ⚠️ Warning: Many SMTP providers require the From Email to match the SMTP Username
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="from_name">From Name</Label>
