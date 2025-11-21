@@ -211,33 +211,33 @@ export default function AdminAuditActivity() {
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span>Online Users</span>
-                    <span className="font-medium">847</span>
+                    <span className="font-medium">0</span>
                   </div>
-                  <Progress value={68} className="h-2" />
+                  <Progress value={0} className="h-2" />
                 </div>
                 
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span>Active Sessions</span>
-                    <span className="font-medium">1,245</span>
+                    <span className="font-medium">0</span>
                   </div>
-                  <Progress value={82} className="h-2" />
+                  <Progress value={0} className="h-2" />
                 </div>
                 
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span>Page Views/Min</span>
-                    <span className="font-medium">156</span>
+                    <span className="font-medium">0</span>
                   </div>
-                  <Progress value={45} className="h-2" />
+                  <Progress value={0} className="h-2" />
                 </div>
                 
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span>API Requests/Min</span>
-                    <span className="font-medium">1,890</span>
+                    <span className="font-medium">0</span>
                   </div>
-                  <Progress value={92} className="h-2" />
+                  <Progress value={0} className="h-2" />
                 </div>
 
                 <div className="pt-4 space-y-3 border-t">
@@ -245,19 +245,19 @@ export default function AdminAuditActivity() {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span>Property Views</span>
-                      <span>2,456</span>
+                      <span>0</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>Search Queries</span>
-                      <span>1,289</span>
+                      <span>0</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>Profile Updates</span>
-                      <span>345</span>
+                      <span>0</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>Bookings</span>
-                      <span>89</span>
+                      <span>0</span>
                     </div>
                   </div>
                 </div>
@@ -433,37 +433,8 @@ export default function AdminAuditActivity() {
                 <CardDescription>Geographic trends and patterns</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                  <h4 className="font-semibold text-blue-900 mb-2">Top Growth Region</h4>
-                  <p className="text-sm text-blue-700">Lagos shows 23% growth in activity this week</p>
-                </div>
-                
-                <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                  <h4 className="font-semibold text-green-900 mb-2">Highest Engagement</h4>
-                  <p className="text-sm text-green-700">Abuja users have the longest average session time (6:45)</p>
-                </div>
-                
-                <div className="p-4 bg-orange-50 rounded-lg border border-orange-200">
-                  <h4 className="font-semibold text-orange-900 mb-2">Expansion Opportunity</h4>
-                  <p className="text-sm text-orange-700">Low activity in Kaduna and Benin suggests growth potential</p>
-                </div>
-                
-                <div className="pt-4 border-t">
-                  <h4 className="font-semibold mb-3">Peak Activity Times by Region</h4>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span>Lagos:</span>
-                      <span className="text-muted-foreground">2:00 PM - 6:00 PM</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Abuja:</span>
-                      <span className="text-muted-foreground">10:00 AM - 2:00 PM</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Port Harcourt:</span>
-                      <span className="text-muted-foreground">12:00 PM - 4:00 PM</span>
-                    </div>
-                  </div>
+                <div className="p-4 bg-muted rounded-lg border">
+                  <p className="text-sm text-muted-foreground text-center">No location insights available</p>
                 </div>
               </CardContent>
             </Card>
