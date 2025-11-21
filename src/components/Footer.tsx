@@ -88,7 +88,7 @@ const Footer = () => {
               <img 
                 src={logo} 
                 alt="eHomesNG" 
-                className="h-12 w-auto sm:h-14 md:h-16 object-contain"
+                className="h-14 w-auto sm:h-16 md:h-20 lg:h-24 object-contain"
               />
             </Link>
             <p className="text-muted-foreground mb-6 max-w-md">
