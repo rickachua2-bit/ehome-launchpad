@@ -7974,7 +7974,7 @@ export type Database = {
           last_login_at?: string | null
           phone?: string | null
           primary_role?: Database["public"]["Enums"]["app_role"] | null
-          role: string
+          role?: string
           updated_at?: string
           user_id: string
         }
