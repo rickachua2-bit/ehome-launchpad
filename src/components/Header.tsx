@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
+import logo from '@/assets/logo.png';
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -112,9 +113,12 @@ const Header = () => {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2">
-            <Home className="h-8 w-8 text-primary" />
-            <span className="text-2xl font-bold text-primary">eHomes</span>
+          <Link to="/" className="flex items-center">
+            <img 
+              src={logo} 
+              alt="eHomesNG" 
+              className="h-8 w-auto sm:h-10 md:h-12 object-contain"
+            />
           </Link>
           
           {/* Desktop Navigation */}

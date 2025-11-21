@@ -18,6 +18,7 @@ import {
   Shield,
   CreditCard
 } from 'lucide-react';
+import logo from '@/assets/logo.png';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -83,9 +84,12 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Company Info */}
           <div className="lg:col-span-2">
-            <Link to="/" className="flex items-center space-x-2 mb-6">
-              <Home className="h-8 w-8 text-primary" />
-              <span className="text-2xl font-bold text-primary">eHomes</span>
+            <Link to="/" className="flex items-center mb-6">
+              <img 
+                src={logo} 
+                alt="eHomesNG" 
+                className="h-10 w-auto object-contain"
+              />
             </Link>
             <p className="text-muted-foreground mb-6 max-w-md">
               The most comprehensive real estate super app in Nigeria. Find your perfect home, 
