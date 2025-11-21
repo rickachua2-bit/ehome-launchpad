@@ -366,7 +366,7 @@ serve(async (req: Request) => {
     let smtpSuccess = false;
     let smtpError: any = null;
 
-    // Try SMTP first
+    // Try SMTP first with timeout
     try {
       const smtp = await getSMTPConfig();
       const password = decrypt(smtp.smtp_password_encrypted);
@@ -375,7 +375,8 @@ serve(async (req: Request) => {
       
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
-          await sendSMTP({
+          // Add 10 second timeout to prevent hanging
+          const smtpPromise = sendSMTP({
             host: smtp.smtp_host,
             port: Number(smtp.smtp_port),
             encryption: smtp.encryption_type,
@@ -387,6 +388,12 @@ serve(async (req: Request) => {
             html,
             text,
           });
+
+          const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('SMTP connection timeout (10s)')), 10000)
+          );
+
+          await Promise.race([smtpPromise, timeoutPromise]);
 
           await logEmailAttempt({
             recipient_email: email,
