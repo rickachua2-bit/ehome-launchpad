@@ -33,117 +33,11 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { DateRange } from "react-day-picker";
 
-const auditLogs = [
-  {
-    id: 1,
-    timestamp: "2024-01-20 14:30:22",
-    user: "John Admin",
-    userId: "admin_001",
-    action: "User Updated",
-    module: "User Management",
-    target: "user_12345",
-    targetType: "user",
-    details: "Updated user profile for jane.doe@example.com",
-    ipAddress: "192.168.1.50",
-    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-    severity: "medium",
-    status: "success"
-  },
-  {
-    id: 2,
-    timestamp: "2024-01-20 13:45:10",
-    user: "Super Admin",
-    userId: "super_admin",
-    action: "Property Deleted",
-    module: "Property Management",
-    target: "prop_67890",
-    targetType: "property",
-    details: "Permanently deleted flagged property listing",
-    ipAddress: "192.168.1.25",
-    userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
-    severity: "high",
-    status: "success"
-  },
-  {
-    id: 3,
-    timestamp: "2024-01-20 12:15:33",
-    user: "Finance Admin",
-    userId: "finance_001",
-    action: "Commission Updated",
-    module: "Finance",
-    target: "comm_settings",
-    targetType: "settings",
-    details: "Modified commission rates for property sales",
-    ipAddress: "192.168.1.75",
-    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-    severity: "medium",
-    status: "success"
-  },
-  {
-    id: 4,
-    timestamp: "2024-01-20 11:30:15",
-    user: "Unknown User",
-    userId: "anonymous",
-    action: "Failed Login Attempt",
-    module: "Authentication",
-    target: "auth_system",
-    targetType: "system",
-    details: "Multiple failed login attempts from suspicious IP",
-    ipAddress: "45.123.45.67",
-    userAgent: "Mozilla/5.0 (Linux; Android 10)",
-    severity: "critical",
-    status: "failed"
-  },
-  {
-    id: 5,
-    timestamp: "2024-01-20 10:45:00",
-    user: "Support Admin",
-    userId: "support_001",
-    action: "Dispute Resolved",
-    module: "Support",
-    target: "dispute_456",
-    targetType: "dispute",
-    details: "Marked dispute as resolved and released escrow funds",
-    ipAddress: "192.168.1.100",
-    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-    severity: "low",
-    status: "success"
-  }
-];
-
-const systemEvents = [
-  {
-    id: 1,
-    timestamp: "2024-01-20 15:00:00",
-    event: "Database Backup",
-    module: "System",
-    description: "Automated daily database backup completed",
-    severity: "low",
-    status: "success"
-  },
-  {
-    id: 2,
-    timestamp: "2024-01-20 14:45:30",
-    event: "Payment Gateway Error",
-    module: "Payments",
-    description: "Temporary connection issue with Paystack API",
-    severity: "high",
-    status: "resolved"
-  },
-  {
-    id: 3,
-    timestamp: "2024-01-20 13:20:15",
-    event: "Email Service Alert",
-    module: "Notifications",
-    description: "High bounce rate detected for recent email campaigns",
-    severity: "medium",
-    status: "investigating"
-  }
-];
-
 export default function AdminAuditTrail() {
   const { toast } = useToast();
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
+  const auditLogs: any[] = [];
+  const systemEvents: any[] = [];
 
   const handleExportLogs = () => {
     toast({
@@ -326,40 +220,50 @@ export default function AdminAuditTrail() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {auditLogs.map((log) => (
-                      <TableRow key={log.id}>
-                        <TableCell className="font-mono text-sm">{log.timestamp}</TableCell>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium">{log.user}</div>
-                            <div className="text-xs text-muted-foreground">{log.userId}</div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="font-medium">{log.action}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{log.module}</Badge>
-                        </TableCell>
-                        <TableCell className="max-w-[200px] truncate" title={log.details}>
-                          {log.details}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={getSeverityVariant(log.severity)}>
-                            {log.severity}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1">
-                            {getStatusIcon(log.status)}
-                            <span className="text-sm">{log.status}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Button variant="ghost" size="sm">
-                            <Eye className="h-4 w-4" />
-                          </Button>
+                    {auditLogs.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center py-12">
+                          <FileText className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                          <h3 className="text-lg font-semibold mb-2">No Audit Logs</h3>
+                          <p className="text-muted-foreground">Administrative actions will appear here once they are performed.</p>
                         </TableCell>
                       </TableRow>
-                    ))}
+                    ) : (
+                      auditLogs.map((log) => (
+                        <TableRow key={log.id}>
+                          <TableCell className="font-mono text-sm">{log.timestamp}</TableCell>
+                          <TableCell>
+                            <div>
+                              <div className="font-medium">{log.user}</div>
+                              <div className="text-xs text-muted-foreground">{log.userId}</div>
+                            </div>
+                          </TableCell>
+                          <TableCell className="font-medium">{log.action}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{log.module}</Badge>
+                          </TableCell>
+                          <TableCell className="max-w-[200px] truncate" title={log.details}>
+                            {log.details}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={getSeverityVariant(log.severity)}>
+                              {log.severity}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-1">
+                              {getStatusIcon(log.status)}
+                              <span className="text-sm">{log.status}</span>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Button variant="ghost" size="sm">
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
                   </TableBody>
                 </Table>
               </div>
@@ -380,32 +284,54 @@ export default function AdminAuditTrail() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {systemEvents.map((event) => (
-                  <div key={event.id} className="flex items-start justify-between p-4 rounded-lg border">
-                    <div className="flex items-start gap-4">
-                      <div 
-                        className={`w-3 h-3 rounded-full mt-2 ${getSeverityColor(event.severity)}`}
-                        title={`Severity: ${event.severity}`}
-                      />
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-semibold">{event.event}</h4>
-                          <Badge variant="outline">{event.module}</Badge>
+                {systemEvents.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-12">
+                    <Database className="w-12 h-12 text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">No System Events</h3>
+                    <p className="text-muted-foreground text-center">System events and processes will be logged here.</p>
+                  </div>
+                ) : (
+                  systemEvents.map((event) => (
+                    <div key={event.id} className="flex items-start justify-between p-4 rounded-lg border">
+                      <div className="flex items-start gap-4">
+                        <div className={cn(
+                          "flex items-center justify-center w-8 h-8 rounded-full",
+                          event.severity === 'critical' && "bg-red-100",
+                          event.severity === 'high' && "bg-orange-100",
+                          event.severity === 'medium' && "bg-yellow-100",
+                          event.severity === 'low' && "bg-green-100"
+                        )}>
+                          <Database className={cn(
+                            "h-4 w-4",
+                            event.severity === 'critical' && "text-red-600",
+                            event.severity === 'high' && "text-orange-600",
+                            event.severity === 'medium' && "text-yellow-600",
+                            event.severity === 'low' && "text-green-600"
+                          )} />
                         </div>
-                        <p className="text-sm text-muted-foreground mb-2">{event.description}</p>
-                        <p className="text-xs font-mono text-muted-foreground">{event.timestamp}</p>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h4 className="font-semibold">{event.event}</h4>
+                            <Badge variant={getSeverityVariant(event.severity)}>
+                              {event.severity}
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-muted-foreground mb-2">{event.description}</p>
+                          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                            <span>Module: {event.module}</span>
+                            <span>{event.timestamp}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {getStatusIcon(event.status)}
+                        <Button variant="ghost" size="sm">
+                          <Eye className="h-4 w-4" />
+                        </Button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={getSeverityVariant(event.severity)}>
-                        {event.status}
-                      </Badge>
-                      <Button variant="ghost" size="sm">
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </CardContent>
           </Card>
@@ -424,35 +350,43 @@ export default function AdminAuditTrail() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {auditLogs
-                  .filter(log => log.module === 'Authentication' || log.severity === 'critical')
-                  .map((log) => (
-                  <div key={log.id} className="flex items-start justify-between p-4 rounded-lg border">
-                    <div className="flex items-start gap-4">
-                      <div className="flex items-center justify-center w-8 h-8 rounded-full bg-red-100">
-                        <Lock className="h-4 w-4 text-red-600" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-semibold">{log.action}</h4>
-                          <Badge variant="destructive">{log.severity}</Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground mb-2">{log.details}</p>
-                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                          <span>IP: {log.ipAddress}</span>
-                          <span>User: {log.user}</span>
-                          <span>{log.timestamp}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {getStatusIcon(log.status)}
-                      <Button variant="ghost" size="sm">
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                    </div>
+                {auditLogs.filter(log => log.module === 'Authentication' || log.severity === 'critical').length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-12">
+                    <Shield className="w-12 h-12 text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">No Security Logs</h3>
+                    <p className="text-muted-foreground text-center">Security events and authentication activities will appear here.</p>
                   </div>
-                ))}
+                ) : (
+                  auditLogs
+                    .filter(log => log.module === 'Authentication' || log.severity === 'critical')
+                    .map((log) => (
+                      <div key={log.id} className="flex items-start justify-between p-4 rounded-lg border">
+                        <div className="flex items-start gap-4">
+                          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-red-100">
+                            <Lock className="h-4 w-4 text-red-600" />
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h4 className="font-semibold">{log.action}</h4>
+                              <Badge variant="destructive">{log.severity}</Badge>
+                            </div>
+                            <p className="text-sm text-muted-foreground mb-2">{log.details}</p>
+                            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                              <span>IP: {log.ipAddress}</span>
+                              <span>User: {log.user}</span>
+                              <span>{log.timestamp}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {getStatusIcon(log.status)}
+                          <Button variant="ghost" size="sm">
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))
+                )}
               </div>
             </CardContent>
           </Card>
@@ -467,7 +401,7 @@ export default function AdminAuditTrail() {
               <FileText className="h-5 w-5 text-blue-600" />
               <span className="text-sm font-medium">Total Events</span>
             </div>
-            <div className="text-2xl font-bold">1,247</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">Last 30 days</p>
           </CardContent>
         </Card>
@@ -478,8 +412,8 @@ export default function AdminAuditTrail() {
               <AlertTriangle className="h-5 w-5 text-red-600" />
               <span className="text-sm font-medium">Critical Events</span>
             </div>
-            <div className="text-2xl font-bold">23</div>
-            <p className="text-xs text-muted-foreground">Requires attention</p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No critical events</p>
           </CardContent>
         </Card>
         
@@ -489,7 +423,7 @@ export default function AdminAuditTrail() {
               <User className="h-5 w-5 text-green-600" />
               <span className="text-sm font-medium">Active Admins</span>
             </div>
-            <div className="text-2xl font-bold">8</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">Last 24 hours</p>
           </CardContent>
         </Card>
@@ -500,8 +434,8 @@ export default function AdminAuditTrail() {
               <Shield className="h-5 w-5 text-purple-600" />
               <span className="text-sm font-medium">Security Alerts</span>
             </div>
-            <div className="text-2xl font-bold">5</div>
-            <p className="text-xs text-muted-foreground">Unresolved</p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No alerts</p>
           </CardContent>
         </Card>
       </div>
