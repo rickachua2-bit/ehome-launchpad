@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,7 +17,8 @@ import {
   Users,
   AlertCircle,
   Clock,
-  Home
+  Home,
+  Loader2
 } from 'lucide-react';
 
 interface InsuranceProvider {
@@ -52,127 +53,22 @@ interface InsuranceClaim {
   priority: 'low' | 'medium' | 'high' | 'critical';
 }
 
-const mockProviders: InsuranceProvider[] = [
-  {
-    id: '1',
-    providerName: 'Leadway Assurance Company Limited',
-    shortName: 'Leadway',
-    category: 'homeowners',
-    status: 'active',
-    monthlyPolicies: 2847,
-    totalPremiums: 8450000000, // ₦84.5M in kobo
-    activeClaims: 23,
-    claimsProcessed: 156,
-    claimsApprovalRate: 78.2,
-    averagePremium: 18500000, // ₦185k in kobo
-    licenseNumber: 'NAICOM/L/94/001',
-    establishedYear: 1970,
-    rating: 4.6,
-    lastAudit: '2024-11-15',
-    isVerified: true
-  },
-  {
-    id: '2',
-    providerName: 'AIICO Insurance Plc',
-    shortName: 'AIICO',
-    category: 'renters',
-    status: 'active',
-    monthlyPolicies: 1923,
-    totalPremiums: 3200000000, // ₦32M in kobo
-    activeClaims: 15,
-    claimsProcessed: 89,
-    claimsApprovalRate: 82.0,
-    averagePremium: 8500000, // ₦85k in kobo
-    licenseNumber: 'NAICOM/L/86/002',
-    establishedYear: 1963,
-    rating: 4.4,
-    lastAudit: '2024-10-22',
-    isVerified: true
-  },
-  {
-    id: '3',
-    providerName: 'AXA Mansard Insurance Plc',
-    shortName: 'AXA Mansard',
-    category: 'household_items',
-    status: 'active',
-    monthlyPolicies: 3456,
-    totalPremiums: 4100000000, // ₦41M in kobo
-    activeClaims: 31,
-    claimsProcessed: 203,
-    claimsApprovalRate: 74.9,
-    averagePremium: 4800000, // ₦48k in kobo
-    licenseNumber: 'NAICOM/L/90/003',
-    establishedYear: 1989,
-    rating: 4.2,
-    lastAudit: '2024-12-08',
-    isVerified: true
-  },
-  {
-    id: '4',
-    providerName: 'SecureNaija Insurance Ltd',
-    shortName: 'SecureNaija',
-    category: 'security_systems',
-    status: 'suspended',
-    monthlyPolicies: 234,
-    totalPremiums: 890000000, // ₦8.9M in kobo
-    activeClaims: 8,
-    claimsProcessed: 25,
-    claimsApprovalRate: 64.0,
-    averagePremium: 2400000, // ₦24k in kobo
-    licenseNumber: 'NAICOM/L/22/012',
-    establishedYear: 2018,
-    rating: 3.8,
-    lastAudit: '2024-09-30',
-    isVerified: false
-  }
-];
-
-const mockClaims: InsuranceClaim[] = [
-  {
-    id: '1',
-    claimNumber: 'CLM2025010001',
-    policyHolder: 'Adebayo Ogundimu',
-    providerName: 'Leadway',
-    claimType: 'Fire Damage',
-    claimAmount: 2500000000, // ₦25M in kobo
-    status: 'under_review',
-    submittedDate: '2025-01-20',
-    description: 'Kitchen fire caused extensive damage to apartment',
-    priority: 'high'
-  },
-  {
-    id: '2',
-    claimNumber: 'CLM2025010002',
-    policyHolder: 'Fatima Mohammed',
-    providerName: 'AIICO',
-    claimType: 'Theft',
-    claimAmount: 850000000, // ₦8.5M in kobo
-    status: 'pending',
-    submittedDate: '2025-01-21',
-    description: 'Burglary - electronics and jewelry stolen',
-    priority: 'medium'
-  },
-  {
-    id: '3',
-    claimNumber: 'CLM2025010003',
-    policyHolder: 'Chinedu Okeke',
-    providerName: 'AXA Mansard',
-    claimType: 'Water Damage',
-    claimAmount: 450000000, // ₦4.5M in kobo
-    status: 'approved',
-    submittedDate: '2025-01-18',
-    description: 'Pipe burst caused flooding in living room',
-    priority: 'low'
-  }
-];
-
 export function AdminInsuranceManagement() {
-  const [providers, setProviders] = useState<InsuranceProvider[]>(mockProviders);
-  const [claims, setClaims] = useState<InsuranceClaim[]>(mockClaims);
+  const [providers, setProviders] = useState<InsuranceProvider[]>([]);
+  const [claims, setClaims] = useState<InsuranceClaim[]>([]);
   const [activeTab, setActiveTab] = useState<'providers' | 'claims'>('providers');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [loading, setLoading] = useState(true);
+
+  // Simulate loading
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   const filteredProviders = providers.filter(provider => {
     const matchesSearch = provider.providerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -409,7 +305,21 @@ export function AdminInsuranceManagement() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredProviders.map((provider) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                        <p className="text-muted-foreground mt-2">Loading insurance providers...</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredProviders.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8">
+                        <p className="text-muted-foreground">No insurance providers found</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredProviders.map((provider) => (
                     <TableRow key={provider.id}>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -517,7 +427,7 @@ export function AdminInsuranceManagement() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )))}
                 </TableBody>
               </Table>
             </div>
@@ -575,7 +485,21 @@ export function AdminInsuranceManagement() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredClaims.map((claim) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                        <p className="text-muted-foreground mt-2">Loading insurance claims...</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredClaims.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8">
+                        <p className="text-muted-foreground">No insurance claims found</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredClaims.map((claim) => (
                     <TableRow key={claim.id}>
                       <TableCell>
                         <div>
@@ -646,7 +570,7 @@ export function AdminInsuranceManagement() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )))}
                 </TableBody>
               </Table>
             </div>
