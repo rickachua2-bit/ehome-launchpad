@@ -4,24 +4,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { useCustomAuth } from "@/hooks/useCustomAuth";
+import { useAuthWithOTP } from "@/hooks/useAuthWithOTP";
 import { useToast } from "@/hooks/use-toast";
-import { AdminPasswordUpdater } from "@/components/AdminPasswordUpdater";
-import { ManualPasswordTest } from "@/components/ManualPasswordTest";
 import { supabase } from "@/integrations/supabase/client";
+import { CustomOTPVerification } from "@/components/CustomOTPVerification";
 
 const PAGE_TITLE = "Super Admin Login | eHomes";
 const META_DESC = "Secure super admin login to access the eHomes platform control dashboard.";
 
 export default function SuperAdminLogin() {
   const navigate = useNavigate();
-  const { signIn, signOut, user } = useCustomAuth();
+  const { signIn, signOut, user, otpRequired, otpEmail, verifyOTPAndComplete, clearOTPState } = useAuthWithOTP();
   const { toast } = useToast();
-  const [email, setEmail] = useState("abrahamsemovo@gmail.com");
-  const [password, setPassword] = useState("12345678");
+  const [email, setEmail] = useState("admin@ehomes.ng");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  console.log('SuperAdminLogin: Component rendered');
+  console.log('SuperAdminLogin: Component rendered', { otpRequired, user });
 
   useEffect(() => {
     document.title = PAGE_TITLE;
@@ -69,19 +68,30 @@ export default function SuperAdminLogin() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    
+    // Store credentials temporarily for OTP verification
+    sessionStorage.setItem('tempLoginData', JSON.stringify({ email: email.trim(), password }));
+    
     const { error } = await signIn(email.trim(), password);
     setLoading(false);
 
     if (error) {
+      sessionStorage.removeItem('tempLoginData');
       toast({
         title: "Login Failed",
-        description: "Invalid Super Admin credentials. Please try again.",
+        description: error.message || "Invalid Super Admin credentials. Please try again.",
         variant: "destructive",
       });
       return;
     }
 
-    // Success path is handled by the auth state effect
+    // If OTP is required, the UI will show the OTP verification component
+    // If not, success path is handled by the auth state effect
+  };
+
+  const handleOTPSuccess = (user: any) => {
+    // OTP verification successful, auth state will update automatically
+    console.log('OTP verified for user:', user);
   };
 
   return (
@@ -91,64 +101,85 @@ export default function SuperAdminLogin() {
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-primary">Super Admin Login</h1>
             <p className="text-muted-foreground mt-2">
-              Sign in to access the eHomes Super Admin Dashboard
+              {otpRequired 
+                ? "Verify your identity with OTP" 
+                : "Sign in to access the eHomes Super Admin Dashboard"
+              }
             </p>
           </div>
 
           <Card className="shadow-sm">
             <CardContent className="p-6">
-              <form onSubmit={handleSubmit} className="space-y-4" aria-label="Super Admin Login Form">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email or Username</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    autoComplete="username"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="abrahamsemovo@gmail.com"
-                    required
+              {otpRequired ? (
+                <div className="space-y-4">
+                  <CustomOTPVerification
+                    email={otpEmail || ""}
+                    purpose="login"
+                    onSuccess={handleOTPSuccess}
+                    onBack={() => {
+                      clearOTPState();
+                      sessionStorage.removeItem('tempLoginData');
+                    }}
                   />
                 </div>
+              ) : (
+                <>
+                  <form onSubmit={handleSubmit} className="space-y-4" aria-label="Super Admin Login Form">
+                    <div className="space-y-2">
+                      <Label htmlFor="email">Email</Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        autoComplete="username"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="admin@ehomes.ng"
+                        required
+                      />
+                    </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter password"
-                    required
-                  />
-                </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="password">Password</Label>
+                      <Input
+                        id="password"
+                        type="password"
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter password"
+                        required
+                      />
+                    </div>
 
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Signing in..." : "Sign In"}
-                </Button>
+                    <Button type="submit" className="w-full" disabled={loading}>
+                      {loading ? "Signing in..." : "Sign In"}
+                    </Button>
 
-                <p className="text-xs text-muted-foreground mt-2">
-                  Tip: Default credentials are prefilled for convenience.
-                </p>
-              </form>
+                    <p className="text-xs text-muted-foreground mt-2 text-center">
+                      🔒 OTP verification will be sent to your email for secure login
+                    </p>
+                  </form>
 
-              <div className="mt-6 text-center text-sm text-muted-foreground">
-                Having trouble? Ensure the Super Admin user exists in Supabase Users with role set to super_admin.
-                <br />
-                <a 
-                  href="/create-super-admin" 
-                  className="text-primary hover:underline mt-2 inline-block"
-                >
-                  Create Super Admin User →
-                </a>
-              </div>
+                  <div className="mt-6 text-center text-sm text-muted-foreground">
+                    <p className="mb-2">
+                      Configure custom SMTP settings in{" "}
+                      <a href="/admin/email-settings" className="text-primary hover:underline">
+                        Admin Email Settings
+                      </a>
+                    </p>
+                    <a 
+                      href="/create-super-admin" 
+                      className="text-primary hover:underline inline-block"
+                    >
+                      Create Super Admin User →
+                    </a>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
         </div>
       </section>
-      <AdminPasswordUpdater />
-      <ManualPasswordTest />
       <link rel="canonical" href={window.location.origin + "/super-admin-login"} />
     </main>
   );
