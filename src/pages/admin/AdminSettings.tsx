@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -18,13 +18,27 @@ import {
   Key,
   Globe
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AdminSettings() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("general");
+
+  useEffect(() => {
+    const path = location.pathname.split("/").pop();
+    if (path && ["general", "security", "notifications", "branding", "finance"].includes(path)) {
+      setActiveTab(path);
+    }
+  }, [location.pathname]);
+
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    navigate(`/admin/settings/${value}`);
+  };
 
   const handleSaveSettings = async () => {
     setIsLoading(true);
@@ -71,7 +85,7 @@ export default function AdminSettings() {
 
       {/* Content */}
       <div className="p-6">
-        <Tabs defaultValue="general" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
           <TabsList className="grid grid-cols-5 gap-1">
             <TabsTrigger value="general">
               <Globe className="h-4 w-4 mr-2" />

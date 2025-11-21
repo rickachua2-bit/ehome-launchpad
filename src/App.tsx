@@ -173,7 +173,7 @@ const App = () => (
           </AdminProtectedRoute>
         } />
         
-        <Route path="/admin/settings" element={
+        <Route path="/admin/settings/*" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
             <SidebarProvider>
               <div className="min-h-screen flex w-full bg-background">
