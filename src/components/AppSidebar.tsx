@@ -395,22 +395,22 @@ const getNavigationItems = (role: string | undefined) => {
   }
 };
 
-const getBottomItems = (unreadCount: number) => [
+const getBottomItems = (unreadCount: number, isAdminContext: boolean) => [
   {
     title: "Messages",
-    url: "/dashboard/messages",
+    url: isAdminContext ? "/admin/messages" : "/dashboard/messages",
     icon: MessageSquare,
     badge: unreadCount > 0 ? unreadCount.toString() : null
   },
   {
     title: "Profile",
-    url: "/profile",
+    url: isAdminContext ? "/admin/profile" : "/profile",
     icon: User,
     badge: null
   },
   {
     title: "Notifications",
-    url: "/notifications",
+    url: isAdminContext ? "/admin/notifications" : "/notifications",
     icon: Bell,
     badge: null
   },
@@ -435,7 +435,7 @@ export function AppSidebar() {
   const effectiveRole = isAdminRoute ? userRole ?? customUser?.role : customUser?.role;
 
   const navigationItems = getNavigationItems(effectiveRole);
-  const bottomItems = getBottomItems(unreadCount);
+  const bottomItems = getBottomItems(unreadCount, isAdminRoute);
 
   const isActive = (path: string) => {
     if (path === "/dashboard" && currentPath === "/") return true;
