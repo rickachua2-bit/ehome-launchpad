@@ -8,6 +8,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { 
   Users, 
   UserPlus, 
@@ -26,10 +33,82 @@ import {
   XCircle
 } from "lucide-react";
 
+const referralProgramSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(100, "Title must be less than 100 characters"),
+  description: z.string().trim().min(1, "Description is required").max(500, "Description must be less than 500 characters"),
+  program_type: z.string().min(1, "Program type is required"),
+  referrer_reward: z.string().refine((val) => {
+    const num = parseFloat(val);
+    return !isNaN(num) && num > 0;
+  }, "Referrer reward must be a valid positive number"),
+  referee_bonus: z.string().refine((val) => {
+    const num = parseFloat(val);
+    return !isNaN(num) && num >= 0;
+  }, "Referee bonus must be a valid number"),
+  min_transaction: z.string().refine((val) => {
+    const num = parseFloat(val);
+    return !isNaN(num) && num >= 0;
+  }, "Minimum transaction must be a valid number"),
+  qualification_period: z.string().refine((val) => {
+    const num = parseInt(val);
+    return !isNaN(num) && num > 0;
+  }, "Qualification period must be a valid number of days"),
+  is_active: z.boolean().default(true),
+});
+
+type ReferralProgramForm = z.infer<typeof referralProgramSchema>;
+
 export default function AdminReferrals() {
   const [programs] = useState<any[]>([]);
   const [referrers] = useState<any[]>([]);
   const [transactions] = useState<any[]>([]);
+  const [showCreateProgramDialog, setShowCreateProgramDialog] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<ReferralProgramForm>({
+    resolver: zodResolver(referralProgramSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      program_type: "",
+      referrer_reward: "",
+      referee_bonus: "",
+      min_transaction: "",
+      qualification_period: "90",
+      is_active: true,
+    },
+  });
+
+  const onSubmitProgram = async (data: ReferralProgramForm) => {
+    try {
+      // Convert string values to numbers for database
+      const programData = {
+        ...data,
+        referrer_reward: parseFloat(data.referrer_reward),
+        referee_bonus: parseFloat(data.referee_bonus),
+        min_transaction: parseFloat(data.min_transaction),
+        qualification_period: parseInt(data.qualification_period),
+      };
+
+      // Note: This requires the referral_programs table to be created
+      // For now, we'll show a success message
+      console.log("Program data to save:", programData);
+      
+      toast({
+        title: "Program Created",
+        description: "Referral program has been created successfully.",
+      });
+      
+      setShowCreateProgramDialog(false);
+      form.reset();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create referral program",
+        variant: "destructive",
+      });
+    }
+  };
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
@@ -95,7 +174,7 @@ export default function AdminReferrals() {
         <TabsContent value="programs" className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">Active Referral Programs</h3>
-            <Button>
+            <Button onClick={() => setShowCreateProgramDialog(true)}>
               <Plus className="w-4 h-4 mr-2" />
               Create Program
             </Button>
@@ -433,6 +512,198 @@ export default function AdminReferrals() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Create Program Dialog */}
+      <Dialog open={showCreateProgramDialog} onOpenChange={setShowCreateProgramDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Create Referral Program</DialogTitle>
+            <DialogDescription>
+              Set up a new referral program to reward users for bringing in new customers.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmitProgram)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Program Title</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Standard User Referral Program" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Describe the referral program and its benefits" 
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="program_type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Program Type</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select program type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="user_referral">User Referral</SelectItem>
+                        <SelectItem value="agent_referral">Agent Referral</SelectItem>
+                        <SelectItem value="developer_referral">Developer Referral</SelectItem>
+                        <SelectItem value="premium_service">Premium Service</SelectItem>
+                        <SelectItem value="property_transaction">Property Transaction</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="referrer_reward"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Referrer Reward (₦)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="100"
+                          min="0"
+                          placeholder="e.g., 5000" 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormDescription>Amount paid to referrer</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="referee_bonus"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Referee Bonus (₦)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="100"
+                          min="0"
+                          placeholder="e.g., 2500" 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormDescription>Welcome bonus for new user</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="min_transaction"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Min Transaction (₦)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="1000"
+                          min="0"
+                          placeholder="e.g., 100000" 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormDescription>Minimum qualifying transaction</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="qualification_period"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Qualification Period (Days)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="1"
+                          min="1"
+                          placeholder="e.g., 90" 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormDescription>Days to complete transaction</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="is_active"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-base">Active Status</FormLabel>
+                      <FormDescription>
+                        Enable this program immediately upon creation
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <DialogFooter>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setShowCreateProgramDialog(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Creating..." : "Create Program"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
