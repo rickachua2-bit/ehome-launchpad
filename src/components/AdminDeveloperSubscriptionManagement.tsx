@@ -34,7 +34,8 @@ import {
   CheckCircle,
   AlertTriangle,
   Shield,
-  DollarSign
+  DollarSign,
+  Loader2
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -45,6 +46,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface DeveloperSubscription {
   id: string;
@@ -66,86 +68,6 @@ interface DeveloperSubscription {
   monthlyRevenue: number;
   contractsActive: number;
 }
-
-const mockDeveloperSubscriptions: DeveloperSubscription[] = [
-  {
-    id: "1",
-    developerName: "Michael Chen",
-    developerEmail: "michael@luxurydevs.com",
-    companyName: "Luxury Developments Ltd",
-    plan: "Premium Developer",
-    tier: "premium",
-    status: "active",
-    monthlyFee: 50000,
-    startDate: "2024-01-15",
-    nextBilling: "2024-04-15",
-    features: ["Unlimited Properties", "Smart Contracts", "Analytics Dashboard", "API Access", "Priority Support"],
-    propertiesManaged: 145,
-    maxProperties: -1, // unlimited
-    trustScore: 94,
-    trustBadge: "trusted",
-    monthlyRevenue: 2500000,
-    contractsActive: 78
-  },
-  {
-    id: "2",
-    developerName: "Sarah Williams",
-    developerEmail: "sarah@modernhomes.ng",
-    companyName: "Modern Homes Nigeria",
-    plan: "Professional Developer",
-    tier: "professional",
-    status: "active",
-    monthlyFee: 30000,
-    startDate: "2024-02-10",
-    nextBilling: "2024-04-10",
-    features: ["50 Properties", "Basic Analytics", "Contract Management", "Standard Support"],
-    propertiesManaged: 32,
-    maxProperties: 50,
-    trustScore: 87,
-    trustBadge: "gold",
-    monthlyRevenue: 850000,
-    contractsActive: 23
-  },
-  {
-    id: "3",
-    developerName: "David Okafor",
-    developerEmail: "david@emeraldprops.com",
-    companyName: "Emerald Properties",
-    plan: "Enterprise Developer",
-    tier: "enterprise",
-    status: "trial",
-    monthlyFee: 75000,
-    startDate: "2024-03-20",
-    nextBilling: "2024-04-20",
-    trialEnd: "2024-04-05",
-    features: ["Unlimited Properties", "Advanced Analytics", "White-label Platform", "Custom Integration", "Dedicated Support"],
-    propertiesManaged: 89,
-    maxProperties: -1, // unlimited
-    trustScore: 91,
-    trustBadge: "platinum",
-    monthlyRevenue: 1200000,
-    contractsActive: 45
-  },
-  {
-    id: "4",
-    developerName: "Rachel Adebayo",
-    developerEmail: "rachel@affordablehomes.ng",
-    companyName: "Affordable Homes Initiative",
-    plan: "Starter Developer",
-    tier: "starter",
-    status: "expired",
-    monthlyFee: 15000,
-    startDate: "2023-12-01",
-    nextBilling: "2024-03-15",
-    features: ["10 Properties", "Basic Support", "Standard Templates"],
-    propertiesManaged: 8,
-    maxProperties: 10,
-    trustScore: 72,
-    trustBadge: "bronze",
-    monthlyRevenue: 320000,
-    contractsActive: 5
-  }
-];
 
 const developerPlans = [
   { 
@@ -179,12 +101,109 @@ const developerPlans = [
 ];
 
 export function AdminDeveloperSubscriptionManagement() {
-  const [subscriptions, setSubscriptions] = useState<DeveloperSubscription[]>(mockDeveloperSubscriptions);
-  const [filteredSubscriptions, setFilteredSubscriptions] = useState<DeveloperSubscription[]>(mockDeveloperSubscriptions);
+  const [subscriptions, setSubscriptions] = useState<DeveloperSubscription[]>([]);
+  const [filteredSubscriptions, setFilteredSubscriptions] = useState<DeveloperSubscription[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [tierFilter, setTierFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+
+  useEffect(() => {
+    fetchSubscriptions();
+  }, []);
+
+  const fetchSubscriptions = async () => {
+    try {
+      setLoading(true);
+      
+      // Fetch developers with subscriptions
+      const { data: devsData, error: devsError } = await supabase
+        .from('developers')
+        .select('*');
+
+      if (devsError) {
+        console.error('Error fetching developers:', devsError);
+        toast({
+          title: "Error",
+          description: "Failed to load developer subscriptions.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Fetch developer subscriptions
+      const { data: subsData, error: subsError } = await supabase
+        .from('developer_subscriptions')
+        .select('*');
+
+      // Fetch contracts count per developer (rent_to_own and pay_to_own)
+      const { data: rentContracts } = await supabase
+        .from('rent_to_own_contracts')
+        .select('property_id');
+      
+      const { data: payContracts } = await supabase
+        .from('pay_to_own_contracts')
+        .select('property_id');
+
+      // Get properties linked to contracts to find developer
+      const { data: propertiesData } = await supabase
+        .from('properties')
+        .select('id, agent_id');
+
+      // Create map for contracts (simplified - would need better relationship tracking)
+      const contractsMap = new Map<string, number>();
+      
+      // Count properties per developer (approximation based on agent_id matching developer user_id)
+      const propertiesMap = new Map<string, number>();
+      propertiesData?.forEach(p => {
+        // This is simplified - need better developer-property relationship
+        if (p.agent_id) {
+          const count = propertiesMap.get(p.agent_id) || 0;
+          propertiesMap.set(p.agent_id, count + 1);
+        }
+      });
+
+      // Transform data
+      const transformedSubs: DeveloperSubscription[] = (devsData || []).map(dev => {
+        const subscription = subsData?.find(s => s.developer_id === dev.id);
+        const planTier = subscription?.subscription_tier || dev.subscription_tier || 'starter';
+        const plan = developerPlans.find(p => p.tier === planTier) || developerPlans[0];
+        
+        return {
+          id: dev.id,
+          developerName: dev.contact_person || 'Unknown Developer',
+          developerEmail: dev.email || '',
+          companyName: dev.company_name || '',
+          plan: plan.name,
+          tier: planTier as 'starter' | 'professional' | 'enterprise' | 'premium',
+          status: (subscription?.status as "active" | "expired" | "cancelled" | "pending" | "trial") || 'pending',
+          monthlyFee: subscription?.monthly_amount || plan.price,
+          startDate: subscription?.current_period_start || dev.created_at,
+          nextBilling: subscription?.next_billing_date || new Date().toISOString(),
+          features: plan.features,
+          propertiesManaged: propertiesMap.get(dev.user_id) || 0,
+          maxProperties: plan.maxProperties,
+          trustScore: dev.trust_score || 50,
+          trustBadge: dev.trust_score >= 90 ? 'trusted' : dev.trust_score >= 80 ? 'gold' : dev.trust_score >= 70 ? 'silver' : 'bronze',
+          monthlyRevenue: 0, // Would need to calculate from contract_payments
+          contractsActive: contractsMap.get(dev.id) || 0
+        };
+      });
+
+      setSubscriptions(transformedSubs);
+      setFilteredSubscriptions(transformedSubs);
+    } catch (error) {
+      console.error('Error loading subscriptions:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load subscription data.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     let filtered = subscriptions;
@@ -324,6 +343,17 @@ export function AdminDeveloperSubscriptionManagement() {
     .filter(s => s.status === "active")
     .reduce((sum, subscription) => sum + subscription.contractsActive, 0);
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">Loading developer subscriptions...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Stats Cards */}
@@ -433,6 +463,17 @@ export function AdminDeveloperSubscriptionManagement() {
 
               {/* Subscriptions Table */}
               <div className="border rounded-lg">
+                {filteredSubscriptions.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Building2 className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">No Developer Subscriptions Found</h3>
+                    <p className="text-muted-foreground">
+                      {searchTerm || statusFilter !== "all" || tierFilter !== "all" 
+                        ? "Try adjusting your filters" 
+                        : "No developer subscriptions available yet"}
+                    </p>
+                  </div>
+                ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -560,6 +601,7 @@ export function AdminDeveloperSubscriptionManagement() {
                     ))}
                   </TableBody>
                 </Table>
+                )}
               </div>
             </CardContent>
           </Card>
