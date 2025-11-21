@@ -152,15 +152,13 @@ serve(async (req) => {
 
     console.log("Auth user created:", authUser.user.id);
 
-    // Create or update profile entry
+    // Create or update profile entry (without role - roles go in user_roles table)
     const { error: profileError } = await supabaseAdmin
       .from("profiles")
       .upsert({
         user_id: authUser.user.id,
         full_name: full_name || "Super Administrator",
         phone: "+234-800-000-0001",
-        role: "super_admin",
-        primary_role: "super_admin",
         is_verified: true,
         is_active: true
       }, {
