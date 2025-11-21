@@ -66,14 +66,6 @@ export default function AdminDashboard() {
             <Badge variant="outline" className="text-success border-success">
               System Online
             </Badge>
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={() => navigate("/admin/settings")}
-            >
-              <Settings className="h-4 w-4 mr-2" />
-              Settings
-            </Button>
           </div>
         </div>
       </div>
