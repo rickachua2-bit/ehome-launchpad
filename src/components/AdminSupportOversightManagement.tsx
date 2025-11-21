@@ -19,7 +19,8 @@ import {
   Target,
   Timer,
   Award,
-  Activity
+  Activity,
+  Loader2
 } from "lucide-react";
 
 interface SupportAgent {
@@ -63,143 +64,32 @@ interface SupportMetrics {
   agentUtilization: number;
 }
 
-const mockSupportAgents: SupportAgent[] = [
-  {
-    id: "agent_001",
-    name: "Sarah Johnson",
-    email: "sarah.johnson@company.com",
-    role: "support_manager",
-    status: "active",
-    joinDate: "2023-08-15",
-    metrics: {
-      ticketsResolved: 342,
-      avgResponseTime: 8,
-      avgResolutionTime: 4.2,
-      customerRating: 4.8,
-      totalTicketsHandled: 389,
-      escalations: 12,
-      activeTickets: 15
-    },
-    performance: {
-      thisWeek: {
-        ticketsResolved: 28,
-        avgResponseTime: 6,
-        customerSatisfaction: 4.9
-      },
-      lastWeek: {
-        ticketsResolved: 32,
-        avgResponseTime: 7,
-        customerSatisfaction: 4.7
-      }
-    }
-  },
-  {
-    id: "agent_002",
-    name: "Mike Wilson",
-    email: "mike.wilson@company.com",
-    role: "senior_support",
-    status: "active",
-    joinDate: "2023-10-01",
-    metrics: {
-      ticketsResolved: 287,
-      avgResponseTime: 12,
-      avgResolutionTime: 6.1,
-      customerRating: 4.6,
-      totalTicketsHandled: 324,
-      escalations: 18,
-      activeTickets: 8
-    },
-    performance: {
-      thisWeek: {
-        ticketsResolved: 22,
-        avgResponseTime: 10,
-        customerSatisfaction: 4.7
-      },
-      lastWeek: {
-        ticketsResolved: 25,
-        avgResponseTime: 14,
-        customerSatisfaction: 4.5
-      }
-    }
-  },
-  {
-    id: "agent_003",
-    name: "Lisa Davis",
-    email: "lisa.davis@company.com",
-    role: "support_agent",
-    status: "active",
-    joinDate: "2024-01-10",
-    metrics: {
-      ticketsResolved: 156,
-      avgResponseTime: 15,
-      avgResolutionTime: 8.3,
-      customerRating: 4.4,
-      totalTicketsHandled: 189,
-      escalations: 25,
-      activeTickets: 12
-    },
-    performance: {
-      thisWeek: {
-        ticketsResolved: 18,
-        avgResponseTime: 12,
-        customerSatisfaction: 4.5
-      },
-      lastWeek: {
-        ticketsResolved: 20,
-        avgResponseTime: 18,
-        customerSatisfaction: 4.3
-      }
-    }
-  },
-  {
-    id: "agent_004",
-    name: "James Okafor",
-    email: "james.okafor@company.com",
-    role: "support_agent",
-    status: "away",
-    joinDate: "2023-12-05",
-    metrics: {
-      ticketsResolved: 198,
-      avgResponseTime: 18,
-      avgResolutionTime: 7.5,
-      customerRating: 4.3,
-      totalTicketsHandled: 235,
-      escalations: 22,
-      activeTickets: 6
-    },
-    performance: {
-      thisWeek: {
-        ticketsResolved: 15,
-        avgResponseTime: 16,
-        customerSatisfaction: 4.4
-      },
-      lastWeek: {
-        ticketsResolved: 23,
-        avgResponseTime: 20,
-        customerSatisfaction: 4.2
-      }
-    }
-  }
-];
-
-const mockSupportMetrics: SupportMetrics = {
-  totalTickets: 1248,
-  openTickets: 67,
-  resolvedToday: 24,
-  avgResolutionTime: 6.2,
-  customerSatisfaction: 4.5,
-  escalationRate: 8.2,
-  firstResponseTime: 12,
-  agentUtilization: 78
-};
 
 export function AdminSupportOversightManagement() {
-  const [agents, setAgents] = useState<SupportAgent[]>(mockSupportAgents);
-  const [filteredAgents, setFilteredAgents] = useState<SupportAgent[]>(mockSupportAgents);
-  const [metrics] = useState<SupportMetrics>(mockSupportMetrics);
+  const [agents, setAgents] = useState<SupportAgent[]>([]);
+  const [filteredAgents, setFilteredAgents] = useState<SupportAgent[]>([]);
+  const [metrics, setMetrics] = useState<SupportMetrics>({
+    totalTickets: 0,
+    openTickets: 0,
+    resolvedToday: 0,
+    avgResolutionTime: 0,
+    customerSatisfaction: 0,
+    escalationRate: 0,
+    firstResponseTime: 0,
+    agentUtilization: 0
+  });
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [roleFilter, setRoleFilter] = useState<string>("all");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate loading
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     let filtered = agents.filter(agent => {
@@ -265,7 +155,9 @@ export function AdminSupportOversightManagement() {
 
   const activeAgents = agents.filter(a => a.status === 'active').length;
   const totalActiveTickets = agents.reduce((sum, a) => sum + a.metrics.activeTickets, 0);
-  const avgCustomerRating = agents.reduce((sum, a) => sum + a.metrics.customerRating, 0) / agents.length;
+  const avgCustomerRating = agents.length > 0 
+    ? agents.reduce((sum, a) => sum + a.metrics.customerRating, 0) / agents.length 
+    : 0;
   const totalEscalations = agents.reduce((sum, a) => sum + a.metrics.escalations, 0);
 
   return (
@@ -278,7 +170,7 @@ export function AdminSupportOversightManagement() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{activeAgents}</div>
+            <div className="text-2xl font-bold">{loading ? "..." : activeAgents}</div>
             <p className="text-xs text-muted-foreground">
               of {agents.length} total agents
             </p>
@@ -291,7 +183,7 @@ export function AdminSupportOversightManagement() {
             <MessageSquare className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{metrics.openTickets}</div>
+            <div className="text-2xl font-bold">{loading ? "..." : metrics.openTickets}</div>
             <p className="text-xs text-muted-foreground">
               {totalActiveTickets} actively handled
             </p>
@@ -304,7 +196,9 @@ export function AdminSupportOversightManagement() {
             <Star className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{avgCustomerRating.toFixed(1)}</div>
+            <div className="text-2xl font-bold">
+              {loading ? "..." : avgCustomerRating > 0 ? avgCustomerRating.toFixed(1) : "0.0"}
+            </div>
             <p className="text-xs text-muted-foreground">
               out of 5.0 stars
             </p>
@@ -317,9 +211,11 @@ export function AdminSupportOversightManagement() {
             <AlertTriangle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalEscalations}</div>
+            <div className="text-2xl font-bold">{loading ? "..." : totalEscalations}</div>
             <p className="text-xs text-muted-foreground">
-              {((totalEscalations / metrics.totalTickets) * 100).toFixed(1)}% rate
+              {metrics.totalTickets > 0 
+                ? ((totalEscalations / metrics.totalTickets) * 100).toFixed(1) 
+                : "0.0"}% rate
             </p>
           </CardContent>
         </Card>
@@ -333,7 +229,7 @@ export function AdminSupportOversightManagement() {
             <Timer className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{metrics.firstResponseTime}min</div>
+            <div className="text-2xl font-bold">{loading ? "..." : metrics.firstResponseTime}min</div>
             <Progress value={75} className="mt-2" />
             <p className="text-xs text-muted-foreground mt-1">
               Target: 10min
@@ -347,7 +243,7 @@ export function AdminSupportOversightManagement() {
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{metrics.avgResolutionTime}h</div>
+            <div className="text-2xl font-bold">{loading ? "..." : metrics.avgResolutionTime}h</div>
             <Progress value={68} className="mt-2" />
             <p className="text-xs text-muted-foreground mt-1">
               Target: 4h
@@ -361,7 +257,7 @@ export function AdminSupportOversightManagement() {
             <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{metrics.agentUtilization}%</div>
+            <div className="text-2xl font-bold">{loading ? "..." : metrics.agentUtilization}%</div>
             <Progress value={metrics.agentUtilization} className="mt-2" />
             <p className="text-xs text-muted-foreground mt-1">
               Optimal: 70-80%
@@ -375,7 +271,7 @@ export function AdminSupportOversightManagement() {
             <Award className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{metrics.customerSatisfaction}</div>
+            <div className="text-2xl font-bold">{loading ? "..." : metrics.customerSatisfaction}</div>
             <Progress value={metrics.customerSatisfaction * 20} className="mt-2" />
             <p className="text-xs text-muted-foreground mt-1">
               Target: 4.5+
@@ -452,7 +348,21 @@ export function AdminSupportOversightManagement() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredAgents.map((agent) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={9} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                        <p className="text-muted-foreground mt-2">Loading support agents...</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredAgents.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={9} className="text-center py-8">
+                        <p className="text-muted-foreground">No support agents found</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredAgents.map((agent) => (
                     <TableRow key={agent.id}>
                       <TableCell>
                         <div>
@@ -514,7 +424,7 @@ export function AdminSupportOversightManagement() {
                         </Button>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )))}
                 </TableBody>
               </Table>
             </CardContent>
