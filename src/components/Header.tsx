@@ -117,7 +117,7 @@ const Header = () => {
             <img 
               src={logo} 
               alt="eHomesNG" 
-              className="h-8 w-auto sm:h-10 md:h-12 object-contain"
+              className="h-10 w-auto sm:h-12 md:h-14 lg:h-16 object-contain"
             />
           </Link>
           
