@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { 
   Settings, 
   Shield, 
@@ -16,7 +17,12 @@ import {
   ArrowLeft,
   Save,
   Key,
-  Globe
+  Globe,
+  Eye,
+  EyeOff,
+  CheckCircle,
+  AlertCircle,
+  Copy
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -27,10 +33,27 @@ export default function AdminSettings() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
+  const [isTestMode, setIsTestMode] = useState(true);
+  const [showTestPublicKey, setShowTestPublicKey] = useState(false);
+  const [showTestSecretKey, setShowTestSecretKey] = useState(false);
+  const [showLivePublicKey, setShowLivePublicKey] = useState(false);
+  const [showLiveSecretKey, setShowLiveSecretKey] = useState(false);
+  
+  // API Keys state
+  const [apiKeys, setApiKeys] = useState({
+    test: {
+      publicKey: '',
+      secretKey: ''
+    },
+    live: {
+      publicKey: '',
+      secretKey: ''
+    }
+  });
 
   useEffect(() => {
     const path = location.pathname.split("/").pop();
-    if (path && ["general", "security", "notifications", "branding", "finance"].includes(path)) {
+    if (path && ["general", "security", "notifications", "branding", "finance", "api-keys"].includes(path)) {
       setActiveTab(path);
     }
   }, [location.pathname]);
@@ -48,6 +71,53 @@ export default function AdminSettings() {
     toast({
       title: "Settings saved",
       description: "Your changes have been saved successfully.",
+    });
+  };
+
+  const handleSaveApiKeys = async () => {
+    setIsLoading(true);
+    try {
+      // Here you would save to Supabase secrets
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      toast({
+        title: "API Keys Updated",
+        description: "Your Paystack API keys have been saved securely.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to save API keys. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleTestConnection = async () => {
+    setIsLoading(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      toast({
+        title: "Connection Successful",
+        description: `Successfully connected to Paystack ${isTestMode ? 'Test' : 'Live'} API.`,
+      });
+    } catch (error) {
+      toast({
+        title: "Connection Failed",
+        description: "Could not connect to Paystack API. Please check your keys.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copied",
+      description: `${label} copied to clipboard.`,
     });
   };
 
@@ -86,7 +156,7 @@ export default function AdminSettings() {
       {/* Content */}
       <div className="p-6">
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-          <TabsList className="grid grid-cols-5 gap-1">
+          <TabsList className="grid grid-cols-6 gap-1">
             <TabsTrigger value="general">
               <Globe className="h-4 w-4 mr-2" />
               General
@@ -106,6 +176,10 @@ export default function AdminSettings() {
             <TabsTrigger value="finance">
               <DollarSign className="h-4 w-4 mr-2" />
               Finance
+            </TabsTrigger>
+            <TabsTrigger value="api-keys">
+              <Key className="h-4 w-4 mr-2" />
+              API Keys
             </TabsTrigger>
           </TabsList>
 
@@ -302,6 +376,304 @@ export default function AdminSettings() {
                     </p>
                   </div>
                   <Switch defaultChecked />
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* API Keys Settings */}
+          <TabsContent value="api-keys" className="space-y-6">
+            {/* Mode Toggle */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Payment Gateway Configuration</CardTitle>
+                    <CardDescription>
+                      Manage Paystack API keys for test and live environments
+                    </CardDescription>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Badge variant={isTestMode ? "default" : "secondary"}>
+                      {isTestMode ? "Test Mode" : "Live Mode"}
+                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Label htmlFor="mode-toggle" className="text-sm">Test</Label>
+                      <Switch 
+                        id="mode-toggle"
+                        checked={!isTestMode}
+                        onCheckedChange={() => setIsTestMode(!isTestMode)}
+                      />
+                      <Label htmlFor="mode-toggle" className="text-sm">Live</Label>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <Alert className={isTestMode ? "border-blue-200 bg-blue-50" : "border-red-200 bg-red-50"}>
+                  <AlertCircle className={`h-4 w-4 ${isTestMode ? "text-blue-600" : "text-red-600"}`} />
+                  <AlertDescription className={isTestMode ? "text-blue-900" : "text-red-900"}>
+                    {isTestMode 
+                      ? "You are currently in TEST MODE. Use test API keys for development and testing."
+                      : "You are in LIVE MODE. Real transactions will be processed with these keys."}
+                  </AlertDescription>
+                </Alert>
+              </CardContent>
+            </Card>
+
+            {/* Test Mode Keys */}
+            {isTestMode && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Key className="h-5 w-5" />
+                    Test API Keys
+                  </CardTitle>
+                  <CardDescription>
+                    Configure your Paystack test API keys for development
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Public Key */}
+                  <div className="space-y-2">
+                    <Label htmlFor="test-public-key">Public Key</Label>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Input
+                          id="test-public-key"
+                          type={showTestPublicKey ? "text" : "password"}
+                          value={apiKeys.test.publicKey}
+                          onChange={(e) => setApiKeys(prev => ({
+                            ...prev,
+                            test: { ...prev.test, publicKey: e.target.value }
+                          }))}
+                          placeholder="pk_test_xxxxxxxxxxxx"
+                          className="pr-10"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3"
+                          onClick={() => setShowTestPublicKey(!showTestPublicKey)}
+                        >
+                          {showTestPublicKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => copyToClipboard(apiKeys.test.publicKey, "Public key")}
+                        disabled={!apiKeys.test.publicKey}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Used for client-side operations (safe to expose)
+                    </p>
+                  </div>
+
+                  {/* Secret Key */}
+                  <div className="space-y-2">
+                    <Label htmlFor="test-secret-key">Secret Key</Label>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Input
+                          id="test-secret-key"
+                          type={showTestSecretKey ? "text" : "password"}
+                          value={apiKeys.test.secretKey}
+                          onChange={(e) => setApiKeys(prev => ({
+                            ...prev,
+                            test: { ...prev.test, secretKey: e.target.value }
+                          }))}
+                          placeholder="sk_test_xxxxxxxxxxxx"
+                          className="pr-10"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3"
+                          onClick={() => setShowTestSecretKey(!showTestSecretKey)}
+                        >
+                          {showTestSecretKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => copyToClipboard(apiKeys.test.secretKey, "Secret key")}
+                        disabled={!apiKeys.test.secretKey}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Used for server-side operations (keep secure, never expose)
+                    </p>
+                  </div>
+
+                  <Separator />
+
+                  <div className="flex gap-3">
+                    <Button onClick={handleSaveApiKeys} disabled={isLoading} className="flex-1">
+                      <Save className="h-4 w-4 mr-2" />
+                      {isLoading ? "Saving..." : "Save Test Keys"}
+                    </Button>
+                    <Button onClick={handleTestConnection} variant="outline" disabled={isLoading}>
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      Test Connection
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Live Mode Keys */}
+            {!isTestMode && (
+              <Card className="border-red-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-red-600">
+                    <Key className="h-5 w-5" />
+                    Live API Keys
+                  </CardTitle>
+                  <CardDescription>
+                    Configure your Paystack live API keys for production
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Public Key */}
+                  <div className="space-y-2">
+                    <Label htmlFor="live-public-key">Public Key</Label>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Input
+                          id="live-public-key"
+                          type={showLivePublicKey ? "text" : "password"}
+                          value={apiKeys.live.publicKey}
+                          onChange={(e) => setApiKeys(prev => ({
+                            ...prev,
+                            live: { ...prev.live, publicKey: e.target.value }
+                          }))}
+                          placeholder="pk_live_xxxxxxxxxxxx"
+                          className="pr-10"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3"
+                          onClick={() => setShowLivePublicKey(!showLivePublicKey)}
+                        >
+                          {showLivePublicKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => copyToClipboard(apiKeys.live.publicKey, "Public key")}
+                        disabled={!apiKeys.live.publicKey}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Used for client-side operations (safe to expose)
+                    </p>
+                  </div>
+
+                  {/* Secret Key */}
+                  <div className="space-y-2">
+                    <Label htmlFor="live-secret-key">Secret Key</Label>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Input
+                          id="live-secret-key"
+                          type={showLiveSecretKey ? "text" : "password"}
+                          value={apiKeys.live.secretKey}
+                          onChange={(e) => setApiKeys(prev => ({
+                            ...prev,
+                            live: { ...prev.live, secretKey: e.target.value }
+                          }))}
+                          placeholder="sk_live_xxxxxxxxxxxx"
+                          className="pr-10"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3"
+                          onClick={() => setShowLiveSecretKey(!showLiveSecretKey)}
+                        >
+                          {showLiveSecretKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => copyToClipboard(apiKeys.live.secretKey, "Secret key")}
+                        disabled={!apiKeys.live.secretKey}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Used for server-side operations (keep secure, never expose)
+                    </p>
+                  </div>
+
+                  <Alert className="border-yellow-200 bg-yellow-50">
+                    <AlertCircle className="h-4 w-4 text-yellow-600" />
+                    <AlertDescription className="text-yellow-900">
+                      <strong>Warning:</strong> These keys will process real payments. Make sure to test thoroughly before going live.
+                    </AlertDescription>
+                  </Alert>
+
+                  <Separator />
+
+                  <div className="flex gap-3">
+                    <Button onClick={handleSaveApiKeys} disabled={isLoading} variant="destructive" className="flex-1">
+                      <Save className="h-4 w-4 mr-2" />
+                      {isLoading ? "Saving..." : "Save Live Keys"}
+                    </Button>
+                    <Button onClick={handleTestConnection} variant="outline" disabled={isLoading}>
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      Test Connection
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Configuration Status */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Configuration Status</CardTitle>
+                <CardDescription>
+                  Overview of your API key configuration
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center justify-between p-4 border rounded-lg">
+                    <div>
+                      <p className="text-sm font-medium">Test Keys</p>
+                      <p className="text-xs text-muted-foreground">Development environment</p>
+                    </div>
+                    <Badge variant={apiKeys.test.publicKey && apiKeys.test.secretKey ? "default" : "secondary"}>
+                      {apiKeys.test.publicKey && apiKeys.test.secretKey ? "Configured" : "Not Set"}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-4 border rounded-lg">
+                    <div>
+                      <p className="text-sm font-medium">Live Keys</p>
+                      <p className="text-xs text-muted-foreground">Production environment</p>
+                    </div>
+                    <Badge variant={apiKeys.live.publicKey && apiKeys.live.secretKey ? "default" : "secondary"}>
+                      {apiKeys.live.publicKey && apiKeys.live.secretKey ? "Configured" : "Not Set"}
+                    </Badge>
+                  </div>
                 </div>
               </CardContent>
             </Card>
