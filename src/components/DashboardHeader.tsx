@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -13,7 +13,7 @@ import {
 import { useWallet } from '@/hooks/useWallet';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useNotifications } from '@/hooks/useNotifications';
-import { Bell, Plus, Wallet, ChevronDown, LogOut, Settings, User } from 'lucide-react';
+import { Bell, Plus, Wallet, ChevronDown, LogOut, Settings, User, MessageSquare } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 
 export const DashboardHeader = () => {
@@ -21,6 +21,10 @@ export const DashboardHeader = () => {
   const { user, signOut } = useCustomAuth();
   const { unreadCount } = useNotifications();
   const navigate = useNavigate();
+  const location = useLocation();
+  
+  // Detect if we're in admin area
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
   const handleSignOut = async () => {
     await signOut();
@@ -58,7 +62,7 @@ export const DashboardHeader = () => {
         {/* Right side - Wallet, notifications, user menu */}
         <div className="flex items-center gap-4">
           {/* Wallet Balance */}
-          {wallet && (
+          {wallet && !isAdminRoute && (
             <div className="hidden sm:flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-2">
               <Wallet className="w-4 h-4 text-primary" />
               <span className="font-medium">
@@ -76,7 +80,7 @@ export const DashboardHeader = () => {
               variant="ghost" 
               size="sm" 
               className="relative"
-              onClick={() => navigate('/dashboard/user/notifications')}
+              onClick={() => navigate(isAdminRoute ? '/admin/notifications' : '/dashboard/user/notifications')}
             >
               <Bell className="w-5 h-5" />
               {unreadCount > 0 && (
@@ -114,15 +118,21 @@ export const DashboardHeader = () => {
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate('/dashboard/user/profile')}>
+              <DropdownMenuItem onClick={() => navigate(isAdminRoute ? '/admin/profile' : '/dashboard/user/profile')}>
                 <User className="w-4 h-4 mr-2" />
                 Profile
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate('/dashboard/user/wallet')}>
-                <Wallet className="w-4 h-4 mr-2" />
-                Wallet
+              <DropdownMenuItem onClick={() => navigate(isAdminRoute ? '/admin/messages' : '/dashboard/user/messages')}>
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Messages
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate('/dashboard/user/profile')}>
+              {!isAdminRoute && (
+                <DropdownMenuItem onClick={() => navigate('/dashboard/user/wallet')}>
+                  <Wallet className="w-4 h-4 mr-2" />
+                  Wallet
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => navigate(isAdminRoute ? '/admin/settings' : '/dashboard/user/profile')}>
                 <Settings className="w-4 h-4 mr-2" />
                 Settings
               </DropdownMenuItem>
