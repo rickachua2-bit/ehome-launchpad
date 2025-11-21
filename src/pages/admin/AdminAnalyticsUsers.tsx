@@ -5,34 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from "recharts";
-import { Users, UserPlus, UserCheck, UserX, TrendingUp, Calendar, Search, Filter } from "lucide-react";
-
-const userGrowthData = [
-  { month: "Jan", total: 1200, new: 120, active: 980, inactive: 220 },
-  { month: "Feb", total: 1380, new: 180, active: 1150, inactive: 230 },
-  { month: "Mar", total: 1520, new: 140, active: 1290, inactive: 230 },
-  { month: "Apr", total: 1720, new: 200, active: 1450, inactive: 270 },
-  { month: "May", total: 1950, new: 230, active: 1680, inactive: 270 },
-  { month: "Jun", total: 2200, new: 250, active: 1920, inactive: 280 }
-];
-
-const userRoleData = [
-  { role: "End Users", count: 1650, color: "#3b82f6" },
-  { role: "Agents", count: 285, color: "#10b981" },
-  { role: "Vendors", count: 180, color: "#f59e0b" },
-  { role: "Logistics", count: 65, color: "#8b5cf6" },
-  { role: "Admins", count: 20, color: "#ef4444" }
-];
-
-const userActivityData = [
-  { day: "Mon", active: 1420, logins: 890 },
-  { day: "Tue", active: 1380, logins: 920 },
-  { day: "Wed", active: 1520, logins: 1050 },
-  { day: "Thu", active: 1450, logins: 980 },
-  { day: "Fri", active: 1680, logins: 1180 },
-  { day: "Sat", active: 1200, logins: 750 },
-  { day: "Sun", active: 1100, logins: 680 }
-];
+import { Users, UserPlus, UserCheck, TrendingUp, Search, Filter } from "lucide-react";
 
 export default function AdminAnalyticsUsers() {
   return (
@@ -50,10 +23,8 @@ export default function AdminAnalyticsUsers() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">2,200</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+12.5%</span> from last month
-            </p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
         
@@ -63,10 +34,8 @@ export default function AdminAnalyticsUsers() {
             <UserPlus className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">250</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+8.2%</span> from last month
-            </p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
         
@@ -76,10 +45,8 @@ export default function AdminAnalyticsUsers() {
             <UserCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1,920</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+5.1%</span> from last month
-            </p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
         
@@ -89,10 +56,8 @@ export default function AdminAnalyticsUsers() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">87.3%</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+2.1%</span> from last month
-            </p>
+            <div className="text-2xl font-bold">0%</div>
+            <p className="text-xs text-muted-foreground">No data available</p>
           </CardContent>
         </Card>
       </div>
@@ -112,33 +77,8 @@ export default function AdminAnalyticsUsers() {
               <CardDescription>Monthly user registration and growth patterns</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={userGrowthData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <Tooltip />
-                    <Area 
-                      type="monotone" 
-                      dataKey="total" 
-                      stackId="1"
-                      stroke="#3b82f6" 
-                      fill="#3b82f6" 
-                      fillOpacity={0.8}
-                      name="Total Users"
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="active" 
-                      stackId="2"
-                      stroke="#10b981" 
-                      fill="#10b981" 
-                      fillOpacity={0.8}
-                      name="Active Users"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+              <div className="h-80 flex items-center justify-center bg-muted/20 rounded-lg">
+                <p className="text-muted-foreground">User growth chart will appear here once data is available</p>
               </div>
             </CardContent>
           </Card>
@@ -152,25 +92,8 @@ export default function AdminAnalyticsUsers() {
                 <CardDescription>Breakdown of users across different platform roles</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={userRoleData}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={60}
-                        outerRadius={100}
-                        paddingAngle={5}
-                        dataKey="count"
-                      >
-                        {userRoleData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                    </PieChart>
-                  </ResponsiveContainer>
+                <div className="h-80 flex items-center justify-center bg-muted/20 rounded-lg">
+                  <p className="text-muted-foreground">Role distribution chart will appear here once data is available</p>
                 </div>
               </CardContent>
             </Card>
@@ -180,24 +103,12 @@ export default function AdminAnalyticsUsers() {
                 <CardTitle>Role Statistics</CardTitle>
                 <CardDescription>Detailed breakdown by user type</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                {userRoleData.map((role, index) => (
-                  <div key={index} className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div 
-                        className="w-3 h-3 rounded-full" 
-                        style={{ backgroundColor: role.color }}
-                      />
-                      <span className="font-medium">{role.role}</span>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-semibold">{role.count.toLocaleString()}</div>
-                      <div className="text-sm text-muted-foreground">
-                        {((role.count / 2200) * 100).toFixed(1)}%
-                      </div>
-                    </div>
-                  </div>
-                ))}
+              <CardContent>
+                <div className="flex flex-col items-center justify-center py-12">
+                  <Users className="w-12 h-12 text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">No User Data</h3>
+                  <p className="text-muted-foreground text-center">Role statistics will appear here once users are registered.</p>
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -210,17 +121,8 @@ export default function AdminAnalyticsUsers() {
               <CardDescription>Active users and login patterns throughout the week</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={userActivityData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="day" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="active" fill="#3b82f6" name="Active Users" />
-                    <Bar dataKey="logins" fill="#10b981" name="Daily Logins" />
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="h-80 flex items-center justify-center bg-muted/20 rounded-lg">
+                <p className="text-muted-foreground">Activity chart will appear here once data is available</p>
               </div>
             </CardContent>
           </Card>
@@ -259,9 +161,8 @@ export default function AdminAnalyticsUsers() {
                 <CardDescription>Users with premium subscriptions</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">342</div>
-                <p className="text-sm text-muted-foreground">15.5% of total users</p>
-                <Badge variant="secondary" className="mt-2">Premium</Badge>
+                <div className="text-2xl font-bold">0</div>
+                <p className="text-sm text-muted-foreground">No data available</p>
               </CardContent>
             </Card>
             
@@ -271,9 +172,8 @@ export default function AdminAnalyticsUsers() {
                 <CardDescription>Users registered in last 30 days</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">486</div>
-                <p className="text-sm text-muted-foreground">22.1% of total users</p>
-                <Badge variant="outline" className="mt-2">Recent</Badge>
+                <div className="text-2xl font-bold">0</div>
+                <p className="text-sm text-muted-foreground">No data available</p>
               </CardContent>
             </Card>
             
@@ -283,9 +183,8 @@ export default function AdminAnalyticsUsers() {
                 <CardDescription>Inactive for 30+ days</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">158</div>
-                <p className="text-sm text-muted-foreground">7.2% of total users</p>
-                <Badge variant="destructive" className="mt-2">At Risk</Badge>
+                <div className="text-2xl font-bold">0</div>
+                <p className="text-sm text-muted-foreground">No data available</p>
               </CardContent>
             </Card>
           </div>
