@@ -47,8 +47,8 @@ export const AgentDashboardLayout = () => {
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-gradient-to-br from-background via-background to-primary/3">
-        {/* Agent Sidebar for desktop */}
-        {!isMobile && <AgentSidebar />}
+        {/* Agent Sidebar for both desktop and mobile */}
+        <AgentSidebar />
         
         <div className="flex-1 flex flex-col">
           {/* Modern App Header */}
