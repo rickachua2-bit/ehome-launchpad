@@ -61,14 +61,13 @@ serve(async (req) => {
         userExists = true;
         
         // Update existing user
-        const { data: updatedUser, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
+         const { data: updatedUser, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
           foundUser.id,
           {
             password: password,
             email_confirm: true,
             user_metadata: {
-              full_name: full_name || "Super Administrator",
-              role: "super_admin"
+              full_name: full_name || "Super Administrator"
             }
           }
         );
@@ -95,13 +94,12 @@ serve(async (req) => {
     if (!userExists) {
       console.log("Creating new user");
       try {
-        const { data: newUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
+         const { data: newUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
           email: email,
           password: password,
           email_confirm: true,
           user_metadata: {
-            full_name: full_name || "Super Administrator",
-            role: "super_admin"
+            full_name: full_name || "Super Administrator"
           }
         });
 
@@ -159,7 +157,6 @@ serve(async (req) => {
         user_id: authUser.user.id,
         full_name: full_name || "Super Administrator",
         phone: "+234-800-000-0001",
-        role: "super_admin",
         is_verified: true,
         is_active: true
       }, {
