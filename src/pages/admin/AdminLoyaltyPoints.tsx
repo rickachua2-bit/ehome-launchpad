@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,10 +19,52 @@ import {
   Plus,
   Edit,
   Eye,
-  Search
+  Search,
+  Loader2
 } from "lucide-react";
 
 export default function AdminLoyaltyPoints() {
+  const [loading, setLoading] = useState(true);
+  const [profiles, setProfiles] = useState<any[]>([]);
+  const [transactions, setTransactions] = useState<any[]>([]);
+  const [settings, setSettings] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchLoyaltyData();
+  }, []);
+
+  const fetchLoyaltyData = async () => {
+    try {
+      setLoading(true);
+      
+      const [profilesRes, transactionsRes, settingsRes] = await Promise.all([
+        supabase.from('user_loyalty_profiles').select('*').order('total_points_earned', { ascending: false }).limit(50),
+        supabase.from('loyalty_transactions').select('*').order('created_at', { ascending: false }).limit(50),
+        supabase.from('loyalty_settings').select('*').eq('is_active', true)
+      ]);
+
+      if (profilesRes.data) setProfiles(profilesRes.data);
+      if (transactionsRes.data) setTransactions(transactionsRes.data);
+      if (settingsRes.data) setSettings(settingsRes.data);
+    } catch (error) {
+      console.error('Error fetching loyalty data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const tierStats = {
+    bronze: profiles.filter(p => p.current_tier === 'bronze').length,
+    silver: profiles.filter(p => p.current_tier === 'silver').length,
+    gold: profiles.filter(p => p.current_tier === 'gold').length,
+    platinum: profiles.filter(p => p.current_tier === 'platinum').length,
+  };
+
+  const stats = {
+    totalUsers: profiles.length,
+    pointsDistributed: profiles.reduce((sum, p) => sum + (p.total_points_earned || 0), 0),
+    pointsRedeemed: profiles.reduce((sum, p) => sum + ((p.total_points_earned || 0) - (p.current_points_balance || 0)), 0),
+  };
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
@@ -36,10 +80,16 @@ export default function AdminLoyaltyPoints() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">2,847</div>
-            <p className="text-xs text-muted-foreground">
-              +12% from last month
-            </p>
+            {loading ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : (
+              <>
+                <div className="text-2xl font-bold">{stats.totalUsers.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground">
+                  Loyalty members
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
         
@@ -49,10 +99,16 @@ export default function AdminLoyaltyPoints() {
             <Star className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1,234,567</div>
-            <p className="text-xs text-muted-foreground">
-              +8.2% from last month
-            </p>
+            {loading ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : (
+              <>
+                <div className="text-2xl font-bold">{stats.pointsDistributed.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground">
+                  Total points earned
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
         
@@ -62,10 +118,16 @@ export default function AdminLoyaltyPoints() {
             <Gift className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">567,890</div>
-            <p className="text-xs text-muted-foreground">
-              +15.3% from last month
-            </p>
+            {loading ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : (
+              <>
+                <div className="text-2xl font-bold">{stats.pointsRedeemed.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground">
+                  Total redeemed
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
         
@@ -75,10 +137,18 @@ export default function AdminLoyaltyPoints() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">46%</div>
-            <p className="text-xs text-muted-foreground">
-              +2.1% from last month
-            </p>
+            {loading ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : (
+              <>
+                <div className="text-2xl font-bold">
+                  {stats.pointsDistributed > 0 ? ((stats.pointsRedeemed / stats.pointsDistributed) * 100).toFixed(1) : 0}%
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Redemption vs earned
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -112,10 +182,10 @@ export default function AdminLoyaltyPoints() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2">
+                 <div className="space-y-2">
                   <p className="text-sm"><strong>Requirements:</strong> 0 - 4,999 points</p>
                   <p className="text-sm"><strong>Benefits:</strong> 1x points on purchases</p>
-                  <p className="text-sm text-muted-foreground">847 users</p>
+                  <p className="text-sm text-muted-foreground">{tierStats.bronze} users</p>
                   <Button size="sm" variant="outline" className="w-full mt-3">
                     <Edit className="w-3 h-3 mr-1" />
                     Edit
@@ -138,7 +208,7 @@ export default function AdminLoyaltyPoints() {
                 <div className="space-y-2">
                   <p className="text-sm"><strong>Requirements:</strong> 5,000 - 19,999 points</p>
                   <p className="text-sm"><strong>Benefits:</strong> 1.2x points, priority support</p>
-                  <p className="text-sm text-muted-foreground">1,245 users</p>
+                  <p className="text-sm text-muted-foreground">{tierStats.silver} users</p>
                   <Button size="sm" variant="outline" className="w-full mt-3">
                     <Edit className="w-3 h-3 mr-1" />
                     Edit
@@ -161,7 +231,7 @@ export default function AdminLoyaltyPoints() {
                 <div className="space-y-2">
                   <p className="text-sm"><strong>Requirements:</strong> 20,000 - 49,999 points</p>
                   <p className="text-sm"><strong>Benefits:</strong> 1.5x points, exclusive offers</p>
-                  <p className="text-sm text-muted-foreground">623 users</p>
+                  <p className="text-sm text-muted-foreground">{tierStats.gold} users</p>
                   <Button size="sm" variant="outline" className="w-full mt-3">
                     <Edit className="w-3 h-3 mr-1" />
                     Edit
@@ -184,7 +254,7 @@ export default function AdminLoyaltyPoints() {
                 <div className="space-y-2">
                   <p className="text-sm"><strong>Requirements:</strong> 50,000+ points</p>
                   <p className="text-sm"><strong>Benefits:</strong> 2x points, VIP concierge</p>
-                  <p className="text-sm text-muted-foreground">132 users</p>
+                  <p className="text-sm text-muted-foreground">{tierStats.platinum} users</p>
                   <Button size="sm" variant="outline" className="w-full mt-3">
                     <Edit className="w-3 h-3 mr-1" />
                     Edit
@@ -298,66 +368,48 @@ export default function AdminLoyaltyPoints() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">John Doe</p>
-                        <p className="text-sm text-muted-foreground">john@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">Earned</Badge>
-                    </TableCell>
-                    <TableCell>+250</TableCell>
-                    <TableCell>Property Purchase</TableCell>
-                    <TableCell>12,750</TableCell>
-                    <TableCell>2024-01-20</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Sarah Smith</p>
-                        <p className="text-sm text-muted-foreground">sarah@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-red-100 text-red-800">Redeemed</Badge>
-                    </TableCell>
-                    <TableCell>-500</TableCell>
-                    <TableCell>Discount Redemption</TableCell>
-                    <TableCell>8,200</TableCell>
-                    <TableCell>2024-01-19</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Mike Johnson</p>
-                        <p className="text-sm text-muted-foreground">mike@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-blue-100 text-blue-800">Bonus</Badge>
-                    </TableCell>
-                    <TableCell>+2,500</TableCell>
-                    <TableCell>Referral Bonus</TableCell>
-                    <TableCell>15,300</TableCell>
-                    <TableCell>2024-01-19</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                        <p className="text-muted-foreground mt-2">Loading transactions...</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : transactions.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8">
+                        <p className="text-muted-foreground">No loyalty transactions found</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    transactions.map((transaction) => (
+                      <TableRow key={transaction.id}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{transaction.user_id}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={
+                            transaction.transaction_type === 'earning' ? 'bg-green-100 text-green-800' :
+                            transaction.transaction_type === 'redemption' ? 'bg-red-100 text-red-800' :
+                            'bg-blue-100 text-blue-800'
+                          }>
+                            {transaction.transaction_type}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{transaction.points_amount > 0 ? '+' : ''}{transaction.points_amount}</TableCell>
+                        <TableCell>{transaction.source || transaction.description}</TableCell>
+                        <TableCell>{transaction.points_balance_after}</TableCell>
+                        <TableCell>{new Date(transaction.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <Button size="sm" variant="ghost">
+                            <Eye className="w-3 h-3" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
@@ -402,66 +454,49 @@ export default function AdminLoyaltyPoints() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Alice Cooper</p>
-                        <p className="text-sm text-muted-foreground">alice@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-purple-100 text-purple-800">Platinum</Badge>
-                    </TableCell>
-                    <TableCell>67,450</TableCell>
-                    <TableCell>12,300</TableCell>
-                    <TableCell>-</TableCell>
-                    <TableCell>2023-03-15</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="outline">
-                        Manage
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Bob Wilson</p>
-                        <p className="text-sm text-muted-foreground">bob@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-yellow-100 text-yellow-800">Gold</Badge>
-                    </TableCell>
-                    <TableCell>34,200</TableCell>
-                    <TableCell>8,750</TableCell>
-                    <TableCell>15,800</TableCell>
-                    <TableCell>2023-07-22</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="outline">
-                        Manage
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Carol Davis</p>
-                        <p className="text-sm text-muted-foreground">carol@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className="bg-gray-100 text-gray-800">Silver</Badge>
-                    </TableCell>
-                    <TableCell>12,850</TableCell>
-                    <TableCell>3,400</TableCell>
-                    <TableCell>7,150</TableCell>
-                    <TableCell>2023-11-08</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="outline">
-                        Manage
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                        <p className="text-muted-foreground mt-2">Loading users...</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : profiles.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8">
+                        <p className="text-muted-foreground">No loyalty program members found</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    profiles.map((profile) => (
+                      <TableRow key={profile.id}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{profile.user_id}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={
+                            profile.current_tier === 'platinum' ? 'bg-purple-100 text-purple-800' :
+                            profile.current_tier === 'gold' ? 'bg-yellow-100 text-yellow-800' :
+                            profile.current_tier === 'silver' ? 'bg-gray-100 text-gray-800' :
+                            'bg-amber-100 text-amber-800'
+                          }>
+                            {profile.current_tier}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{profile.total_points_earned?.toLocaleString() || 0}</TableCell>
+                        <TableCell>{profile.current_points_balance?.toLocaleString() || 0}</TableCell>
+                        <TableCell>{profile.next_tier_points_needed?.toLocaleString() || '-'}</TableCell>
+                        <TableCell>{new Date(profile.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <Button size="sm" variant="outline">
+                            Manage
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
