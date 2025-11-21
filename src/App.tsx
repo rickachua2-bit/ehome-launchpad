@@ -54,6 +54,9 @@ import AdminAnalyticsUsers from "./pages/admin/AdminAnalyticsUsers";
 import AdminAuditTrail from "./pages/admin/AdminAuditTrail";
 import AdminAuditActivity from "./pages/admin/AdminAuditActivity";
 import AdminAuditCompliance from "./pages/admin/AdminAuditCompliance";
+import AdminProfile from "./pages/admin/AdminProfile";
+import AdminNotifications from "./pages/admin/AdminNotifications";
+import AdminMessages from "./pages/admin/AdminMessages";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminEmailSettings from "./pages/admin/AdminEmailSettings";
 import SuperAdminVendors from "./pages/admin/SuperAdminVendors";
@@ -891,6 +894,54 @@ const App = () => (
                   <DashboardHeader />
                   <main className="flex-1 p-6 overflow-auto">
                     <AdminAuditCompliance />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/profile" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <AdminProfile />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/notifications" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <AdminNotifications />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/messages" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <AdminMessages />
                   </main>
                 </div>
               </div>
