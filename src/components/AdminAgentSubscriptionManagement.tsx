@@ -32,7 +32,8 @@ import {
   Star,
   Building,
   CheckCircle,
-  AlertTriangle
+  AlertTriangle,
+  Loader2
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -43,6 +44,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface AgentSubscription {
   id: string;
@@ -61,74 +63,6 @@ interface AgentSubscription {
   trustBadge: string;
   performanceScore: number;
 }
-
-const mockAgentSubscriptions: AgentSubscription[] = [
-  {
-    id: "1",
-    agentName: "John Doe Properties",
-    agentEmail: "john@doeproperties.com",
-    plan: "Premium Agent",
-    tier: "premium",
-    status: "active",
-    monthlyFee: 15000,
-    startDate: "2024-01-15",
-    nextBilling: "2024-04-15",
-    features: ["50 Listings", "Priority Support", "Analytics", "Featured Properties"],
-    propertiesListed: 23,
-    maxProperties: 50,
-    trustBadge: "gold",
-    performanceScore: 85
-  },
-  {
-    id: "2",
-    agentName: "Jane Smith Realty",
-    agentEmail: "jane@smithrealty.com",
-    plan: "Basic Agent",
-    tier: "basic",
-    status: "active",
-    monthlyFee: 8000,
-    startDate: "2024-02-10",
-    nextBilling: "2024-04-10",
-    features: ["10 Listings", "Basic Support"],
-    propertiesListed: 8,
-    maxProperties: 10,
-    trustBadge: "bronze",
-    performanceScore: 72
-  },
-  {
-    id: "3",
-    agentName: "Mike Johnson Estates",
-    agentEmail: "mike@johnsonestates.com",
-    plan: "Enterprise Agent",
-    tier: "enterprise",
-    status: "trial",
-    monthlyFee: 25000,
-    startDate: "2024-03-20",
-    nextBilling: "2024-04-20",
-    trialEnd: "2024-04-05",
-    features: ["Unlimited Listings", "Dedicated Support", "Advanced Analytics", "Custom Branding"],
-    propertiesListed: 45,
-    maxProperties: -1, // unlimited
-    trustBadge: "platinum",
-    performanceScore: 92
-  },
-  {
-    id: "4",
-    agentName: "Sarah Wilson Properties",
-    agentEmail: "sarah@wilsonprops.com",
-    plan: "Premium Agent",
-    tier: "premium",
-    status: "expired",
-    monthlyFee: 15000,
-    startDate: "2023-12-01",
-    nextBilling: "2024-03-15",
-    features: ["50 Listings", "Priority Support", "Analytics", "Featured Properties"],
-    propertiesListed: 35,
-    maxProperties: 50,
-    trustBadge: "silver",
-    performanceScore: 78
-  }
-];
 
 const agentPlans = [
   { 
@@ -155,12 +89,101 @@ const agentPlans = [
 ];
 
 export function AdminAgentSubscriptionManagement() {
-  const [subscriptions, setSubscriptions] = useState<AgentSubscription[]>(mockAgentSubscriptions);
-  const [filteredSubscriptions, setFilteredSubscriptions] = useState<AgentSubscription[]>(mockAgentSubscriptions);
+  const [subscriptions, setSubscriptions] = useState<AgentSubscription[]>([]);
+  const [filteredSubscriptions, setFilteredSubscriptions] = useState<AgentSubscription[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [tierFilter, setTierFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+
+  useEffect(() => {
+    fetchSubscriptions();
+  }, []);
+
+  const fetchSubscriptions = async () => {
+    try {
+      setLoading(true);
+      
+      // Fetch agent subscriptions with agent details
+      const { data: subsData, error: subsError } = await supabase
+        .from('agent_subscriptions')
+        .select(`
+          *,
+          agents (
+            id,
+            name,
+            email,
+            performance_score,
+            trust_score
+          )
+        `);
+
+      if (subsError) {
+        console.error('Error fetching subscriptions:', subsError);
+        toast({
+          title: "Error",
+          description: "Failed to load subscriptions. Please try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Fetch agent trust ratings for badges
+      const { data: trustData } = await supabase
+        .from('agent_trust_ratings')
+        .select('agent_id, badge_level');
+
+      const trustMap = new Map(trustData?.map(t => [t.agent_id, t.badge_level]) || []);
+
+      // Fetch property counts per agent
+      const { data: propertiesData } = await supabase
+        .from('properties')
+        .select('agent_id');
+
+      const propertyCountMap = new Map<string, number>();
+      propertiesData?.forEach(p => {
+        const count = propertyCountMap.get(p.agent_id) || 0;
+        propertyCountMap.set(p.agent_id, count + 1);
+      });
+
+      // Transform data to match UI interface
+      const transformedSubs: AgentSubscription[] = (subsData || []).map(sub => {
+        const agent = sub.agents as any;
+        const planTier = sub.subscription_tier || 'basic';
+        const plan = agentPlans.find(p => p.tier === planTier) || agentPlans[0];
+        
+        return {
+          id: sub.id,
+          agentName: agent?.name || 'Unknown Agent',
+          agentEmail: agent?.email || '',
+          plan: plan.name,
+          tier: planTier as 'basic' | 'premium' | 'enterprise',
+          status: sub.status as "active" | "expired" | "cancelled" | "pending" | "trial",
+          monthlyFee: sub.monthly_amount || plan.price,
+          startDate: sub.current_period_start || new Date().toISOString(),
+          nextBilling: sub.next_billing_date || new Date().toISOString(),
+          features: plan.features,
+          propertiesListed: propertyCountMap.get(sub.agent_id) || 0,
+          maxProperties: plan.maxProperties,
+          trustBadge: trustMap.get(sub.agent_id) || 'bronze',
+          performanceScore: agent?.performance_score || 0
+        };
+      });
+
+      setSubscriptions(transformedSubs);
+      setFilteredSubscriptions(transformedSubs);
+    } catch (error) {
+      console.error('Error loading subscriptions:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load subscription data.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     let filtered = subscriptions;
@@ -294,9 +317,19 @@ export function AdminAgentSubscriptionManagement() {
     return nextBilling.getMonth() === currentMonth && s.status === "active";
   }).length;
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">Loading subscriptions...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6">
-      {/* Stats Cards */}
+    <div className="space-y-6">{/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
@@ -402,6 +435,17 @@ export function AdminAgentSubscriptionManagement() {
 
               {/* Subscriptions Table */}
               <div className="border rounded-lg">
+                {filteredSubscriptions.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Users className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">No Subscriptions Found</h3>
+                    <p className="text-muted-foreground">
+                      {searchTerm || statusFilter !== "all" || tierFilter !== "all" 
+                        ? "Try adjusting your filters" 
+                        : "No agent subscriptions available yet"}
+                    </p>
+                  </div>
+                ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -516,6 +560,7 @@ export function AdminAgentSubscriptionManagement() {
                     ))}
                   </TableBody>
                 </Table>
+                )}
               </div>
             </CardContent>
           </Card>
