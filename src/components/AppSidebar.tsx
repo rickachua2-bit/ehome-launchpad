@@ -182,8 +182,8 @@ const getSuperAdminNavigation = () => [
       subItems: [
         { title: "General App Settings", url: "/admin/settings/general", icon: Settings },
         { title: "Security Settings", url: "/admin/settings/security", icon: Shield },
-        { title: "Email Settings", url: "/admin/settings/email", icon: Mail },
-        { title: "Commission & Penalty Rules", url: "/admin/settings/commission", icon: Receipt },
+        { title: "Email Settings", url: "/admin/email-settings", icon: Mail },
+        { title: "Commission & Penalty Rules", url: "/admin/commissions", icon: Receipt },
         { title: "Notifications", url: "/admin/settings/notifications", icon: Bell }
       ]
     },
