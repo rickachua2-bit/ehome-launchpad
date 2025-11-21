@@ -430,7 +430,8 @@ serve(async (req: Request) => {
           to: email,
           subject,
           html,
-          from: "eHomes <noreply@ehomesng.com>",
+          // Use Resend's default verified domain for reliable delivery
+          from: "eHomes <onboarding@resend.dev>",
         });
 
         await logEmailAttempt({
