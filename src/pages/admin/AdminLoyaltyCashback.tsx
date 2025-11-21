@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,9 @@ import {
 } from "lucide-react";
 
 export default function AdminLoyaltyCashback() {
+  const [rules] = useState<any[]>([]);
+  const [campaigns] = useState<any[]>([]);
+  const [payouts] = useState<any[]>([]);
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
@@ -31,60 +35,51 @@ export default function AdminLoyaltyCashback() {
         <p className="text-muted-foreground">Configure cashback rates, rules, and promotional campaigns</p>
       </div>
 
-      {/* Overview Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Cashback Paid</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">₦2,847,230</div>
-            <p className="text-xs text-muted-foreground">
-              +18% from last month
-            </p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Rules</CardTitle>
-            <Settings className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">12</div>
-            <p className="text-xs text-muted-foreground">
-              3 new this month
-            </p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avg Cashback Rate</CardTitle>
-            <Percent className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">2.8%</div>
-            <p className="text-xs text-muted-foreground">
-              +0.3% from last month
-            </p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Eligible Users</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">8,432</div>
-            <p className="text-xs text-muted-foreground">
-              +12.5% from last month
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Cashback Paid</CardTitle>
+                <DollarSign className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">₦0</div>
+                <p className="text-xs text-muted-foreground">No data available</p>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Active Rules</CardTitle>
+                <Settings className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">0</div>
+                <p className="text-xs text-muted-foreground">No rules configured</p>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Avg Cashback Rate</CardTitle>
+                <Percent className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">0%</div>
+                <p className="text-xs text-muted-foreground">No data available</p>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Eligible Users</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">0</div>
+                <p className="text-xs text-muted-foreground">No eligible users</p>
+              </CardContent>
+            </Card>
+          </div>
 
       <Tabs defaultValue="rules" className="space-y-6">
         <TabsList>
@@ -103,133 +98,62 @@ export default function AdminLoyaltyCashback() {
             </Button>
           </div>
           
-          <div className="grid gap-4">
+          {rules.length === 0 ? (
             <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg">Property Purchase Cashback</CardTitle>
-                    <CardDescription>Cashback for completed property transactions</CardDescription>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge className="bg-green-100 text-green-800">Active</Badge>
-                    <Switch defaultChecked />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4 md:grid-cols-3">
-                  <div>
-                    <Label className="text-sm font-medium">Cashback Rate</Label>
-                    <p className="text-2xl font-bold text-green-600">1.5%</p>
-                    <p className="text-xs text-muted-foreground">Of transaction amount</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Min Transaction</Label>
-                    <p className="text-lg font-semibold">₦500,000</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Max Cashback</Label>
-                    <p className="text-lg font-semibold">₦100,000</p>
-                  </div>
-                </div>
-                <div className="flex space-x-2 mt-4">
-                  <Button size="sm" variant="outline">
-                    <Edit className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    <Eye className="w-3 h-3 mr-1" />
-                    View Details
-                  </Button>
-                </div>
+              <CardContent className="p-12 text-center">
+                <Settings className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                <h3 className="text-lg font-semibold mb-2">No Cashback Rules</h3>
+                <p className="text-muted-foreground">Create your first cashback rule to get started.</p>
               </CardContent>
             </Card>
-
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg">Rent Payment Cashback</CardTitle>
-                    <CardDescription>Monthly cashback for on-time rent payments</CardDescription>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge className="bg-green-100 text-green-800">Active</Badge>
-                    <Switch defaultChecked />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4 md:grid-cols-3">
-                  <div>
-                    <Label className="text-sm font-medium">Cashback Rate</Label>
-                    <p className="text-2xl font-bold text-green-600">0.5%</p>
-                    <p className="text-xs text-muted-foreground">Of rent amount</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Payment Window</Label>
-                    <p className="text-lg font-semibold">5 days early</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Max Cashback</Label>
-                    <p className="text-lg font-semibold">₦5,000</p>
-                  </div>
-                </div>
-                <div className="flex space-x-2 mt-4">
-                  <Button size="sm" variant="outline">
-                    <Edit className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    <Eye className="w-3 h-3 mr-1" />
-                    View Details
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg">Service Booking Cashback</CardTitle>
-                    <CardDescription>Cashback for home services and utilities</CardDescription>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge className="bg-yellow-100 text-yellow-800">Inactive</Badge>
-                    <Switch />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4 md:grid-cols-3">
-                  <div>
-                    <Label className="text-sm font-medium">Cashback Rate</Label>
-                    <p className="text-2xl font-bold text-gray-500">2.0%</p>
-                    <p className="text-xs text-muted-foreground">Of service amount</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Min Booking</Label>
-                    <p className="text-lg font-semibold">₦10,000</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Max Cashback</Label>
-                    <p className="text-lg font-semibold">₦2,000</p>
-                  </div>
-                </div>
-                <div className="flex space-x-2 mt-4">
-                  <Button size="sm" variant="outline">
-                    <Edit className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    <Eye className="w-3 h-3 mr-1" />
-                    View Details
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          ) : (
+            <div className="grid gap-4">
+              {rules.map((rule: any) => (
+                <Card key={rule.id}>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <CardTitle className="text-lg">{rule.title}</CardTitle>
+                        <CardDescription>{rule.description}</CardDescription>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Badge className={rule.is_active ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}>
+                          {rule.is_active ? "Active" : "Inactive"}
+                        </Badge>
+                        <Switch checked={rule.is_active} />
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid gap-4 md:grid-cols-3">
+                      <div>
+                        <Label className="text-sm font-medium">Cashback Rate</Label>
+                        <p className="text-2xl font-bold text-green-600">{rule.cashback_rate}%</p>
+                      </div>
+                      <div>
+                        <Label className="text-sm font-medium">Min Transaction</Label>
+                        <p className="text-lg font-semibold">₦{rule.min_transaction?.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <Label className="text-sm font-medium">Max Cashback</Label>
+                        <p className="text-lg font-semibold">₦{rule.max_cashback?.toLocaleString()}</p>
+                      </div>
+                    </div>
+                    <div className="flex space-x-2 mt-4">
+                      <Button size="sm" variant="outline">
+                        <Edit className="w-3 h-3 mr-1" />
+                        Edit
+                      </Button>
+                      <Button size="sm" variant="ghost">
+                        <Eye className="w-3 h-3 mr-1" />
+                        View Details
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="campaigns" className="space-y-4">
@@ -241,97 +165,64 @@ export default function AdminLoyaltyCashback() {
             </Button>
           </div>
           
-          <div className="grid gap-4">
+          {campaigns.length === 0 ? (
             <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg flex items-center">
-                      <Target className="w-5 h-5 mr-2 text-blue-600" />
-                      New Year Property Sale
-                    </CardTitle>
-                    <CardDescription>Limited time enhanced cashback for property purchases</CardDescription>
-                  </div>
-                  <Badge className="bg-blue-100 text-blue-800">Running</Badge>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4 md:grid-cols-4">
-                  <div>
-                    <Label className="text-sm font-medium">Enhanced Rate</Label>
-                    <p className="text-2xl font-bold text-blue-600">3.0%</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Start Date</Label>
-                    <p className="text-sm">Jan 1, 2024</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">End Date</Label>
-                    <p className="text-sm">Jan 31, 2024</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Budget Used</Label>
-                    <p className="text-sm">₦450K / ₦1M</p>
-                  </div>
-                </div>
-                <div className="flex space-x-2 mt-4">
-                  <Button size="sm" variant="outline">
-                    <Edit className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    <TrendingUp className="w-3 h-3 mr-1" />
-                    Performance
-                  </Button>
-                </div>
+              <CardContent className="p-12 text-center">
+                <Target className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                <h3 className="text-lg font-semibold mb-2">No Campaigns</h3>
+                <p className="text-muted-foreground">Create your first promotional cashback campaign.</p>
               </CardContent>
             </Card>
-
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg flex items-center">
-                      <Calendar className="w-5 h-5 mr-2 text-green-600" />
-                      Weekend Service Boost
-                    </CardTitle>
-                    <CardDescription>Double cashback on weekend service bookings</CardDescription>
-                  </div>
-                  <Badge className="bg-green-100 text-green-800">Scheduled</Badge>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4 md:grid-cols-4">
-                  <div>
-                    <Label className="text-sm font-medium">Enhanced Rate</Label>
-                    <p className="text-2xl font-bold text-green-600">4.0%</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Start Date</Label>
-                    <p className="text-sm">Feb 3, 2024</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">End Date</Label>
-                    <p className="text-sm">Feb 25, 2024</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm font-medium">Budget</Label>
-                    <p className="text-sm">₦500K allocated</p>
-                  </div>
-                </div>
-                <div className="flex space-x-2 mt-4">
-                  <Button size="sm" variant="outline">
-                    <Edit className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    <Eye className="w-3 h-3 mr-1" />
-                    Preview
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          ) : (
+            <div className="grid gap-4">
+              {campaigns.map((campaign: any) => (
+                <Card key={campaign.id}>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <CardTitle className="text-lg flex items-center">
+                          <Target className="w-5 h-5 mr-2 text-blue-600" />
+                          {campaign.title}
+                        </CardTitle>
+                        <CardDescription>{campaign.description}</CardDescription>
+                      </div>
+                      <Badge className="bg-blue-100 text-blue-800">{campaign.status}</Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid gap-4 md:grid-cols-4">
+                      <div>
+                        <Label className="text-sm font-medium">Enhanced Rate</Label>
+                        <p className="text-2xl font-bold text-blue-600">{campaign.enhanced_rate}%</p>
+                      </div>
+                      <div>
+                        <Label className="text-sm font-medium">Start Date</Label>
+                        <p className="text-sm">{campaign.start_date}</p>
+                      </div>
+                      <div>
+                        <Label className="text-sm font-medium">End Date</Label>
+                        <p className="text-sm">{campaign.end_date}</p>
+                      </div>
+                      <div>
+                        <Label className="text-sm font-medium">Budget</Label>
+                        <p className="text-sm">₦{campaign.budget?.toLocaleString()}</p>
+                      </div>
+                    </div>
+                    <div className="flex space-x-2 mt-4">
+                      <Button size="sm" variant="outline">
+                        <Edit className="w-3 h-3 mr-1" />
+                        Edit
+                      </Button>
+                      <Button size="sm" variant="ghost">
+                        <TrendingUp className="w-3 h-3 mr-1" />
+                        Performance
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="payouts" className="space-y-4">
@@ -371,90 +262,52 @@ export default function AdminLoyaltyCashback() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">John Doe</p>
-                        <p className="text-sm text-muted-foreground">john@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="text-sm">Property Purchase</p>
-                        <p className="text-xs text-muted-foreground">₦2,500,000</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>₦37,500</TableCell>
-                    <TableCell>Property Purchase (1.5%)</TableCell>
-                    <TableCell>
-                      <Badge className="bg-green-100 text-green-800">
-                        <CheckCircle className="w-3 h-3 mr-1" />
-                        Processed
-                      </Badge>
-                    </TableCell>
-                    <TableCell>2024-01-20</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Sarah Smith</p>
-                        <p className="text-sm text-muted-foreground">sarah@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="text-sm">Rent Payment</p>
-                        <p className="text-xs text-muted-foreground">₦150,000</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>₦750</TableCell>
-                    <TableCell>Rent Payment (0.5%)</TableCell>
-                    <TableCell>
-                      <Badge className="bg-yellow-100 text-yellow-800">
-                        <Calendar className="w-3 h-3 mr-1" />
-                        Pending
-                      </Badge>
-                    </TableCell>
-                    <TableCell>2024-01-19</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">Mike Johnson</p>
-                        <p className="text-sm text-muted-foreground">mike@example.com</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="text-sm">Service Booking</p>
-                        <p className="text-xs text-muted-foreground">₦25,000</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>₦500</TableCell>
-                    <TableCell>Service Booking (2.0%)</TableCell>
-                    <TableCell>
-                      <Badge className="bg-red-100 text-red-800">
-                        <XCircle className="w-3 h-3 mr-1" />
-                        Failed
-                      </Badge>
-                    </TableCell>
-                    <TableCell>2024-01-18</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="ghost">
-                        <Eye className="w-3 h-3" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  {payouts.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-12">
+                        <DollarSign className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                        <h3 className="text-lg font-semibold mb-2">No Payouts</h3>
+                        <p className="text-muted-foreground">Cashback payout history will appear here.</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    payouts.map((payout: any) => (
+                      <TableRow key={payout.id}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{payout.user_name}</p>
+                            <p className="text-sm text-muted-foreground">{payout.user_email}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <p className="text-sm">{payout.transaction_type}</p>
+                            <p className="text-xs text-muted-foreground">₦{payout.transaction_amount?.toLocaleString()}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>₦{payout.cashback_amount?.toLocaleString()}</TableCell>
+                        <TableCell>{payout.rule_applied}</TableCell>
+                        <TableCell>
+                          <Badge className={
+                            payout.status === 'processed' ? "bg-green-100 text-green-800" :
+                            payout.status === 'pending' ? "bg-yellow-100 text-yellow-800" :
+                            "bg-red-100 text-red-800"
+                          }>
+                            {payout.status === 'processed' && <CheckCircle className="w-3 h-3 mr-1" />}
+                            {payout.status === 'pending' && <Calendar className="w-3 h-3 mr-1" />}
+                            {payout.status === 'failed' && <XCircle className="w-3 h-3 mr-1" />}
+                            {payout.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{payout.date}</TableCell>
+                        <TableCell>
+                          <Button size="sm" variant="ghost">
+                            <Eye className="w-3 h-3" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
