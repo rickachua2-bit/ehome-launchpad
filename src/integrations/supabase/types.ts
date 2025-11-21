@@ -14118,6 +14118,10 @@ export type Database = {
       cleanup_expired_sessions: { Args: never; Returns: undefined }
       cleanup_expired_virtual_tour_signals: { Args: never; Returns: undefined }
       cleanup_expired_webrtc_signals: { Args: never; Returns: undefined }
+      cleanup_user_otps: {
+        Args: { p_email: string; p_purpose: string }
+        Returns: undefined
+      }
       confirm_commission_deal: {
         Args: { p_confirming_user_id: string; p_escrow_id: string }
         Returns: boolean
