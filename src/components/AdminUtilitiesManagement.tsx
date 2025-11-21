@@ -20,7 +20,8 @@ import {
   AlertTriangle,
   Settings,
   Phone,
-  Activity
+  Activity,
+  Loader2
 } from 'lucide-react';
 
 interface UtilityProvider {
@@ -61,63 +62,24 @@ interface PayscribeSettings {
   is_active: boolean;
 }
 
-const mockUtilityProviders: UtilityProvider[] = [
-  {
-    id: '1',
-    providerName: 'Ikeja Electric (IKEDC)',
-    utilityType: 'electricity',
-    apiIntegration: 'payscribe',
-    status: 'active',
-    monthlyTransactions: 12450,
-    totalRevenue: 5250000000, // ₦52.5M in kobo
-    commissionRate: 2.0,
-    averageAmount: 1350000, // ₦13.5k in kobo
-    successRate: 96.8,
-    serviceAreas: ['Lagos', 'Ogun'],
-    lastSync: '2025-01-24T10:30:00Z',
-    apiStatus: 'connected'
-  },
-  {
-    id: '2',
-    providerName: 'MTN Airtime',
-    utilityType: 'internet',
-    apiIntegration: 'payscribe',
-    status: 'active',
-    monthlyTransactions: 45670,
-    totalRevenue: 2800000000, // ₦28M in kobo
-    commissionRate: 1.5,
-    averageAmount: 250000, // ₦2.5k in kobo
-    successRate: 98.5,
-    serviceAreas: ['Nationwide'],
-    lastSync: '2025-01-24T11:15:00Z',
-    apiStatus: 'connected'
-  },
-  {
-    id: '3',
-    providerName: 'DSTV Nigeria',
-    utilityType: 'cable_tv',
-    apiIntegration: 'payscribe',
-    status: 'active',
-    monthlyTransactions: 18900,
-    totalRevenue: 3200000000, // ₦32M in kobo
-    commissionRate: 1.8,
-    averageAmount: 750000, // ₦7.5k in kobo
-    successRate: 97.2,
-    serviceAreas: ['Nationwide'],
-    lastSync: '2025-01-24T09:45:00Z',
-    apiStatus: 'connected'
-  }
-];
 
 export function AdminUtilitiesManagement() {
-  const [providers, setProviders] = useState<UtilityProvider[]>(mockUtilityProviders);
+  const [providers, setProviders] = useState<UtilityProvider[]>([]);
   const [bettingProviders, setBettingProviders] = useState<BettingProvider[]>([]);
   const [payscribeSettings, setPayscribeSettings] = useState<PayscribeSettings[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [activeTab, setActiveTab] = useState('utilities');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // Simulate loading
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Fetch betting providers from database
   useEffect(() => {
@@ -436,7 +398,21 @@ export function AdminUtilitiesManagement() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredProviders.map((provider) => {
+                    {loading ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center py-8">
+                          <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                          <p className="text-muted-foreground mt-2">Loading utility providers...</p>
+                        </TableCell>
+                      </TableRow>
+                    ) : filteredProviders.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center py-8">
+                          <p className="text-muted-foreground">No utility providers found</p>
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      filteredProviders.map((provider) => {
                       const UtilityIcon = getUtilityIcon(provider.utilityType);
                       return (
                         <TableRow key={provider.id}>
@@ -547,7 +523,7 @@ export function AdminUtilitiesManagement() {
                           </TableCell>
                         </TableRow>
                       );
-                    })}
+                    }))}
                   </TableBody>
                 </Table>
               </div>
@@ -568,7 +544,21 @@ export function AdminUtilitiesManagement() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredBettingProviders.map((provider) => (
+                    {loading ? (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center py-8">
+                          <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                          <p className="text-muted-foreground mt-2">Loading betting providers...</p>
+                        </TableCell>
+                      </TableRow>
+                    ) : filteredBettingProviders.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center py-8">
+                          <p className="text-muted-foreground">No betting providers found</p>
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      filteredBettingProviders.map((provider) => (
                       <TableRow key={provider.id}>
                         <TableCell>
                           <div className="flex items-center gap-3">
@@ -639,7 +629,7 @@ export function AdminUtilitiesManagement() {
                           </div>
                         </TableCell>
                       </TableRow>
-                    ))}
+                    )))}
                   </TableBody>
                 </Table>
               </div>
@@ -647,8 +637,22 @@ export function AdminUtilitiesManagement() {
 
             <TabsContent value="settings">
               <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {payscribeSettings.map((setting) => (
+                {loading ? (
+                  <Card>
+                    <CardContent className="py-8 text-center">
+                      <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                      <p className="text-muted-foreground mt-2">Loading settings...</p>
+                    </CardContent>
+                  </Card>
+                ) : payscribeSettings.length === 0 ? (
+                  <Card>
+                    <CardContent className="py-8 text-center">
+                      <p className="text-muted-foreground">No settings configured</p>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {payscribeSettings.map((setting) => (
                     <Card key={setting.id} className="card-elevated">
                       <CardHeader>
                         <CardTitle className="text-lg flex items-center gap-2">
@@ -679,6 +683,7 @@ export function AdminUtilitiesManagement() {
                     </Card>
                   ))}
                 </div>
+                )}
 
                 <Card className="card-elevated">
                   <CardHeader>
