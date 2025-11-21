@@ -28,6 +28,7 @@ const AdminOTPSettingsManagement = () => {
   const [settings, setSettings] = useState<OTPSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [testingOTP, setTestingOTP] = useState(false);
   const { toast } = useToast();
 
   const fetchSettings = async () => {
@@ -295,6 +296,7 @@ const AdminOTPSettingsManagement = () => {
           <div className="flex justify-end gap-2">
             <Button 
               onClick={async () => {
+                setTestingOTP(true);
                 try {
                   const { data: userData } = await supabase.auth.getUser();
                   const recipient = userData?.user?.email;
@@ -302,11 +304,13 @@ const AdminOTPSettingsManagement = () => {
                   if (!recipient) {
                     toast({
                       title: "Cannot Test OTP",
-                      description: "Please log in to test OTP",
+                      description: "Please log in to test OTP functionality",
                       variant: "destructive",
                     });
                     return;
                   }
+
+                  console.log('Sending test OTP to:', recipient);
 
                   const { data, error } = await supabase.functions.invoke('otp-smtp-sender', {
                     body: {
@@ -316,32 +320,46 @@ const AdminOTPSettingsManagement = () => {
                     }
                   });
 
-                  if (error || !data.success) {
+                  console.log('OTP response:', { data, error });
+
+                  if (error || !data?.success) {
                     toast({
                       title: "OTP Test Failed",
-                      description: data?.message || error?.message || "Failed to send test OTP",
+                      description: data?.message || error?.message || "Failed to send test OTP. Please check your email settings.",
                       variant: "destructive",
                     });
                   } else {
                     toast({
-                      title: "OTP Test Successful",
-                      description: `Test OTP sent to ${recipient}`,
+                      title: "✅ Test OTP Sent Successfully!",
+                      description: `A test OTP has been sent to ${recipient}. Check your inbox (and spam folder). The OTP expires in ${data.expires_in_minutes || 10} minutes.`,
                     });
                   }
                 } catch (error: any) {
+                  console.error('Test OTP error:', error);
                   toast({
                     title: "OTP Test Error",
-                    description: error.message || "An unexpected error occurred",
+                    description: error.message || "An unexpected error occurred while sending test OTP",
                     variant: "destructive",
                   });
+                } finally {
+                  setTestingOTP(false);
                 }
               }}
               variant="outline"
-              disabled={saving}
+              disabled={testingOTP || saving}
               className="flex items-center gap-2"
             >
-              <TestTube className="h-4 w-4" />
-              Send Test OTP
+              {testingOTP ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Sending Test OTP...
+                </>
+              ) : (
+                <>
+                  <TestTube className="h-4 w-4" />
+                  Send Test OTP
+                </>
+              )}
             </Button>
             <Button onClick={handleSave} disabled={saving}>
               {saving ? (
