@@ -32,6 +32,7 @@ import AdminPropertiesPending from "./pages/admin/AdminPropertiesPending";
 import AdminPropertiesStatus from "./pages/admin/AdminPropertiesStatus";
 import AdminPropertiesFlagged from "./pages/admin/AdminPropertiesFlagged";
 import AdminEscrow from "./pages/admin/AdminEscrow";
+import AdminWallets from "./pages/admin/AdminWallets";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminEmailSettings from "./pages/admin/AdminEmailSettings";
 import SuperAdminVendors from "./pages/admin/SuperAdminVendors";
@@ -485,6 +486,22 @@ const App = () => (
                   <DashboardHeader />
                   <main className="flex-1 p-6 overflow-auto">
                     <AdminEscrow />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/wallets" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <AdminWallets />
                   </main>
                 </div>
               </div>
