@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.56.0";
+import { hash } from "https://deno.land/x/scrypt@v4.2.1/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,6 +10,7 @@ const corsHeaders = {
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") as string;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") as string;
 const SMTP_ENCRYPTION_KEY = Deno.env.get("SMTP_ENCRYPTION_KEY") as string;
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") as string;
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
@@ -30,13 +32,12 @@ function decrypt(encryptedText: string): string {
 
 interface RequestBody {
   email: string;
-  purpose: string; // signup | login | password_reset | transaction | test
+  purpose: string;
   user_id?: string | null;
   test_mode?: boolean;
 }
 
 function generateOTPCode(): string {
-  // 6-digit numeric OTP
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
@@ -63,8 +64,8 @@ async function logEmailAttempt(params: {
   delivery_status: string;
   error_message?: string;
   retry_count: number;
-  sent_via: "smtp";
-  provider_used: "smtp";
+  sent_via: string;
+  provider_used: string;
   fallback_used: boolean;
   attempt_details?: any;
 }) {
@@ -83,6 +84,39 @@ async function logEmailAttempt(params: {
   });
 }
 
+// Send email via Resend API
+async function sendViaResend(params: {
+  to: string;
+  subject: string;
+  html: string;
+  from: string;
+}): Promise<boolean> {
+  if (!RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY not configured");
+  }
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: params.from,
+      to: [params.to],
+      subject: params.subject,
+      html: params.html,
+    }),
+  });
+
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(`Resend API error: ${error}`);
+  }
+
+  return true;
+}
+
 // Minimal SMTP with STARTTLS/SSL
 async function sendSMTP({
   host,
@@ -98,7 +132,7 @@ async function sendSMTP({
 }: {
   host: string;
   port: number;
-  encryption: string; // TLS | SSL | None
+  encryption: string;
   username: string;
   password: string;
   from: string;
@@ -132,10 +166,8 @@ async function sendSMTP({
   const useSSL = encryption === "SSL" || port === 465;
 
   if (useSSL) {
-    // Close and reconnect with TLS (implicit SSL)
     conn.close();
     const tlsConn = await Deno.connectTls({ hostname: host, port });
-    // Re-bind helpers
     // @ts-ignore
     conn = tlsConn;
     await write(`EHLO ${host}`);
@@ -211,23 +243,49 @@ async function sendSMTP({
   try { await conn.close(); } catch (_) {}
 }
 
-function renderOTPMailHtml(code: string) {
+function renderOTPMailHtml(code: string, purpose: string, expiryMinutes: number) {
+  const purposeNames: Record<string, string> = {
+    'signup': 'Account Verification',
+    'login': 'Login Verification',
+    'password_reset': 'Password Reset',
+    'wallet_funding': 'Wallet Funding',
+    'fund_transfer': 'Fund Transfer',
+    'withdrawal': 'Withdrawal Request',
+    'property_transaction': 'Property Transaction',
+  };
+  const displayPurpose = purposeNames[purpose] || 'Verification';
+
   return `
-  <div style="font-family: Arial, sans-serif; background:#0d1b12; padding:24px; color:#eafff3;">
-    <div style="max-width:520px; margin:0 auto; background:#0f2a1a; border:1px solid #1f4d33; border-radius:12px; overflow:hidden;">
-      <div style="padding:20px 24px; background:linear-gradient(135deg,#10b981,#059669); color:white;">
-        <h1 style="margin:0; font-size:20px;">eHomes Security</h1>
+  <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #f9f9f9; padding: 20px;">
+    <div style="background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+      <div style="width: 60px; height: 60px; background-color: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
+        <span style="font-size: 24px;">🔐</span>
       </div>
-      <div style="padding:24px;">
-        <h2 style="margin:0 0 8px; color:#34d399;">Your eHomes OTP Code</h2>
-        <p style="margin:0 0 16px; color:#c7f6df;">Use the 6-digit code below. It expires in 10 minutes.</p>
-        <div style="font-size:32px; letter-spacing:8px; font-weight:700; background:#062a19; color:#a7f3d0; padding:16px; text-align:center; border:1px dashed #1f4d33; border-radius:10px;">
-          ${code}
+      <h1 style="margin: 0; font-size: 28px; font-weight: 600;">eHomes Verification</h1>
+      <p style="margin: 10px 0 0; opacity: 0.9; font-size: 16px;">${displayPurpose}</p>
+    </div>
+    <div style="background-color: white; padding: 40px; border-radius: 0 0 12px 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+      <h2 style="color: #1f2937; margin: 0 0 24px; font-size: 20px; font-weight: 600;">Your Security Code</h2>
+      <p style="color: #4b5563; font-size: 16px; line-height: 1.6; margin-bottom: 30px;">
+        Here's your verification code for ${displayPurpose.toLowerCase()}:
+      </p>
+      <div style="text-align: center; margin: 30px 0;">
+        <div style="display: inline-block; background: linear-gradient(135deg, #f0fdf4, #d1fae5); border: 2px solid #10b981; border-radius: 12px; padding: 20px 30px;">
+          <span style="font-size: 32px; font-weight: 700; color: #059669; letter-spacing: 4px; font-family: 'Courier New', monospace;">${code}</span>
         </div>
-        <p style="margin:16px 0 0; color:#9be8c8;">Do not share this code with anyone.</p>
       </div>
-      <div style="padding:16px 24px; background:#0b2115; color:#7bdcb5; font-size:12px;">
-        © ${new Date().getFullYear()} eHomes. All rights reserved.
+      <div style="background-color: #fef3c7; border-left: 4px solid #f59e0b; padding: 16px; border-radius: 0 8px 8px 0; margin: 24px 0;">
+        <p style="margin: 0; color: #92400e; font-size: 14px; font-weight: 500;">
+          ⚠️ <strong>Security Notice:</strong> This code expires in ${expiryMinutes} minutes. Never share this code with anyone.
+        </p>
+      </div>
+      <div style="margin-top: 30px; padding: 20px; background-color: #f9fafb; border-radius: 8px; text-align: center;">
+        <p style="color: #6b7280; font-size: 12px; margin: 0 0 8px;">
+          If you didn't request this verification code, please ignore this email or contact our support team.
+        </p>
+        <p style="color: #6b7280; font-size: 12px; margin: 0; font-weight: 500;">
+          © ${new Date().getFullYear()} eHomes Platform • Secure Property & Financial Services
+        </p>
       </div>
     </div>
   </div>`;
@@ -238,115 +296,226 @@ serve(async (req: Request) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const requestId = crypto.randomUUID();
+  console.log(`[${requestId}] OTP Request started at ${new Date().toISOString()}`);
+
   try {
     const body = (await req.json()) as RequestBody;
     const { email, purpose, user_id, test_mode } = body;
 
-    const smtp = await getSMTPConfig();
-    const password = decrypt(smtp.smtp_password_encrypted);
+    console.log(`[${requestId}] Processing OTP for email: ${email}, purpose: ${purpose}`);
+
+    // Check rate limiting (max 3 OTP requests per 5 minutes)
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    const { data: recentOTPs, error: rateLimitError } = await supabase
+      .from('otp_verifications')
+      .select('id')
+      .eq('email', email)
+      .gte('created_at', fiveMinutesAgo);
+
+    if (!rateLimitError && recentOTPs && recentOTPs.length >= 3) {
+      console.log(`[${requestId}] Rate limit exceeded for ${email}`);
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: "Too many OTP requests. Please wait 5 minutes before trying again." 
+        }),
+        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } },
+      );
+    }
 
     const subject = "Your eHomes OTP Code";
-
-    // Generate OTP
     const code = generateOTPCode();
 
-    // If not test mode, store OTP in DB with expiry and attempt limits
+    // Fetch OTP settings
+    const { data: otpSettings } = await supabase
+      .from("otp_settings")
+      .select("otp_expiry_minutes, max_attempts")
+      .maybeSingle();
+
+    const expiryMinutes = otpSettings?.otp_expiry_minutes ?? 10;
+    const maxAttempts = otpSettings?.max_attempts ?? 5;
+    const expiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000).toISOString();
+
+    // **CRITICAL SECURITY: Hash the OTP before storing**
+    const hashedCode = await hash(code);
+
     if (!test_mode) {
-      // Fetch OTP settings for expiry/attempts if available
-      const { data: otpSettings } = await supabase
-        .from("otp_settings")
-        .select("otp_expiry_minutes, max_attempts")
-        .maybeSingle();
-
-      const expiryMinutes = otpSettings?.otp_expiry_minutes ?? 10;
-      const maxAttempts = otpSettings?.max_attempts ?? 5;
-
-      const expiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000).toISOString();
-
       const insertPayload: any = {
         user_id: user_id ?? null,
         email,
-        otp_code: code,
+        otp_code: hashedCode, // Store hashed, not plaintext!
         purpose,
         expires_at: expiresAt,
         attempts: 0,
         max_attempts: maxAttempts,
-        used: false,
+        is_used: false,
       };
 
       const { error: insertError } = await supabase.from("otp_verifications").insert(insertPayload);
       if (insertError) {
-        console.error("Error storing OTP:", insertError);
-        throw new Error(
-          insertError.message || 'Failed to store OTP record (DB). Contact support.'
-        );
+        console.error(`[${requestId}] Error storing OTP:`, insertError);
+        throw new Error(insertError.message || 'Failed to store OTP record');
       }
+      console.log(`[${requestId}] OTP stored successfully (hashed)`);
     }
 
-    // Send via SMTP with up to 3 retries
-    const html = renderOTPMailHtml(code);
-    const text = `Your OTP code is ${code}. It expires in 10 minutes. Do not share with anyone.`;
+    const html = renderOTPMailHtml(code, purpose, expiryMinutes);
+    const text = `Your OTP code is ${code}. It expires in ${expiryMinutes} minutes. Do not share with anyone.`;
 
-    let lastError: any = null;
-    for (let attempt = 1; attempt <= 3; attempt++) {
+    let smtpSuccess = false;
+    let smtpError: any = null;
+
+    // Try SMTP first
+    try {
+      const smtp = await getSMTPConfig();
+      const password = decrypt(smtp.smtp_password_encrypted);
+
+      console.log(`[${requestId}] Attempting SMTP delivery...`);
+      
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          await sendSMTP({
+            host: smtp.smtp_host,
+            port: Number(smtp.smtp_port),
+            encryption: smtp.encryption_type,
+            username: smtp.smtp_username,
+            password,
+            from: `${smtp.from_name} <${smtp.from_email}>`,
+            to: email,
+            subject,
+            html,
+            text,
+          });
+
+          await logEmailAttempt({
+            recipient_email: email,
+            sender_email: smtp.from_email,
+            subject,
+            template_type: "otp",
+            delivery_status: "sent",
+            retry_count: attempt - 1,
+            sent_via: "smtp",
+            provider_used: "smtp",
+            fallback_used: false,
+          });
+
+          console.log(`[${requestId}] ✅ SMTP delivery successful`);
+          smtpSuccess = true;
+          break;
+        } catch (err) {
+          smtpError = err;
+          console.log(`[${requestId}] SMTP attempt ${attempt} failed:`, err.message);
+          if (attempt < 3) await new Promise((r) => setTimeout(r, 500 * attempt));
+        }
+      }
+    } catch (err) {
+      smtpError = err;
+      console.error(`[${requestId}] SMTP configuration error:`, err.message);
+    }
+
+    // If SMTP failed, try Resend as fallback
+    if (!smtpSuccess && RESEND_API_KEY) {
+      console.log(`[${requestId}] SMTP failed, attempting Resend fallback...`);
+      
       try {
-        await sendSMTP({
-          host: smtp.smtp_host,
-          port: Number(smtp.smtp_port),
-          encryption: smtp.encryption_type,
-          username: smtp.smtp_username,
-          password,
-          from: `${smtp.from_name} <${smtp.from_email}>`,
+        await sendViaResend({
           to: email,
           subject,
           html,
-          text,
+          from: "eHomes <noreply@ehomesng.com>",
         });
 
         await logEmailAttempt({
           recipient_email: email,
-          sender_email: smtp.from_email,
+          sender_email: "noreply@ehomesng.com",
           subject,
           template_type: "otp",
           delivery_status: "sent",
-          retry_count: attempt - 1,
-          sent_via: "smtp",
-          provider_used: "smtp",
-          fallback_used: false,
+          retry_count: 0,
+          sent_via: "resend",
+          provider_used: "resend",
+          fallback_used: true,
+        });
+
+        console.log(`[${requestId}] ✅ Resend fallback successful`);
+
+        return new Response(
+          JSON.stringify({ 
+            success: true, 
+            message: "OTP sent successfully", 
+            expires_in_minutes: expiryMinutes,
+            provider: "resend"
+          }),
+          { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } },
+        );
+      } catch (resendError: any) {
+        console.error(`[${requestId}] ❌ Resend fallback failed:`, resendError.message);
+        
+        await logEmailAttempt({
+          recipient_email: email,
+          sender_email: "noreply@ehomesng.com",
+          subject,
+          template_type: "otp",
+          delivery_status: "failed",
+          error_message: `SMTP: ${smtpError?.message || 'Unknown'} | Resend: ${resendError.message}`,
+          retry_count: 3,
+          sent_via: "resend",
+          provider_used: "resend",
+          fallback_used: true,
+          attempt_details: { smtp_error: smtpError?.message, resend_error: resendError.message },
         });
 
         return new Response(
-          JSON.stringify({ success: true, message: "OTP sent via SMTP", expires_in_minutes: 10 }),
-          { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } },
+          JSON.stringify({ 
+            success: false, 
+            message: "Unable to send OTP. Both SMTP and backup email service failed. Please contact support.",
+            technical_details: "Email delivery systems unavailable"
+          }),
+          { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } },
         );
-      } catch (err) {
-        lastError = err;
-        if (attempt === 3) break;
-        await new Promise((r) => setTimeout(r, 500 * attempt));
       }
     }
 
-    // Log failure
+    // If SMTP succeeded
+    if (smtpSuccess) {
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          message: "OTP sent via SMTP", 
+          expires_in_minutes: expiryMinutes,
+          provider: "smtp"
+        }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } },
+      );
+    }
+
+    // If no fallback available
     await logEmailAttempt({
       recipient_email: email,
-      sender_email: smtp.from_email,
+      sender_email: "noreply@ehomesng.com",
       subject,
       template_type: "otp",
       delivery_status: "failed",
-      error_message: lastError?.message || String(lastError),
+      error_message: smtpError?.message || "SMTP failed and no fallback configured",
       retry_count: 3,
       sent_via: "smtp",
       provider_used: "smtp",
       fallback_used: false,
-      attempt_details: { error: lastError?.message || lastError },
+      attempt_details: { error: smtpError?.message || smtpError },
     });
 
+    console.log(`[${requestId}] ❌ All delivery methods failed`);
+
     return new Response(
-      JSON.stringify({ success: false, message: "Unable to send OTP via SMTP. Check SMTP settings." }),
+      JSON.stringify({ 
+        success: false, 
+        message: "Unable to send OTP via SMTP. Check SMTP settings or configure backup email service." 
+      }),
       { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } },
     );
   } catch (error: any) {
-    console.error("otp-smtp-sender error:", error);
+    console.error(`[${requestId}] ❌ Critical error:`, error);
     return new Response(
       JSON.stringify({ success: false, message: error.message || "Unexpected error" }),
       { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } },

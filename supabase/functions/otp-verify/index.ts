@@ -23,6 +23,9 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const requestId = crypto.randomUUID();
+  console.log(`[${requestId}] OTP Verification started at ${new Date().toISOString()}`);
+
   try {
     const { email, otp_code, purpose }: OTPVerifyRequest = await req.json();
 
@@ -32,6 +35,8 @@ serve(async (req) => {
         { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
       );
     }
+
+    console.log(`[${requestId}] Verifying OTP for email: ${email}, purpose: ${purpose}`);
 
     // Find the OTP record
     const { data: otpRecord, error: fetchError } = await supabase
@@ -45,6 +50,7 @@ serve(async (req) => {
       .single();
 
     if (fetchError || !otpRecord) {
+      console.log(`[${requestId}] ❌ No valid OTP found`);
       return new Response(
         JSON.stringify({ 
           error: 'No valid OTP found for this email and purpose',
@@ -59,6 +65,7 @@ serve(async (req) => {
     const expiresAt = new Date(otpRecord.expires_at);
     
     if (now > expiresAt) {
+      console.log(`[${requestId}] ❌ OTP expired`);
       return new Response(
         JSON.stringify({ 
           error: 'OTP has expired. Please request a new one.',
@@ -71,6 +78,7 @@ serve(async (req) => {
 
     // Check if maximum attempts exceeded
     if (otpRecord.attempts >= otpRecord.max_attempts) {
+      console.log(`[${requestId}] ❌ Max attempts exceeded`);
       return new Response(
         JSON.stringify({ 
           error: 'Maximum verification attempts exceeded. Please request a new OTP.',
@@ -81,8 +89,10 @@ serve(async (req) => {
       );
     }
 
-    // Verify the OTP code
-    if (otpRecord.otp_code !== otp_code) {
+    // **CRITICAL SECURITY: Verify hashed OTP code**
+    const isValid = await verifyScrypt(otp_code, otpRecord.otp_code);
+    
+    if (!isValid) {
       // Increment attempt count
       await supabase
         .from('otp_verifications')
@@ -93,6 +103,8 @@ serve(async (req) => {
         .eq('id', otpRecord.id);
 
       const remainingAttempts = otpRecord.max_attempts - (otpRecord.attempts + 1);
+      
+      console.log(`[${requestId}] ❌ Invalid OTP code, ${remainingAttempts} attempts remaining`);
       
       return new Response(
         JSON.stringify({ 
@@ -114,7 +126,7 @@ serve(async (req) => {
       .eq('id', otpRecord.id);
 
     if (updateError) {
-      console.error('Error marking OTP as used:', updateError);
+      console.error(`[${requestId}] Error marking OTP as used:`, updateError);
       return new Response(
         JSON.stringify({ error: 'Failed to process OTP verification' }),
         { status: 500, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
@@ -123,7 +135,7 @@ serve(async (req) => {
 
     // If this is signup verification, mark user as verified and create role-specific profile
     if (purpose === 'signup' && otpRecord.user_id) {
-      console.log(`Activating user account for signup verification: ${otpRecord.user_id}`);
+      console.log(`[${requestId}] Activating user account for signup verification: ${otpRecord.user_id}`);
       
       // Update user as verified
       const { error: userUpdateError } = await supabase
@@ -135,7 +147,7 @@ serve(async (req) => {
         .eq('id', otpRecord.user_id);
 
       if (userUpdateError) {
-        console.error('Error updating user verification status:', userUpdateError);
+        console.error(`[${requestId}] Error updating user verification status:`, userUpdateError);
       }
 
       // Get user info to determine role
@@ -146,7 +158,7 @@ serve(async (req) => {
         .single();
 
       if (!userError && userData?.role === 'vendor') {
-        console.log('Creating vendor profile for verified user');
+        console.log(`[${requestId}] Creating vendor profile for verified user`);
         
         // Create vendor profile with Tier 1 defaults
         const vendorData = {
@@ -172,10 +184,9 @@ serve(async (req) => {
           .insert(vendorData);
 
         if (vendorError) {
-          console.error('Error creating vendor profile:', vendorError);
-          // Don't fail the OTP verification if vendor profile creation fails
+          console.error(`[${requestId}] Error creating vendor profile:`, vendorError);
         } else {
-          console.log('Vendor profile created successfully');
+          console.log(`[${requestId}] ✅ Vendor profile created successfully`);
           
           // Send welcome email
           try {
@@ -187,14 +198,13 @@ serve(async (req) => {
               }
             });
           } catch (emailError) {
-            console.error('Error sending welcome email:', emailError);
-            // Don't fail the verification if email fails
+            console.error(`[${requestId}] Error sending welcome email:`, emailError);
           }
         }
       }
     }
 
-    console.log(`OTP verified successfully for ${email} with purpose ${purpose}`);
+    console.log(`[${requestId}] ✅ OTP verified successfully`);
 
     return new Response(
       JSON.stringify({ 
@@ -210,7 +220,7 @@ serve(async (req) => {
     );
 
   } catch (error: any) {
-    console.error('OTP verification error:', error);
+    console.error(`[${requestId}] ❌ OTP verification error:`, error);
     return new Response(
       JSON.stringify({ error: error.message }),
       { 
