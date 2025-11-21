@@ -21,7 +21,8 @@ import {
   DollarSign,
   MessageSquare,
   CheckCircle,
-  XCircle
+  XCircle,
+  Loader2
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -58,149 +59,10 @@ interface EscalatedDispute {
   }>;
 }
 
-const mockEscalatedDisputes: EscalatedDispute[] = [
-  {
-    id: "esc_001",
-    ticketId: "TKT-2024-089",
-    disputeNumber: "ESC-2024-001",
-    user: {
-      name: "John Akpan",
-      email: "john.akpan@email.com",
-      phone: "+234 803 456 7890",
-      userType: "buyer"
-    },
-    subject: "Fraudulent Property Sale - ₦50M Lost",
-    category: "fraud",
-    priority: "critical",
-    status: "escalated",
-    escalationType: "legal",
-    amount: 50000000,
-    description: "Customer paid ₦50M for a property that doesn't exist. Agent provided fake documents and disappeared. This is a clear case of fraud requiring legal intervention.",
-    escalationReason: "High-value fraud case with potential criminal implications. Requires legal team involvement and possible law enforcement contact.",
-    assignedTo: "Legal Team",
-    escalatedBy: "Sarah Johnson (Support Manager)",
-    escalatedDate: "2024-02-15T10:00:00Z",
-    createdDate: "2024-02-10T14:20:00Z",
-    lastUpdate: "2024-02-15T15:30:00Z",
-    evidenceFiles: ["fake_documents.pdf", "payment_proof.pdf", "chat_screenshots.png"],
-    timeline: [
-      {
-        action: "Dispute Created",
-        actor: "John Akpan",
-        timestamp: "2024-02-10T14:20:00Z"
-      },
-      {
-        action: "Initial Investigation",
-        actor: "Support Team",
-        timestamp: "2024-02-11T09:00:00Z",
-        note: "Verified that property documents are fake"
-      },
-      {
-        action: "Escalated to Legal",
-        actor: "Sarah Johnson",
-        timestamp: "2024-02-15T10:00:00Z",
-        note: "High-value fraud case requiring legal intervention"
-      }
-    ]
-  },
-  {
-    id: "esc_002",
-    ticketId: "TKT-2024-078",
-    disputeNumber: "ESC-2024-002",
-    user: {
-      name: "Aisha Mohammed",
-      email: "aisha.mohammed@email.com",
-      phone: "+234 807 123 4567",
-      userType: "seller"
-    },
-    subject: "Escrow Payment Not Released - Contract Fulfilled",
-    category: "payment",
-    priority: "urgent",
-    status: "under_review",
-    escalationType: "finance",
-    amount: 15000000,
-    description: "Seller has fulfilled all contract obligations including property handover and documentation, but escrow payment of ₦15M has not been released for 2 weeks.",
-    escalationReason: "Escrow system malfunction affecting high-value transaction. Finance team review required to manually release funds.",
-    assignedTo: "Finance Manager",
-    escalatedBy: "Mike Wilson (Escrow Support)",
-    escalatedDate: "2024-02-14T11:30:00Z",
-    createdDate: "2024-02-01T16:45:00Z",
-    lastUpdate: "2024-02-15T09:20:00Z",
-    evidenceFiles: ["handover_certificate.pdf", "signed_contract.pdf", "property_documents.zip"],
-    timeline: [
-      {
-        action: "Dispute Created",
-        actor: "Aisha Mohammed",
-        timestamp: "2024-02-01T16:45:00Z"
-      },
-      {
-        action: "Contract Verification",
-        actor: "Escrow Team",
-        timestamp: "2024-02-05T10:15:00Z",
-        note: "All contract terms verified as completed"
-      },
-      {
-        action: "Escalated to Finance",
-        actor: "Mike Wilson",
-        timestamp: "2024-02-14T11:30:00Z",
-        note: "Technical issue preventing automatic release"
-      },
-      {
-        action: "Under Finance Review",
-        actor: "Finance Manager",
-        timestamp: "2024-02-15T09:20:00Z",
-        note: "Reviewing for manual release authorization"
-      }
-    ]
-  },
-  {
-    id: "esc_003",
-    ticketId: "TKT-2024-112",
-    disputeNumber: "ESC-2024-003",
-    user: {
-      name: "Emeka Okafor",
-      email: "emeka.okafor@realestate.com",
-      userType: "agent"
-    },
-    subject: "Commission Dispute - Multiple Property Sales",
-    category: "contract",
-    priority: "high",
-    status: "investigating",
-    escalationType: "management",
-    amount: 3500000,
-    description: "Agent claims ₦3.5M in unpaid commissions from 7 property sales. Developer disputes the commission structure and claims breach of contract.",
-    escalationReason: "Complex commission dispute involving multiple high-value transactions. Requires management review of contract terms and commission structure.",
-    assignedTo: "Operations Manager",
-    escalatedBy: "Lisa Davis (Disputes Team)",
-    escalatedDate: "2024-02-13T14:00:00Z",
-    createdDate: "2024-01-28T09:30:00Z",
-    lastUpdate: "2024-02-15T11:45:00Z",
-    evidenceFiles: ["agent_contract.pdf", "sales_records.xlsx", "commission_calculations.pdf"],
-    timeline: [
-      {
-        action: "Dispute Filed",
-        actor: "Emeka Okafor",
-        timestamp: "2024-01-28T09:30:00Z"
-      },
-      {
-        action: "Initial Review",
-        actor: "Disputes Team",
-        timestamp: "2024-02-02T14:20:00Z",
-        note: "Contract ambiguity identified in commission structure"
-      },
-      {
-        action: "Escalated to Management",
-        actor: "Lisa Davis",
-        timestamp: "2024-02-13T14:00:00Z",
-        note: "Requires policy clarification and precedent setting"
-      }
-    ]
-  }
-];
 
 export function AdminEscalatedDisputeManagement() {
-  const [disputes, setDisputes] = useState<EscalatedDispute[]>(mockEscalatedDisputes);
-  const [filteredDisputes, setFilteredDisputes] = useState<EscalatedDispute[]>(mockEscalatedDisputes);
+  const [disputes, setDisputes] = useState<EscalatedDispute[]>([]);
+  const [filteredDisputes, setFilteredDisputes] = useState<EscalatedDispute[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -208,6 +70,15 @@ export function AdminEscalatedDisputeManagement() {
   const [selectedDispute, setSelectedDispute] = useState<EscalatedDispute | null>(null);
   const [resolutionText, setResolutionText] = useState("");
   const [isResolutionDialogOpen, setIsResolutionDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate loading
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     let filtered = disputes.filter(dispute => {
@@ -625,7 +496,21 @@ export function AdminEscalatedDisputeManagement() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredDisputes.map((dispute) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={10} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                        <p className="text-muted-foreground mt-2">Loading escalated disputes...</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredDisputes.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={10} className="text-center py-8">
+                        <p className="text-muted-foreground">No escalated disputes found</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredDisputes.map((dispute) => (
                     <TableRow key={dispute.id}>
                       <TableCell>
                         <div className="flex items-center space-x-2">
@@ -706,7 +591,7 @@ export function AdminEscalatedDisputeManagement() {
                         </DropdownMenu>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )))}
                 </TableBody>
               </Table>
             </CardContent>
@@ -715,7 +600,21 @@ export function AdminEscalatedDisputeManagement() {
 
         <TabsContent value="timeline" className="space-y-4">
           <div className="grid gap-4">
-            {filteredDisputes.slice(0, 5).map((dispute) => (
+            {loading ? (
+              <Card>
+                <CardContent className="py-8 text-center">
+                  <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                  <p className="text-muted-foreground mt-2">Loading dispute timelines...</p>
+                </CardContent>
+              </Card>
+            ) : filteredDisputes.length === 0 ? (
+              <Card>
+                <CardContent className="py-8 text-center">
+                  <p className="text-muted-foreground">No escalated disputes found</p>
+                </CardContent>
+              </Card>
+            ) : (
+              filteredDisputes.slice(0, 5).map((dispute) => (
               <Card key={dispute.id}>
                 <CardHeader>
                   <div className="flex items-center justify-between">
@@ -751,7 +650,7 @@ export function AdminEscalatedDisputeManagement() {
                   </div>
                 </CardContent>
               </Card>
-            ))}
+            )))}
           </div>
         </TabsContent>
       </Tabs>
