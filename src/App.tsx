@@ -37,6 +37,7 @@ import AdminRefunds from "./pages/admin/AdminRefunds";
 import AdminReportsFinance from "./pages/admin/AdminReportsFinance";
 import AdminSubscriptionsAgents from "./pages/admin/AdminSubscriptionsAgents";
 import AdminSubscriptionsDevelopers from "./pages/admin/AdminSubscriptionsDevelopers";
+import AdminPricing from "./pages/admin/AdminPricing";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminEmailSettings from "./pages/admin/AdminEmailSettings";
 import SuperAdminVendors from "./pages/admin/SuperAdminVendors";
@@ -602,6 +603,22 @@ const App = () => (
                   <DashboardHeader />
                   <main className="flex-1 p-6 overflow-auto">
                     <AdminSubscriptionsDevelopers />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/pricing" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <AdminPricing />
                   </main>
                 </div>
               </div>
