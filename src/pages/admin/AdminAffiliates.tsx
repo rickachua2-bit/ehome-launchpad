@@ -9,6 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { 
   Handshake, 
   Users, 
@@ -29,11 +36,53 @@ import {
   Copy
 } from "lucide-react";
 
+const affiliatePartnerSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
+  website: z.string().url("Invalid URL").optional().or(z.literal("")),
+  company_name: z.string().min(2, "Company name must be at least 2 characters"),
+  tier: z.enum(["bronze", "silver", "gold", "platinum"]),
+  commission_rate: z.number().min(0).max(100),
+  phone: z.string().optional(),
+  description: z.string().optional(),
+  is_active: z.boolean().default(true),
+});
+
+type AffiliatePartnerFormData = z.infer<typeof affiliatePartnerSchema>;
+
 export default function AdminAffiliates() {
   const [partners] = useState<any[]>([]);
   const [tiers] = useState<any[]>([]);
   const [payouts] = useState<any[]>([]);
   const [applications] = useState<any[]>([]);
+  const [showAddPartnerDialog, setShowAddPartnerDialog] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<AffiliatePartnerFormData>({
+    resolver: zodResolver(affiliatePartnerSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      website: "",
+      company_name: "",
+      tier: "bronze",
+      commission_rate: 12,
+      phone: "",
+      description: "",
+      is_active: true,
+    },
+  });
+
+  const onSubmitPartner = (data: AffiliatePartnerFormData) => {
+    console.log("New affiliate partner:", data);
+    toast({
+      title: "Partner Added",
+      description: "The affiliate partner has been successfully added.",
+    });
+    setShowAddPartnerDialog(false);
+    form.reset();
+  };
+
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
@@ -117,7 +166,7 @@ export default function AdminAffiliates() {
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input placeholder="Search partners..." className="pl-8 w-64" />
               </div>
-              <Button>
+              <Button onClick={() => setShowAddPartnerDialog(true)}>
                 <Plus className="w-4 h-4 mr-2" />
                 Add Partner
               </Button>
@@ -647,6 +696,193 @@ export default function AdminAffiliates() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Add Partner Dialog */}
+      <Dialog open={showAddPartnerDialog} onOpenChange={setShowAddPartnerDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add New Affiliate Partner</DialogTitle>
+            <DialogDescription>
+              Add a new affiliate partner to your program. They will receive a unique tracking code.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmitPartner)} className="space-y-4">
+              <div className="grid gap-4 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Contact Name *</FormLabel>
+                      <FormControl>
+                        <Input placeholder="John Doe" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email *</FormLabel>
+                      <FormControl>
+                        <Input type="email" placeholder="john@example.com" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="company_name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Company Name *</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Acme Corp" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone</FormLabel>
+                      <FormControl>
+                        <Input placeholder="+234 800 000 0000" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="website"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Website</FormLabel>
+                    <FormControl>
+                      <Input type="url" placeholder="https://example.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="tier"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Commission Tier *</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select tier" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="bronze">Bronze (12%)</SelectItem>
+                          <SelectItem value="silver">Silver (15%)</SelectItem>
+                          <SelectItem value="gold">Gold (18%)</SelectItem>
+                          <SelectItem value="platinum">Platinum (22%)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="commission_rate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Custom Commission Rate (%)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          min="0" 
+                          max="100"
+                          step="0.01"
+                          {...field} 
+                          onChange={(e) => field.onChange(parseFloat(e.target.value))}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Override tier default if needed
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description / Notes</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Additional notes about this partner..."
+                        className="resize-none"
+                        rows={3}
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="is_active"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-base">Active Status</FormLabel>
+                      <FormDescription>
+                        Partner can immediately start earning commissions
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setShowAddPartnerDialog(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit">Add Partner</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
