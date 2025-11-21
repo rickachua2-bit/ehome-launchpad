@@ -5405,6 +5405,45 @@ export type Database = {
         }
         Relationships: []
       }
+      legal_service_pricing_config: {
+        Row: {
+          created_at: string | null
+          document_count_category: string
+          fixed_fee: number
+          id: string
+          is_active: boolean | null
+          max_fee: number | null
+          min_fee: number | null
+          percentage_rate: number
+          service_type: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          document_count_category: string
+          fixed_fee?: number
+          id?: string
+          is_active?: boolean | null
+          max_fee?: number | null
+          min_fee?: number | null
+          percentage_rate?: number
+          service_type: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          document_count_category?: string
+          fixed_fee?: number
+          id?: string
+          is_active?: boolean | null
+          max_fee?: number | null
+          min_fee?: number | null
+          percentage_rate?: number
+          service_type?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       legal_services_pricing: {
         Row: {
           base_price: number
@@ -5448,6 +5487,8 @@ export type Database = {
         Row: {
           admin_remarks: string | null
           admin_response: string | null
+          calculated_fixed_fee: number | null
+          calculated_percentage_fee: number | null
           completed_at: string | null
           completed_document_url: string | null
           completion_notes: string | null
@@ -5470,16 +5511,22 @@ export type Database = {
           pricing_amount: number
           pricing_tier: string
           processed_by: string | null
+          property_details: Json | null
+          property_value: number | null
+          property_value_source: string | null
           request_reference: string
           service_type: string
           status: string
           total_amount: number | null
+          total_calculated_fee: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
           admin_remarks?: string | null
           admin_response?: string | null
+          calculated_fixed_fee?: number | null
+          calculated_percentage_fee?: number | null
           completed_at?: string | null
           completed_document_url?: string | null
           completion_notes?: string | null
@@ -5502,16 +5549,22 @@ export type Database = {
           pricing_amount: number
           pricing_tier: string
           processed_by?: string | null
+          property_details?: Json | null
+          property_value?: number | null
+          property_value_source?: string | null
           request_reference?: string
           service_type: string
           status?: string
           total_amount?: number | null
+          total_calculated_fee?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
           admin_remarks?: string | null
           admin_response?: string | null
+          calculated_fixed_fee?: number | null
+          calculated_percentage_fee?: number | null
           completed_at?: string | null
           completed_document_url?: string | null
           completion_notes?: string | null
@@ -5534,10 +5587,14 @@ export type Database = {
           pricing_amount?: number
           pricing_tier?: string
           processed_by?: string | null
+          property_details?: Json | null
+          property_value?: number | null
+          property_value_source?: string | null
           request_reference?: string
           service_type?: string
           status?: string
           total_amount?: number | null
+          total_calculated_fee?: number | null
           updated_at?: string
           user_id?: string
         }
