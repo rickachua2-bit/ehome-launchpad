@@ -7,6 +7,7 @@ import { FloatingActionButton } from "./FloatingActionButton";
 import { useCustomAuth } from "@/hooks/useCustomAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AnimatedPageTransition } from "./AnimatedPageTransition";
+import { Logo } from "@/components/Logo";
 import ModernUserDashboardHome from "@/pages/user/ModernUserDashboardHome";
 import UserProperties from "@/pages/user/UserProperties";
 import UserPropertiesByType from "@/pages/user/UserPropertiesByType";
@@ -60,6 +61,7 @@ export const ModernDashboardLayout = () => {
             <div className="flex h-16 items-center justify-between px-4 lg:px-6">
               <div className="flex items-center space-x-4">
                 <SidebarTrigger className="h-10 w-10 hover:bg-primary/10 transition-all" />
+                <Logo size="sm" showText={false} className="mr-2" />
                 <div className="flex flex-col">
                   <p className="text-sm font-medium text-foreground">
                     {greeting}

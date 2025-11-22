@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/Logo";
 import { 
   Users, 
   Building2, 
@@ -54,6 +55,7 @@ export default function AdminDashboard() {
       <div className="border-b bg-card">
         <div className="flex h-16 items-center px-6">
           <div className="flex items-center gap-3">
+            <Logo size="sm" />
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
               <Shield className="h-5 w-5 text-primary-foreground" />
             </div>

@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { VendorSidebar } from './VendorSidebar';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/Logo';
 
 export const VendorDashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -38,12 +39,7 @@ export const VendorDashboardLayout = () => {
           >
             <Menu className="h-6 w-6" />
           </Button>
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center">
-              <span className="text-xs font-bold text-primary-foreground">eH</span>
-            </div>
-            <h1 className="text-lg font-semibold text-foreground">eHomes Vendor</h1>
-          </div>
+          <Logo size="sm" />
         </div>
 
         {/* Page content */}
