@@ -232,44 +232,24 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       }
 
       // Now data should always exist since we return 200 status codes
-      if (!data.success) {
-        return { success: false, error: data.error || 'Login failed' };
+      if (!data.success || !data.user) {
+        return { success: false, error: data?.error || 'Login failed' };
       }
 
-      if (data.requiresOTP) {
-        // Temporary: bypass OTP for super admins/admins so they can log in
-        // and configure SMTP/OTP settings from the dashboard.
-        if (data.user?.role === 'super_admin' || data.user?.role === 'admin') {
-          console.warn('Bypassing OTP for admin user due to temporary configuration.');
-          await createUserSession(data.user);
-          return { success: true, redirect: '/admin' };
-        }
+      const user = data.user as User;
 
-        return { 
-          success: true, 
-          requiresOTP: true,
-          message: data.message
-        };
-      } else {
-        // Direct login without OTP - create session
-        await createUserSession(data.user);
-        
-        // Role-based redirect for direct login
-        let redirectPath = '/dashboard/user';
-        if (data.user.role === 'agent') {
-          redirectPath = '/dashboard/agent';
-        } else if (data.user.role === 'developer') {
-          redirectPath = '/dashboard/developer';
-        } else if (data.user.role === 'vendor') {
-          redirectPath = '/dashboard/vendor';
-        } else if (data.user.role === 'logistics_provider') {
-          redirectPath = '/dashboard/logistics';
-        } else if (data.user.role === 'super_admin' || data.user.role === 'admin') {
-          redirectPath = '/admin';
-        }
-        
-        return { success: true, redirect: redirectPath };
+      // Super admin can bypass OTP (for platform management and configuration)
+      if (user.role === 'super_admin') {
+        await createUserSession(user);
+        return { success: true, redirect: '/admin' };
       }
+
+      // For all other roles, OTP is mandatory on every login
+      return {
+        success: true,
+        requiresOTP: true,
+        message: data.message
+      };
     } catch (error: any) {
       console.error('Login error:', error);
       return { success: false, error: error.message || 'Login failed' };
