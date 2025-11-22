@@ -462,6 +462,107 @@ export function AdminLogisticsManagement() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Logistics Leaderboard */}
+      <AdminLogisticsLeaderboard />
+
+      {/* API Configuration */}
+      <Card className="card-elevated">
+        <CardHeader>
+          <CardTitle className="text-lg">Logistics API Keys Configuration</CardTitle>
+          <CardDescription>
+            Manage API keys for Kwik Delivery, GIG Logistics, Kobo360, and other logistics partners
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-6">
+            {/* Kwik Delivery API Key */}
+            <div className="p-4 border rounded-lg space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Truck className="w-5 h-5 text-primary" />
+                  <p className="font-medium">Kwik Delivery API Key</p>
+                </div>
+                <Badge variant="outline" className="bg-muted text-muted-foreground border-muted">
+                  Not Configured
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Integration with Kwik for last-mile delivery services
+              </p>
+              <p className="text-xs text-muted-foreground italic">
+                To configure this key, use the chat to request an API key update
+              </p>
+            </div>
+
+            {/* GIG Logistics API Key */}
+            <div className="p-4 border rounded-lg space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Truck className="w-5 h-5 text-primary" />
+                  <p className="font-medium">GIG Logistics API Key</p>
+                </div>
+                <Badge variant="outline" className="bg-muted text-muted-foreground border-muted">
+                  Not Configured
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Integration with GIG Logistics for nationwide delivery
+              </p>
+              <p className="text-xs text-muted-foreground italic">
+                To configure this key, use the chat to request an API key update
+              </p>
+            </div>
+
+            {/* Kobo360 API Key */}
+            <div className="p-4 border rounded-lg space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Truck className="w-5 h-5 text-primary" />
+                  <p className="font-medium">Kobo360 API Key</p>
+                </div>
+                <Badge variant="outline" className="bg-muted text-muted-foreground border-muted">
+                  Not Configured
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Integration with Kobo360 for freight and cargo logistics
+              </p>
+              <p className="text-xs text-muted-foreground italic">
+                To configure this key, use the chat to request an API key update
+              </p>
+            </div>
+
+            {/* Google Maps API */}
+            <div className="p-4 border rounded-lg space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-primary" />
+                  <p className="font-medium">Google Maps API Key</p>
+                </div>
+                <Badge variant="outline" className="bg-success/10 text-success border-success/20">
+                  <CheckCircle className="w-3 h-3 mr-1" />
+                  Configured
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Used for route optimization, tracking, and location services
+              </p>
+              <p className="text-xs text-muted-foreground italic">
+                To update this key, use the chat to request an API key update
+              </p>
+            </div>
+
+            <div className="p-4 bg-accent/10 rounded-lg">
+              <p className="text-sm font-medium mb-1">Need to configure API keys?</p>
+              <p className="text-xs text-muted-foreground">
+                Simply type in the chat which API key you'd like to configure (e.g., "Add Kwik API key" or "Configure GIG Logistics API"), 
+                and you'll be prompted with a secure form to enter the credentials.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
