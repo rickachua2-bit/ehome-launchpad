@@ -67,6 +67,13 @@ serve(async (req) => {
         }),
       });
 
+      // Check if response is JSON before parsing
+      const contentType = payscribeResponse.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        console.error('Payscribe API returned non-JSON response');
+        throw new Error('Payscribe API is currently unavailable');
+      }
+
       const payscribeResult = await payscribeResponse.json();
       console.log('Payscribe variations response:', payscribeResult);
 
@@ -202,6 +209,13 @@ serve(async (req) => {
       },
       body: JSON.stringify(payscribeData),
     });
+
+    // Check if response is JSON before parsing
+    const contentType = payscribeResponse.headers.get('content-type');
+    if (!contentType || !contentType.includes('application/json')) {
+      console.error('Payscribe API returned non-JSON response during purchase');
+      throw new Error('Payment processing failed - Payscribe API is currently unavailable');
+    }
 
     const payscribeResult = await payscribeResponse.json();
     console.log('Payscribe exam PIN purchase response:', payscribeResult);
