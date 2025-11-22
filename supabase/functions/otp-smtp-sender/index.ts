@@ -366,59 +366,30 @@ serve(async (req: Request) => {
     let smtpSuccess = false;
     let smtpError: any = null;
 
-    // Try SMTP first with timeout
+    // Use the working smtp-email-sender function
     try {
-      const smtp = await getSMTPConfig();
-      const password = decrypt(smtp.smtp_password_encrypted);
-
-      console.log(`[${requestId}] Attempting SMTP delivery...`);
+      console.log(`[${requestId}] Sending OTP via smtp-email-sender...`);
       
-      for (let attempt = 1; attempt <= 3; attempt++) {
-        try {
-          // Add 10 second timeout to prevent hanging
-          const smtpPromise = sendSMTP({
-            host: smtp.smtp_host,
-            port: Number(smtp.smtp_port),
-            encryption: smtp.encryption_type,
-            username: smtp.smtp_username,
-            password,
-            from: `${smtp.from_name} <${smtp.from_email}>`,
-            to: email,
-            subject,
-            html,
-            text,
-          });
-
-          const timeoutPromise = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error('SMTP connection timeout (10s)')), 10000)
-          );
-
-          await Promise.race([smtpPromise, timeoutPromise]);
-
-          await logEmailAttempt({
-            recipient_email: email,
-            sender_email: smtp.from_email,
-            subject,
-            template_type: "otp",
-            delivery_status: "sent",
-            retry_count: attempt - 1,
-            sent_via: "smtp",
-            provider_used: "smtp",
-            fallback_used: false,
-          });
-
-          console.log(`[${requestId}] ✅ SMTP delivery successful`);
-          smtpSuccess = true;
-          break;
-        } catch (err) {
-          smtpError = err;
-          console.log(`[${requestId}] SMTP attempt ${attempt} failed:`, err.message);
-          if (attempt < 3) await new Promise((r) => setTimeout(r, 500 * attempt));
+      const { data: emailResult, error: emailError } = await supabase.functions.invoke('smtp-email-sender', {
+        body: {
+          to: email,
+          subject,
+          html,
+          text,
+          template_type: 'otp'
         }
+      });
+
+      if (emailError || !emailResult?.success) {
+        throw new Error(emailResult?.message || emailError?.message || 'SMTP email sending failed');
       }
+
+      console.log(`[${requestId}] ✅ SMTP delivery successful via smtp-email-sender`);
+      smtpSuccess = true;
+
     } catch (err) {
       smtpError = err;
-      console.error(`[${requestId}] SMTP configuration error:`, err.message);
+      console.error(`[${requestId}] SMTP email sending failed:`, err.message);
     }
 
     // If SMTP failed, try Resend as fallback
