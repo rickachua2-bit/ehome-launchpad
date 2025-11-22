@@ -12151,6 +12151,36 @@ export type Database = {
           },
         ]
       }
+      utilities_provider_settings: {
+        Row: {
+          active_provider: string
+          auto_failover: boolean | null
+          created_at: string | null
+          id: string
+          payscribe_enabled: boolean | null
+          updated_at: string | null
+          vtpass_enabled: boolean | null
+        }
+        Insert: {
+          active_provider?: string
+          auto_failover?: boolean | null
+          created_at?: string | null
+          id?: string
+          payscribe_enabled?: boolean | null
+          updated_at?: string | null
+          vtpass_enabled?: boolean | null
+        }
+        Update: {
+          active_provider?: string
+          auto_failover?: boolean | null
+          created_at?: string | null
+          id?: string
+          payscribe_enabled?: boolean | null
+          updated_at?: string | null
+          vtpass_enabled?: boolean | null
+        }
+        Relationships: []
+      }
       utility_accounts: {
         Row: {
           account_name: string | null

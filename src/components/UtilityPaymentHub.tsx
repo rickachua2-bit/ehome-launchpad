@@ -205,7 +205,19 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
     try {
       setLoading(true);
       
-      const { data, error } = await supabase.functions.invoke('payscribe-utilities', {
+      // Get active provider setting
+      const { data: providerSettings } = await supabase
+        .from('utilities_provider_settings')
+        .select('active_provider, auto_failover')
+        .single();
+
+      const activeProvider = providerSettings?.active_provider || 'payscribe';
+      const autoFailover = providerSettings?.auto_failover || false;
+
+      // Determine which edge function to call
+      const edgeFunctionName = activeProvider === 'vtpass' ? 'vtpass-utilities' : 'payscribe-utilities';
+      
+      const { data, error } = await supabase.functions.invoke(edgeFunctionName, {
         body: {
           service_type: serviceType,
           provider_code: selectedService,
@@ -214,6 +226,38 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
           amount: paymentAmount,
         }
       });
+
+      // Handle failover if primary provider fails and auto-failover is enabled
+      if (error && autoFailover) {
+        console.log(`Primary provider (${activeProvider}) failed, attempting failover...`);
+        const fallbackProvider = activeProvider === 'vtpass' ? 'payscribe-utilities' : 'vtpass-utilities';
+        
+        const { data: fallbackData, error: fallbackError } = await supabase.functions.invoke(fallbackProvider, {
+          body: {
+            service_type: serviceType,
+            provider_code: selectedService,
+            account_id: accountId || undefined,
+            phone: phone || undefined,
+            amount: paymentAmount,
+          }
+        });
+
+        if (fallbackError) throw fallbackError;
+        if (fallbackData.success) {
+          setPaymentSuccess(true);
+          toast({
+            title: "Payment Successful (via backup)",
+            description: fallbackData.message + " - Processed by backup provider",
+          });
+          
+          // Clear form
+          setSelectedService('');
+          setAmount('');
+          setAccountId('');
+          setPhone('');
+          return;
+        }
+      }
 
       if (error) throw error;
 
