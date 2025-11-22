@@ -248,8 +248,14 @@ export default function CustomAuth() {
           }));
         }
 
-        // Navigate to OTP verification page
-        navigate('/verify-otp', { state: { from: '/' } });
+        // Use the email from the response if available, otherwise use form email
+        const emailForOTP = result.email || formData.email;
+        
+        setOtpState({
+          show: true,
+          email: emailForOTP,
+          purpose: 'signup'
+        });
       } else if (!result.success) {
         console.log('❌ Signup failed:', result.error);
         setError(result.error || 'Signup failed');
@@ -291,13 +297,11 @@ export default function CustomAuth() {
       const result = await signIn(formData.email, formData.password);
       
       if (result.success && result.requiresOTP) {
-        toast({
-          title: "Login Successful",
-          description: "Please verify your identity with the OTP sent to your email",
+        setOtpState({
+          show: true,
+          email: formData.email,
+          purpose: 'login'
         });
-        
-        // Navigate to OTP verification page
-        navigate('/verify-otp', { state: { from: '/' } });
       } else if (result.success && result.redirect) {
         // Handle direct login redirect (super admin)
         navigate(result.redirect);
