@@ -34,7 +34,7 @@ interface UtilityProvider {
   providerName: string;
   utilityType: 'electricity' | 'water' | 'cable_tv' | 'internet' | 'waste_management' | 'betting' | 'education' | 'insurance';
   serviceCode: string;
-  apiIntegration: 'payscribe' | 'onepipe' | 'flutterwave' | 'paystack' | 'direct';
+  apiIntegration: 'payscribe' | 'vtpass' | 'onepipe' | 'flutterwave' | 'paystack' | 'direct';
   status: 'active' | 'inactive' | 'maintenance' | 'suspended';
   monthlyTransactions?: number;
   totalRevenue?: number;
@@ -381,7 +381,20 @@ export function AdminUtilitiesManagement() {
     };
     return labels[type as keyof typeof labels] || type;
   };
+  
+  const getApiIntegrationLabel = (integration: UtilityProvider["apiIntegration"]) => {
+    const labels: Record<UtilityProvider["apiIntegration"], string> = {
+      payscribe: 'Payscribe',
+      vtpass: 'VTPass',
+      onepipe: 'OnePipe',
+      flutterwave: 'Flutterwave',
+      paystack: 'Paystack',
+      direct: 'Direct'
+    };
 
+    return labels[integration] ?? integration;
+  };
+  
   const getApiStatusBadge = (status: string) => {
     const statusConfig = {
       connected: { color: 'bg-success/10 text-success border-success/20', label: 'Connected' },
@@ -495,10 +508,10 @@ export function AdminUtilitiesManagement() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Zap className="w-5 h-5" />
-            Payscribe Integration Management
+            Utility Integrations Management
           </CardTitle>
           <CardDescription>
-            Manage utilities, betting providers, and Payscribe API settings for all payment services
+            Manage utilities, betting providers, and API settings for Payscribe & VTPass services
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -507,7 +520,7 @@ export function AdminUtilitiesManagement() {
               <TabsTrigger value="utilities">Utility Providers</TabsTrigger>
               <TabsTrigger value="betting">Betting Providers</TabsTrigger>
               <TabsTrigger value="provider-switch">Provider Switch</TabsTrigger>
-              <TabsTrigger value="settings">Payscribe Settings</TabsTrigger>
+              <TabsTrigger value="settings">API Settings</TabsTrigger>
             </TabsList>
 
             {/* Filters */}
@@ -609,19 +622,19 @@ export function AdminUtilitiesManagement() {
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            <div className="space-y-1">
-                              <Badge variant="outline" className="text-xs">
-                                Payscribe
-                              </Badge>
-                              <div>
-                                <Badge 
-                                  variant="outline" 
-                                  className={`text-xs ${getApiStatusBadge(provider.apiStatus).color}`}
-                                >
-                                  {getApiStatusBadge(provider.apiStatus).label}
+                              <div className="space-y-1">
+                                <Badge variant="outline" className="text-xs">
+                                  {getApiIntegrationLabel(provider.apiIntegration)}
                                 </Badge>
+                                <div>
+                                  <Badge 
+                                    variant="outline" 
+                                    className={`text-xs ${getApiStatusBadge(provider.apiStatus).color}`}
+                                  >
+                                    {getApiStatusBadge(provider.apiStatus).label}
+                                  </Badge>
+                                </div>
                               </div>
-                            </div>
                           </TableCell>
                           <TableCell>
                             <div className="space-y-1">
