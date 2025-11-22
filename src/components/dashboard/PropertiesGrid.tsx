@@ -37,7 +37,7 @@ export const PropertiesGrid = ({ role, properties, title }: PropertiesGridProps)
           <Button 
             size="sm" 
             className="bg-primary hover:bg-primary-dark"
-            onClick={() => navigate('/dashboard/agent/add-property')}
+            onClick={() => navigate(`/dashboard/${role}/add-property`)}
           >
             <Plus className="h-4 w-4 mr-2" />
             {role === 'agent' ? 'Add Property' : 'New Contract'}
@@ -72,7 +72,7 @@ export const PropertiesGrid = ({ role, properties, title }: PropertiesGridProps)
                             variant="ghost" 
                             size="sm" 
                             className="h-8 w-8 p-0"
-                            onClick={() => navigate(`/dashboard/agent/properties/${property.id}`)}
+                            onClick={() => navigate(`/dashboard/${role}/properties/${property.id}`)}
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
@@ -80,7 +80,7 @@ export const PropertiesGrid = ({ role, properties, title }: PropertiesGridProps)
                             variant="ghost" 
                             size="sm" 
                             className="h-8 w-8 p-0"
-                            onClick={() => navigate(`/dashboard/agent/properties/edit/${property.id}`)}
+                            onClick={() => navigate(`/dashboard/${role}/properties/edit/${property.id}`)}
                           >
                             <Edit className="h-4 w-4" />
                           </Button>
@@ -124,7 +124,7 @@ export const PropertiesGrid = ({ role, properties, title }: PropertiesGridProps)
             <p className="text-muted-foreground mb-6">
               {role === 'agent' ? 'Add your first property to get started' : 'Create your first financing contract'}
             </p>
-            <Button onClick={() => navigate('/dashboard/agent/add-property')}>
+            <Button onClick={() => navigate(`/dashboard/${role}/add-property`)}>
               <Plus className="h-4 w-4 mr-2" />
               {role === 'agent' ? 'Add Property' : 'New Contract'}
             </Button>

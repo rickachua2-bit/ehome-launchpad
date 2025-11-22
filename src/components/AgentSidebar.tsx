@@ -64,7 +64,7 @@ const agentNavigationItems = [
   },
   {
     title: "Add Property",
-    url: "/property-form",
+    url: "/dashboard/agent/add-property",
     icon: Plus,
     badge: null
   },

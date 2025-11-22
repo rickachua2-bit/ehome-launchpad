@@ -111,11 +111,11 @@ export const AgentPropertyListings = () => {
       toast.error(limitCheck.message);
       return;
     }
-    navigate('/dashboard/properties/new');
+    navigate('/dashboard/agent/add-property');
   };
 
   const handleEditProperty = (propertyId: string) => {
-    navigate(`/dashboard/properties/edit/${propertyId}`);
+    navigate(`/dashboard/agent/properties/edit/${propertyId}`);
   };
 
   const handleDeleteProperty = async (propertyId: string) => {
@@ -376,7 +376,7 @@ export const AgentPropertyListings = () => {
                       <Edit2 className="w-4 h-4 mr-2" />
                       Edit Property
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate(`/marketplace/${property.id}`)}>
+                    <DropdownMenuItem onClick={() => navigate(`/properties/${property.id}`)}>
                       <Eye className="w-4 h-4 mr-2" />
                       View Public Page
                     </DropdownMenuItem>
@@ -442,7 +442,7 @@ export const AgentPropertyListings = () => {
                             <Edit2 className="w-4 h-4 mr-2" />
                             Edit
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => navigate(`/marketplace/${property.id}`)}>
+                          <DropdownMenuItem onClick={() => navigate(`/properties/${property.id}`)}>
                             <Eye className="w-4 h-4 mr-2" />
                             View
                           </DropdownMenuItem>

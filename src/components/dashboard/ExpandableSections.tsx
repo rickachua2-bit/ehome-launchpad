@@ -222,7 +222,7 @@ export const ExpandableSections = ({
                   
                   <Button 
                     className="w-full"
-                    onClick={() => navigate('/dashboard/agent/crm')}
+                    onClick={() => navigate(`/dashboard/${role}/crm`)}
                   >
                     View CRM Dashboard
                   </Button>

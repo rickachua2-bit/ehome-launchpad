@@ -120,7 +120,15 @@ export const ProfileHeader = ({ role, onQuickAction }: ProfileHeaderProps) => {
               if (action.action === 'dashboard') {
                 navigate(`/dashboard/${role}`);
               } else if (action.action === 'add-property') {
-                navigate('/dashboard/agent/add-property');
+                navigate(`/dashboard/${role}/add-property`);
+              } else if (action.action === 'messages') {
+                navigate(`/dashboard/${role}/messages`);
+              } else if (action.action === 'inspections') {
+                navigate(`/dashboard/${role}/inspections`);
+              } else if (action.action === 'analytics') {
+                navigate(`/dashboard/${role}/analytics`);
+              } else if (action.action === 'wallet') {
+                navigate(`/dashboard/${role}/wallet`);
               } else {
                 onQuickAction?.(action.action);
               }
@@ -268,13 +276,21 @@ export const ProfileHeader = ({ role, onQuickAction }: ProfileHeaderProps) => {
                       size="sm"
                       className="h-auto p-3 flex flex-col items-center gap-2 hover:bg-primary/5 transition-all"
                       onClick={() => {
-                        if (action.action === 'dashboard') {
-                          navigate(`/dashboard/${role}`);
-                        } else if (action.action === 'add-property') {
-                          navigate('/dashboard/agent/add-property');
-                        } else {
-                          onQuickAction?.(action.action);
-                        }
+                      if (action.action === 'dashboard') {
+                        navigate(`/dashboard/${role}`);
+                      } else if (action.action === 'add-property') {
+                        navigate(`/dashboard/${role}/add-property`);
+                      } else if (action.action === 'messages') {
+                        navigate(`/dashboard/${role}/messages`);
+                      } else if (action.action === 'inspections') {
+                        navigate(`/dashboard/${role}/inspections`);
+                      } else if (action.action === 'analytics') {
+                        navigate(`/dashboard/${role}/analytics`);
+                      } else if (action.action === 'wallet') {
+                        navigate(`/dashboard/${role}/wallet`);
+                      } else {
+                        onQuickAction?.(action.action);
+                      }
                       }}
                     >
                       <action.icon className={`h-4 w-4 ${action.color}`} />
@@ -338,7 +354,15 @@ export const ProfileHeader = ({ role, onQuickAction }: ProfileHeaderProps) => {
                       if (action.action === 'dashboard') {
                         navigate(`/dashboard/${role}`);
                       } else if (action.action === 'add-property') {
-                        navigate('/dashboard/agent/add-property');
+                        navigate(`/dashboard/${role}/add-property`);
+                      } else if (action.action === 'messages') {
+                        navigate(`/dashboard/${role}/messages`);
+                      } else if (action.action === 'inspections') {
+                        navigate(`/dashboard/${role}/inspections`);
+                      } else if (action.action === 'analytics') {
+                        navigate(`/dashboard/${role}/analytics`);
+                      } else if (action.action === 'wallet') {
+                        navigate(`/dashboard/${role}/wallet`);
                       } else {
                         onQuickAction?.(action.action);
                       }

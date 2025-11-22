@@ -16,7 +16,7 @@ export const QuickActions = ({ role, messageCount = 0 }: QuickActionsProps) => {
       description: role === 'agent' ? 'List new property' : 'Create new deal',
       icon: Plus,
       gradient: 'from-primary to-primary-dark',
-      onClick: () => navigate('/dashboard/agent/add-property')
+      onClick: () => navigate(`/dashboard/${role}/add-property`)
     },
     {
       title: role === 'agent' ? 'Client Messages' : 'Messages',
