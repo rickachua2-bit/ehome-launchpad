@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 interface CustomOTPVerificationProps {
   email: string;
   purpose: 'signup' | 'login' | 'password_reset';
-  onSuccess: (user: any) => void;
+  onSuccess: (result: any) => void;
   onBack: () => void;
 }
 
@@ -29,10 +29,24 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
 
   const { verifyOTP, generateOTP, resendOTP } = useCustomAuth();
 
+  // Auto-generate OTP on component mount
+  useEffect(() => {
+    const sendInitialOTP = async () => {
+      try {
+        await resendOTP(email, purpose);
+        toast.success('Verification code sent to your email');
+      } catch (error) {
+        console.error('Failed to send initial OTP:', error);
+        toast.error('Failed to send verification code. Please click Resend.');
+      }
+    };
+    
+    sendInitialOTP();
+  }, []); // Only run once on mount
+
   useEffect(() => {
     // Start timers only after component is mounted
-    // This gives a better UX as user sees OTP was already sent
-    const startDelay = isFirstLoad ? 2000 : 0; // Delay on first load to show "OTP sent" message
+    const startDelay = isFirstLoad ? 2000 : 0;
     
     const startTimers = () => {
       const expiryTimer = setInterval(() => {
@@ -122,7 +136,8 @@ export const CustomOTPVerification = ({ email, purpose, onSuccess, onBack }: Cus
       if (result.success) {
         setSuccess('✅ Verification successful! Redirecting...');
         toast.success('Verification successful!');
-        setTimeout(() => onSuccess(result.user), 1000);
+        // Pass the full result object to get the redirect path
+        setTimeout(() => onSuccess(result), 1000);
       } else if ((result as any)?.status === 'expired') {
         setError((result as any)?.message || 'Your OTP expired. A new one has been sent.');
         setExpiryLeft(600);
