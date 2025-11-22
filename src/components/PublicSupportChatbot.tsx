@@ -140,7 +140,7 @@ export const PublicSupportChatbot = ({ isOpen, onClose }: PublicSupportChatbotPr
         </div>
 
         {/* Messages */}
-        <ScrollArea className="flex-1 p-5 relative z-10" ref={scrollRef}>
+        <ScrollArea className="flex-1 p-5 relative z-10 bg-gradient-to-b from-white via-primary-light/5 to-white" ref={scrollRef}>
           <div className="space-y-4">
             {messages.map((message, index) => (
               <div
