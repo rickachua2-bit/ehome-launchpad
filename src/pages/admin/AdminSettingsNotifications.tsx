@@ -169,8 +169,8 @@ export default function AdminSettingsNotifications() {
                   <Input
                     id="from-email"
                     type="email"
-                    placeholder="noreply@ehomes.ng"
-                    defaultValue="noreply@ehomes.ng"
+                    placeholder="noreply@ehomesng.com"
+                    defaultValue="noreply@ehomesng.com"
                   />
                 </div>
                 <div className="space-y-2">

@@ -16,9 +16,9 @@ import { DataCleanupButton } from "@/components/DataCleanupButton";
 
 const securityLogs = [
   { id: 1, event: "Failed login attempt", user: "unknown@example.com", ip: "192.168.1.100", time: "2024-01-20 14:30:22", severity: "high" },
-  { id: 2, event: "Password changed", user: "admin@ehomes.ng", ip: "192.168.1.50", time: "2024-01-20 12:15:10", severity: "medium" },
-  { id: 3, event: "2FA enabled", user: "user@ehomes.ng", ip: "192.168.1.75", time: "2024-01-20 10:45:33", severity: "low" },
-  { id: 4, event: "Admin login", user: "superadmin@ehomes.ng", ip: "192.168.1.25", time: "2024-01-20 09:20:15", severity: "medium" },
+  { id: 2, event: "Password changed", user: "admin@ehomesng.com", ip: "192.168.1.50", time: "2024-01-20 12:15:10", severity: "medium" },
+  { id: 3, event: "2FA enabled", user: "user@ehomesng.com", ip: "192.168.1.75", time: "2024-01-20 10:45:33", severity: "low" },
+  { id: 4, event: "Admin login", user: "superadmin@ehomesng.com", ip: "192.168.1.25", time: "2024-01-20 09:20:15", severity: "medium" },
   { id: 5, event: "Multiple failed attempts", user: "hacker@malicious.com", ip: "45.123.45.67", time: "2024-01-20 08:10:45", severity: "critical" }
 ];
 

@@ -620,7 +620,7 @@ export const AdminRevenueManagement = () => {
                     
                     <div className="space-y-2">
                       <Label>Email recipients</Label>
-                      <Input placeholder="admin@ehomes.ng, finance@ehomes.ng" />
+                      <Input placeholder="support@ehomesng.com, finance@ehomesng.com" />
                     </div>
                     
                     <Button variant="outline" className="w-full">

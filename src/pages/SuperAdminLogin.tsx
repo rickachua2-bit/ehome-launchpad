@@ -16,7 +16,7 @@ export default function SuperAdminLogin() {
   const navigate = useNavigate();
   const { signIn, signOut, user, otpRequired, otpEmail, verifyOTPAndComplete, clearOTPState } = useAuthWithOTP();
   const { toast } = useToast();
-  const [email, setEmail] = useState("admin@ehomes.ng");
+  const [email, setEmail] = useState("admin@ehomesng.com");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -133,7 +133,7 @@ export default function SuperAdminLogin() {
                         autoComplete="username"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="admin@ehomes.ng"
+                        placeholder="admin@ehomesng.com"
                         required
                       />
                     </div>

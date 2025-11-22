@@ -194,7 +194,7 @@ export function AdminEmailTemplateManager() {
       transaction_id: "TXN123456",
       property_title: "Modern 3BR Apartment",
       company_name: "eHomes",
-      support_email: "support@ehomes.com"
+      support_email: "support@ehomesng.com"
     };
 
     Object.entries(sampleData).forEach(([key, value]) => {

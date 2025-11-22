@@ -61,8 +61,8 @@ const Contact = () => {
       title: 'Email Support',
       description: 'Get detailed help via email',
       icon: Mail,
-      primary: 'support@ehomes.ng',
-      secondary: 'sales@ehomes.ng',
+      primary: 'support@ehomesng.com',
+      secondary: 'support@ehomesng.com',
       responseTime: '< 2 hours',
       available: '24/7'
     },
@@ -70,8 +70,8 @@ const Contact = () => {
       title: 'Phone Support', 
       description: 'Speak directly with our team',
       icon: Phone,
-      primary: '+234 (0) 901 234 5678',
-      secondary: '+234 (0) 803 456 7890',
+      primary: '+234-802-699-0956',
+      secondary: '+234-802-699-0956',
       responseTime: 'Immediate',
       available: '9AM - 10PM'
     },
@@ -80,7 +80,7 @@ const Contact = () => {
       description: 'Instant messaging support',
       icon: MessageSquare,
       primary: 'Available on website',
-      secondary: 'WhatsApp: +234 901 234 5678',
+      secondary: 'WhatsApp: +234-802-699-0956',
       responseTime: '< 5 minutes',
       available: '24/7'
     },
@@ -88,8 +88,8 @@ const Contact = () => {
       title: 'Office Visit',
       description: 'Meet us in person',
       icon: Building,
-      primary: 'Lagos HQ',
-      secondary: 'Abuja Branch',
+      primary: 'Ibadan Office',
+      secondary: 'No. 4, Goshen Close, Zartech Area',
       responseTime: 'By appointment',
       available: 'Mon-Fri 9AM-6PM'
     }
@@ -97,25 +97,11 @@ const Contact = () => {
 
   const offices = [
     {
-      city: 'Lagos',
-      address: '15 Admiralty Way, Lekki Phase 1, Lagos State',
-      phone: '+234 (0) 901 234 5678',
-      email: 'lagos@ehomes.ng',
+      city: 'Ibadan',
+      address: 'No. 4, Goshen Close, Zartech Area, Oluyole, Ibadan.',
+      phone: '+234-802-699-0956',
+      email: 'support@ehomesng.com',
       isHeadquarters: true
-    },
-    {
-      city: 'Abuja',
-      address: '45 Gana Street, Maitama, FCT Abuja',
-      phone: '+234 (0) 803 456 7890', 
-      email: 'abuja@ehomes.ng',
-      isHeadquarters: false
-    },
-    {
-      city: 'Port Harcourt',
-      address: '12 Stadium Road, GRA Phase II, Port Harcourt',
-      phone: '+234 (0) 805 123 4567',
-      email: 'portharcourt@ehomes.ng',
-      isHeadquarters: false
     }
   ];
 
@@ -179,7 +165,7 @@ const Contact = () => {
         window.open(`tel:${method.primary.replace(/\s/g, '').replace(/\(/g, '').replace(/\)/g, '')}`, '_self');
         break;
       case 'Live Chat':
-        window.open('https://wa.me/2349012345678?text=Hello%2C%20I%20need%20help%20with%20eHomes%20services', '_blank');
+        window.open('https://wa.me/2348026990956?text=Hello%2C%20I%20need%20help%20with%20eHomes%20services', '_blank');
         break;
       case 'Office Visit':
         toast({
@@ -216,11 +202,11 @@ const Contact = () => {
   };
 
   const handleEmergencyHotline = () => {
-    window.open('tel:+2349012345678', '_self');
+    window.open('tel:+2348026990956', '_self');
   };
 
   const handleLiveChatSupport = () => {
-    window.open('https://wa.me/2349012345678?text=Emergency%20Support%20Needed%20-%20Please%20assist%20me%20urgently', '_blank');
+    window.open('https://wa.me/2348026990956?text=Emergency%20Support%20Needed%20-%20Please%20assist%20me%20urgently', '_blank');
   };
 
   return (
@@ -248,7 +234,7 @@ const Contact = () => {
               <Button 
                 size="lg" 
                 className="h-12 px-8"
-                onClick={() => window.open('https://wa.me/2349012345678?text=Hello%2C%20I%20need%20help%20with%20eHomes%20services', '_blank')}
+                onClick={() => window.open('https://wa.me/2348026990956?text=Hello%2C%20I%20need%20help%20with%20eHomes%20services', '_blank')}
               >
                 <MessageSquare className="mr-2 w-5 h-5" />
                 Start Live Chat
@@ -257,7 +243,7 @@ const Contact = () => {
                 size="lg" 
                 variant="outline" 
                 className="h-12 px-8"
-                onClick={() => window.open('tel:+2349012345678', '_self')}
+                onClick={() => window.open('tel:+2348026990956', '_self')}
               >
                 <Phone className="mr-2 w-5 h-5" />
                 Call Now
