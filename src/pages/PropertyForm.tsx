@@ -14,6 +14,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { PropertyAvailabilitySettings } from '@/components/PropertyAvailabilitySettings';
 import { PropertyLocationInput } from '@/components/PropertyLocationInput';
+import { useDuplicateDetection } from '@/hooks/useDuplicateDetection';
+import { DuplicatePropertyDialog } from '@/components/DuplicatePropertyDialog';
+import { useCobrokingMarketplace } from '@/hooks/useCobrokingMarketplace';
 
 const PropertyForm: React.FC = () => {
   const navigate = useNavigate();
@@ -21,6 +24,20 @@ const PropertyForm: React.FC = () => {
   const { user } = useCustomAuth();
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(!!id);
+  const [bypassDuplicateCheck, setBypassDuplicateCheck] = useState(false);
+  
+  // Duplicate detection hook
+  const { 
+    checking: checkingDuplicates, 
+    duplicates, 
+    showDuplicateDialog, 
+    setShowDuplicateDialog,
+    checkForDuplicates, 
+    clearDuplicates 
+  } = useDuplicateDetection();
+  
+  // Co-broking hook for creating requests
+  const { createRequest: createCobrokingRequest } = useCobrokingMarketplace();
   
   // Enhanced form state for all property types
   const [formData, setFormData] = useState({
@@ -230,6 +247,24 @@ const PropertyForm: React.FC = () => {
     if (!formData.title || !formData.listing_type || !formData.location) {
       toast.error('Please fill in all required fields');
       return;
+    }
+
+    // Check for duplicates (only for new properties and if not bypassing)
+    if (!isEditing && !bypassDuplicateCheck) {
+      const duplicateResult = await checkForDuplicates({
+        location: formData.location,
+        property_type: formData.property_category,
+        bedrooms: parseInt(formData.bedrooms) || 0,
+        bathrooms: parseInt(formData.bathrooms) || 0,
+        latitude: formData.latitude,
+        longitude: formData.longitude
+      });
+
+      // If duplicates found, stop submission and show dialog
+      if (duplicateResult && duplicateResult.has_duplicates) {
+        toast.warning(`Found ${duplicateResult.duplicate_count} similar propert${duplicateResult.duplicate_count === 1 ? 'y' : 'ies'}. Please review before continuing.`);
+        return; // Stop submission
+      }
     }
 
     setLoading(true);
@@ -1240,14 +1275,63 @@ const PropertyForm: React.FC = () => {
             </Button>
             <Button 
               type="submit" 
-              disabled={loading || !formData.title || !formData.listing_type || !formData.location}
+              disabled={loading || checkingDuplicates || !formData.title || !formData.listing_type || !formData.location}
               className="order-1 sm:order-2 flex-1"
             >
               <Save className="h-4 w-4 mr-2" />
-              {loading ? 'Saving...' : isEditing ? 'Update Property' : 'Save Property'}
+              {loading ? 'Saving...' : checkingDuplicates ? 'Checking...' : isEditing ? 'Update Property' : 'Save Property'}
             </Button>
           </div>
         </form>
+
+        {/* Duplicate Property Dialog */}
+        <DuplicatePropertyDialog
+          open={showDuplicateDialog}
+          onClose={() => {
+            setShowDuplicateDialog(false);
+            clearDuplicates();
+          }}
+          duplicates={duplicates}
+          onContinueAnyway={async () => {
+            // Set bypass flag and submit
+            setBypassDuplicateCheck(true);
+            setShowDuplicateDialog(false);
+            clearDuplicates();
+            // Trigger form submission again
+            setTimeout(() => {
+              const form = document.querySelector('form');
+              if (form) {
+                const event = new Event('submit', { bubbles: true, cancelable: true });
+                form.dispatchEvent(event);
+              }
+            }, 100);
+          }}
+          onCreateCobrokingRequest={async (duplicate) => {
+            try {
+              // Close dialog first
+              setShowDuplicateDialog(false);
+              clearDuplicates();
+
+              // Create co-broking request with the property details
+              await createCobrokingRequest({
+                title: `Co-broking Request: ${formData.title}`,
+                description: `I'd like to collaborate on this property listing. Property: ${duplicate.property?.title || 'Unknown'}`,
+                location: formData.location,
+                property_type: formData.property_category,
+                listing_type: formData.listing_type,
+                total_commission_amount: 0, // Will be negotiated
+                available_commission_percentage: 50, // Default 50/50 split
+                posting_agent_commission_percentage: 50
+              });
+
+              toast.success('Co-broking request submitted successfully!');
+              navigate('/dashboard/agent/co-broking');
+            } catch (error) {
+              console.error('Error creating co-broking request:', error);
+              toast.error('Failed to create co-broking request');
+            }
+          }}
+        />
       </div>
     </div>
   );
