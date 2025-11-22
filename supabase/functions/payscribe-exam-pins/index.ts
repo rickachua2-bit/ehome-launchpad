@@ -55,39 +55,54 @@ serve(async (req) => {
     if (action === 'fetch_products' || req.method === 'GET') {
       console.log('Fetching exam PIN products from Payscribe API...');
       
-      // Fetch available exam PIN products from Payscribe
-      const payscribeResponse = await fetch('https://api.payscribe.ng/api/v1/bills/variations', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${Deno.env.get('PAYSCRIBE_API_KEY')}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          service_type: 'education'
-        }),
-      });
-
-      // Check if response is JSON before parsing
-      const contentType = payscribeResponse.headers.get('content-type');
-      if (!contentType || !contentType.includes('application/json')) {
-        console.error('Payscribe API returned non-JSON response');
-        throw new Error('Payscribe API is currently unavailable');
-      }
-
-      const payscribeResult = await payscribeResponse.json();
-      console.log('Payscribe variations response:', payscribeResult);
-
-      if (!payscribeResult.status || payscribeResult.status !== 'success') {
-        throw new Error('Failed to fetch exam PIN products from Payscribe');
-      }
-
-      // Transform Payscribe data to our format
+      // Initialize exam PIN products array
       const examPinProducts: ExamPinProduct[] = [];
-      
-      if (payscribeResult.data && Array.isArray(payscribeResult.data)) {
-        payscribeResult.data.forEach((provider: any) => {
-          if (provider.variations && Array.isArray(provider.variations)) {
-            provider.variations.forEach((variation: any) => {
+
+      // Try to fetch available exam PIN products from Payscribe
+      try {
+        const payscribeResponse = await fetch('https://api.payscribe.ng/api/v1/bills/variations', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${Deno.env.get('PAYSCRIBE_API_KEY')}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            service_type: 'education'
+          }),
+        });
+
+        const contentType = payscribeResponse.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          console.warn('Payscribe API returned non-JSON response; falling back to static exam PIN products');
+        } else {
+          const payscribeResult = await payscribeResponse.json();
+          console.log('Payscribe variations response:', payscribeResult);
+
+          if (payscribeResult.status === 'success' && payscribeResult.data && Array.isArray(payscribeResult.data)) {
+            payscribeResult.data.forEach((provider: any) => {
+              if (provider.variations && Array.isArray(provider.variations)) {
+                provider.variations.forEach((variation: any) => {
+                  examPinProducts.push({
+                    id: `${provider.service_code}_${variation.variation_code}`,
+                    name: `${provider.name} - ${variation.name}`,
+                    price: parseFloat(variation.variation_amount),
+                    description: variation.description || provider.name,
+                    provider_code: provider.service_code,
+                    variation_code: variation.variation_code
+                  });
+                });
+              }
+            });
+          } else {
+            console.warn('Payscribe exam PIN variations response not successful; using static products');
+          }
+        }
+      } catch (apiError) {
+        console.warn('Error fetching exam PIN products from Payscribe; falling back to static products:', apiError);
+      }
+
+      // Add static products if Payscribe doesn't return any
+      if (examPinProducts.length === 0) {
               examPinProducts.push({
                 id: `${provider.service_code}_${variation.variation_code}`,
                 name: `${provider.name} - ${variation.name}`,
