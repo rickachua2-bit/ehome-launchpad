@@ -3,6 +3,9 @@ project_id = "nkqqwzehyakeegrockyt"
 [functions.auth-signup]
 verify_jwt = false
 
+[functions.calculate-legal-fees]
+verify_jwt = false
+
 [functions.paystack-webhook]
 verify_jwt = false
 
