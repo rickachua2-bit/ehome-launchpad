@@ -116,7 +116,15 @@ serve(async (req) => {
 
           if (vtpassData.content && Array.isArray(vtpassData.content)) {
             vtpassData.content.forEach((service: any) => {
-              const utilityType = mapVTPassServiceType(service.serviceID);
+              let utilityType = mapVTPassServiceType(service.serviceID);
+
+              // Override utility type based on VTpass identifier for accuracy
+              if (identifier === 'airtime') utilityType = 'airtime';
+              else if (identifier === 'data') utilityType = 'data';
+              else if (identifier === 'tv-subscription') utilityType = 'cable_tv';
+              else if (identifier === 'electricity-bill') utilityType = 'electricity';
+              else if (identifier === 'education') utilityType = 'education';
+              else if (identifier === 'insurance') utilityType = 'insurance';
 
               providers.push({
                 id: `vtpass-${service.serviceID}`,
@@ -186,8 +194,8 @@ function mapServiceType(payscribeType: string): string {
     'cable': 'cable_tv',
     'cable_tv': 'cable_tv',
     'internet': 'internet',
-    'data': 'internet',
-    'airtime': 'internet',
+    'data': 'data',
+    'airtime': 'airtime',
     'water': 'water',
     'betting': 'betting',
     'education': 'education',
