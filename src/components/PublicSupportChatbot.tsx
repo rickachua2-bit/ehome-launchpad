@@ -16,6 +16,15 @@ interface PublicSupportChatbotProps {
   onClose: () => void;
 }
 
+const quickQuestions = [
+  "How do I find a property?",
+  "What are your legal service fees?",
+  "Tell me about insurance options",
+  "How does the escrow system work?",
+  "How can I become an agent?",
+  "What's rent-to-own?",
+];
+
 export const PublicSupportChatbot = ({ isOpen, onClose }: PublicSupportChatbotProps) => {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -25,6 +34,7 @@ export const PublicSupportChatbot = ({ isOpen, onClose }: PublicSupportChatbotPr
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showQuickQuestions, setShowQuickQuestions] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,12 +43,14 @@ export const PublicSupportChatbot = ({ isOpen, onClose }: PublicSupportChatbotPr
     }
   }, [messages]);
 
-  const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+  const handleSend = async (messageText?: string) => {
+    const textToSend = messageText || input.trim();
+    if (!textToSend || isLoading) return;
 
-    const userMessage: Message = { role: "user", content: input };
+    const userMessage: Message = { role: "user", content: textToSend };
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
+    setShowQuickQuestions(false);
     setIsLoading(true);
 
     try {
@@ -132,6 +144,27 @@ export const PublicSupportChatbot = ({ isOpen, onClose }: PublicSupportChatbotPr
                 </div>
               </div>
             ))}
+            
+            {/* Quick Questions */}
+            {showQuickQuestions && messages.length === 1 && !isLoading && (
+              <div className="space-y-2 pt-2">
+                <p className="text-xs text-muted-foreground text-center">Quick questions:</p>
+                <div className="grid grid-cols-1 gap-2">
+                  {quickQuestions.map((question, index) => (
+                    <Button
+                      key={index}
+                      variant="outline"
+                      size="sm"
+                      className="text-xs h-auto py-2 px-3 justify-start text-left hover:bg-primary/10"
+                      onClick={() => handleSend(question)}
+                    >
+                      {question}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+            
             {isLoading && (
               <div className="flex justify-start">
                 <div className="bg-muted rounded-lg p-3">
@@ -158,7 +191,7 @@ export const PublicSupportChatbot = ({ isOpen, onClose }: PublicSupportChatbotPr
               className="flex-1"
             />
             <Button
-              onClick={handleSend}
+              onClick={() => handleSend()}
               disabled={isLoading || !input.trim()}
               size="icon"
             >
