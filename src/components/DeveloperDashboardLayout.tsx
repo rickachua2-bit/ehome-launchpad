@@ -8,6 +8,7 @@ import { ProfileHeader } from "./ProfileHeader";
 import { FloatingActionButton } from "./FloatingActionButton";
 import { CRMDashboard } from "./crm/CRMDashboard";
 import { useNavigate } from "react-router-dom";
+import PropertyForm from '@/pages/PropertyForm';
 
 export const DeveloperDashboardLayout = () => {
   const { user } = useCustomAuth();
@@ -29,7 +30,7 @@ export const DeveloperDashboardLayout = () => {
   };
 
   const handleAddProperty = () => {
-    navigate('/property-form');
+    navigate('/dashboard/developer/add-property');
   };
 
   return (
@@ -51,6 +52,7 @@ export const DeveloperDashboardLayout = () => {
                 <Route index element={<DeveloperDashboard />} />
                 <Route path="dashboard" element={<DeveloperDashboard />} />
                 <Route path="crm" element={<CRMDashboard />} />
+                <Route path="add-property" element={<PropertyForm />} />
                 <Route path="contracts" element={<DeveloperDashboard />} />
                 <Route path="properties" element={<div className="p-6"><h2 className="text-2xl font-bold">Property Management</h2><p className="text-muted-foreground">Manage your rent-to-own and pay-to-own properties.</p></div>} />
                 <Route path="payments" element={<div className="p-6"><h2 className="text-2xl font-bold">Payment Tracking</h2><p className="text-muted-foreground">Track all contract payments and escrow releases.</p></div>} />

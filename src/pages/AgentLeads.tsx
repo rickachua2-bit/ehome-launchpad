@@ -100,7 +100,7 @@ const AgentLeads = () => {
 
   const handleMessage = (phone: string, name: string, property: string) => {
     // Navigate to messages page
-    navigate('/dashboard/messages');
+    navigate('/dashboard/agent/messages');
     
     // Show toast explaining the functionality
     toast({

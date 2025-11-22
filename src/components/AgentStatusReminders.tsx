@@ -54,7 +54,7 @@ export const AgentStatusReminders = () => {
   };
 
   const handleUpdateProperty = (propertyId: string) => {
-    navigate(`/dashboard/properties/edit/${propertyId}`);
+    navigate(`/dashboard/agent/properties/edit/${propertyId}`);
   };
 
   const getUrgencyLevel = (reminder: AgentStatusReminder) => {
