@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.payscribe-providers]
 verify_jwt = false
+
+[functions.public-support-chat]
+verify_jwt = false

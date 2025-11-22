@@ -100,6 +100,7 @@ import Contact from "./pages/Contact";
 import { LogisticsKycTierReview } from "@/components/admin/LogisticsKycTierReview";
 import LogisticsKycUpgrade from "./pages/logistics/LogisticsKycUpgrade";
 import { LogisticsDashboardLayout } from "@/components/LogisticsDashboardLayout";
+import { FloatingSupportButton } from "@/components/FloatingSupportButton";
 
 const queryClient = new QueryClient();
 
@@ -107,6 +108,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
+      <FloatingSupportButton />
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Homepage />} />
