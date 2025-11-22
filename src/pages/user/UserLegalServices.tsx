@@ -101,7 +101,7 @@ const UserLegalServices = () => {
             <div className="space-y-3">
               <div className="flex justify-between items-center">
                 <span className="text-sm">Single Document</span>
-                <span className="font-bold text-emerald-700">3% + ₦20,000</span>
+                <span className="font-bold text-emerald-700">3% + ₦25,000</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm">Up to 3 Documents</span>
