@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { ProviderSwitcher } from './ProviderSwitcher';
+import { toast } from 'sonner';
 import { 
   Zap, 
   Search, 
@@ -24,7 +25,8 @@ import {
   Activity,
   Loader2,
   GraduationCap,
-  Shield
+  Shield,
+  Save
 } from 'lucide-react';
 
 interface UtilityProvider {
@@ -82,6 +84,10 @@ export function AdminUtilitiesManagement() {
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [activeTab, setActiveTab] = useState('utilities');
   const [loading, setLoading] = useState(true);
+  const [vtpassApiKey, setVtpassApiKey] = useState('');
+  const [vtpassPublicKey, setVtpassPublicKey] = useState('');
+  const [vtpassSecretKey, setVtpassSecretKey] = useState('');
+  const [savingVtpass, setSavingVtpass] = useState(false);
 
   // Fetch Payscribe utility providers
   useEffect(() => {
@@ -205,6 +211,39 @@ export function AdminUtilitiesManagement() {
       }
     } catch (error) {
       console.error('Error updating setting:', error);
+    }
+  };
+
+  const handleSaveVtpassKeys = async () => {
+    if (!vtpassApiKey || !vtpassPublicKey || !vtpassSecretKey) {
+      toast.error('Please fill in all VTPass API keys');
+      return;
+    }
+
+    setSavingVtpass(true);
+    try {
+      const { error } = await supabase.functions.invoke('update-vtpass-keys', {
+        body: {
+          apiKey: vtpassApiKey,
+          publicKey: vtpassPublicKey,
+          secretKey: vtpassSecretKey
+        }
+      });
+
+      if (error) {
+        toast.error('Failed to update VTPass API keys');
+        console.error('Error updating VTPass keys:', error);
+      } else {
+        toast.success('VTPass API keys updated successfully');
+        setVtpassApiKey('');
+        setVtpassPublicKey('');
+        setVtpassSecretKey('');
+      }
+    } catch (error) {
+      toast.error('Failed to update VTPass API keys');
+      console.error('Error updating VTPass keys:', error);
+    } finally {
+      setSavingVtpass(false);
     }
   };
 
@@ -795,23 +834,52 @@ export function AdminUtilitiesManagement() {
                           Alternative/failover provider for utility bill payments
                         </p>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
-                          <div className="p-3 bg-muted/50 rounded-md">
-                            <p className="text-xs font-medium mb-1">API Key</p>
-                            <Badge variant="secondary" className="text-xs">Configured</Badge>
+                        <div className="space-y-3 mt-4">
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">API Key</label>
+                            <Input
+                              type="password"
+                              placeholder="Enter VTPass API Key"
+                              value={vtpassApiKey}
+                              onChange={(e) => setVtpassApiKey(e.target.value)}
+                            />
                           </div>
-                          <div className="p-3 bg-muted/50 rounded-md">
-                            <p className="text-xs font-medium mb-1">Public Key</p>
-                            <Badge variant="secondary" className="text-xs">Configured</Badge>
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Public Key</label>
+                            <Input
+                              type="password"
+                              placeholder="Enter VTPass Public Key"
+                              value={vtpassPublicKey}
+                              onChange={(e) => setVtpassPublicKey(e.target.value)}
+                            />
                           </div>
-                          <div className="p-3 bg-muted/50 rounded-md">
-                            <p className="text-xs font-medium mb-1">Secret Key</p>
-                            <Badge variant="secondary" className="text-xs">Configured</Badge>
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Secret Key</label>
+                            <Input
+                              type="password"
+                              placeholder="Enter VTPass Secret Key"
+                              value={vtpassSecretKey}
+                              onChange={(e) => setVtpassSecretKey(e.target.value)}
+                            />
                           </div>
+                          <Button 
+                            onClick={handleSaveVtpassKeys}
+                            disabled={savingVtpass}
+                            className="w-full"
+                          >
+                            {savingVtpass ? (
+                              <>
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                Saving...
+                              </>
+                            ) : (
+                              <>
+                                <Save className="w-4 h-4 mr-2" />
+                                Save VTPass Keys
+                              </>
+                            )}
+                          </Button>
                         </div>
-                        <p className="text-xs text-muted-foreground italic">
-                          To update these keys, use the chat to request an API key update
-                        </p>
                       </div>
 
                       {/* Paystack API Key */}
