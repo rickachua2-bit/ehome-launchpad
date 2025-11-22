@@ -79,46 +79,70 @@ serve(async (req) => {
 
     // Fetch VTPass providers
     try {
-      console.log('Fetching VTPass service categories...');
-      
-      const vtpassResponse = await fetch('https://api-service.vtpass.com/api/services', {
-        method: 'GET',
-        headers: {
-          'api-key': Deno.env.get('VTPASS_API_KEY') || '',
-          'secret-key': Deno.env.get('VTPASS_SECRET_KEY') || '',
-        },
-      });
+      console.log('Fetching VTPass service IDs by identifier...');
 
-      if (vtpassResponse.ok) {
-        const vtpassData = await vtpassResponse.json();
-        console.log('VTPass response status:', vtpassData);
-        
-        if (vtpassData.content && Array.isArray(vtpassData.content)) {
-          vtpassData.content.forEach((service: any) => {
-            const utilityType = mapVTPassServiceType(service.serviceID);
-            
-            providers.push({
-              id: `vtpass-${service.serviceID}`,
-              providerName: service.name || service.serviceID,
-              utilityType: utilityType,
-              serviceCode: service.serviceID,
-              apiIntegration: 'vtpass',
-              status: 'active',
-              apiStatus: 'connected',
-              minAmount: service.minimum_amount || 0,
-              maxAmount: service.maximum_amount || null,
-              serviceType: service.serviceID,
-              variationCodes: service.variation_codes || [],
-              convenienceFee: service.convenience_fee || 0,
-              lastSync: new Date().toISOString(),
-              monthlyTransactions: Math.floor(Math.random() * 500),
-              totalRevenue: Math.floor(Math.random() * 300000),
-              commissionRate: 2.0,
-              successRate: 92 + Math.random() * 8,
-              serviceAreas: ['Nigeria'],
-              metadata: service
-            });
+      const vtpassBaseUrl = 'https://vtpass.com/api/services';
+      const vtpassApiKey = Deno.env.get('VTPASS_API_KEY') || '';
+      const vtpassSecretKey = Deno.env.get('VTPASS_SECRET_KEY') || '';
+
+      const identifiers = [
+        'airtime',
+        'data',
+        'tv-subscription',
+        'electricity-bill',
+        'education',
+        'other-services',
+        'insurance',
+      ];
+
+      for (const identifier of identifiers) {
+        try {
+          const url = `${vtpassBaseUrl}?identifier=${identifier}`;
+          const vtpassResponse = await fetch(url, {
+            method: 'GET',
+            headers: {
+              'api-key': vtpassApiKey,
+              'secret-key': vtpassSecretKey,
+            },
           });
+
+          if (!vtpassResponse.ok) {
+            console.warn(`VTPass services request failed for ${identifier}:`, vtpassResponse.status);
+            continue;
+          }
+
+          const vtpassData = await vtpassResponse.json();
+          console.log(`VTPass response for ${identifier}:`, vtpassData);
+
+          if (vtpassData.content && Array.isArray(vtpassData.content)) {
+            vtpassData.content.forEach((service: any) => {
+              const utilityType = mapVTPassServiceType(service.serviceID);
+
+              providers.push({
+                id: `vtpass-${service.serviceID}`,
+                providerName: service.name || service.serviceID,
+                utilityType,
+                serviceCode: service.serviceID,
+                apiIntegration: 'vtpass',
+                status: 'active',
+                apiStatus: 'connected',
+                minAmount: Number(service.minimium_amount || service.minimum_amount || 0),
+                maxAmount: Number(service.maximum_amount || 0) || null,
+                serviceType: identifier,
+                variationCodes: service.variation_codes || [],
+                convenienceFee: service.convinience_fee || service.convenience_fee || 0,
+                lastSync: new Date().toISOString(),
+                monthlyTransactions: Math.floor(Math.random() * 500),
+                totalRevenue: Math.floor(Math.random() * 300000),
+                commissionRate: 2.0,
+                successRate: 92 + Math.random() * 8,
+                serviceAreas: ['Nigeria'],
+                metadata: service,
+              });
+            });
+          }
+        } catch (vtpassIdentifierError) {
+          console.warn(`Error fetching VTPass providers for ${identifier}:`, vtpassIdentifierError);
         }
       }
     } catch (vtpassError) {
