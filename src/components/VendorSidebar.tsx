@@ -12,7 +12,11 @@ import {
   BarChart, 
   User,
   LogOut,
-  X
+  X,
+  Scale,
+  Truck,
+  Zap,
+  Shield
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -34,6 +38,14 @@ const navigationItems = [
   { name: 'Disputes', href: '/dashboard/vendor/disputes', icon: AlertTriangle },
   { name: 'Analytics', href: '/dashboard/vendor/analytics', icon: BarChart },
   { name: 'Profile', href: '/dashboard/vendor/profile', icon: User },
+];
+
+const platformServicesItems = [
+  { name: 'Marketplace', href: '/services/marketplace', icon: Package },
+  { name: 'Legal Services', href: '/services/legal', icon: Scale },
+  { name: 'Logistics', href: '/services/logistics', icon: Truck },
+  { name: 'Utilities', href: '/services/utilities', icon: Zap },
+  { name: 'Insurance', href: '/services/insurance', icon: Shield },
 ];
 
 export const VendorSidebar = ({ onClose }: VendorSidebarProps) => {
@@ -83,7 +95,31 @@ export const VendorSidebar = ({ onClose }: VendorSidebarProps) => {
       {/* Navigation - Scrollable Section */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <nav className="px-4 py-6 space-y-1">
+          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-4 mb-2">
+            Vendor Tools
+          </div>
           {navigationItems.map((item) => (
+            <NavLink
+              key={item.name}
+              to={item.href}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 ${
+                  isActive
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                }`
+              }
+            >
+              <item.icon className="mr-3 h-5 w-5 flex-shrink-0" />
+              <span className="truncate">{item.name}</span>
+            </NavLink>
+          ))}
+
+          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-4 mt-6 mb-2">
+            Platform Services
+          </div>
+          {platformServicesItems.map((item) => (
             <NavLink
               key={item.name}
               to={item.href}

@@ -30,7 +30,11 @@ import {
   Eye,
   Users,
   Contact,
-  Handshake
+  Handshake,
+  Package,
+  Scale,
+  Truck,
+  Zap
 } from "lucide-react";
 
 const agentNavigationItems = [
@@ -86,6 +90,39 @@ const agentNavigationItems = [
     title: "Wallet",
     url: "/dashboard/agent/wallet",
     icon: Wallet,
+    badge: null
+  }
+];
+
+const platformServicesItems = [
+  {
+    title: "Marketplace",
+    url: "/services/marketplace",
+    icon: Package,
+    badge: null
+  },
+  {
+    title: "Legal Services",
+    url: "/services/legal",
+    icon: Scale,
+    badge: null
+  },
+  {
+    title: "Logistics & Moving",
+    url: "/services/logistics",
+    icon: Truck,
+    badge: null
+  },
+  {
+    title: "Utilities",
+    url: "/services/utilities",
+    icon: Zap,
+    badge: null
+  },
+  {
+    title: "Insurance",
+    url: "/services/insurance",
+    icon: Shield,
     badge: null
   }
 ];
@@ -198,6 +235,46 @@ export function AgentSidebar() {
                         </>
                       )}
                       {/* Hover effect gradient */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/5 to-primary/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Platform Services Navigation */}
+        <SidebarGroup className="p-4 border-t border-border/30">
+          <SidebarGroupLabel className={cn("text-muted-foreground font-semibold text-xs uppercase tracking-wider mb-4", !open && "sr-only")}>
+            Platform Services
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu className="space-y-2">
+              {platformServicesItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild className="p-0">
+                    <NavLink 
+                      to={item.url}
+                      onClick={handleMobileClick}
+                      className={({ isActive }) => cn(
+                        "flex items-center w-full h-12 px-4 rounded-xl transition-all duration-300 group relative overflow-hidden",
+                        isActive 
+                          ? "bg-gradient-to-r from-primary/15 to-accent/10 text-primary font-semibold shadow-soft border border-primary/20" 
+                          : "text-muted-foreground hover:bg-primary/5 hover:text-primary hover:shadow-soft"
+                      )}
+                    >
+                      <item.icon className="h-5 w-5 min-w-[20px] group-hover:scale-110 transition-transform duration-300" />
+                      {open && (
+                        <>
+                          <span className="ml-4 font-medium">{item.title}</span>
+                          {item.badge && (
+                            <Badge variant="secondary" className="ml-auto h-5 text-xs px-2">
+                              {item.badge}
+                            </Badge>
+                          )}
+                        </>
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/5 to-primary/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
                     </NavLink>
                   </SidebarMenuButton>
