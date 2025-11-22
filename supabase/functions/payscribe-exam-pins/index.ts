@@ -53,79 +53,71 @@ serve(async (req) => {
     const action = url.searchParams.get('action') || (req.method === 'GET' ? 'fetch_products' : 'purchase');
 
     if (action === 'fetch_products' || req.method === 'GET') {
-      console.log('Fetching exam PIN products from Payscribe API...');
+      console.log('Fetching exam PIN products from VTPass API...');
       
       const examPinProducts: ExamPinProduct[] = [];
 
-      // Try to fetch available exam PIN products from Payscribe
+      // Try to fetch available exam PIN products from VTPass
       try {
-        const payscribeResponse = await fetch('https://api.payscribe.ng/api/v1/bills/variations', {
-          method: 'POST',
+        const vtpassResponse = await fetch('https://vtpass.com/api/services?identifier=education', {
+          method: 'GET',
           headers: {
-            'Authorization': `Bearer ${Deno.env.get('PAYSCRIBE_API_KEY')}`,
-            'Content-Type': 'application/json',
+            'api-key': Deno.env.get('VTPASS_API_KEY') || '',
+            'secret-key': Deno.env.get('VTPASS_SECRET_KEY') || '',
           },
-          body: JSON.stringify({
-            service_type: 'education'
-          }),
         });
 
-        const contentType = payscribeResponse.headers.get('content-type') || '';
-        if (!contentType.includes('application/json')) {
-          console.warn('Payscribe API returned non-JSON response; falling back to static exam PIN products');
-        } else {
-          const payscribeResult = await payscribeResponse.json();
-          console.log('Payscribe variations response:', payscribeResult);
+        if (vtpassResponse.ok) {
+          const vtpassData = await vtpassResponse.json();
+          console.log('VTPass education services response:', vtpassData);
 
-          if (payscribeResult.status === 'success' && payscribeResult.data && Array.isArray(payscribeResult.data)) {
-            payscribeResult.data.forEach((provider: any) => {
-              if (provider.variations && Array.isArray(provider.variations)) {
-                provider.variations.forEach((variation: any) => {
-                  examPinProducts.push({
-                    id: `${provider.service_code}_${variation.variation_code}`,
-                    name: `${provider.name} - ${variation.name}`,
-                    price: parseFloat(variation.variation_amount),
-                    description: variation.description || provider.name,
-                    provider_code: provider.service_code,
-                    variation_code: variation.variation_code
-                  });
-                });
-              }
+          if (vtpassData.content && Array.isArray(vtpassData.content)) {
+            vtpassData.content.forEach((service: any) => {
+              examPinProducts.push({
+                id: service.serviceID,
+                name: service.name,
+                price: parseFloat(service.minimium_amount || service.minimum_amount || '500'),
+                description: `${service.name} - Official result checker PIN`,
+                provider_code: service.serviceID,
+                variation_code: service.serviceID
+              });
             });
           } else {
-            console.warn('Payscribe exam PIN variations response not successful; using static products');
+            console.warn('VTPass education response has no content; using static products');
           }
+        } else {
+          console.warn('VTPass API request failed with status:', vtpassResponse.status);
         }
       } catch (apiError) {
-        console.warn('Error fetching exam PIN products from Payscribe; falling back to static products:', apiError);
+        console.warn('Error fetching exam PIN products from VTPass; falling back to static products:', apiError);
       }
 
-      // Add static products if Payscribe doesn't return any
+      // Add static products if VTPass doesn't return any
       if (examPinProducts.length === 0) {
         examPinProducts.push(
           {
-            id: 'waec_pin',
+            id: 'waec',
             name: 'WAEC Result Checker PIN',
             price: 500,
             description: 'West African Examinations Council Result Checker PIN',
             provider_code: 'waec'
           },
           {
-            id: 'neco_pin',
+            id: 'neco',
             name: 'NECO Result Checker PIN', 
             price: 500,
             description: 'National Examinations Council Result Checker PIN',
             provider_code: 'neco'
           },
           {
-            id: 'jamb_pin',
+            id: 'jamb',
             name: 'JAMB Result Checker PIN',
             price: 500,
             description: 'Joint Admissions and Matriculation Board Result Checker PIN',
             provider_code: 'jamb'
           },
           {
-            id: 'nabteb_pin',
+            id: 'nabteb',
             name: 'NABTEB Result Checker PIN',
             price: 500,
             description: 'National Business and Technical Examinations Board Result Checker PIN',
@@ -154,7 +146,7 @@ serve(async (req) => {
       throw new Error('Product ID, provider code, and amount are required');
     }
 
-    console.log('Processing exam PIN purchase:', { 
+    console.log('Processing exam PIN purchase via VTPass:', { 
       product_id,
       provider_code, 
       amount, 
@@ -181,46 +173,49 @@ serve(async (req) => {
       throw new Error('Insufficient wallet balance');
     }
 
-    // Generate request ID
-    const payscribeRequestId = `eHomes_PIN_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    // Get user's phone number for VTPass
+    const { data: userProfile } = await supabaseService
+      .from('profiles')
+      .select('phone')
+      .eq('user_id', user.id)
+      .single();
 
-    // Prepare Payscribe request payload
-    const payscribeData: any = {
-      service_type: 'education',
-      service_code: provider_code,
-      amount: totalAmount,
-      reference: payscribeRequestId,
+    const userPhone = userProfile?.phone || '08000000000';
+
+    // Generate request ID for VTPass
+    const vtpassRequestId = `eHomes_PIN_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+    // Prepare VTPass request payload
+    const vtpassPayload: any = {
+      request_id: vtpassRequestId,
+      serviceID: provider_code,
+      phone: userPhone,
       quantity: quantity
     };
 
     if (variation_code) {
-      payscribeData.variation_code = variation_code;
+      vtpassPayload.variation_code = variation_code;
     }
 
-    console.log('Sending exam PIN purchase request to Payscribe API...', payscribeData);
+    console.log('Sending exam PIN purchase request to VTPass API...', vtpassPayload);
 
-    // Make purchase request to Payscribe
-    const payscribeResponse = await fetch('https://api.payscribe.ng/api/v1/bills/pay', {
+    // Make purchase request to VTPass
+    const vtpassResponse = await fetch('https://vtpass.com/api/pay', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${Deno.env.get('PAYSCRIBE_API_KEY')}`,
+        'api-key': Deno.env.get('VTPASS_API_KEY') || '',
+        'secret-key': Deno.env.get('VTPASS_SECRET_KEY') || '',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payscribeData),
+      body: JSON.stringify(vtpassPayload),
     });
 
-    // Check if response is JSON before parsing
-    const contentType = payscribeResponse.headers.get('content-type');
-    if (!contentType || !contentType.includes('application/json')) {
-      console.error('Payscribe API returned non-JSON response during purchase');
-      throw new Error('Payment processing failed - Payscribe API is currently unavailable');
-    }
+    const vtpassResult = await vtpassResponse.json();
+    console.log('VTPass exam PIN purchase response:', vtpassResult);
 
-    const payscribeResult = await payscribeResponse.json();
-    console.log('Payscribe exam PIN purchase response:', payscribeResult);
-
-    // Determine success based on Payscribe response
-    const isSuccess = payscribeResult.status === 'success' || payscribeResult.status === true;
+    // Determine success based on VTPass response
+    const isSuccess = vtpassResult.code === '000' && vtpassResult.content?.transactions?.status === 'delivered';
+    const pinCode = vtpassResult.purchased_code || (vtpassResult.tokens && vtpassResult.tokens[0]) || null;
 
     // Record transaction
     const transactionData = {
@@ -228,8 +223,8 @@ serve(async (req) => {
       transaction_type: 'debit',
       amount: totalAmount,
       currency: 'NGN',
-      payment_method: 'payscribe',
-      payment_reference: payscribeRequestId,
+      payment_method: 'vtpass',
+      payment_reference: vtpassRequestId,
       status: isSuccess ? 'completed' : 'failed',
       description: `Exam PIN Purchase - ${product_id} (Qty: ${quantity})`,
       service_category: 'education',
@@ -239,7 +234,7 @@ serve(async (req) => {
         provider_code: provider_code,
         variation_code: variation_code,
         quantity: quantity,
-        payscribe_response: payscribeResult
+        vtpass_response: vtpassResult
       }
     };
 
@@ -267,19 +262,19 @@ serve(async (req) => {
       }
 
       // Store purchased PIN details
-      if (payscribeResult.data && payscribeResult.data.token) {
+      if (pinCode) {
         const pinData = {
           user_id: user.id,
           product_id: product_id,
           provider_code: provider_code,
           variation_code: variation_code || null,
-          pin_code: payscribeResult.data.token,
+          pin_code: pinCode,
           amount: totalAmount,
           quantity: quantity,
-          reference: payscribeRequestId,
-          transaction_id: payscribeResult.transaction_id || payscribeResult.reference,
+          reference: vtpassRequestId,
+          transaction_id: vtpassResult.content?.transactions?.transactionId || vtpassResult.requestId,
           purchase_date: new Date().toISOString(),
-          metadata: payscribeResult.data
+          metadata: vtpassResult.content
         };
 
         try {
@@ -303,14 +298,14 @@ serve(async (req) => {
             user_id: user.id,
             notification_type: 'exam_pin_purchase',
             title: 'Exam PIN Purchase Successful',
-            message: `Your ${product_id} purchase was successful. PIN: ${payscribeResult.data?.token || 'Check transaction details'}`,
+            message: `Your ${product_id} purchase was successful. PIN: ${pinCode || 'Check transaction details'}`,
             contract_type: 'education',
-            contract_id: payscribeRequestId,
+            contract_id: vtpassRequestId,
             metadata: { 
               product_id, 
               provider_code, 
               amount: totalAmount,
-              pin_code: payscribeResult.data?.token 
+              pin_code: pinCode 
             }
           });
       } catch (notificationError) {
@@ -321,19 +316,19 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: isSuccess,
-        message: payscribeResult.message || payscribeResult.response_description || (isSuccess ? 'Exam PIN purchase successful' : 'Purchase failed'),
-        request_id: payscribeRequestId,
-        transaction_id: payscribeResult.transaction_id || payscribeResult.reference,
-        pin_code: isSuccess ? payscribeResult.data?.token : null,
-        pin_serial: isSuccess ? payscribeResult.data?.serial : null,
+        message: vtpassResult.response_description || (isSuccess ? 'Exam PIN purchase successful' : 'Purchase failed'),
+        request_id: vtpassRequestId,
+        transaction_id: vtpassResult.content?.transactions?.transactionId || vtpassResult.requestId,
+        pin_code: isSuccess ? pinCode : null,
+        pin_serial: null,
         amount: totalAmount,
         quantity: quantity,
         product_id: product_id,
         provider_code: provider_code,
         status: isSuccess ? 'successful' : 'failed',
-        reference: payscribeResult.reference || payscribeRequestId,
-        expires_at: payscribeResult.data?.expires_at,
-        additional_info: payscribeResult.data
+        reference: vtpassResult.requestId || vtpassRequestId,
+        expires_at: null,
+        additional_info: vtpassResult.content
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
