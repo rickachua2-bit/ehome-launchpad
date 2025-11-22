@@ -68,6 +68,7 @@ import { ModernDashboardLayout } from "@/components/modern/ModernDashboardLayout
 import { AgentDashboardLayout } from "@/components/AgentDashboardLayout";
 import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout";
 import { VendorDashboardLayout } from "@/components/VendorDashboardLayout";
+import { UniversalServiceLayout } from "@/components/UniversalServiceLayout";
 import UserLegalServices from "./pages/user/UserLegalServices";
 import UserLogistics from "./pages/user/UserLogistics";
 import UserMarketplace from "./pages/user/UserMarketplace";
@@ -153,67 +154,37 @@ const App = () => (
         {/* Universal Service Routes - Accessible by ALL authenticated users */}
         <Route path="/services/legal" element={
           <CustomProtectedRoute>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <div className="flex-1">
-                  <main className="p-6">
-                    <UserLegalServices />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <UniversalServiceLayout>
+              <UserLegalServices />
+            </UniversalServiceLayout>
           </CustomProtectedRoute>
         } />
         <Route path="/services/logistics" element={
           <CustomProtectedRoute>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <div className="flex-1">
-                  <main className="p-6">
-                    <UserLogistics />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <UniversalServiceLayout>
+              <UserLogistics />
+            </UniversalServiceLayout>
           </CustomProtectedRoute>
         } />
         <Route path="/services/marketplace" element={
           <CustomProtectedRoute>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <div className="flex-1">
-                  <main className="p-6">
-                    <UserMarketplace />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <UniversalServiceLayout>
+              <UserMarketplace />
+            </UniversalServiceLayout>
           </CustomProtectedRoute>
         } />
         <Route path="/services/utilities" element={
           <CustomProtectedRoute>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <div className="flex-1">
-                  <main className="p-6">
-                    <UserUtilities />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <UniversalServiceLayout>
+              <UserUtilities />
+            </UniversalServiceLayout>
           </CustomProtectedRoute>
         } />
         <Route path="/services/insurance" element={
           <CustomProtectedRoute>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <div className="flex-1">
-                  <main className="p-6">
-                    <UserInsurance />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <UniversalServiceLayout>
+              <UserInsurance />
+            </UniversalServiceLayout>
           </CustomProtectedRoute>
         } />
 
