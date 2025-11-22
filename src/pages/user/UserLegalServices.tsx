@@ -101,11 +101,11 @@ const UserLegalServices = () => {
             <div className="space-y-3">
               <div className="flex justify-between items-center">
                 <span className="text-sm">Single Document</span>
-                <span className="font-bold text-emerald-700">₦50,000</span>
+                <span className="font-bold text-emerald-700">3% + ₦20,000</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm">Up to 3 Documents</span>
-                <span className="font-bold text-emerald-700">₦100,000</span>
+                <span className="font-bold text-emerald-700">3% + ₦50,000</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm">More than 3 Documents</span>
@@ -116,7 +116,7 @@ const UserLegalServices = () => {
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-3">
-              Professional drafting of tenancy agreements, deeds, contracts, and more.
+              Professional drafting of tenancy agreements, deeds, contracts, and more. Pricing is 3% of document value plus base fee.
             </p>
           </CardContent>
         </Card>
