@@ -492,11 +492,6 @@ export default function CustomAuth() {
                 <div className="text-center space-y-2">
                   <p className="text-sm">New here? <button type="button" onClick={() => setActiveTab('signup')} className="text-primary font-medium hover:underline">Create an account</button></p>
                   <p className="text-sm">Forgot password? <button type="button" onClick={() => setActiveTab('reset')} className="text-primary font-medium hover:underline">Reset it here</button></p>
-                  
-                  <div className="mt-4 pt-4 border-t border-muted">
-                    <p className="text-xs text-muted-foreground">Test Admin Credentials:</p>
-                    <p className="text-xs font-mono text-muted-foreground">admin@ehomesng.com / admin123456</p>
-                  </div>
                 </div>
               </TabsContent>
 
