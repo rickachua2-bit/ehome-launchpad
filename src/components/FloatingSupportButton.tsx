@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MessageCircle, Bot, Mail, HelpCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PublicSupportChatbot } from "./PublicSupportChatbot";
 
@@ -77,24 +78,31 @@ export const FloatingSupportButton = () => {
         )}
 
         {/* Main Support FAB */}
-        <Button
-          size="icon"
-          className={`
-            h-14 w-14 rounded-full shadow-xl transition-all duration-300
-            ${isOpen 
-              ? 'bg-red-500 hover:bg-red-600 rotate-45' 
-              : 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 hover:scale-110'
-            }
-            text-white
-          `}
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          {isOpen ? (
-            <X className="h-6 w-6" />
-          ) : (
-            <HelpCircle className="h-6 w-6" />
-          )}
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              size="icon"
+              className={`
+                h-14 w-14 rounded-full shadow-xl transition-all duration-300
+                ${isOpen 
+                  ? 'bg-red-500 hover:bg-red-600 rotate-45' 
+                  : 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 hover:scale-110'
+                }
+                text-white
+              `}
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              {isOpen ? (
+                <X className="h-6 w-6" />
+              ) : (
+                <HelpCircle className="h-6 w-6" />
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="right" className="font-medium">
+            {isOpen ? "Close" : "Need Assistance?"}
+          </TooltipContent>
+        </Tooltip>
       </div>
 
       {/* AI Chatbot Modal */}
