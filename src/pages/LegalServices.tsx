@@ -79,12 +79,13 @@ const LegalServices = () => {
   const documentPreparationOptions = [
     {
       title: 'Single Document',
-      price: '₦25,000',
+      price: '3% + ₦25,000',
       description: 'Professional drafting of one legal document with full legal backing',
       features: [
         'Tenancy agreements',
         'Deed of assignment',
         'Power of attorney',
+        '3% of document value + ₦25,000 base fee',
         'Legal review included',
         'Sealed and stamped',
         '1-2 business days'
@@ -94,11 +95,11 @@ const LegalServices = () => {
     },
     {
       title: 'Multiple Documents (up to 3)',
-      price: '₦50,000',
+      price: '3% + ₦50,000',
       description: 'Complete document package for complex property transactions',
       features: [
         'Up to 3 legal documents',
-        '3% processing fee applies',
+        '3% of document value + ₦50,000 base fee',
         'Inter-document consistency check',
         'Legal compliance review',
         'All documents sealed & stamped',
