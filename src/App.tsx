@@ -68,6 +68,11 @@ import { ModernDashboardLayout } from "@/components/modern/ModernDashboardLayout
 import { AgentDashboardLayout } from "@/components/AgentDashboardLayout";
 import { DeveloperDashboardLayout } from "@/components/DeveloperDashboardLayout";
 import { VendorDashboardLayout } from "@/components/VendorDashboardLayout";
+import UserLegalServices from "./pages/user/UserLegalServices";
+import UserLogistics from "./pages/user/UserLogistics";
+import UserMarketplace from "./pages/user/UserMarketplace";
+import UserUtilities from "./pages/user/UserUtilities";
+import UserInsurance from "./pages/user/UserInsurance";
 import VendorDashboardHome from '@/pages/vendor/VendorDashboardHome';
 import VendorProfile from '@/pages/vendor/VendorProfile';
 import VendorProductAdd from '@/pages/vendor/VendorProductAdd';
@@ -145,6 +150,73 @@ const App = () => (
         {/* Logistics KYC Upgrade */}
         <Route path="/logistics/upgrade" element={<LogisticsKycUpgrade />} />
         
+        {/* Universal Service Routes - Accessible by ALL authenticated users */}
+        <Route path="/services/legal" element={
+          <CustomProtectedRoute>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <div className="flex-1">
+                  <main className="p-6">
+                    <UserLegalServices />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+        <Route path="/services/logistics" element={
+          <CustomProtectedRoute>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <div className="flex-1">
+                  <main className="p-6">
+                    <UserLogistics />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+        <Route path="/services/marketplace" element={
+          <CustomProtectedRoute>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <div className="flex-1">
+                  <main className="p-6">
+                    <UserMarketplace />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+        <Route path="/services/utilities" element={
+          <CustomProtectedRoute>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <div className="flex-1">
+                  <main className="p-6">
+                    <UserUtilities />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+        <Route path="/services/insurance" element={
+          <CustomProtectedRoute>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <div className="flex-1">
+                  <main className="p-6">
+                    <UserInsurance />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </CustomProtectedRoute>
+        } />
+
         {/* Dashboard routes - Role-based routing */}
         <Route path="/dashboard" element={
           <CustomProtectedRoute>
