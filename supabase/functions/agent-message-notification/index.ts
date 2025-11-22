@@ -34,6 +34,31 @@ serve(async (req: Request) => {
       );
     }
 
+    // Get notification settings
+    const { data: notificationSettings, error: settingsError } = await supabase
+      .from("notification_settings")
+      .select("setting_key, setting_value")
+      .eq("is_active", true);
+
+    if (settingsError) {
+      console.error("Error fetching notification settings:", settingsError);
+    }
+
+    // Check if message notifications are enabled
+    const settings = Object.fromEntries(
+      (notificationSettings || []).map(s => [s.setting_key, s.setting_value])
+    );
+
+    const messageNotificationsEnabled = settings['agent_message_notification_enabled'] === 'true';
+
+    if (!messageNotificationsEnabled) {
+      console.log("Message notifications are disabled in settings");
+      return new Response(
+        JSON.stringify({ success: true, message: "Message notifications are disabled" }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
     console.log(`Sending message notification to agent ${agent_id}`);
 
     // Get agent details
@@ -123,11 +148,33 @@ serve(async (req: Request) => {
 
     if (emailError) {
       console.error(`Failed to send message notification to ${agent.email}:`, emailError);
+      
+      // Log failed notification
+      await supabase.from("notification_logs").insert({
+        notification_type: "message_alert",
+        recipient_email: agent.email,
+        recipient_id: agent.id,
+        status: "failed",
+        failed_at: new Date().toISOString(),
+        error_message: emailError.message,
+        metadata: { sender_name, conversation_id }
+      });
+      
       return new Response(
         JSON.stringify({ error: "Failed to send email notification", details: emailError.message }),
         { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
+
+    // Log successful notification
+    await supabase.from("notification_logs").insert({
+      notification_type: "message_alert",
+      recipient_email: agent.email,
+      recipient_id: agent.id,
+      status: "sent",
+      sent_at: new Date().toISOString(),
+      metadata: { sender_name, conversation_id, message_preview: message_preview.substring(0, 100) }
+    });
 
     console.log(`Message notification sent successfully to ${agent.email}`);
 

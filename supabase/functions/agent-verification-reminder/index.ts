@@ -19,6 +19,34 @@ serve(async (req: Request) => {
   try {
     console.log("Starting agent verification reminder process...");
 
+    // Get notification settings
+    const { data: notificationSettings, error: settingsError } = await supabase
+      .from("notification_settings")
+      .select("setting_key, setting_value")
+      .eq("is_active", true);
+
+    if (settingsError) {
+      console.error("Error fetching notification settings:", settingsError);
+    }
+
+    // Check if verification reminders are enabled
+    const settings = Object.fromEntries(
+      (notificationSettings || []).map(s => [s.setting_key, s.setting_value])
+    );
+
+    const reminderEnabled = settings['agent_verification_reminder_enabled'] === 'true';
+    const minDays = parseInt(settings['agent_verification_reminder_days'] || '1');
+
+    if (!reminderEnabled) {
+      console.log("Verification reminders are disabled in settings");
+      return new Response(
+        JSON.stringify({ success: true, message: "Verification reminders are disabled" }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    console.log(`Verification reminders enabled - min days: ${minDays}`);
+
     // Get all agents who are not verified
     const { data: unverifiedAgents, error: agentsError } = await supabase
       .from("users")
@@ -48,9 +76,9 @@ serve(async (req: Request) => {
           (Date.now() - new Date(agent.created_at).getTime()) / (1000 * 60 * 60 * 24)
         );
 
-        // Only send reminders if they registered more than 1 day ago
-        if (daysSinceRegistration < 1) {
-          console.log(`Skipping agent ${agent.email} - registered less than 1 day ago`);
+        // Only send reminders if they registered more than configured days ago
+        if (daysSinceRegistration < minDays) {
+          console.log(`Skipping agent ${agent.email} - registered ${daysSinceRegistration} days ago (min: ${minDays})`);
           return { email: agent.email, status: "skipped", reason: "too recent" };
         }
 
@@ -111,8 +139,30 @@ serve(async (req: Request) => {
 
         if (emailError) {
           console.error(`Failed to send reminder to ${agent.email}:`, emailError);
+          
+          // Log failed notification
+          await supabase.from("notification_logs").insert({
+            notification_type: "verification_reminder",
+            recipient_email: agent.email,
+            recipient_id: agent.id,
+            status: "failed",
+            failed_at: new Date().toISOString(),
+            error_message: emailError.message,
+            metadata: { days_since_registration: daysSinceRegistration }
+          });
+          
           return { email: agent.email, status: "failed", error: emailError.message };
         }
+
+        // Log successful notification
+        await supabase.from("notification_logs").insert({
+          notification_type: "verification_reminder",
+          recipient_email: agent.email,
+          recipient_id: agent.id,
+          status: "sent",
+          sent_at: new Date().toISOString(),
+          metadata: { days_since_registration: daysSinceRegistration }
+        });
 
         console.log(`Reminder sent successfully to ${agent.email}`);
         return { email: agent.email, status: "sent" };
