@@ -7415,6 +7415,33 @@ export type Database = {
         }
         Relationships: []
       }
+      otp_verified_sessions: {
+        Row: {
+          created_at: string | null
+          expires_at: string
+          id: string
+          session_id: string
+          user_id: string
+          verified_at: string
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at?: string
+          id?: string
+          session_id: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string
+          id?: string
+          session_id?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: []
+      }
       password_reset_tokens: {
         Row: {
           created_at: string | null
@@ -14639,6 +14666,7 @@ export type Database = {
       }
       claim_shared_lead: { Args: { p_shared_lead_id: string }; Returns: Json }
       cleanup_expired_otp_codes: { Args: never; Returns: undefined }
+      cleanup_expired_otp_sessions: { Args: never; Returns: undefined }
       cleanup_expired_otps: { Args: never; Returns: undefined }
       cleanup_expired_sessions: { Args: never; Returns: undefined }
       cleanup_expired_virtual_tour_signals: { Args: never; Returns: undefined }

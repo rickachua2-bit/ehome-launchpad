@@ -190,6 +190,25 @@ serve(async (req) => {
       metadata: { otp_id: otpRecord.id },
     });
 
+    // Get current session to store verification
+    const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+    
+    if (!sessionError && session) {
+      // Store OTP verification for this session
+      const { error: verificationError } = await supabaseClient
+        .from('otp_verified_sessions')
+        .insert({
+          user_id: user.id,
+          session_id: session.access_token.substring(0, 50), // Use part of token as session ID
+          verified_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // 24 hours
+        });
+
+      if (verificationError) {
+        console.error('Error storing OTP verification:', verificationError);
+      }
+    }
+
     console.log(`OTP verified for user ${user.id}, type: ${otp_type}`);
 
     return new Response(

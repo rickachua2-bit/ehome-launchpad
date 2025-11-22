@@ -90,6 +90,8 @@ import VendorCampaigns from '@/pages/vendor/VendorCampaigns';
 import VendorAnalytics from '@/pages/vendor/VendorAnalytics';
 import NotFound from './pages/NotFound';
 import SuperAdminLogin from './pages/SuperAdminLogin';
+import VerifyOtp from './pages/VerifyOtp';
+import { OtpGuard } from './components/OtpGuard';
 import { CreateSuperAdminButton } from '@/components/CreateSuperAdminButton';
 import PropertyForm from './pages/PropertyForm';
 import PropertyDetails from './pages/PropertyDetails';
@@ -137,6 +139,11 @@ const App = () => (
         <Route path="/signup" element={<Navigate to="/auth" replace />} />
         <Route path="/auth" element={<CustomAuth />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/verify-otp" element={
+          <CustomProtectedRoute>
+            <VerifyOtp />
+          </CustomProtectedRoute>
+        } />
         <Route path="/super-admin-login" element={<SuperAdminLogin />} />
         {/* Redirect old routes to dashboard routes */}
         <Route path="/property-form" element={<Navigate to="/dashboard/agent/add-property" replace />} />
@@ -154,65 +161,83 @@ const App = () => (
         {/* Universal Service Routes - Accessible by ALL authenticated users */}
         <Route path="/services/legal" element={
           <CustomProtectedRoute>
-            <UniversalServiceLayout>
-              <UserLegalServices />
-            </UniversalServiceLayout>
+            <OtpGuard>
+              <UniversalServiceLayout>
+                <UserLegalServices />
+              </UniversalServiceLayout>
+            </OtpGuard>
           </CustomProtectedRoute>
         } />
         <Route path="/services/logistics" element={
           <CustomProtectedRoute>
-            <UniversalServiceLayout>
-              <UserLogistics />
-            </UniversalServiceLayout>
+            <OtpGuard>
+              <UniversalServiceLayout>
+                <UserLogistics />
+              </UniversalServiceLayout>
+            </OtpGuard>
           </CustomProtectedRoute>
         } />
         <Route path="/services/marketplace" element={
           <CustomProtectedRoute>
-            <UniversalServiceLayout>
-              <UserMarketplace />
-            </UniversalServiceLayout>
+            <OtpGuard>
+              <UniversalServiceLayout>
+                <UserMarketplace />
+              </UniversalServiceLayout>
+            </OtpGuard>
           </CustomProtectedRoute>
         } />
         <Route path="/services/utilities" element={
           <CustomProtectedRoute>
-            <UniversalServiceLayout>
-              <UserUtilities />
-            </UniversalServiceLayout>
+            <OtpGuard>
+              <UniversalServiceLayout>
+                <UserUtilities />
+              </UniversalServiceLayout>
+            </OtpGuard>
           </CustomProtectedRoute>
         } />
         <Route path="/services/insurance" element={
           <CustomProtectedRoute>
-            <UniversalServiceLayout>
-              <UserInsurance />
-            </UniversalServiceLayout>
+            <OtpGuard>
+              <UniversalServiceLayout>
+                <UserInsurance />
+              </UniversalServiceLayout>
+            </OtpGuard>
           </CustomProtectedRoute>
         } />
 
         {/* Dashboard routes - Role-based routing */}
         <Route path="/dashboard" element={
           <CustomProtectedRoute>
-            <SuperDashboard />
+            <OtpGuard>
+              <SuperDashboard />
+            </OtpGuard>
           </CustomProtectedRoute>
         } />
 
         {/* Agent Dashboard */}
         <Route path="/dashboard/agent/*" element={
           <CustomProtectedRoute allowedRoles={['agent']}>
-            <AgentDashboardLayout />
+            <OtpGuard>
+              <AgentDashboardLayout />
+            </OtpGuard>
           </CustomProtectedRoute>
         } />
 
         {/* Developer Dashboard */}
         <Route path="/dashboard/developer/*" element={
           <CustomProtectedRoute allowedRoles={['developer']}>
-            <DeveloperDashboardLayout />
+            <OtpGuard>
+              <DeveloperDashboardLayout />
+            </OtpGuard>
           </CustomProtectedRoute>
         } />
 
         {/* Vendor Dashboard */}
         <Route path="/dashboard/vendor/*" element={
           <CustomProtectedRoute allowedRoles={['vendor']}>
-            <VendorDashboardLayout />
+            <OtpGuard>
+              <VendorDashboardLayout />
+            </OtpGuard>
           </CustomProtectedRoute>
         }>
           <Route index element={<VendorDashboardHome />} />
@@ -234,7 +259,9 @@ const App = () => (
         {/* Logistics Provider Dashboard */}
         <Route path="/dashboard/logistics/*" element={
           <CustomProtectedRoute allowedRoles={['logistics_provider']}>
-            <LogisticsDashboardLayout />
+            <OtpGuard>
+              <LogisticsDashboardLayout />
+            </OtpGuard>
           </CustomProtectedRoute>
         } />
         
