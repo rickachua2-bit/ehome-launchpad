@@ -495,7 +495,7 @@ export default function CustomAuth() {
                   
                   <div className="mt-4 pt-4 border-t border-muted">
                     <p className="text-xs text-muted-foreground">Test Admin Credentials:</p>
-                    <p className="text-xs font-mono text-muted-foreground">admin@ehomes.ng / admin123456</p>
+                    <p className="text-xs font-mono text-muted-foreground">admin@ehomesng.com / admin123456</p>
                   </div>
                 </div>
               </TabsContent>

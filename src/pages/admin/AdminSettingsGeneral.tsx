@@ -83,16 +83,16 @@ export default function AdminSettingsGeneral() {
                 <Input
                   id="support-email"
                   type="email"
-                  placeholder="support@ehomes.ng"
-                  defaultValue="support@ehomes.ng"
+                  placeholder="support@ehomesng.com"
+                  defaultValue="support@ehomesng.com"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="contact-phone">Contact Phone</Label>
                 <Input
                   id="contact-phone"
-                  placeholder="+234 XXX XXX XXXX"
-                  defaultValue="+234 901 234 5678"
+                  placeholder="+234-802-699-0956"
+                  defaultValue="+234-802-699-0956"
                 />
               </div>
             </div>

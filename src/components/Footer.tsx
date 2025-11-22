@@ -100,15 +100,15 @@ const Footer = () => {
             <div className="space-y-3">
               <div className="flex items-center space-x-3 text-sm">
                 <MapPin className="h-4 w-4 text-primary flex-shrink-0" />
-                <span className="text-muted-foreground">Lagos, Nigeria</span>
+                <span className="text-muted-foreground">No. 4, Goshen Close, Zartech Area, Oluyole, Ibadan.</span>
               </div>
               <div className="flex items-center space-x-3 text-sm">
                 <Phone className="h-4 w-4 text-primary flex-shrink-0" />
-                <span className="text-muted-foreground">+234 800 EHOMES (346637)</span>
+                <span className="text-muted-foreground">+234-802-699-0956</span>
               </div>
               <div className="flex items-center space-x-3 text-sm">
                 <Mail className="h-4 w-4 text-primary flex-shrink-0" />
-                <span className="text-muted-foreground">hello@ehomes.ng</span>
+                <span className="text-muted-foreground">support@ehomesng.com</span>
               </div>
             </div>
           </div>
