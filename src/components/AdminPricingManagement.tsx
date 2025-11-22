@@ -85,9 +85,43 @@ export function AdminPricingManagement() {
   const [dynamicRules, setDynamicRules] = useState<DynamicPricingRule[]>([]);
 
   useEffect(() => {
-    // Simulating data load - in production, fetch from database
-    setLoading(false);
+    fetchLegalServicePricing();
   }, []);
+
+  const fetchLegalServicePricing = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('legal_services_pricing')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      // Transform data to match our ServicePricing interface
+      const transformedData: ServicePricing[] = (data || []).map((item) => ({
+        id: item.id,
+        service: item.name,
+        category: item.category,
+        basePrice: item.base_price,
+        currency: item.currency,
+        isActive: item.is_active,
+        lastUpdated: new Date(item.updated_at).toISOString().split('T')[0],
+        updatedBy: 'Admin'
+      }));
+
+      setServicePricing(transformedData);
+    } catch (error: any) {
+      console.error('Error fetching pricing:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load pricing configuration",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [newServicePrice, setNewServicePrice] = useState({
     service: "",

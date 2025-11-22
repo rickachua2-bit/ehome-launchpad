@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -75,7 +75,7 @@ const documentTypes = {
   ]
 };
 
-const pricingTiers: PricingTier[] = [
+const [pricingTiers, setPricingTiers] = useState<PricingTier[]>([
   {
     id: 'basic',
     name: 'Basic',
@@ -115,7 +115,7 @@ const pricingTiers: PricingTier[] = [
       'Legal consultation included'
     ]
   }
-];
+]);
 
 export const LegalServicesHub = () => {
   const [selectedService, setSelectedService] = useState<string>('');
@@ -123,8 +123,44 @@ export const LegalServicesHub = () => {
   const [documentType, setDocumentType] = useState<string>('');
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadingPricing, setLoadingPricing] = useState(false);
   const { user } = useCustomAuth();
   const { toast } = useToast();
+
+  // Fetch dynamic pricing when service type and document type are selected
+  const fetchDynamicPricing = async () => {
+    if (!selectedService || !documentType) return;
+
+    setLoadingPricing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('calculate-legal-fees', {
+        body: {
+          service_type: selectedService,
+          document_type: documentType,
+          document_count: uploadedFiles.length || 1
+        }
+      });
+
+      if (error) throw error;
+
+      if (data?.success && data?.pricing) {
+        // Update pricing tiers with dynamic data
+        const updatedTiers: PricingTier[] = data.pricing.map((p: any) => ({
+          id: p.tier,
+          name: p.name,
+          price: p.total_price,
+          description: p.description,
+          features: p.features
+        }));
+        setPricingTiers(updatedTiers);
+      }
+    } catch (error: any) {
+      console.error('Error fetching dynamic pricing:', error);
+      // Keep default pricing if fetch fails
+    } finally {
+      setLoadingPricing(false);
+    }
+  };
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
@@ -148,6 +184,11 @@ export const LegalServicesHub = () => {
   const removeFile = (index: number) => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
+
+  // Fetch pricing when service type and document type change
+  useEffect(() => {
+    fetchDynamicPricing();
+  }, [selectedService, documentType, uploadedFiles.length]);
 
   const handleSubmitRequest = async () => {
     if (!user) {
