@@ -113,36 +113,14 @@ export default function CustomAuth() {
       <CustomOTPVerification
         email={otpState.email}
         purpose={otpState.purpose}
-        onSuccess={(userData) => {
+        onSuccess={(result) => {
           if (otpState.purpose === 'password_reset') {
             // Redirect to password reset form
             navigate('/reset-password', { state: { email: otpState.email } });
           } else {
-            // Login/signup success - use role-based redirect
-            if (userData?.redirect) {
-              navigate(userData.redirect, { replace: true });
-            } else {
-              // Fallback redirect based on user role
-              switch (userData?.role) {
-                case 'super_admin':
-                case 'admin':
-                  navigate('/admin', { replace: true });
-                  break;
-                case 'agent':
-                case 'developer':
-                  navigate('/dashboard/agent', { replace: true });
-                  break;
-                case 'vendor':
-                  navigate('/dashboard/vendor', { replace: true });
-                  break;
-                case 'logistics':
-                case 'logistics_provider':
-                  navigate('/dashboard/logistics', { replace: true });
-                  break;
-                default:
-                  navigate('/dashboard/user', { replace: true });
-              }
-            }
+            // Login/signup success - use the redirect path from verification result
+            const redirectPath = result?.redirect || '/dashboard/user';
+            navigate(redirectPath, { replace: true });
           }
         }}
         onBack={() => setOtpState({ show: false, email: '', purpose: 'login' })}
