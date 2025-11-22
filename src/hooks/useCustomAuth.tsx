@@ -406,8 +406,8 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
       }
 
       if (!data.success) {
-        return { 
-          success: false, 
+        return {
+          success: false,
           error: data.error || 'OTP verification failed',
           remainingAttempts: data.remaining_attempts,
           expired: data.expired,
@@ -415,35 +415,70 @@ export const CustomAuthProvider = ({ children }: CustomAuthProviderProps) => {
         };
       }
 
-      // Handle different purposes
+      // For login & signup, make sure we ALWAYS end up with a valid user + session
       if (purpose === 'signup' || purpose === 'login') {
-        if (data.user) {
-          // Create session for the verified user
-          await createUserSession(data.user);
-          
-          // Trust the device after successful OTP verification
-          if (purpose === 'login') {
-            await trustCurrentDevice(data.user.id);
+        let userData = data.user as User | undefined;
+
+        // If backend did not return the user, fetch it by email
+        if (!userData) {
+          const { data: userRow, error: userFetchError } = await supabase
+            .from('users')
+            .select(`
+              id,
+              name,
+              email,
+              role,
+              is_verified,
+              is_active,
+              created_at,
+              updated_at,
+              phone,
+              preferred_location,
+              company_name,
+              registration_number,
+              business_type,
+              fleet_size,
+              vehicle_types,
+              invite_code,
+              is_company_verified
+            `)
+            .eq('email', email.toLowerCase())
+            .single();
+
+          if (userFetchError || !userRow) {
+            console.error('Failed to load user after OTP verification:', userFetchError);
+            return { success: false, error: 'Verification succeeded but user account could not be loaded. Please log in again.' };
           }
-          
-          // Role-based redirect
-          let redirectPath = '/dashboard/user';
-          if (data.user.role === 'agent') {
-            redirectPath = '/dashboard/agent';
-          } else if (data.user.role === 'developer') {
-            redirectPath = '/dashboard/developer';
-          } else if (data.user.role === 'vendor') {
-            redirectPath = '/dashboard/vendor';
-          } else if (data.user.role === 'logistics_provider') {
-            redirectPath = '/dashboard/logistics';
-          } else if (data.user.role === 'super_admin' || data.user.role === 'admin') {
-            redirectPath = '/admin';
-          }
-          
-          return { success: true, user: data.user, redirect: redirectPath };
+
+          userData = userRow as User;
         }
+
+        // Create our custom session
+        await createUserSession(userData);
+
+        // Trust the device after successful OTP verification on login
+        if (purpose === 'login') {
+          await trustCurrentDevice(userData.id);
+        }
+
+        // Role-based redirect
+        let redirectPath = '/dashboard/user';
+        if (userData.role === 'agent') {
+          redirectPath = '/dashboard/agent';
+        } else if (userData.role === 'developer') {
+          redirectPath = '/dashboard/developer';
+        } else if (userData.role === 'vendor') {
+          redirectPath = '/dashboard/vendor';
+        } else if (userData.role === 'logistics_provider') {
+          redirectPath = '/dashboard/logistics';
+        } else if (userData.role === 'super_admin' || userData.role === 'admin') {
+          redirectPath = '/admin';
+        }
+
+        return { success: true, user: userData, redirect: redirectPath };
       }
 
+      // Non-auth OTP flows (e.g. password reset) just report success
       return { success: true };
     } catch (error: any) {
       return { success: false, error: error.message || 'OTP verification failed' };
