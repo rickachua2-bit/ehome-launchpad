@@ -31,6 +31,7 @@ import AdminPropertiesService from "./pages/admin/AdminPropertiesService";
 import AdminPropertiesPending from "./pages/admin/AdminPropertiesPending";
 import AdminPropertiesStatus from "./pages/admin/AdminPropertiesStatus";
 import AdminPropertiesFlagged from "./pages/admin/AdminPropertiesFlagged";
+import AdminDuplicateProperties from "./pages/admin/AdminDuplicateProperties";
 import AdminEscrow from "./pages/admin/AdminEscrow";
 import AdminWallets from "./pages/admin/AdminWallets";
 import AdminRefunds from "./pages/admin/AdminRefunds";
@@ -496,6 +497,22 @@ const App = () => (
                   <DashboardHeader />
                   <main className="flex-1 p-6 overflow-auto">
                     <AdminPropertiesFlagged />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+          </AdminProtectedRoute>
+        } />
+
+        <Route path="/admin/properties/duplicates" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <SidebarProvider>
+              <div className="min-h-screen flex w-full bg-background">
+                <AppSidebar />
+                <div className="flex-1 flex flex-col">
+                  <DashboardHeader />
+                  <main className="flex-1 p-6 overflow-auto">
+                    <AdminDuplicateProperties />
                   </main>
                 </div>
               </div>

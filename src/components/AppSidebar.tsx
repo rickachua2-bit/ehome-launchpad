@@ -58,6 +58,7 @@ import {
   Handshake,
   Target,
   Scale,
+  Copy,
   Mail
 } from "lucide-react";
 
@@ -96,7 +97,8 @@ const getSuperAdminNavigation = () => [
       { title: "Service Apartments", url: "/admin/properties/service", icon: Building2 },
       { title: "Pending Approvals", url: "/admin/properties/pending", icon: Clock },
       { title: "Status Management", url: "/admin/properties/status", icon: Eye },
-      { title: "Flagged Listings", url: "/admin/properties/flagged", icon: AlertTriangle }
+      { title: "Flagged Listings", url: "/admin/properties/flagged", icon: AlertTriangle },
+      { title: "Duplicate Detection", url: "/admin/properties/duplicates", icon: Copy }
     ]
   },
   {
