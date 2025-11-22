@@ -124,6 +124,47 @@ export const LegalServicesHub = () => {
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingPricing, setLoadingPricing] = useState(false);
+  const [pricingTiers, setPricingTiers] = useState<PricingTier[]>([
+    {
+      id: 'basic',
+      name: 'Basic',
+      price: 25000,
+      description: 'Simple document check or basic preparation',
+      features: [
+        'Single document review/preparation',
+        'Basic legal compliance check',
+        '48-hour turnaround',
+        'Email support'
+      ]
+    },
+    {
+      id: 'standard', 
+      name: 'Standard',
+      price: 50000,
+      description: 'Multiple documents or deeper verification',
+      features: [
+        'Up to 3 documents',
+        'Comprehensive verification',
+        'Legal opinion included',
+        '24-hour turnaround',
+        'Phone & email support'
+      ]
+    },
+    {
+      id: 'premium',
+      name: 'Premium', 
+      price: 100000,
+      description: 'Full verification + legal document drafting',
+      features: [
+        'Unlimited documents',
+        'Full legal verification & drafting',
+        'Court-ready documentation',
+        'Express 12-hour turnaround',
+        'Dedicated legal advisor',
+        'Legal consultation included'
+      ]
+    }
+  ]);
   const { user } = useCustomAuth();
   const { toast } = useToast();
 
@@ -156,11 +197,22 @@ export const LegalServicesHub = () => {
       }
     } catch (error: any) {
       console.error('Error fetching dynamic pricing:', error);
-      // Keep default pricing if fetch fails
+      toast({
+        title: "Pricing Info",
+        description: "Using default pricing. Dynamic pricing temporarily unavailable.",
+        variant: "default"
+      });
     } finally {
       setLoadingPricing(false);
     }
   };
+
+  // Fetch pricing when service and document type change
+  useEffect(() => {
+    if (selectedService && documentType) {
+      fetchDynamicPricing();
+    }
+  }, [selectedService, documentType, uploadedFiles.length]);
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
@@ -184,11 +236,6 @@ export const LegalServicesHub = () => {
   const removeFile = (index: number) => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
-
-  // Fetch pricing when service type and document type change
-  useEffect(() => {
-    fetchDynamicPricing();
-  }, [selectedService, documentType, uploadedFiles.length]);
 
   const handleSubmitRequest = async () => {
     if (!user) {
@@ -335,7 +382,14 @@ export const LegalServicesHub = () => {
       {selectedService && documentType && (
         <Card>
           <CardHeader>
-            <CardTitle>Choose Pricing Tier</CardTitle>
+            <CardTitle className="flex items-center justify-between">
+              <span>Choose Pricing Tier</span>
+              {loadingPricing && (
+                <Badge variant="outline" className="animate-pulse">
+                  Loading pricing...
+                </Badge>
+              )}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-3 gap-4">
