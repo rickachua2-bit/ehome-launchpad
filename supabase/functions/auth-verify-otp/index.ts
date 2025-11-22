@@ -471,10 +471,24 @@ serve(async (req) => {
       }
     });
     
+    // Also load the associated user using the service role key so the frontend
+    // doesn't need to bypass RLS to get the account after OTP verification
+    const { data: userData, error: userError } = await supabaseServiceRole
+      .from('users')
+      .select('*')
+      .eq('id', latestOtp.user_id)
+      .maybeSingle();
+
+    if (userError) {
+      console.error('Failed to load user after OTP verification (non-signup):', userError);
+    }
+    
     return new Response(
       JSON.stringify({ 
         success: true, 
-        message: 'OTP verified successfully'
+        message: 'OTP verified successfully',
+        user: userData ?? null,
+        user_id: latestOtp.user_id
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
