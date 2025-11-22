@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
+import { ProviderSwitcher } from './ProviderSwitcher';
 import { 
   Zap, 
   Search, 
@@ -367,9 +368,10 @@ export function AdminUtilitiesManagement() {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="utilities">Utility Providers</TabsTrigger>
               <TabsTrigger value="betting">Betting Providers</TabsTrigger>
+              <TabsTrigger value="provider-switch">Provider Switch</TabsTrigger>
               <TabsTrigger value="settings">Payscribe Settings</TabsTrigger>
             </TabsList>
 
@@ -692,6 +694,10 @@ export function AdminUtilitiesManagement() {
                   </TableBody>
                 </Table>
               </div>
+            </TabsContent>
+
+            <TabsContent value="provider-switch">
+              <ProviderSwitcher />
             </TabsContent>
 
             <TabsContent value="settings">
