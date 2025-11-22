@@ -7200,6 +7200,39 @@ export type Database = {
           },
         ]
       }
+      otp_activity_log: {
+        Row: {
+          action: string
+          created_at: string | null
+          id: string
+          ip_address: unknown
+          metadata: Json | null
+          otp_type: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          otp_type: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          otp_type?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       otp_codes: {
         Row: {
           attempts: number | null
@@ -7344,44 +7377,41 @@ export type Database = {
         Row: {
           attempts: number
           created_at: string
-          email: string
           expires_at: string
           id: string
-          is_used: boolean
           max_attempts: number
+          metadata: Json | null
           otp_code: string
-          purpose: string
-          updated_at: string
-          used: boolean | null
+          otp_type: string
           user_id: string | null
+          verified: boolean | null
+          verified_at: string | null
         }
         Insert: {
           attempts?: number
           created_at?: string
-          email: string
           expires_at: string
           id?: string
-          is_used?: boolean
           max_attempts?: number
+          metadata?: Json | null
           otp_code: string
-          purpose: string
-          updated_at?: string
-          used?: boolean | null
+          otp_type: string
           user_id?: string | null
+          verified?: boolean | null
+          verified_at?: string | null
         }
         Update: {
           attempts?: number
           created_at?: string
-          email?: string
           expires_at?: string
           id?: string
-          is_used?: boolean
           max_attempts?: number
+          metadata?: Json | null
           otp_code?: string
-          purpose?: string
-          updated_at?: string
-          used?: boolean | null
+          otp_type?: string
           user_id?: string | null
+          verified?: boolean | null
+          verified_at?: string | null
         }
         Relationships: []
       }
@@ -14579,6 +14609,7 @@ export type Database = {
       }
       claim_shared_lead: { Args: { p_shared_lead_id: string }; Returns: Json }
       cleanup_expired_otp_codes: { Args: never; Returns: undefined }
+      cleanup_expired_otps: { Args: never; Returns: undefined }
       cleanup_expired_sessions: { Args: never; Returns: undefined }
       cleanup_expired_virtual_tour_signals: { Args: never; Returns: undefined }
       cleanup_expired_webrtc_signals: { Args: never; Returns: undefined }
