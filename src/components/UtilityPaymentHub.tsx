@@ -161,6 +161,11 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
     
     const provider = liveProviders.find(p => p.serviceCode === serviceCode);
     if (provider) {
+      // Prefer the normalized utilityType from the providers API
+      if (['airtime', 'data', 'electricity', 'cable_tv', 'internet', 'betting'].includes(provider.utilityType)) {
+        return provider.utilityType as any;
+      }
+
       const codeLower = serviceCode.toLowerCase();
       if (codeLower.includes('airtime')) return 'airtime';
       if (codeLower.includes('data')) return 'data';
@@ -372,20 +377,23 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
       
       if (!selectedCategory) return true;
 
-      const codeLower = provider.serviceCode.toLowerCase();
-      
       switch (selectedCategory) {
         case 'airtime':
-          return codeLower.includes('airtime');
+          return provider.utilityType === 'airtime';
         case 'data':
-          return codeLower.includes('data') && !codeLower.includes('airtime');
-        case 'electricity':
+          return provider.utilityType === 'data';
+        case 'electricity': {
+          const codeLower = provider.serviceCode.toLowerCase();
           return provider.utilityType === 'electricity' || codeLower.includes('electric') || codeLower.includes('disco');
-        case 'cable_tv':
+        }
+        case 'cable_tv': {
+          const codeLower = provider.serviceCode.toLowerCase();
           return provider.utilityType === 'cable_tv' || codeLower.includes('dstv') || codeLower.includes('gotv') || codeLower.includes('startimes');
-        case 'internet':
-          return (provider.utilityType === 'internet' && !codeLower.includes('airtime') && !codeLower.includes('data')) ||
-                 codeLower.includes('smile') || codeLower.includes('spectranet');
+        }
+        case 'internet': {
+          const codeLower = provider.serviceCode.toLowerCase();
+          return provider.utilityType === 'internet' && !codeLower.includes('airtime') && !codeLower.includes('data');
+        }
         default:
           return true;
       }
