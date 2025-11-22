@@ -85,7 +85,7 @@ serve(async (req) => {
         method: 'GET',
         headers: {
           'api-key': Deno.env.get('VTPASS_API_KEY') || '',
-          'public-key': Deno.env.get('VTPASS_PUBLIC_KEY') || '',
+          'secret-key': Deno.env.get('VTPASS_SECRET_KEY') || '',
         },
       });
 
