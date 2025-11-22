@@ -92,6 +92,7 @@ import VendorAnalytics from '@/pages/vendor/VendorAnalytics';
 import NotFound from './pages/NotFound';
 import SuperAdminLogin from './pages/SuperAdminLogin';
 import VerifyOtp from './pages/VerifyOtp';
+import Logout from './pages/Logout';
 import { OtpGuard } from './components/OtpGuard';
 import { CreateSuperAdminButton } from '@/components/CreateSuperAdminButton';
 import PropertyForm from './pages/PropertyForm';
@@ -145,6 +146,7 @@ const App = () => (
             <VerifyOtp />
           </CustomProtectedRoute>
         } />
+        <Route path="/logout" element={<Logout />} />
         <Route path="/super-admin-login" element={<SuperAdminLogin />} />
         {/* Redirect old routes to dashboard routes */}
         <Route path="/property-form" element={<Navigate to="/dashboard/agent/add-property" replace />} />
