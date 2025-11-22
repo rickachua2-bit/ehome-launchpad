@@ -55,7 +55,6 @@ serve(async (req) => {
     if (action === 'fetch_products' || req.method === 'GET') {
       console.log('Fetching exam PIN products from Payscribe API...');
       
-      // Initialize exam PIN products array
       const examPinProducts: ExamPinProduct[] = [];
 
       // Try to fetch available exam PIN products from Payscribe
@@ -99,21 +98,6 @@ serve(async (req) => {
         }
       } catch (apiError) {
         console.warn('Error fetching exam PIN products from Payscribe; falling back to static products:', apiError);
-      }
-
-      // Add static products if Payscribe doesn't return any
-      if (examPinProducts.length === 0) {
-              examPinProducts.push({
-                id: `${provider.service_code}_${variation.variation_code}`,
-                name: `${provider.name} - ${variation.name}`,
-                price: parseFloat(variation.variation_amount),
-                description: variation.description || provider.name,
-                provider_code: provider.service_code,
-                variation_code: variation.variation_code
-              });
-            });
-          }
-        });
       }
 
       // Add static products if Payscribe doesn't return any
