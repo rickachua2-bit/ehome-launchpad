@@ -13,34 +13,46 @@ serve(async (req) => {
   try {
     console.log('Fetching Payscribe service providers...');
 
-    // Fetch all service categories from Payscribe
-    const payscribeResponse = await fetch('https://api.payscribe.ng/api/v1/bills/services', {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${Deno.env.get('PAYSCRIBE_API_KEY')}`,
-        'Content-Type': 'application/json',
-      },
-    });
-
-    if (!payscribeResponse.ok) {
-      throw new Error(`Payscribe API error: ${payscribeResponse.statusText}`);
-    }
-
-    const payscribeData = await payscribeResponse.json();
-    console.log('Payscribe API response received');
-
-    // Transform Payscribe data to our format
     const providers: any[] = [];
     
-    if (payscribeData.status === 'success' && payscribeData.data) {
-      const services = payscribeData.data;
-      
-      // Process each service category
-      Object.keys(services).forEach(serviceType => {
-        const serviceProviders = services[serviceType];
+    // Define service types to fetch
+    const serviceTypes = [
+      'electricity',
+      'cable',
+      'internet',
+      'data',
+      'airtime',
+      'water',
+      'betting',
+      'education',
+      'insurance'
+    ];
+
+    // Fetch variations for each service type
+    for (const serviceType of serviceTypes) {
+      try {
+        console.log(`Fetching ${serviceType} providers...`);
         
-        if (Array.isArray(serviceProviders)) {
-          serviceProviders.forEach((provider: any) => {
+        const payscribeResponse = await fetch('https://api.payscribe.ng/api/v1/bills/variations', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${Deno.env.get('PAYSCRIBE_API_KEY')}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            service_type: serviceType
+          }),
+        });
+
+        if (!payscribeResponse.ok) {
+          console.warn(`Failed to fetch ${serviceType}: ${payscribeResponse.statusText}`);
+          continue;
+        }
+
+        const payscribeData = await payscribeResponse.json();
+        
+        if (payscribeData.status === 'success' && payscribeData.data && Array.isArray(payscribeData.data)) {
+          payscribeData.data.forEach((provider: any) => {
             providers.push({
               id: provider.service_code || provider.code,
               providerName: provider.name || provider.service_name,
@@ -59,7 +71,10 @@ serve(async (req) => {
             });
           });
         }
-      });
+      } catch (serviceError) {
+        console.warn(`Error fetching ${serviceType}:`, serviceError);
+        // Continue with other service types
+      }
     }
 
     console.log(`Fetched ${providers.length} providers from Payscribe`);
