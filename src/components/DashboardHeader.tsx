@@ -15,6 +15,7 @@ import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { useNotifications } from '@/hooks/useNotifications';
 import { Bell, Plus, Wallet, ChevronDown, LogOut, Settings, User, MessageSquare } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { Logo } from '@/components/Logo';
 
 export const DashboardHeader = () => {
   const { wallet } = useWallet();
@@ -53,6 +54,7 @@ export const DashboardHeader = () => {
         {/* Left side - Sidebar trigger and title */}
         <div className="flex items-center gap-4">
           <SidebarTrigger className="md:hidden" />
+          <Logo size="sm" showText={false} className="mr-2" />
           <div className="hidden md:block">
             <h1 className="text-xl font-semibold">Dashboard</h1>
             <p className="text-sm text-muted-foreground">Welcome back, {user?.name || 'User'}</p>
