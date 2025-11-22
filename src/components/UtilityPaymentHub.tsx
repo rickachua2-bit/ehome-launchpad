@@ -19,33 +19,18 @@ interface UtilityService {
   provider_code: string;
 }
 
-const utilityServices: UtilityService[] = [
-  // Electricity
-  { id: 'ikeja-electric', name: 'Ikeja Electric (IKEDC)', type: 'electricity', icon: Zap, provider_code: 'ikeja_electric' },
-  { id: 'eko-electric', name: 'Eko Electricity (EKEDC)', type: 'electricity', icon: Zap, provider_code: 'eko_electric' },
-  { id: 'abuja-electric', name: 'Abuja Electric (AEDC)', type: 'electricity', icon: Zap, provider_code: 'abuja_electric' },
-  { id: 'phed', name: 'Port Harcourt Electric', type: 'electricity', icon: Zap, provider_code: 'phed' },
-  
-  // Airtime & Data
-  { id: 'mtn-airtime', name: 'MTN Airtime', type: 'airtime', icon: Phone, provider_code: 'mtn_airtime' },
-  { id: 'airtel-airtime', name: 'Airtel Airtime', type: 'airtime', icon: Phone, provider_code: 'airtel_airtime' },
-  { id: 'glo-airtime', name: 'Glo Airtime', type: 'airtime', icon: Phone, provider_code: 'glo_airtime' },
-  { id: '9mobile-airtime', name: '9mobile Airtime', type: 'airtime', icon: Phone, provider_code: '9mobile_airtime' },
-  
-  { id: 'mtn-data', name: 'MTN Data', type: 'data', icon: Wifi, provider_code: 'mtn_data' },
-  { id: 'airtel-data', name: 'Airtel Data', type: 'data', icon: Wifi, provider_code: 'airtel_data' },
-  { id: 'glo-data', name: 'Glo Data', type: 'data', icon: Wifi, provider_code: 'glo_data' },
-  { id: '9mobile-data', name: '9mobile Data', type: 'data', icon: Wifi, provider_code: '9mobile_data' },
-
-  // Cable TV
-  { id: 'dstv', name: 'DSTV', type: 'cable_tv', icon: Tv, provider_code: 'dstv' },
-  { id: 'gotv', name: 'GOTV', type: 'cable_tv', icon: Tv, provider_code: 'gotv' },
-  { id: 'startimes', name: 'Startimes', type: 'cable_tv', icon: Tv, provider_code: 'startimes' },
-
-  // Internet
-  { id: 'smile', name: 'Smile Internet', type: 'internet', icon: Wifi, provider_code: 'smile' },
-  { id: 'spectranet', name: 'Spectranet', type: 'internet', icon: Wifi, provider_code: 'spectranet' },
-];
+interface LiveProvider {
+  id: string;
+  providerName: string;
+  utilityType: string;
+  serviceCode: string;
+  apiIntegration: string;
+  status: string;
+  apiStatus: string;
+  minAmount?: number;
+  maxAmount?: number | null;
+  metadata?: any;
+}
 
 interface BettingProvider {
   id: string;
@@ -67,6 +52,9 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
   const [loading, setLoading] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [bettingProviders, setBettingProviders] = useState<BettingProvider[]>([]);
+  const [liveProviders, setLiveProviders] = useState<LiveProvider[]>([]);
+  const [providersLoading, setProvidersLoading] = useState(true);
+  const [activeProvider, setActiveProvider] = useState<'payscribe' | 'vtpass'>('vtpass');
   
   const { toast } = useToast();
   const { wallet } = useWallet();
@@ -76,7 +64,30 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
     return <ExamPinsService />;
   }
 
-  // Fetch betting providers
+  // Fetch live providers from VTPass/Payscribe aggregator
+  useEffect(() => {
+    const fetchLiveProviders = async () => {
+      setProvidersLoading(true);
+      try {
+        const { data, error } = await supabase.functions.invoke('payscribe-providers');
+        
+        if (!error && data?.success && data?.providers) {
+          setLiveProviders(data.providers);
+          console.log('Loaded providers from API:', data.providers.length);
+        } else {
+          console.warn('Failed to load live providers:', error);
+        }
+      } catch (err) {
+        console.error('Error fetching live providers:', err);
+      } finally {
+        setProvidersLoading(false);
+      }
+    };
+
+    fetchLiveProviders();
+  }, []);
+
+  // Fetch betting providers from database
   useEffect(() => {
     const fetchBettingProviders = async () => {
       const { data, error } = await supabase
@@ -93,49 +104,74 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
     fetchBettingProviders();
   }, []);
 
+  // Fetch active provider setting
+  useEffect(() => {
+    const fetchProviderSetting = async () => {
+      const { data } = await supabase
+        .from('utilities_provider_settings')
+        .select('active_provider')
+        .single();
+      
+      if (data?.active_provider) {
+        setActiveProvider(data.active_provider as 'payscribe' | 'vtpass');
+      }
+    };
+
+    fetchProviderSetting();
+  }, []);
+
   // Auto-select service based on category
   useEffect(() => {
-    if (selectedCategory) {
-      let categoryServices = [];
-      
+    if (selectedCategory && !providersLoading) {
       if (selectedCategory === 'betting') {
-        // For betting, we'll use the first betting provider
         if (bettingProviders.length > 0) {
           setSelectedService(bettingProviders[0].provider_code);
         }
         return;
       }
 
-      categoryServices = utilityServices.filter(service => {
-        switch (selectedCategory) {
-          case 'airtime':
-            return service.type === 'airtime';
-          case 'data':
-            return service.type === 'data';
-          case 'electricity':
-            return service.type === 'electricity';
-          case 'cable_tv':
-            return service.type === 'cable_tv';
-          case 'internet':
-            return service.type === 'internet';
-          default:
-            return false;
-        }
-      });
+      // Map category to utility type
+      const typeMap: Record<string, string> = {
+        'airtime': 'internet',
+        'data': 'internet', 
+        'electricity': 'electricity',
+        'cable_tv': 'cable_tv',
+        'internet': 'internet'
+      };
 
-      if (categoryServices.length > 0) {
-        setSelectedService(categoryServices[0].provider_code);
+      const targetType = typeMap[selectedCategory];
+      const categoryProviders = liveProviders.filter(p => 
+        p.utilityType === targetType && 
+        p.status === 'active' &&
+        (selectedCategory === 'airtime' ? p.serviceCode.includes('airtime') : 
+         selectedCategory === 'data' ? p.serviceCode.includes('data') && !p.serviceCode.includes('airtime') :
+         true)
+      );
+
+      if (categoryProviders.length > 0) {
+        setSelectedService(categoryProviders[0].serviceCode);
       }
     }
-  }, [selectedCategory, bettingProviders]);
+  }, [selectedCategory, bettingProviders, liveProviders, providersLoading]);
 
   const getServiceType = (serviceCode: string) => {
     if (selectedCategory === 'betting' || bettingProviders.some(bp => bp.provider_code === serviceCode)) {
       return 'betting';
     }
     
-    const service = utilityServices.find(s => s.provider_code === serviceCode);
-    return service?.type || 'utilities';
+    const provider = liveProviders.find(p => p.serviceCode === serviceCode);
+    if (provider) {
+      const codeLower = serviceCode.toLowerCase();
+      if (codeLower.includes('airtime')) return 'airtime';
+      if (codeLower.includes('data')) return 'data';
+      if (codeLower.includes('electric') || codeLower.includes('disco')) return 'electricity';
+      if (codeLower.includes('dstv') || codeLower.includes('gotv') || codeLower.includes('startimes') || codeLower.includes('showmax')) return 'cable_tv';
+      if (provider.utilityType === 'cable_tv') return 'cable_tv';
+      if (provider.utilityType === 'electricity') return 'electricity';
+      return 'internet';
+    }
+    
+    return 'utilities';
   };
 
   const handlePayment = async () => {
@@ -306,6 +342,19 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
     );
   }
 
+  const getIconForType = (type: string, serviceCode: string) => {
+    const codeLower = serviceCode.toLowerCase();
+    if (codeLower.includes('airtime')) return Phone;
+    if (codeLower.includes('data')) return Wifi;
+    if (codeLower.includes('electric') || codeLower.includes('disco')) return Zap;
+    if (codeLower.includes('dstv') || codeLower.includes('gotv') || codeLower.includes('startimes') || codeLower.includes('showmax')) return Tv;
+    
+    if (type === 'electricity') return Zap;
+    if (type === 'cable_tv') return Tv;
+    if (type === 'internet') return Wifi;
+    return Zap;
+  };
+
   const getCurrentServices = () => {
     if (selectedCategory === 'betting') {
       return bettingProviders.map(bp => ({
@@ -317,32 +366,49 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
       }));
     }
 
+    // Filter live providers based on category
+    const filteredLive = liveProviders.filter(provider => {
+      if (provider.status !== 'active') return false;
+      
+      if (!selectedCategory) return true;
+
+      const codeLower = provider.serviceCode.toLowerCase();
+      
+      switch (selectedCategory) {
+        case 'airtime':
+          return codeLower.includes('airtime');
+        case 'data':
+          return codeLower.includes('data') && !codeLower.includes('airtime');
+        case 'electricity':
+          return provider.utilityType === 'electricity' || codeLower.includes('electric') || codeLower.includes('disco');
+        case 'cable_tv':
+          return provider.utilityType === 'cable_tv' || codeLower.includes('dstv') || codeLower.includes('gotv') || codeLower.includes('startimes');
+        case 'internet':
+          return (provider.utilityType === 'internet' && !codeLower.includes('airtime') && !codeLower.includes('data')) ||
+                 codeLower.includes('smile') || codeLower.includes('spectranet');
+        default:
+          return true;
+      }
+    }).map(provider => ({
+      id: provider.id,
+      name: provider.providerName,
+      type: provider.utilityType,
+      icon: getIconForType(provider.utilityType, provider.serviceCode),
+      provider_code: provider.serviceCode
+    }));
+
+    // Add betting providers if no category or all categories
     if (!selectedCategory) {
-      return [...utilityServices, ...bettingProviders.map(bp => ({
+      return [...filteredLive, ...bettingProviders.map(bp => ({
         id: bp.provider_code,
         name: bp.provider_name,
-        type: 'betting', 
+        type: 'betting',
         icon: TrendingUp,
         provider_code: bp.provider_code
       }))];
     }
 
-    return utilityServices.filter(service => {
-      switch (selectedCategory) {
-        case 'airtime':
-          return service.type === 'airtime';
-        case 'data':  
-          return service.type === 'data';
-        case 'electricity':
-          return service.type === 'electricity';
-        case 'cable_tv':
-          return service.type === 'cable_tv';
-        case 'internet':
-          return service.type === 'internet';
-        default:
-          return true;
-      }
-    });
+    return filteredLive;
   };
 
   const currentServices = getCurrentServices();
@@ -526,7 +592,7 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
         </Button>
 
         <p className="text-xs text-muted-foreground text-center">
-          Powered by Payscribe - Trusted payments in Nigeria
+          {providersLoading ? 'Loading providers...' : `Powered by ${activeProvider === 'vtpass' ? 'VTPass' : 'Payscribe'} - Trusted payments in Nigeria`}
         </p>
       </CardContent>
     </Card>
