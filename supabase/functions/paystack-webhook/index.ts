@@ -62,16 +62,17 @@ serve(async (req) => {
     );
 
     if (event.event === 'charge.success') {
-      const { reference, amount, status, metadata } = event.data;
+      const { reference, amount, status, metadata, customer } = event.data;
       
       console.log('Processing successful charge:', reference);
+      console.log('Amount (kobo):', amount);
+      console.log('Customer:', customer?.email);
 
-      // Find the pending transaction
-      const { data: transaction, error: findError } = await supabase
+      // Find the transaction (pending or completed)
+      let { data: transaction, error: findError } = await supabase
         .from('wallet_transactions')
         .select('*, wallets(*)')
         .eq('reference', reference)
-        .eq('status', 'pending')
         .maybeSingle();
 
       if (findError) {
@@ -79,36 +80,121 @@ serve(async (req) => {
         return new Response('Transaction lookup failed', { status: 500 });
       }
 
-      if (!transaction) {
-        console.log('Transaction not found or already processed:', reference);
-        return new Response('Transaction not found', { status: 404 });
-      }
+      let walletData = transaction?.wallets;
 
-      console.log('Found transaction:', transaction.id);
+      // If transaction doesn't exist, create it automatically
+      if (!transaction && metadata?.user_id) {
+        console.log('Transaction not found, creating automatically for user:', metadata.user_id);
 
-      // Update transaction status
-      const { error: updateError } = await supabase
-        .from('wallet_transactions')
-        .update({
-          status: 'completed',
-          updated_at: new Date().toISOString(),
-          metadata: {
-            ...transaction.metadata,
-            paystack_response: event.data
+        // Get or create wallet
+        let { data: wallet } = await supabase
+          .from('wallets')
+          .select('*')
+          .eq('user_id', metadata.user_id)
+          .maybeSingle();
+
+        if (!wallet) {
+          console.log('Creating new wallet for user:', metadata.user_id);
+          const { data: newWallet, error: walletCreateError } = await supabase
+            .from('wallets')
+            .insert({
+              user_id: metadata.user_id,
+              balance: 0,
+              available_balance: 0,
+              currency: 'NGN'
+            })
+            .select()
+            .single();
+
+          if (walletCreateError) {
+            console.error('Error creating wallet:', walletCreateError);
+            return new Response('Failed to create wallet', { status: 500 });
           }
-        })
-        .eq('id', transaction.id);
+          wallet = newWallet;
+        }
 
-      if (updateError) {
-        console.error('Error updating transaction:', updateError);
-        return new Response('Failed to update transaction', { status: 500 });
+        walletData = wallet;
+
+        // Create the transaction record
+        const amountInNaira = amount / 100;
+        const { data: newTxn, error: createError } = await supabase
+          .from('wallet_transactions')
+          .insert({
+            user_id: metadata.user_id,
+            wallet_id: wallet.id,
+            transaction_type: 'credit',
+            amount: amountInNaira,
+            description: `Wallet funding via Paystack (${event.data.channel || 'card'}) - Auto-captured`,
+            reference: reference,
+            status: 'completed',
+            payment_method: event.data.channel || 'paystack',
+            source_type: 'paystack',
+            metadata: {
+              paystack_response: event.data,
+              auto_created: true,
+              webhook_captured: true,
+              captured_at: new Date().toISOString()
+            }
+          })
+          .select('*, wallets(*)')
+          .single();
+
+        if (createError) {
+          console.error('Error creating transaction:', createError);
+          return new Response('Failed to create transaction', { status: 500 });
+        }
+
+        transaction = newTxn;
+        walletData = newTxn.wallets;
+        console.log('Transaction auto-created:', transaction.id);
       }
 
-      // Update wallet balance
-      const newBalance = (transaction.wallets?.available_balance || 0) + (amount / 100);
+      if (!transaction) {
+        console.error('Could not find or create transaction for reference:', reference);
+        return new Response('Transaction processing failed', { status: 400 });
+      }
+
+      // Skip if already completed
+      if (transaction.status === 'completed' && !transaction.metadata?.auto_created) {
+        console.log('Transaction already completed:', transaction.id);
+        return new Response('Already processed', { status: 200 });
+      }
+
+      console.log('Found/created transaction:', transaction.id);
+
+      // Update transaction status to completed if it was pending
+      if (transaction.status === 'pending') {
+        const { error: updateError } = await supabase
+          .from('wallet_transactions')
+          .update({
+            status: 'completed',
+            updated_at: new Date().toISOString(),
+            metadata: {
+              ...transaction.metadata,
+              paystack_response: event.data,
+              webhook_completed: true,
+              completed_at: new Date().toISOString()
+            }
+          })
+          .eq('id', transaction.id);
+
+        if (updateError) {
+          console.error('Error updating transaction:', updateError);
+          return new Response('Failed to update transaction', { status: 500 });
+        }
+      }
+
+      // Update wallet balance (both fields for compatibility)
+      const currentBalance = (walletData?.balance ?? walletData?.available_balance ?? 0) as number;
+      const amountInNaira = amount / 100;
+      const newBalance = currentBalance + amountInNaira;
+      
+      console.log('Current balance:', currentBalance, 'Adding:', amountInNaira, 'New balance:', newBalance);
+
       const { error: walletError } = await supabase
         .from('wallets')
         .update({
+          balance: newBalance,
           available_balance: newBalance,
           updated_at: new Date().toISOString()
         })
@@ -119,7 +205,8 @@ serve(async (req) => {
         return new Response('Failed to update wallet', { status: 500 });
       }
 
-      console.log(`Wallet ${transaction.wallet_id} balance updated to ₦${newBalance}`);
+      console.log(`✅ Wallet ${transaction.wallet_id} balance updated to ₦${newBalance}`);
+      console.log(`✅ Transaction ${transaction.id} completed successfully`);
 
       return new Response('OK', { status: 200 });
     }
