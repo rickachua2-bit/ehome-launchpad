@@ -96,8 +96,8 @@ export const WithdrawFundsDialog = ({
       return;
     }
 
-    if (withdrawAmount < 100) {
-      toast.error('Minimum withdrawal amount is ₦100');
+    if (withdrawAmount < 200) {
+      toast.error('Minimum withdrawal amount is ₦200 (to cover processing fees)');
       return;
     }
 
@@ -173,7 +173,7 @@ export const WithdrawFundsDialog = ({
               placeholder="Enter amount"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              min="100"
+              min="200"
               max={wallet?.available_balance || 0}
               disabled={processing || verifyingAccount}
               className="text-lg"
@@ -182,7 +182,7 @@ export const WithdrawFundsDialog = ({
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <AlertCircle className="w-3 h-3" />
               <span>
-                Min: ₦100 • Max: {wallet ? formatCurrency(wallet.available_balance) : '₦0.00'}
+                Min: ₦200 • Max: {wallet ? formatCurrency(wallet.available_balance) : '₦0.00'}
               </span>
             </div>
           </div>
