@@ -85,16 +85,30 @@ serve(async (req) => {
         let walletId = null;
         let userId = null;
 
-        // Try to find user by email if available
-        if (txn.customer?.email) {
+        // First, check if transaction already has metadata with user_id
+        const { data: existingTxn } = await supabase
+          .from('wallet_transactions')
+          .select('user_id, wallet_id')
+          .eq('reference', txn.reference)
+          .maybeSingle();
+
+        if (existingTxn) {
+          userId = existingTxn.user_id;
+          walletId = existingTxn.wallet_id;
+          console.log(`Found existing transaction for ${txn.reference}, will update instead`);
+        }
+
+        // If not found in transactions, try to find user by email
+        if (!userId && txn.customer?.email) {
           const { data: userData } = await supabase.auth.admin.listUsers();
-          const user = userData?.users?.find(u => u.email === txn.customer.email);
+          const user = userData?.users?.find(u => u.email?.toLowerCase() === txn.customer.email?.toLowerCase());
           
           if (user) {
             userId = user.id;
+            console.log(`Matched user by email: ${txn.customer.email} -> ${userId}`);
 
             // Get or create wallet
-            const { data: wallet, error: walletError } = await supabase
+            const { data: wallet } = await supabase
               .from('wallets')
               .select('id')
               .eq('user_id', userId)
@@ -120,46 +134,56 @@ serve(async (req) => {
                 continue;
               }
               walletId = newWallet.id;
+              console.log(`Created new wallet ${walletId} for user ${userId}`);
             }
+          } else {
+            console.log(`No user found for email: ${txn.customer.email}`);
           }
         }
 
         // If we couldn't find a user, skip this transaction
         if (!walletId || !userId) {
-          console.log(`Could not find user for transaction ${txn.reference}`);
+          console.log(`Skipping transaction ${txn.reference} - no matching user (email: ${txn.customer?.email || 'none'})`);
           skippedCount++;
           continue;
         }
 
-        // Insert transaction
+        // Insert or update transaction
         const amount = txn.amount / 100; // Convert from kobo to naira
         
-        const { error: insertError } = await supabase
+        const transactionData = {
+          wallet_id: walletId,
+          user_id: userId,
+          type: 'credit' as const,
+          amount: amount,
+          description: `Wallet funding via Paystack (${txn.channel || 'card'})`,
+          status: 'completed' as const,
+          reference: txn.reference,
+          payment_method: txn.channel || 'paystack',
+          source_type: 'paystack',
+          metadata: {
+            paystack_id: txn.id,
+            channel: txn.channel,
+            paid_at: txn.paid_at,
+            customer: txn.customer,
+            authorization: txn.authorization,
+            synced_from_api: true,
+            sync_timestamp: new Date().toISOString(),
+          },
+          created_at: txn.created_at || txn.paid_at,
+          updated_at: new Date().toISOString(),
+        };
+
+        // Use upsert to handle both insert and update
+        const { error: upsertError } = await supabase
           .from('wallet_transactions')
-          .insert({
-            wallet_id: walletId,
-            user_id: userId,
-            type: 'credit',
-            amount: amount,
-            description: `Wallet funding via Paystack (${txn.channel || 'card'})`,
-            status: 'completed',
-            reference: txn.reference,
-            payment_method: txn.channel || 'paystack',
-            source_type: 'paystack',
-            metadata: {
-              paystack_id: txn.id,
-              channel: txn.channel,
-              paid_at: txn.paid_at,
-              customer: txn.customer,
-              authorization: txn.authorization,
-              synced_from_api: true,
-            },
-            created_at: txn.created_at || txn.paid_at,
-            updated_at: new Date().toISOString(),
+          .upsert(transactionData, {
+            onConflict: 'reference',
+            ignoreDuplicates: false,
           });
 
-        if (insertError) {
-          console.error(`Error inserting transaction ${txn.reference}:`, insertError);
+        if (upsertError) {
+          console.error(`Error upserting transaction ${txn.reference}:`, upsertError);
           errorCount++;
           continue;
         }
@@ -186,7 +210,7 @@ serve(async (req) => {
           }
         }
 
-        console.log(`Successfully synced transaction ${txn.reference}`);
+        console.log(`Successfully synced transaction ${txn.reference} for user ${userId} (₦${amount})`);
         insertedCount++;
 
       } catch (txnError) {
