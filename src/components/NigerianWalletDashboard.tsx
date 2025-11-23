@@ -90,6 +90,10 @@ export const NigerianWalletDashboard = () => {
     id: string;
     transferCode: string;
     amount: number;
+    bankDetails?: {
+      bank_name: string;
+      account_number: string;
+    };
   } | null>(null);
   const [selectedTransaction, setSelectedTransaction] = useState<any>(null);
   const [fundAmount, setFundAmount] = useState('');
@@ -234,39 +238,41 @@ export const NigerianWalletDashboard = () => {
 
     try {
       setWithdrawing(true);
-      toast.loading('Processing withdrawal request...', { id: 'withdrawal-loading' });
+      toast.loading('Requesting verification code...', { id: 'withdrawal-loading' });
 
       const result = await requestWithdrawal(amount, bankDetails);
       
       toast.dismiss('withdrawal-loading');
       
       if (result) {
-        // Check if OTP is required
-        if (result.requires_otp) {
-          // Show OTP dialog
+        // Show OTP dialog
+        if (result.requires_otp && result.otp_id) {
           setPendingWithdrawal({
-            id: result.data?.withdrawalId || '',
-            transferCode: result.data?.transfer_code || '',
-            amount: result.data?.net_amount || amount
+            id: result.otp_id,
+            transferCode: '',
+            amount: result.amount || amount,
+            bankDetails: {
+              bank_name: bankDetails.bank_name,
+              account_number: bankDetails.account_number
+            }
           });
-          toast.info('⏳ OTP verification required. Please check your email.');
           setShowWithdrawDialog(false);
           setShowOTPDialog(true);
+          
+          // Don't clear bank details yet - we need them for the OTP dialog
         } else {
-          toast.success('Withdrawal request submitted successfully!');
+          toast.success('Withdrawal completed!');
           setShowWithdrawDialog(false);
+          
+          // Clear form
+          setWithdrawAmount('');
+          setBankDetails({
+            bank_name: '',
+            account_number: '',
+            account_name: '',
+            bank_code: ''
+          });
         }
-        
-        // Clear form
-        setWithdrawAmount('');
-        setBankDetails({
-          bank_name: '',
-          account_number: '',
-          account_name: '',
-          bank_code: ''
-        });
-      } else {
-        toast.error('Failed to submit withdrawal request. Please try again.');
       }
     } catch (error: any) {
       console.error('Withdrawal error:', error);
@@ -864,11 +870,35 @@ export const NigerianWalletDashboard = () => {
         {pendingWithdrawal && (
           <WithdrawalOTPDialog
             open={showOTPDialog}
-            onOpenChange={setShowOTPDialog}
-            withdrawalId={pendingWithdrawal.id}
-            transferCode={pendingWithdrawal.transferCode}
+            onOpenChange={(open) => {
+              setShowOTPDialog(open);
+              if (!open) {
+                // Clear form when dialog closes
+                setWithdrawAmount('');
+                setBankDetails({
+                  bank_name: '',
+                  account_number: '',
+                  account_name: '',
+                  bank_code: ''
+                });
+                setPendingWithdrawal(null);
+              }
+            }}
+            otpId={pendingWithdrawal.id}
             amount={pendingWithdrawal.amount}
+            bankDetails={pendingWithdrawal.bankDetails || {
+              bank_name: '',
+              account_number: ''
+            }}
             onSuccess={() => {
+              // Clear form
+              setWithdrawAmount('');
+              setBankDetails({
+                bank_name: '',
+                account_number: '',
+                account_name: '',
+                bank_code: ''
+              });
               setPendingWithdrawal(null);
               refreshWallet();
             }}

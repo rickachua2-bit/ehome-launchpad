@@ -3,33 +3,36 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Shield, AlertCircle, CheckCircle } from 'lucide-react';
+import { Shield, AlertCircle, CheckCircle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
 interface WithdrawalOTPDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  withdrawalId: string;
-  transferCode: string;
+  otpId: string;
   amount: number;
+  bankDetails: {
+    bank_name: string;
+    account_number: string;
+  };
   onSuccess: () => void;
 }
 
 export const WithdrawalOTPDialog = ({
   open,
   onOpenChange,
-  withdrawalId,
-  transferCode,
+  otpId,
   amount,
+  bankDetails,
   onSuccess
 }: WithdrawalOTPDialogProps) => {
   const [otpCode, setOtpCode] = useState('');
   const [processing, setProcessing] = useState(false);
 
   const handleVerifyOTP = async () => {
-    if (!otpCode || otpCode.length < 4) {
-      toast.error('Please enter the OTP code');
+    if (!otpCode || otpCode.length !== 6) {
+      toast.error('Please enter the 6-digit verification code');
       return;
     }
 
@@ -45,9 +48,9 @@ export const WithdrawalOTPDialog = ({
         headers['x-app-session-token'] = sessionToken;
       }
 
-      const { data, error } = await supabase.functions.invoke('finalize-withdrawal', {
+      const { data, error } = await supabase.functions.invoke('verify-withdrawal-otp', {
         body: {
-          withdrawalId,
+          otpId,
           otpCode: otpCode.trim()
         },
         headers
@@ -64,14 +67,19 @@ export const WithdrawalOTPDialog = ({
         onOpenChange(false);
         onSuccess();
       } else {
-        toast.error(data?.error || 'Invalid OTP code. Please try again.');
+        toast.error(data?.error || 'Invalid verification code. Please try again.');
       }
     } catch (error: any) {
       console.error('OTP verification error:', error);
-      toast.error(error.message || 'Failed to verify OTP. Please try again.');
+      toast.error(error.message || 'Failed to verify code. Please try again.');
     } finally {
       setProcessing(false);
     }
+  };
+
+  const handleResendOTP = async () => {
+    toast.info('Please request a new withdrawal to receive a new code');
+    onOpenChange(false);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,10 +95,10 @@ export const WithdrawalOTPDialog = ({
             <div className="p-2 bg-blue-100 rounded-full">
               <Shield className="w-5 h-5 text-blue-600" />
             </div>
-            Verify OTP Code
+            Verify Withdrawal
           </DialogTitle>
           <DialogDescription>
-            Enter the OTP code sent to your email to complete the withdrawal
+            Enter the 6-digit verification code sent to your email
           </DialogDescription>
         </DialogHeader>
         
@@ -103,19 +111,23 @@ export const WithdrawalOTPDialog = ({
                 <span className="font-semibold">₦{amount.toLocaleString()}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Transfer Code:</span>
-                <span className="font-mono text-xs">{transferCode}</span>
+                <span className="text-muted-foreground">Bank:</span>
+                <span className="font-semibold">{bankDetails.bank_name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Account:</span>
+                <span className="font-mono text-xs">{bankDetails.account_number}</span>
               </div>
             </div>
           </div>
 
           {/* OTP Input */}
           <div className="space-y-3">
-            <Label htmlFor="otp-code">OTP Code</Label>
+            <Label htmlFor="otp-code">Verification Code</Label>
             <Input
               id="otp-code"
               type="text"
-              placeholder="Enter OTP code"
+              placeholder="Enter 6-digit code"
               value={otpCode}
               onChange={handleInputChange}
               maxLength={6}
@@ -127,7 +139,7 @@ export const WithdrawalOTPDialog = ({
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <AlertCircle className="w-3 h-3" />
               <span>
-                Check your email for the OTP code from Paystack
+                Check your email for the verification code (expires in 10 minutes)
               </span>
             </div>
           </div>
@@ -138,7 +150,7 @@ export const WithdrawalOTPDialog = ({
             <div className="text-sm">
               <p className="font-medium text-blue-800 mb-1">Secure Verification</p>
               <p className="text-blue-700">
-                This OTP code is required by Paystack to authorize the transfer. Never share your OTP with anyone.
+                Never share your verification code with anyone. eHomes staff will never ask for this code.
               </p>
             </div>
           </div>
@@ -147,7 +159,7 @@ export const WithdrawalOTPDialog = ({
           <div className="flex gap-3">
             <Button
               onClick={handleVerifyOTP}
-              disabled={!otpCode || processing}
+              disabled={otpCode.length !== 6 || processing}
               className="flex-1"
             >
               {processing ? (
@@ -172,9 +184,21 @@ export const WithdrawalOTPDialog = ({
           </div>
 
           {/* Help Text */}
-          <p className="text-xs text-center text-muted-foreground">
-            Didn't receive the OTP? Check your spam folder or contact Paystack support.
-          </p>
+          <div className="text-center space-y-2">
+            <p className="text-xs text-muted-foreground">
+              Didn't receive the code? Check your spam folder
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleResendOTP}
+              disabled={processing}
+              className="text-xs"
+            >
+              <RefreshCw className="w-3 h-3 mr-1" />
+              Request New Code
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

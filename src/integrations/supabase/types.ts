@@ -14232,6 +14232,48 @@ export type Database = {
         }
         Relationships: []
       }
+      withdrawal_otp_codes: {
+        Row: {
+          attempts: number
+          bank_details: Json
+          created_at: string
+          expires_at: string
+          id: string
+          max_attempts: number
+          otp_code: string
+          user_id: string
+          verified: boolean
+          verified_at: string | null
+          withdrawal_amount: number
+        }
+        Insert: {
+          attempts?: number
+          bank_details: Json
+          created_at?: string
+          expires_at?: string
+          id?: string
+          max_attempts?: number
+          otp_code: string
+          user_id: string
+          verified?: boolean
+          verified_at?: string | null
+          withdrawal_amount: number
+        }
+        Update: {
+          attempts?: number
+          bank_details?: Json
+          created_at?: string
+          expires_at?: string
+          id?: string
+          max_attempts?: number
+          otp_code?: string
+          user_id?: string
+          verified?: boolean
+          verified_at?: string | null
+          withdrawal_amount?: number
+        }
+        Relationships: []
+      }
       withdrawal_requests: {
         Row: {
           admin_notes: string | null

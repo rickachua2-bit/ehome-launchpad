@@ -232,9 +232,6 @@ serve(async (req) => {
 
     const transferData = await transferResponse.json();
     console.log('Paystack transfer response:', transferData);
-
-    // Check if transfer requires OTP or failed
-    const requiresOtp = transferData.data?.status === 'otp';
     
     if (!transferData.status) {
       console.error('Transfer initiation failed:', transferData);
@@ -259,10 +256,8 @@ serve(async (req) => {
 
     const transferCode = transferData.data?.transfer_code;
 
-    // Create withdrawal request record with appropriate status
-    const withdrawalStatus = requiresOtp ? 'pending_otp' : 'pending';
-    
-    const { data: withdrawalRequest, error: withdrawalError } = await supabaseService
+    // Create withdrawal request record
+    const { data: withdrawalRequest, error: withdrawalError} = await supabaseService
       .from('withdrawal_requests')
       .insert({
         user_id: wallet.user_id,
@@ -271,10 +266,10 @@ serve(async (req) => {
         bank_details: bankDetails,
         processing_fee: calculatedFee,
         net_amount: netAmount,
-        status: withdrawalStatus,
+        status: 'pending',
         paystack_recipient_code: recipientCode,
         paystack_transfer_code: transferCode,
-        otp_verified: !requiresOtp
+        otp_verified: true
       })
       .select('id, user_id, wallet_id, amount, status, created_at')
       .single();
@@ -358,35 +353,28 @@ serve(async (req) => {
                 .container { max-width: 600px; margin: 0 auto; padding: 20px; }
                 .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
                 .content { background: #ffffff; padding: 30px; border: 1px solid #e1e8ed; border-top: none; }
-                .status-badge { display: inline-block; padding: 8px 16px; background: #fef3c7; color: #92400e; border-radius: 20px; font-weight: 600; margin: 20px 0; }
+                .status-badge { display: inline-block; padding: 8px 16px; background: #d1fae5; color: #065f46; border-radius: 20px; font-weight: 600; margin: 20px 0; }
                 .details { background: #f7fafc; padding: 20px; border-radius: 8px; margin: 20px 0; }
                 .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
                 .detail-label { color: #64748b; font-weight: 500; }
                 .detail-value { font-weight: 600; color: #1e293b; }
                 .highlight { font-size: 24px; color: #10b981; font-weight: bold; }
                 .footer { text-align: center; padding: 20px; color: #64748b; font-size: 14px; }
-                .warning { background: #fef2f2; border-left: 4px solid #ef4444; padding: 15px; margin: 20px 0; border-radius: 4px; }
               </style>
             </head>
             <body>
               <div class="container">
                 <div class="header">
                   <h1 style="margin: 0;">eHomes Wallet</h1>
-                  <p style="margin: 10px 0 0 0; opacity: 0.9;">Withdrawal ${requiresOtp ? 'Initiated' : 'Processing'}</p>
+                  <p style="margin: 10px 0 0 0; opacity: 0.9;">Withdrawal Processing</p>
                 </div>
                 
                 <div class="content">
                   <div style="text-align: center;">
-                    <span class="status-badge">${requiresOtp ? '⏳ Pending OTP Verification' : '⏳ Processing'}</span>
+                    <span class="status-badge">✓ Processing</span>
                   </div>
                   
-                  ${requiresOtp ? `
-                    <div class="warning">
-                      <strong>⚠️ Action Required:</strong> Your withdrawal requires OTP verification. Please log in to your Paystack dashboard to complete the verification. Funds will be transferred once OTP is confirmed.
-                    </div>
-                  ` : `
-                    <p>Your withdrawal request has been submitted successfully. The funds will arrive in your bank account within 2-5 minutes.</p>
-                  `}
+                  <p>Your withdrawal request has been submitted successfully. The funds will arrive in your bank account within 2-5 minutes.</p>
                   
                   <div class="details">
                     <div class="detail-row">
@@ -442,9 +430,9 @@ serve(async (req) => {
         const emailResult = await supabaseService.functions.invoke('smtp-email-sender', {
           body: {
             to: toEmail,
-            subject: `Withdrawal ${requiresOtp ? 'Initiated' : 'Processing'} - ₦${netAmount.toLocaleString()} - eHomes`,
+            subject: `Withdrawal Processing - ₦${netAmount.toLocaleString()} - eHomes`,
             html: emailHtml,
-            text: `Withdrawal ${requiresOtp ? 'Initiated' : 'Processing'}\n\nAmount: ₦${amount.toLocaleString()}\nProcessing Fee: ₦${calculatedFee.toLocaleString()}\nNet Amount: ₦${netAmount.toLocaleString()}\n\nBank: ${bankDetails.bank_name}\nAccount: ${bankDetails.account_number}\nReference: ${transferReference}\n\n${requiresOtp ? 'Action Required: Please verify OTP in your Paystack dashboard.' : 'Funds will arrive within 2-5 minutes.'}`,
+            text: `Withdrawal Processing\n\nAmount: ₦${amount.toLocaleString()}\nProcessing Fee: ₦${calculatedFee.toLocaleString()}\nNet Amount: ₦${netAmount.toLocaleString()}\n\nBank: ${bankDetails.bank_name}\nAccount: ${bankDetails.account_number}\nReference: ${transferReference}\n\nFunds will arrive within 2-5 minutes.`,
             template_type: 'withdrawal_processing'
           }
         });
@@ -459,22 +447,17 @@ serve(async (req) => {
 
     console.log('✅ Withdrawal processed successfully');
 
-    const responseMessage = requiresOtp 
-      ? 'Withdrawal initiated. Please check your Paystack dashboard to complete OTP verification. Funds will arrive after OTP confirmation.'
-      : 'Withdrawal request submitted successfully. Funds will arrive in 2-5 minutes.';
-
     return new Response(
       JSON.stringify({ 
         success: true, 
-        message: responseMessage,
-        requires_otp: requiresOtp,
+        message: 'Withdrawal request submitted successfully. Funds will arrive in 2-5 minutes.',
         data: {
           withdrawal_id: withdrawalRequest.id,
           reference: transferReference,
           amount: amount,
           net_amount: netAmount,
           processing_fee: calculatedFee,
-          status: withdrawalStatus,
+          status: 'pending',
           transfer_code: transferCode
         }
       }),
