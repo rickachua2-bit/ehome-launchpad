@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Shield, AlertCircle, CheckCircle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 
 interface WithdrawalOTPDialogProps {
   open: boolean;
@@ -29,6 +30,7 @@ export const WithdrawalOTPDialog = ({
 }: WithdrawalOTPDialogProps) => {
   const [otpCode, setOtpCode] = useState('');
   const [processing, setProcessing] = useState(false);
+  const { session } = useCustomAuth();
 
   const handleVerifyOTP = async () => {
     if (!otpCode || otpCode.length !== 6) {
@@ -39,15 +41,13 @@ export const WithdrawalOTPDialog = ({
     try {
       setProcessing(true);
 
-      // Always use app session token for wallet operations
-      const sessionToken = localStorage.getItem('app_session_token');
-      
+      // Always use app session token from custom auth for wallet operations
       console.log('Session token check:', { 
-        hasToken: !!sessionToken,
-        tokenLength: sessionToken?.length 
+        hasToken: !!session,
+        tokenLength: session?.length 
       });
 
-      if (!sessionToken) {
+      if (!session) {
         toast.error('Session expired. Please refresh the page.');
         return;
       }
@@ -61,7 +61,7 @@ export const WithdrawalOTPDialog = ({
 
       const { data, error } = await supabase.functions.invoke(functionName, {
         headers: {
-          'x-app-session-token': sessionToken,
+          'x-app-session-token': session,
         },
       });
 
