@@ -61,17 +61,26 @@ export const useWallet = () => {
       }
 
       if (data) {
-        setWallet(data);
+        const normalizedWallet: Wallet = {
+          ...(data as any),
+          balance: (data as any).balance ?? (data as any).available_balance ?? 0,
+        };
+        setWallet(normalizedWallet);
       } else {
         // Create wallet if it doesn't exist
         const { data: newWallet, error: createError } = await supabase
           .from('wallets')
-          .insert({ user_id: user.id, balance: 0, currency: 'NGN' })
+          .insert({ user_id: user.id, balance: 0, available_balance: 0, currency: 'NGN' })
           .select()
           .single();
 
         if (createError) throw createError;
-        setWallet(newWallet);
+
+        const normalizedWallet: Wallet = {
+          ...(newWallet as any),
+          balance: (newWallet as any).balance ?? (newWallet as any).available_balance ?? 0,
+        };
+        setWallet(normalizedWallet);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
