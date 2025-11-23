@@ -238,12 +238,12 @@ export const WithdrawFundsDialog = ({
                   }}
                   disabled={processing || verifyingAccount}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="bg-background">
                     <SelectValue placeholder="Select your bank" />
                   </SelectTrigger>
-                  <SelectContent className="max-h-[300px]">
+                  <SelectContent className="max-h-[300px] bg-background border border-border z-50">
                     {nigerianBanks.map((bank) => (
-                      <SelectItem key={bank.code} value={bank.name}>
+                      <SelectItem key={bank.code} value={bank.name} className="bg-background hover:bg-accent">
                         {bank.name}
                       </SelectItem>
                     ))}
