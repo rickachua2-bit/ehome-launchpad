@@ -59,8 +59,15 @@ Deno.serve(async (req) => {
     // Generate unique request ID if not provided
     const requestId = paymentRequest.request_id || `${walletUserId}-${Date.now()}`;
 
-    // Get user's wallet balance using the correct user_id
-    const { data: walletData, error: walletError } = await supabase
+    // Create service role client for wallet operations
+    const supabaseService = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+      { auth: { persistSession: false } }
+    );
+
+    // Get user's wallet balance using service role client
+    const { data: walletData, error: walletError } = await supabaseService
       .from('wallets')
       .select('balance')
       .eq('user_id', walletUserId)
@@ -125,7 +132,7 @@ Deno.serve(async (req) => {
     const transactionStatus = isSuccessful ? 'completed' : 'failed';
 
     // Log transaction in wallet_transactions
-    const { error: transactionError } = await supabase
+    const { error: transactionError } = await supabaseService
       .from('wallet_transactions')
       .insert({
         user_id: walletUserId,
@@ -150,7 +157,7 @@ Deno.serve(async (req) => {
 
     // Update wallet balance if successful
     if (isSuccessful) {
-      const { error: updateError } = await supabase
+      const { error: updateError } = await supabaseService
         .from('wallets')
         .update({ balance: walletBalance - paymentAmount })
         .eq('user_id', walletUserId);
@@ -160,7 +167,7 @@ Deno.serve(async (req) => {
       }
 
       // Create notification
-      await supabase.from('contract_notifications').insert({
+      await supabaseService.from('contract_notifications').insert({
         user_id: walletUserId,
         contract_id: requestId,
         contract_type: 'utility_payment',
