@@ -60,14 +60,35 @@ serve(async (req) => {
       { auth: { persistSession: false } }
     );
 
-    // Get user's wallet via RPC (same logic as frontend)
-    console.log('Fetching wallet for user via RPC:', user.id);
-    const { data: walletData, error: walletError } = await supabaseService
-      .rpc('get_user_wallet', { p_user_id: user.id });
+    // Map Supabase auth user to application user by email
+    console.log('Fetching app user for auth user:', { authUserId: user.id, email: user.email });
+    const { data: appUser, error: appUserError } = await supabaseService
+      .from('users')
+      .select('id, email')
+      .eq('email', user.email)
+      .maybeSingle();
 
-    console.log('Wallet RPC result:', { walletData, walletError });
+    console.log('App user lookup result:', { appUser, appUserError });
 
-    if (walletError || !walletData || walletData.length === 0) {
+    if (appUserError || !appUser) {
+      console.error('App user fetch error:', appUserError);
+      return new Response(
+        JSON.stringify({ success: false, error: 'User profile not found' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Get wallet for this application user
+    console.log('Fetching wallet for app user:', appUser.id);
+    const { data: wallet, error: walletError } = await supabaseService
+      .from('wallets')
+      .select('id, balance, available_balance, user_id')
+      .eq('user_id', appUser.id)
+      .maybeSingle();
+
+    console.log('Wallet query result:', { wallet, walletError });
+
+    if (walletError || !wallet) {
       console.error('Wallet fetch error:', walletError);
       return new Response(
         JSON.stringify({ success: false, error: 'Wallet not found' }),
@@ -75,8 +96,7 @@ serve(async (req) => {
       );
     }
 
-    const wallet = walletData[0];
-    const availableBalance = wallet.balance ?? 0;
+    const availableBalance = (wallet.available_balance ?? wallet.balance) ?? 0;
     console.log('Available balance:', availableBalance);
 
     // Calculate fees (2.5% + ₦100, capped at ₦200)
@@ -183,7 +203,7 @@ serve(async (req) => {
     const { data: withdrawalRequest, error: withdrawalError } = await supabaseService
       .from('withdrawal_requests')
       .insert({
-        user_id: user.id,
+        user_id: wallet.user_id,
         wallet_id: wallet.id,
         amount: amount,
         bank_details: bankDetails,
@@ -232,7 +252,7 @@ serve(async (req) => {
       .from('wallet_transactions')
       .insert({
         wallet_id: wallet.id,
-        user_id: user.id,
+        user_id: wallet.user_id,
         amount: -totalDeduction,
         transaction_type: 'debit',
         description: `Withdrawal to ${bankDetails.bank_name} - ${bankDetails.account_number}`,
