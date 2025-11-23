@@ -21,12 +21,14 @@ serve(async (req) => {
       { auth: { persistSession: false } }
     );
 
-    // Get user from session
+    // Get user from session - support both app session and Supabase auth
     const appSessionToken = req.headers.get('x-app-session-token');
+    const authHeader = req.headers.get('Authorization');
     let userId: string | null = null;
     let userEmail: string | null = null;
 
     if (appSessionToken) {
+      // Try app session first
       const { data: sessionData } = await supabaseService
         .from('user_sessions')
         .select('user_id, users ( email )')
@@ -38,6 +40,19 @@ serve(async (req) => {
         userId = sessionData.user_id;
         // @ts-ignore
         userEmail = sessionData.users?.email;
+      }
+    } else if (authHeader) {
+      // Fallback to Supabase auth
+      const supabase = createClient(
+        Deno.env.get('SUPABASE_URL') ?? '',
+        Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+        { global: { headers: { Authorization: authHeader } } }
+      );
+
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (!authError && user) {
+        userId = user.id;
+        userEmail = user.email ?? null;
       }
     }
 
