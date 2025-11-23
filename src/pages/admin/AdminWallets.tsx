@@ -1,4 +1,5 @@
 import { AdminWalletManagement } from "@/components/AdminWalletManagement";
+import { AdminPaystackSync } from "@/components/AdminPaystackSync";
 
 export default function AdminWallets() {
   return (
@@ -7,6 +8,7 @@ export default function AdminWallets() {
         <h1 className="text-2xl font-bold text-foreground">Wallets & Transactions</h1>
         <p className="text-muted-foreground">Manage user wallets and withdrawal requests</p>
       </div>
+      <AdminPaystackSync />
       <AdminWalletManagement />
     </div>
   );
