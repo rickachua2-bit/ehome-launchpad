@@ -13,30 +13,22 @@ serve(async (req) => {
   }
 
   try {
-    // Parse request body with error handling
-    let requestBody;
+    // Parse request body - supabase.functions.invoke sends JSON automatically
+    let otpId: string;
+    let otpCode: string;
+    
     try {
-      const rawBody = await req.text();
-      console.log('Raw request body:', rawBody);
-      
-      if (!rawBody || rawBody.trim() === '') {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Request body is empty' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-      
-      requestBody = JSON.parse(rawBody);
+      const body = await req.json();
+      otpId = body.otpId;
+      otpCode = body.otpCode;
+      console.log('Verifying withdrawal OTP:', { otpId });
     } catch (parseError) {
-      console.error('JSON parse error:', parseError);
+      console.error('Failed to parse request body:', parseError);
       return new Response(
         JSON.stringify({ success: false, error: 'Invalid request format' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
-
-    const { otpId, otpCode } = requestBody;
-    console.log('Verifying withdrawal OTP:', { otpId });
 
     if (!otpId || !otpCode) {
       return new Response(
