@@ -294,16 +294,6 @@ export const WithdrawFundsDialog = ({
             </div>
           </div>
 
-          {/* Processing Info */}
-          <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
-            <Info className="w-5 h-5 text-blue-600 mt-0.5" />
-            <div className="text-sm">
-              <p className="font-medium text-blue-800 mb-1">Fast Processing Time</p>
-              <p className="text-blue-700">
-                Withdrawals are processed instantly and funds typically arrive in 2-5 minutes during banking hours.
-              </p>
-            </div>
-          </div>
 
           {/* Action Buttons */}
           <div className="flex gap-3">
