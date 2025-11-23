@@ -214,77 +214,41 @@ export const useNigerianWallet = () => {
     }
 
     try {
-      // Insert withdrawal request with correct field name
-      const { error } = await supabase
-        .from('withdrawal_requests')
-        .insert({
-          user_id: user.id,
-          wallet_id: wallet.id,
+      // Call the process-withdrawal edge function
+      const { data, error } = await supabase.functions.invoke('process-withdrawal', {
+        body: {
           amount: amount,
-          bank_account_details: bankDetails,
-          status: 'pending'
-        });
-
-      if (error) throw error;
-
-      // Create debit transaction
-      const reference = `WW_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      const { data: newTransaction } = await supabase
-        .from('wallet_transactions')
-        .insert({
-          user_id: user.id,
-          wallet_id: wallet.id,
-          transaction_type: 'debit',
-          amount: -amount,
-          description: 'Withdrawal request',
-          reference: reference,
-          status: 'pending',
-          payment_method: 'bank_transfer'
-        })
-        .select()
-        .single();
-
-      // Send email notification for withdrawal request
-      if (newTransaction) {
-        try {
-          // Get user's full name from profile
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('full_name')
-            .eq('user_id', user.id)
-            .single();
-
-          await supabase.functions.invoke('send-transaction-email', {
-            body: {
-              transactionId: newTransaction.id,
-              userId: user.id,
-              userName: profile?.full_name || 'User',
-              userEmail: user.email,
-              transactionType: 'debit',
-              amount: amount,
-              description: `Withdrawal request to ${bankDetails.bank_name}`,
-              reference: reference,
-              status: 'pending',
-              paymentMethod: 'bank_transfer',
-              balanceAfter: wallet.balance - amount,
-              category: 'withdrawal',
-            }
-          });
-        } catch (emailError) {
-          console.error('Failed to send email notification:', emailError);
-          // Don't fail the withdrawal if email fails
+          bank_details: {
+            account_bank: bankDetails.bank_code || '',
+            account_number: bankDetails.account_number,
+            account_name: bankDetails.account_name,
+            bank_name: bankDetails.bank_name
+          }
         }
+      });
+
+      if (error) {
+        console.error('Withdrawal error:', error);
+        throw new Error(error.message || 'Failed to process withdrawal');
       }
+
+      if (!data?.success) {
+        throw new Error(data?.error || 'Failed to process withdrawal');
+      }
+
+      toast.success('Withdrawal request submitted successfully');
 
       // Refresh data
       await fetchWithdrawalRequests();
       await fetchTransactions();
-      await fetchWallet(); // Refresh wallet balance
+      await fetchWallet();
       
       return true;
     } catch (err: any) {
+      console.error('Withdrawal request error:', err);
       setError(err.message);
-      throw new Error(err.message || 'Failed to submit withdrawal request');
+      toast.error(err.message || 'Failed to submit withdrawal request');
+      return false;
     }
   };
 
