@@ -24,11 +24,13 @@ import {
   Bell, 
   MessageSquare, 
   Calendar,
-  ChevronRight
+  ChevronRight,
+  LogOut
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useChat } from "@/hooks/useChat";
+import { useCustomAuth } from "@/hooks/useCustomAuth";
 
 const menuItems = [
   { 
@@ -110,6 +112,12 @@ const secondaryItems = [
     label: "Appointments", 
     path: "/dashboard/user/appointments"
   },
+  { 
+    icon: LogOut, 
+    label: "Sign Out", 
+    path: "/logout",
+    isAction: true
+  },
 ];
 
 export const ModernSidebar = () => {
@@ -123,6 +131,7 @@ export const ModernSidebar = () => {
   // Get real notification and message counts
   const { unreadCount: notificationCount } = useNotifications();
   const { getTotalUnreadCount } = useChat();
+  const { signOut } = useCustomAuth();
 
   // Update unread messages count
   useEffect(() => {
@@ -146,8 +155,13 @@ export const ModernSidebar = () => {
   };
 
   // Close sidebar on mobile when clicking a link
-  const handleNavigate = (path: string) => {
-    navigate(path);
+  const handleNavigate = async (path: string, isAction?: boolean) => {
+    if (isAction && path === "/logout") {
+      await signOut();
+      navigate("/");
+    } else {
+      navigate(path);
+    }
     if (isMobile) {
       setOpenMobile(false);
     }
@@ -238,7 +252,7 @@ export const ModernSidebar = () => {
             {secondaryItems.map((item) => (
               <SidebarMenuItem key={item.path}>
                 <SidebarMenuButton
-                  onClick={() => handleNavigate(item.path)}
+                  onClick={() => handleNavigate(item.path, (item as any).isAction)}
                   isActive={isActive(item.path)}
                   className={`
                     h-10 rounded-lg transition-all duration-200
