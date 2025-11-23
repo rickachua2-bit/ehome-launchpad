@@ -68,37 +68,28 @@ serve(async (req) => {
           continue;
         }
 
-        // Check if transaction already exists
-        const { data: existing } = await supabase
-          .from('wallet_transactions')
-          .select('id')
-          .eq('reference', txn.reference)
-          .maybeSingle();
-
-        if (existing) {
-          console.log(`Transaction ${txn.reference} already exists`);
-          skippedCount++;
-          continue;
-        }
 
         // Get or create wallet for the customer
-        let walletId = null;
-        let userId = null;
+        const meta = txn.metadata || {};
+        let walletId = meta.wallet_id || null;
+        let userId = meta.user_id || null;
 
-        // First, check if transaction already has metadata with user_id
-        const { data: existingTxn } = await supabase
-          .from('wallet_transactions')
-          .select('user_id, wallet_id')
-          .eq('reference', txn.reference)
-          .maybeSingle();
+        // If we don't have a full mapping yet, see if there's already a transaction with this reference
+        if (!userId || !walletId) {
+          const { data: existingTxn } = await supabase
+            .from('wallet_transactions')
+            .select('user_id, wallet_id')
+            .eq('reference', txn.reference)
+            .maybeSingle();
 
-        if (existingTxn) {
-          userId = existingTxn.user_id;
-          walletId = existingTxn.wallet_id;
-          console.log(`Found existing transaction for ${txn.reference}, will update instead`);
+          if (existingTxn) {
+            userId = userId || existingTxn.user_id;
+            walletId = walletId || existingTxn.wallet_id;
+            console.log(`Found existing transaction mapping for ${txn.reference}`);
+          }
         }
 
-        // If not found in transactions, try to find user by email
+        // If still no user, try to match by email as a fallback
         if (!userId && txn.customer?.email) {
           const { data: userData } = await supabase.auth.admin.listUsers();
           const user = userData?.users?.find(u => u.email?.toLowerCase() === txn.customer.email?.toLowerCase());
@@ -106,44 +97,45 @@ serve(async (req) => {
           if (user) {
             userId = user.id;
             console.log(`Matched user by email: ${txn.customer.email} -> ${userId}`);
-
-            // Get or create wallet
-            const { data: wallet } = await supabase
-              .from('wallets')
-              .select('id')
-              .eq('user_id', userId)
-              .maybeSingle();
-
-            if (wallet) {
-              walletId = wallet.id;
-            } else {
-              // Create wallet
-              const { data: newWallet, error: createError } = await supabase
-                .from('wallets')
-                .insert({
-                  user_id: userId,
-                  available_balance: 0,
-                  currency: txn.currency || 'NGN',
-                })
-                .select('id')
-                .single();
-
-              if (createError) {
-                console.error(`Error creating wallet for user ${userId}:`, createError);
-                errorCount++;
-                continue;
-              }
-              walletId = newWallet.id;
-              console.log(`Created new wallet ${walletId} for user ${userId}`);
-            }
           } else {
             console.log(`No user found for email: ${txn.customer.email}`);
           }
         }
 
-        // If we couldn't find a user, skip this transaction
+        // If we now have a user but no wallet, create or fetch wallet
+        if (userId && !walletId) {
+          const { data: wallet } = await supabase
+            .from('wallets')
+            .select('id')
+            .eq('user_id', userId)
+            .maybeSingle();
+
+          if (wallet) {
+            walletId = wallet.id;
+          } else {
+            const { data: newWallet, error: createError } = await supabase
+              .from('wallets')
+              .insert({
+                user_id: userId,
+                available_balance: 0,
+                currency: txn.currency || 'NGN',
+              })
+              .select('id')
+              .single();
+
+            if (createError) {
+              console.error(`Error creating wallet for user ${userId}:`, createError);
+              errorCount++;
+              continue;
+            }
+            walletId = newWallet.id;
+            console.log(`Created new wallet ${walletId} for user ${userId}`);
+          }
+        }
+
+        // If we still couldn't find a user, skip this transaction
         if (!walletId || !userId) {
-          console.log(`Skipping transaction ${txn.reference} - no matching user (email: ${txn.customer?.email || 'none'})`);
+          console.log(`Skipping transaction ${txn.reference} - no matching user (email: ${txn.customer?.email || 'none'}, metadata user_id: ${meta.user_id || 'none'})`);
           skippedCount++;
           continue;
         }
