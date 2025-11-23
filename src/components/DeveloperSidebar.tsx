@@ -33,7 +33,8 @@ import {
   Package,
   Scale,
   Truck,
-  Zap
+  Zap,
+  Puzzle
 } from "lucide-react";
 
 const developerNavigationItems = [
@@ -78,6 +79,12 @@ const developerNavigationItems = [
     url: "/dashboard/developer/wallet",
     icon: Wallet,
     badge: null
+  },
+  {
+    title: "Addons",
+    url: "/dashboard/developer/addons",
+    icon: Puzzle,
+    badge: "New"
   }
 ];
 
