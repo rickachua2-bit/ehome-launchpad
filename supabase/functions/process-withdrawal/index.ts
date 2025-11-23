@@ -233,6 +233,9 @@ serve(async (req) => {
     const transferData = await transferResponse.json();
     console.log('Paystack transfer response:', transferData);
 
+    // Check if transfer requires OTP or failed
+    const requiresOtp = transferData.data?.status === 'otp';
+    
     if (!transferData.status) {
       console.error('Transfer initiation failed:', transferData);
 
@@ -256,7 +259,9 @@ serve(async (req) => {
 
     const transferCode = transferData.data?.transfer_code;
 
-    // Create withdrawal request record
+    // Create withdrawal request record with appropriate status
+    const withdrawalStatus = requiresOtp ? 'pending_otp' : 'pending';
+    
     const { data: withdrawalRequest, error: withdrawalError } = await supabaseService
       .from('withdrawal_requests')
       .insert({
@@ -266,10 +271,10 @@ serve(async (req) => {
         bank_details: bankDetails,
         processing_fee: calculatedFee,
         net_amount: netAmount,
-        status: 'pending',
+        status: withdrawalStatus,
         paystack_recipient_code: recipientCode,
         paystack_transfer_code: transferCode,
-        otp_verified: true
+        otp_verified: !requiresOtp
       })
       .select('id, user_id, wallet_id, amount, status, created_at')
       .single();
@@ -367,16 +372,22 @@ serve(async (req) => {
 
     console.log('✅ Withdrawal processed successfully');
 
+    const responseMessage = requiresOtp 
+      ? 'Withdrawal initiated. Please check your Paystack dashboard to complete OTP verification. Funds will arrive after OTP confirmation.'
+      : 'Withdrawal request submitted successfully. Funds will arrive in 2-5 minutes.';
+
     return new Response(
       JSON.stringify({ 
         success: true, 
-        message: 'Withdrawal request submitted successfully. Funds will arrive in 2-5 minutes.',
+        message: responseMessage,
+        requires_otp: requiresOtp,
         data: {
           reference: transferReference,
           amount: amount,
           net_amount: netAmount,
           processing_fee: calculatedFee,
-          status: 'pending'
+          status: withdrawalStatus,
+          transfer_code: transferCode
         }
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
