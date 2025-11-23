@@ -15167,6 +15167,10 @@ export type Database = {
         Args: { target_agent_id: string }
         Returns: number
       }
+      recalculate_wallet_balance: {
+        Args: { p_wallet_id: string }
+        Returns: undefined
+      }
       register_device_login: {
         Args: {
           browser_info_param?: Json
