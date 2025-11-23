@@ -30,29 +30,6 @@ serve(async (req) => {
       );
     }
 
-    // Get authenticated user
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'Authentication required' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: authHeader } } }
-    );
-
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'Invalid authentication' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
     // Use service role client for database operations
     const supabaseService = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
@@ -60,43 +37,111 @@ serve(async (req) => {
       { auth: { persistSession: false } }
     );
 
-    // Map Supabase auth user to application user by email
-    console.log('Fetching app user for auth user:', { authUserId: user.id, email: user.email });
-    const { data: appUser, error: appUserError } = await supabaseService
-      .from('users')
-      .select('id, email')
-      .eq('email', user.email)
-      .maybeSingle();
+    // Determine user identity: prefer custom app session, fallback to Supabase auth
+    const appSessionToken = req.headers.get('x-app-session-token');
+    let walletOwnerId: string | null = null;
+    let walletOwnerEmail: string | null = null;
+    let walletSource: 'app' | 'supabase_auth' = 'supabase_auth';
+    let supabaseUser: any = null;
 
-    console.log('App user lookup result:', { appUser, appUserError });
+    if (appSessionToken) {
+      console.log('Using app session token for withdrawal auth');
+      const { data: sessionData, error: sessionError } = await supabaseService
+        .from('user_sessions')
+        .select('user_id, users ( email )')
+        .eq('session_token', appSessionToken)
+        .gt('expires_at', new Date().toISOString())
+        .maybeSingle();
 
-    if (appUserError || !appUser) {
-      console.error('App user fetch error:', appUserError);
-      return new Response(
-        JSON.stringify({ success: false, error: 'User profile not found' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      console.log('Session lookup result:', { sessionData, sessionError });
+
+      if (sessionError || !sessionData) {
+        console.error('Invalid or expired app session:', sessionError);
+        return new Response(
+          JSON.stringify({ success: false, error: 'Invalid or expired session' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      walletOwnerId = sessionData.user_id;
+      // @ts-ignore - joined users relation
+      walletOwnerEmail = sessionData.users?.email ?? null;
+      walletSource = 'app';
+    } else {
+      // Fallback to Supabase auth user
+      const authHeader = req.headers.get('Authorization');
+      if (!authHeader) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Authentication required' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const supabase = createClient(
+        Deno.env.get('SUPABASE_URL') ?? '',
+        Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+        { global: { headers: { Authorization: authHeader } } }
       );
+
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Invalid authentication' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      supabaseUser = user;
+      walletOwnerId = user.id;
+      walletOwnerEmail = user.email ?? null;
+      walletSource = 'supabase_auth';
     }
 
-    // Get wallet for this application user
-    console.log('Fetching wallet for app user:', appUser.id);
-    const { data: wallet, error: walletError } = await supabaseService
-      .from('wallets')
-      .select('id, balance, available_balance, user_id')
-      .eq('user_id', appUser.id)
-      .maybeSingle();
+    // Fetch wallet for this user
+    let wallet: any = null;
+    let availableBalance = 0;
 
-    console.log('Wallet query result:', { wallet, walletError });
+    if (walletSource === 'app') {
+      console.log('Fetching app wallet for user:', walletOwnerId);
+      const { data, error } = await supabaseService
+        .from('wallets')
+        .select('id, balance, available_balance, user_id')
+        .eq('user_id', walletOwnerId)
+        .maybeSingle();
 
-    if (walletError || !wallet) {
-      console.error('Wallet fetch error:', walletError);
-      return new Response(
-        JSON.stringify({ success: false, error: 'Wallet not found' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      console.log('App wallet query result:', { data, error });
+
+      if (error || !data) {
+        console.error('App wallet fetch error:', error);
+        return new Response(
+          JSON.stringify({ success: false, error: 'Wallet not found' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      wallet = data;
+      availableBalance = (wallet.available_balance ?? wallet.balance) ?? 0;
+    } else {
+      console.log('Fetching Supabase-auth wallet for user:', walletOwnerId);
+      const { data, error } = await supabaseService
+        .from('user_wallets')
+        .select('id, available_balance, user_id')
+        .eq('user_id', walletOwnerId)
+        .maybeSingle();
+
+      console.log('Supabase-auth wallet query result:', { data, error });
+
+      if (error || !data) {
+        console.error('Supabase-auth wallet fetch error:', error);
+        return new Response(
+          JSON.stringify({ success: false, error: 'Wallet not found' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      wallet = data;
+      availableBalance = wallet.available_balance ?? 0;
     }
-
-    const availableBalance = (wallet.available_balance ?? wallet.balance) ?? 0;
     console.log('Available balance:', availableBalance);
 
     // Calculate fees (2.5% + ₦100, capped at ₦200)
@@ -164,7 +209,8 @@ serve(async (req) => {
     const recipientCode = recipientData.data.recipient_code;
 
     // Initiate Paystack Transfer
-    const transferReference = `WD-${user.id.substring(0, 8)}-${Date.now()}`;
+    const userRefPart = walletOwnerId ? walletOwnerId.substring(0, 8) : 'UNKNOWN';
+    const transferReference = `WD-${userRefPart}-${Date.now()}`;
     const amountInKobo = netAmount * 100; // Convert to kobo
 
     console.log('Initiating Paystack transfer...');
@@ -234,13 +280,27 @@ serve(async (req) => {
 
     // Deduct from wallet balance
     const newBalance = availableBalance - totalDeduction;
-    const { error: balanceError } = await supabaseService
-      .from('wallets')
-      .update({
-        balance: newBalance,
-        updated_at: new Date().toISOString()
-      })
-      .eq('id', wallet.id);
+    let balanceError = null;
+
+    if (walletSource === 'app') {
+      const { error } = await supabaseService
+        .from('wallets')
+        .update({
+          balance: newBalance,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', wallet.id);
+      balanceError = error;
+    } else {
+      const { error } = await supabaseService
+        .from('user_wallets')
+        .update({
+          available_balance: newBalance,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', wallet.id);
+      balanceError = error;
+    }
 
     if (balanceError) {
       console.error('Failed to update wallet balance:', balanceError);
@@ -273,25 +333,28 @@ serve(async (req) => {
       console.error('Failed to create transaction:', transactionError);
     }
 
-    // Send notification email
+    // Send notification email (best-effort)
     try {
-      const { data: userData } = await supabaseService.auth.admin.getUserById(user.id);
-      
-      await supabaseService.functions.invoke('smtp-email-sender', {
-        body: {
-          to: userData.user?.email,
-          subject: 'Withdrawal Processing - eHomes',
-          template: 'withdrawal_processing',
-          data: {
-            amount: amount,
-            net_amount: netAmount,
-            processing_fee: calculatedFee,
-            bank_details: bankDetails,
-            reference: transferReference,
-            status: 'processing'
+      const toEmail = walletOwnerEmail;
+      if (toEmail) {
+        await supabaseService.functions.invoke('smtp-email-sender', {
+          body: {
+            to: toEmail,
+            subject: 'Withdrawal Processing - eHomes',
+            template: 'withdrawal_processing',
+            data: {
+              amount: amount,
+              net_amount: netAmount,
+              processing_fee: calculatedFee,
+              bank_details: bankDetails,
+              reference: transferReference,
+              status: 'processing'
+            }
           }
-        }
-      });
+        });
+      } else {
+        console.warn('No email available for withdrawal notification');
+      }
     } catch (emailError) {
       console.error('Email notification failed (non-critical):', emailError);
     }
