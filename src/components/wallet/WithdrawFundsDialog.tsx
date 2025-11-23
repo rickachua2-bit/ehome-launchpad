@@ -3,13 +3,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Minus, AlertCircle, Shield, Info, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { EnhancedWallet, WithdrawalRequest } from '@/hooks/useEnhancedWallet';
 import { supabase } from '@/integrations/supabase/client';
-import { NIGERIAN_BANKS } from '@/constants/nigerianBanks';
+import { BankSelector } from './BankSelector';
 
 interface WithdrawFundsDialogProps {
   open: boolean;
@@ -37,8 +36,6 @@ export const WithdrawFundsDialog = ({
   });
   const [processing, setProcessing] = useState(false);
   const [verifyingAccount, setVerifyingAccount] = useState(false);
-
-  const nigerianBanks = NIGERIAN_BANKS;
 
 
   const calculateFee = (withdrawalAmount: number) => {
@@ -197,30 +194,18 @@ export const WithdrawFundsDialog = ({
             <div className="space-y-3">
               <div>
                 <Label htmlFor="bank">Select Bank</Label>
-                <Select 
-                  value={bankDetails.bank_name} 
-                  onValueChange={(value) => {
-                    const bank = nigerianBanks.find(b => b.name === value);
-                    setBankDetails(prev => ({ 
-                      ...prev, 
-                      bank_name: value,
-                      bank_code: bank?.code || '',
+                <BankSelector
+                  value={bankDetails.bank_name}
+                  onValueChange={(name, code) => {
+                    setBankDetails(prev => ({
+                      ...prev,
+                      bank_name: name,
+                      bank_code: code,
                       account_name: '' // Reset account name when bank changes
                     }));
                   }}
                   disabled={processing || verifyingAccount}
-                >
-                  <SelectTrigger className="bg-background">
-                    <SelectValue placeholder="Select your bank" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[300px] bg-background border border-border z-50">
-                    {nigerianBanks.map((bank) => (
-                      <SelectItem key={bank.code} value={bank.name} className="bg-background hover:bg-accent">
-                        {bank.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                />
               </div>
 
               <div>
