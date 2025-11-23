@@ -17,9 +17,9 @@ serve(async (req) => {
     console.log('Processing withdrawal request:', { amount, bank: bankDetails.bank_name });
 
     // Validate inputs
-    if (!amount || amount < 1000) {
+    if (!amount || amount < 100) {
       return new Response(
-        JSON.stringify({ success: false, error: 'Minimum withdrawal amount is ₦1,000' }),
+        JSON.stringify({ success: false, error: 'Minimum withdrawal amount is ₦100' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
