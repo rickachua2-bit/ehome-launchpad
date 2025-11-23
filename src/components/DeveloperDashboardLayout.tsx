@@ -10,6 +10,7 @@ import { CRMDashboard } from "./crm/CRMDashboard";
 import { useNavigate } from "react-router-dom";
 import PropertyForm from '@/pages/PropertyForm';
 import { AddonMarketplace } from '@/components/addons/AddonMarketplace';
+import { EnhancedAddonMarketplace } from '@/components/addons/EnhancedAddonMarketplace';
 import Manage360Tours from '@/pages/Manage360Tours';
 
 export const DeveloperDashboardLayout = () => {
@@ -60,7 +61,7 @@ export const DeveloperDashboardLayout = () => {
                 <Route path="payments" element={<div className="p-6"><h2 className="text-2xl font-bold">Payment Tracking</h2><p className="text-muted-foreground">Track all contract payments and escrow releases.</p></div>} />
                 <Route path="analytics" element={<div className="p-6"><h2 className="text-2xl font-bold">Developer Analytics</h2><p className="text-muted-foreground">View your portfolio performance and insights.</p></div>} />
                 <Route path="wallet" element={<div className="p-6"><h2 className="text-2xl font-bold">Developer Wallet</h2><p className="text-muted-foreground">Manage your funds and withdrawals.</p></div>} />
-                <Route path="addons" element={<AddonMarketplace userType="developer" />} />
+                <Route path="addons" element={<EnhancedAddonMarketplace userType="developer" />} />
                 <Route path="addons/360-tours" element={<Manage360Tours />} />
                 <Route path="profile" element={<div className="p-6"><h2 className="text-2xl font-bold">Developer Profile</h2><p className="text-muted-foreground">Update your profile and company verification.</p></div>} />
                 <Route path="notifications" element={<div className="p-6"><h2 className="text-2xl font-bold">Notifications</h2><p className="text-muted-foreground">View contract updates and payment alerts.</p></div>} />
