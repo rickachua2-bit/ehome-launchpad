@@ -77,7 +77,7 @@ export const WalletWidget = () => {
               <div className="text-3xl font-bold mb-2">
                 {showBalance ? (
                   <AnimatedCountUp 
-                    value={wallet?.balance || 0} 
+                    value={wallet?.available_balance || 0} 
                     prefix="₦" 
                     duration={1.5}
                     delay={0.5}
@@ -86,7 +86,7 @@ export const WalletWidget = () => {
                   "₦••••••"
                 )}
               </div>
-              {wallet && wallet.balance > 0 && (
+              {wallet && wallet.available_balance > 0 && (
                 <motion.div 
                   className="flex items-center space-x-2 text-emerald-100"
                   initial={{ opacity: 0, x: -10 }}
