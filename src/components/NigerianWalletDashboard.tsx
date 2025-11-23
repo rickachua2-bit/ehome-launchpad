@@ -10,12 +10,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useNigerianWallet } from '@/hooks/useNigerianWallet';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { 
-  Wallet, 
-  Plus, 
-  Minus, 
-  RefreshCw, 
-  ArrowUpRight, 
+import {
+  Wallet,
+  Plus,
+  Minus,
+  RefreshCw,
+  ArrowUpRight,
   ArrowDownLeft,
   Download,
   CreditCard,
@@ -24,11 +24,12 @@ import {
   Banknote,
   CheckCircle2,
   Printer,
-  Shield
+  Shield,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { Logo } from '@/components/Logo';
+import { NIGERIAN_BANKS } from '@/constants/nigerianBanks';
 
 export const NigerianWalletDashboard = () => {
   const { user } = useCustomAuth();
@@ -96,18 +97,8 @@ export const NigerianWalletDashboard = () => {
     bank_code: ''
   });
 
-  const nigerianBanks = [
-    { name: 'Access Bank', code: '044' },
-    { name: 'Guaranty Trust Bank', code: '058' },
-    { name: 'United Bank for Africa', code: '033' },
-    { name: 'Zenith Bank', code: '057' },
-    { name: 'First Bank of Nigeria', code: '011' },
-    { name: 'Fidelity Bank', code: '070' },
-    { name: 'Stanbic IBTC Bank', code: '221' },
-    { name: 'Union Bank of Nigeria', code: '032' },
-    { name: 'Ecobank Nigeria', code: '050' },
-    { name: 'Keystone Bank', code: '082' }
-  ];
+  const nigerianBanks = NIGERIAN_BANKS;
+
 
   const handleRefreshBalance = async () => {
     setRefreshing(true);
