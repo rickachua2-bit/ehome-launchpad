@@ -3,11 +3,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Users, DollarSign, TrendingUp, Package } from 'lucide-react';
+import { Loader2, Users, DollarSign, TrendingUp, Package, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 
 export const AdminAddonManagement = () => {
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [stats, setStats] = useState({
     totalSubscriptions: 0,
     activeSubscriptions: 0,
@@ -15,16 +17,27 @@ export const AdminAddonManagement = () => {
     addons: [] as any[]
   });
 
-  const fetchStats = async () => {
+  const fetchStats = async (isRefresh = false) => {
     try {
-      setLoading(true);
+      if (isRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
 
-      // Get all subscriptions
+      // Get all subscriptions with addon details
       const { data: subscriptions, error: subsError } = await supabase
         .from('user_addon_subscriptions')
-        .select('*, addon:addon_catalog(*)');
+        .select(`
+          *,
+          addon:addon_catalog(*)
+        `)
+        .order('created_at', { ascending: false });
 
-      if (subsError) throw subsError;
+      if (subsError) {
+        console.error('Subscriptions error:', subsError);
+        throw subsError;
+      }
 
       // Calculate stats
       const active = subscriptions?.filter(s => s.status === 'active') || [];
@@ -33,9 +46,13 @@ export const AdminAddonManagement = () => {
       // Get addon breakdown
       const { data: addons, error: addonsError } = await supabase
         .from('addon_catalog')
-        .select('*');
+        .select('*')
+        .order('created_at', { ascending: false });
 
-      if (addonsError) throw addonsError;
+      if (addonsError) {
+        console.error('Addons error:', addonsError);
+        throw addonsError;
+      }
 
       const addonsWithStats = addons?.map(addon => {
         const addonSubs = active.filter(s => s.addon_id === addon.id);
@@ -53,16 +70,60 @@ export const AdminAddonManagement = () => {
         addons: addonsWithStats
       });
 
+      if (isRefresh) {
+        toast.success('Data refreshed successfully');
+      }
+
     } catch (err: any) {
       console.error('Error fetching addon stats:', err);
-      toast.error('Failed to load addon statistics');
+      toast.error('Failed to load addon statistics: ' + (err.message || 'Unknown error'));
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
   useEffect(() => {
     fetchStats();
+
+    // Set up real-time subscription for addon_catalog changes
+    const addonChannel = supabase
+      .channel('addon-catalog-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'addon_catalog'
+        },
+        (payload) => {
+          console.log('Addon catalog changed:', payload);
+          fetchStats(true);
+        }
+      )
+      .subscribe();
+
+    // Set up real-time subscription for user_addon_subscriptions changes
+    const subscriptionChannel = supabase
+      .channel('addon-subscriptions-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'user_addon_subscriptions'
+        },
+        (payload) => {
+          console.log('Addon subscription changed:', payload);
+          fetchStats(true);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(addonChannel);
+      supabase.removeChannel(subscriptionChannel);
+    };
   }, []);
 
   if (loading) {
@@ -75,9 +136,20 @@ export const AdminAddonManagement = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-foreground">Addon Management</h2>
-        <p className="text-muted-foreground">Monitor and manage addon subscriptions</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-foreground">Addon Management</h2>
+          <p className="text-muted-foreground">Monitor and manage addon subscriptions in real-time</p>
+        </div>
+        <Button 
+          onClick={() => fetchStats(true)} 
+          disabled={refreshing}
+          variant="outline"
+          size="sm"
+        >
+          <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+          Refresh Data
+        </Button>
       </div>
 
       {/* Overview Stats */}
