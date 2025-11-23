@@ -64,9 +64,9 @@ Deno.serve(async (req) => {
       .from('wallets')
       .select('balance')
       .eq('user_id', walletUserId)
-      .single();
+      .maybeSingle();
 
-    if (walletError || !walletData) {
+    if (walletError) {
       console.error('Wallet fetch error:', walletError);
       return new Response(
         JSON.stringify({ success: false, error: 'Unable to fetch wallet balance' }),
@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const walletBalance = walletData.balance;
+    const walletBalance = walletData?.balance ?? 0;
     const paymentAmount = paymentRequest.amount || 0;
 
     if (walletBalance < paymentAmount) {
