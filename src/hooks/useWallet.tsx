@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useKycTiers } from './useKycTiers';
 import { useOTPTransaction } from './useOTPTransaction';
+import { useCustomAuth } from './useCustomAuth';
 
 export interface Wallet {
   id: string;
@@ -35,25 +36,32 @@ export const useWallet = () => {
   const { toast } = useToast();
   const { currentTier: userTier, tierLimits } = useKycTiers();
   const { requireOTPForTransaction } = useOTPTransaction();
+  const { user: customAuthUser } = useCustomAuth();
 
   useEffect(() => {
     fetchWallet();
     fetchTransactions();
     fetchDailyUsage();
-  }, []);
+  }, [customAuthUser]);
 
   const fetchWallet = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        setError('User not authenticated');
-        return;
+      // Use custom auth user ID first, fall back to Supabase auth
+      let userId = customAuthUser?.id;
+      
+      if (!userId) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          setError('User not authenticated');
+          return;
+        }
+        userId = user.id;
       }
 
       const { data, error } = await supabase
         .from('wallets')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .single();
 
       if (error && error.code !== 'PGRST116') {
@@ -70,7 +78,7 @@ export const useWallet = () => {
         // Create wallet if it doesn't exist
         const { data: newWallet, error: createError } = await supabase
           .from('wallets')
-          .insert({ user_id: user.id, balance: 0, available_balance: 0, currency: 'NGN' })
+          .insert({ user_id: userId, balance: 0, available_balance: 0, currency: 'NGN' })
           .select()
           .single();
 
@@ -96,13 +104,19 @@ export const useWallet = () => {
 
   const fetchTransactions = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      // Use custom auth user ID first, fall back to Supabase auth
+      let userId = customAuthUser?.id;
+      
+      if (!userId) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        userId = user.id;
+      }
 
       const { data, error } = await supabase
         .from('wallet_transactions')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .limit(50);
 
@@ -115,13 +129,19 @@ export const useWallet = () => {
 
   const fetchDailyUsage = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      // Use custom auth user ID first, fall back to Supabase auth
+      let userId = customAuthUser?.id;
+      
+      if (!userId) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        userId = user.id;
+      }
 
       const { data, error } = await supabase
         .from('wallet_daily_usage')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .eq('transaction_date', new Date().toISOString().split('T')[0])
         .single();
 
@@ -142,11 +162,17 @@ export const useWallet = () => {
     specificType?: 'wallet_funding' | 'withdrawal' | 'escrow_payment' | 'rent_to_own' | 'property_payment'
   ) => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return { allowed: false, reason: 'authentication_error', message: 'User not authenticated' };
+      // Use custom auth user ID first, fall back to Supabase auth
+      let userId = customAuthUser?.id;
+      
+      if (!userId) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return { allowed: false, reason: 'authentication_error', message: 'User not authenticated' };
+        userId = user.id;
+      }
 
       const { data, error } = await supabase.rpc('check_wallet_transaction_limits', {
-        p_user_id: user.id,
+        p_user_id: userId,
         p_amount: amount,
         p_transaction_type: transactionType
       });
@@ -205,11 +231,28 @@ export const useWallet = () => {
 
   const addFunds = async (amount: number, paymentMethod: string) => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user || !wallet) {
+      // Use custom auth user ID first, fall back to Supabase auth
+      let userId = customAuthUser?.id;
+      let userEmail = customAuthUser?.email;
+      
+      if (!userId) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user || !wallet) {
+          toast({
+            title: "Error",
+            description: "User not authenticated or wallet not found",
+            variant: "destructive",
+          });
+          return false;
+        }
+        userId = user.id;
+        userEmail = user.email || undefined;
+      }
+      
+      if (!wallet) {
         toast({
           title: "Error",
-          description: "User not authenticated or wallet not found",
+          description: "Wallet not found",
           variant: "destructive",
         });
         return false;
@@ -238,8 +281,7 @@ export const useWallet = () => {
       }
 
       // Initiate OTP verification for wallet funding
-      const { data: { user: currentUser } } = await supabase.auth.getUser();
-      if (!currentUser?.email) {
+      if (!userEmail) {
         toast({
           title: "Error",
           description: "User email not found",
@@ -249,7 +291,7 @@ export const useWallet = () => {
       }
 
       await new Promise<void>((resolve, reject) => {
-        requireOTPForTransaction(currentUser.email!, {
+        requireOTPForTransaction(userEmail!, {
           amount,
           transactionType: 'wallet_funding',
           description: `Add ₦${amount.toLocaleString()} to wallet via ${paymentMethod}`
@@ -264,7 +306,7 @@ export const useWallet = () => {
         .from('wallet_transactions')
         .insert({
           wallet_id: wallet.id,
-          user_id: user.id,
+          user_id: userId,
           transaction_type: 'credit',
           amount,
           description: `Wallet funding via ${paymentMethod}`,
@@ -305,11 +347,28 @@ export const useWallet = () => {
 
   const requestWithdrawal = async (amount: number, bankDetails: any) => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user || !wallet) {
+      // Use custom auth user ID first, fall back to Supabase auth
+      let userId = customAuthUser?.id;
+      let userEmail = customAuthUser?.email;
+      
+      if (!userId) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user || !wallet) {
+          toast({
+            title: "Error",
+            description: "User not authenticated or wallet not found",
+            variant: "destructive",
+          });
+          return false;
+        }
+        userId = user.id;
+        userEmail = user.email || undefined;
+      }
+      
+      if (!wallet) {
         toast({
           title: "Error",
-          description: "User not authenticated or wallet not found",
+          description: "Wallet not found",
           variant: "destructive",
         });
         return false;
@@ -337,8 +396,7 @@ export const useWallet = () => {
       }
 
       // Initiate OTP verification for withdrawal
-      const { data: { user: currentUser } } = await supabase.auth.getUser();
-      if (!currentUser?.email) {
+      if (!userEmail) {
         toast({
           title: "Error",
           description: "User email not found",
@@ -348,7 +406,7 @@ export const useWallet = () => {
       }
 
       await new Promise<void>((resolve, reject) => {
-        requireOTPForTransaction(currentUser.email!, {
+        requireOTPForTransaction(userEmail!, {
           amount,
           transactionType: 'withdrawal',
           description: `Withdraw ₦${amount.toLocaleString()} from wallet`
@@ -358,7 +416,7 @@ export const useWallet = () => {
       const { error } = await supabase
         .from('withdrawal_requests')
         .insert({
-          user_id: user.id,
+          user_id: userId,
           wallet_id: wallet.id,
           amount,
           bank_account_details: bankDetails,
@@ -390,9 +448,17 @@ export const useWallet = () => {
     amount?: number
   ) => {
     try {
+      // Use custom auth user ID first, fall back to Supabase auth
+      let userId = customAuthUser?.id;
+      
+      if (!userId) {
+        const { data: { user } } = await supabase.auth.getUser();
+        userId = user?.id;
+      }
+      
       await supabase.functions.invoke('wallet-limit-notifications', {
         body: {
-          user_id: (await supabase.auth.getUser()).data.user?.id,
+          user_id: userId,
           notification_type: 'transaction_blocked',
           current_tier: currentTier,
           transaction_type: transactionType || 'general',
