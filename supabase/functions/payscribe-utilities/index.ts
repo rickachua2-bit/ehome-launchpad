@@ -83,9 +83,13 @@ serve(async (req) => {
       .from('wallets')
       .select('balance')
       .eq('user_id', walletUserId)
-      .single();
+      .maybeSingle();
 
-    if (walletError || !wallet || wallet.balance < amount) {
+    if (walletError) {
+      throw new Error('Unable to fetch wallet balance');
+    }
+
+    if (!wallet || wallet.balance < amount) {
       throw new Error('Insufficient wallet balance');
     }
 
@@ -160,7 +164,24 @@ serve(async (req) => {
       body: JSON.stringify(payscribeData),
     });
 
-    const payscribeResult = await payscribeResponse.json();
+    let payscribeResult: any;
+    let rawPayscribeText: string | null = null;
+
+    try {
+      rawPayscribeText = await payscribeResponse.text();
+      payscribeResult = JSON.parse(rawPayscribeText);
+    } catch (parseError) {
+      console.error('Payscribe API response parse error:', parseError);
+      console.error('Raw Payscribe API response text:', rawPayscribeText);
+
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: 'Unexpected response from payment provider. Please try again later.',
+        }),
+        { status: 400, headers: corsHeaders },
+      );
+    }
 
     console.log('Payscribe API response:', { 
       status: payscribeResult.status, 
