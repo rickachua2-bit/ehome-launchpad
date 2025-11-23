@@ -145,10 +145,10 @@ serve(async (req) => {
     }
     console.log('Available balance:', availableBalance);
 
-    // Calculate fees (2.5% + ₦100, capped at ₦200)
+    // Calculate fees (2.5%, capped at ₦50)
     const feePercentage = 0.025;
-    const baseFee = 100;
-    const maxFee = 200; // Platform fee cap
+    const baseFee = 0;
+    const maxFee = 50; // Platform fee cap
     const calculatedFee = Math.min((amount * feePercentage) + baseFee, maxFee);
     const totalDeduction = amount; // Deduct full amount from wallet
     const netAmount = amount - calculatedFee; // User receives net amount
