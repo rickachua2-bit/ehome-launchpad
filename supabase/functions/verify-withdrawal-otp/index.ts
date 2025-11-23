@@ -13,29 +13,53 @@ serve(async (req) => {
   }
 
   try {
-    // Parse request body - supabase.functions.invoke sends JSON automatically
+    // Log request details for debugging
+    console.log('Request method:', req.method);
+    console.log('Request headers:', Object.fromEntries(req.headers.entries()));
+    
+    // Parse request body
     let otpId: string;
     let otpCode: string;
     
     try {
-      const body = await req.json();
+      // Clone the request to avoid consuming the body
+      const clonedReq = req.clone();
+      const contentType = req.headers.get('content-type') || '';
+      
+      console.log('Content-Type:', contentType);
+      
+      // Check if body exists
+      const bodyText = await clonedReq.text();
+      console.log('Raw body:', bodyText);
+      
+      if (!bodyText) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Request body is empty' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      const body = JSON.parse(bodyText);
       otpId = body.otpId;
       otpCode = body.otpCode;
-      console.log('Verifying withdrawal OTP:', { otpId });
-    } catch (parseError) {
-      console.error('Failed to parse request body:', parseError);
+      console.log('Parsed body:', { otpId, otpCodeLength: otpCode?.length });
+    } catch (parseError: any) {
+      console.error('Failed to parse request body:', parseError.message);
       return new Response(
-        JSON.stringify({ success: false, error: 'Invalid request format' }),
+        JSON.stringify({ success: false, error: `Invalid request format: ${parseError.message}` }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     if (!otpId || !otpCode) {
+      console.error('Missing required fields:', { otpId: !!otpId, otpCode: !!otpCode });
       return new Response(
         JSON.stringify({ success: false, error: 'OTP ID and code are required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    console.log('Verifying withdrawal OTP for:', otpId);
 
     // Use service role client
     const supabaseService = createClient(
