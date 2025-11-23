@@ -170,7 +170,6 @@ export const WithdrawalOTPDialog = ({
           <div className="flex gap-3">
             <Button
               onClick={handleVerifyOTP}
-              disabled={processing}
               className="flex-1"
             >
               {processing ? (
