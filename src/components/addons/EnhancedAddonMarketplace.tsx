@@ -1,0 +1,637 @@
+import { useState } from 'react';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
+import { 
+  Camera, 
+  FileText, 
+  TrendingUp, 
+  Sparkles,
+  Info,
+  ArrowRight,
+  Check
+} from 'lucide-react';
+import { AddonPlanCard } from './AddonPlanCard';
+import { toast } from 'sonner';
+
+interface AddonPlan {
+  id: string;
+  name: string;
+  price: number;
+  description: string;
+  features: string[];
+  usageLimits?: {
+    label: string;
+    value: string;
+  }[];
+  recommended?: boolean;
+}
+
+interface AddonDefinition {
+  id: string;
+  type: string;
+  name: string;
+  description: string;
+  longDescription: string;
+  icon: any;
+  category: string;
+  plans: {
+    agent: AddonPlan[];
+    developer: AddonPlan[];
+  };
+}
+
+const ADDON_DEFINITIONS: AddonDefinition[] = [
+  {
+    id: 'ai-360-generator',
+    type: 'ai_360_generator',
+    name: 'AI Virtual 360° Tour Generator',
+    description: 'Create immersive 360° property tours powered by AI from your property photos',
+    longDescription: 'Transform your property listings with stunning AI-generated 360° virtual tours. Upload your property photos and our advanced AI will automatically generate an interactive, immersive virtual tour that allows potential buyers to explore every corner of the property from the comfort of their home.',
+    icon: Camera,
+    category: 'Visual Content',
+    plans: {
+      agent: [
+        {
+          id: 'ai-360-basic',
+          name: 'Basic',
+          price: 2500,
+          description: 'Perfect for getting started with virtual tours',
+          features: [
+            'Up to 5 virtual tours per month',
+            'Basic AI processing',
+            'Standard quality output',
+            'Email support',
+            'Watermark on tours'
+          ],
+          usageLimits: [
+            { label: 'Tours per month', value: '5' },
+            { label: 'Photos per tour', value: '10' }
+          ]
+        },
+        {
+          id: 'ai-360-standard',
+          name: 'Standard',
+          price: 5000,
+          description: 'Most popular for active agents',
+          features: [
+            'Up to 15 virtual tours per month',
+            'Advanced AI processing',
+            'HD quality output',
+            'Priority email support',
+            'No watermark',
+            'Custom branding options'
+          ],
+          usageLimits: [
+            { label: 'Tours per month', value: '15' },
+            { label: 'Photos per tour', value: '20' }
+          ],
+          recommended: true
+        },
+        {
+          id: 'ai-360-premium',
+          name: 'Premium',
+          price: 10000,
+          description: 'Unlimited tours for high-volume agents',
+          features: [
+            'Unlimited virtual tours',
+            'Premium AI processing',
+            '4K quality output',
+            '24/7 priority support',
+            'No watermark',
+            'Full custom branding',
+            'Advanced analytics',
+            'API access'
+          ],
+          usageLimits: [
+            { label: 'Tours per month', value: 'Unlimited' },
+            { label: 'Photos per tour', value: '50' }
+          ]
+        }
+      ],
+      developer: [
+        {
+          id: 'ai-360-dev-basic',
+          name: 'Developer Basic',
+          price: 8000,
+          description: 'For small development projects',
+          features: [
+            'Up to 10 virtual tours per month',
+            'Advanced AI processing',
+            'HD quality output',
+            'Email support',
+            'No watermark',
+            'Custom branding'
+          ],
+          usageLimits: [
+            { label: 'Tours per month', value: '10' },
+            { label: 'Photos per tour', value: '30' }
+          ]
+        },
+        {
+          id: 'ai-360-dev-pro',
+          name: 'Developer Pro',
+          price: 15000,
+          description: 'Perfect for multiple projects',
+          features: [
+            'Up to 30 virtual tours per month',
+            'Premium AI processing',
+            '4K quality output',
+            'Priority support',
+            'No watermark',
+            'Full custom branding',
+            'Advanced analytics'
+          ],
+          usageLimits: [
+            { label: 'Tours per month', value: '30' },
+            { label: 'Photos per tour', value: '50' }
+          ],
+          recommended: true
+        },
+        {
+          id: 'ai-360-dev-enterprise',
+          name: 'Developer Enterprise',
+          price: 30000,
+          description: 'Unlimited tours for large-scale developments',
+          features: [
+            'Unlimited virtual tours',
+            'Premium AI processing',
+            '4K quality output',
+            '24/7 dedicated support',
+            'No watermark',
+            'Full custom branding',
+            'Advanced analytics',
+            'API access',
+            'White-label options'
+          ],
+          usageLimits: [
+            { label: 'Tours per month', value: 'Unlimited' },
+            { label: 'Photos per tour', value: 'Unlimited' }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'ai-listing-writer',
+    type: 'ai_listing_writer',
+    name: 'AI Listing Content Writer',
+    description: 'Generate compelling property descriptions and marketing content with AI',
+    longDescription: 'Save hours of writing time with our AI-powered listing content generator. Create professional, engaging property descriptions, marketing emails, social media posts, and more in seconds. Our AI understands real estate terminology and creates content that converts.',
+    icon: FileText,
+    category: 'Content Creation',
+    plans: {
+      agent: [
+        {
+          id: 'ai-writer-basic',
+          name: 'Basic',
+          price: 1500,
+          description: 'Essential AI writing tools',
+          features: [
+            'Up to 20 property descriptions per month',
+            'Basic templates',
+            'Email support',
+            'Standard quality content'
+          ],
+          usageLimits: [
+            { label: 'Descriptions per month', value: '20' },
+            { label: 'Words per description', value: '300' }
+          ]
+        },
+        {
+          id: 'ai-writer-standard',
+          name: 'Standard',
+          price: 3000,
+          description: 'Complete content creation suite',
+          features: [
+            'Up to 50 property descriptions per month',
+            'All templates included',
+            'Social media content generation',
+            'Email marketing templates',
+            'Priority support',
+            'Multi-language support'
+          ],
+          usageLimits: [
+            { label: 'Descriptions per month', value: '50' },
+            { label: 'Words per description', value: '500' }
+          ],
+          recommended: true
+        },
+        {
+          id: 'ai-writer-premium',
+          name: 'Premium',
+          price: 6000,
+          description: 'Unlimited AI content creation',
+          features: [
+            'Unlimited property descriptions',
+            'All templates included',
+            'Social media content generation',
+            'Email marketing templates',
+            'Blog post generation',
+            '24/7 priority support',
+            'Multi-language support',
+            'Custom brand voice training'
+          ],
+          usageLimits: [
+            { label: 'Descriptions per month', value: 'Unlimited' },
+            { label: 'Words per description', value: 'Unlimited' }
+          ]
+        }
+      ],
+      developer: [
+        {
+          id: 'ai-writer-dev-basic',
+          name: 'Developer Basic',
+          price: 5000,
+          description: 'AI content for development projects',
+          features: [
+            'Up to 30 property descriptions per month',
+            'All templates included',
+            'Marketing content generation',
+            'Email support',
+            'Multi-language support'
+          ],
+          usageLimits: [
+            { label: 'Descriptions per month', value: '30' },
+            { label: 'Words per description', value: '500' }
+          ]
+        },
+        {
+          id: 'ai-writer-dev-pro',
+          name: 'Developer Pro',
+          price: 10000,
+          description: 'Comprehensive content solution',
+          features: [
+            'Unlimited property descriptions',
+            'All templates included',
+            'Marketing content generation',
+            'Blog post generation',
+            'Priority support',
+            'Multi-language support',
+            'Custom brand voice training'
+          ],
+          usageLimits: [
+            { label: 'Descriptions per month', value: 'Unlimited' },
+            { label: 'Words per description', value: 'Unlimited' }
+          ],
+          recommended: true
+        },
+        {
+          id: 'ai-writer-dev-enterprise',
+          name: 'Developer Enterprise',
+          price: 20000,
+          description: 'Enterprise content management',
+          features: [
+            'Unlimited property descriptions',
+            'All templates included',
+            'Marketing content generation',
+            'Blog post generation',
+            '24/7 dedicated support',
+            'Multi-language support',
+            'Custom brand voice training',
+            'API access',
+            'Bulk content generation'
+          ],
+          usageLimits: [
+            { label: 'Descriptions per month', value: 'Unlimited' },
+            { label: 'Words per description', value: 'Unlimited' }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'advanced-analytics',
+    type: 'advanced_analytics',
+    name: 'Advanced Analytics & Insights',
+    description: 'Get deep insights into your property performance with advanced analytics',
+    longDescription: 'Make data-driven decisions with comprehensive analytics and insights. Track property views, engagement rates, lead sources, conversion funnels, and more. Understand what works and optimize your listings for maximum impact.',
+    icon: TrendingUp,
+    category: 'Analytics',
+    plans: {
+      agent: [
+        {
+          id: 'analytics-basic',
+          name: 'Basic',
+          price: 2000,
+          description: 'Essential analytics tools',
+          features: [
+            'Property view tracking',
+            'Basic engagement metrics',
+            'Weekly reports',
+            'Email support'
+          ],
+          usageLimits: [
+            { label: 'Tracked properties', value: '10' },
+            { label: 'Report frequency', value: 'Weekly' }
+          ]
+        },
+        {
+          id: 'analytics-standard',
+          name: 'Standard',
+          price: 4000,
+          description: 'Comprehensive analytics suite',
+          features: [
+            'Advanced property tracking',
+            'Lead source analysis',
+            'Conversion funnel insights',
+            'Daily reports',
+            'Custom dashboards',
+            'Priority support'
+          ],
+          usageLimits: [
+            { label: 'Tracked properties', value: '50' },
+            { label: 'Report frequency', value: 'Daily' }
+          ],
+          recommended: true
+        },
+        {
+          id: 'analytics-premium',
+          name: 'Premium',
+          price: 8000,
+          description: 'Enterprise-grade analytics',
+          features: [
+            'Unlimited property tracking',
+            'AI-powered insights',
+            'Predictive analytics',
+            'Real-time dashboards',
+            'Custom reports',
+            'API access',
+            '24/7 support',
+            'Competitor analysis'
+          ],
+          usageLimits: [
+            { label: 'Tracked properties', value: 'Unlimited' },
+            { label: 'Report frequency', value: 'Real-time' }
+          ]
+        }
+      ],
+      developer: [
+        {
+          id: 'analytics-dev-basic',
+          name: 'Developer Basic',
+          price: 6000,
+          description: 'Project-level analytics',
+          features: [
+            'Property view tracking',
+            'Lead source analysis',
+            'Weekly reports',
+            'Email support'
+          ],
+          usageLimits: [
+            { label: 'Tracked properties', value: '30' },
+            { label: 'Report frequency', value: 'Weekly' }
+          ]
+        },
+        {
+          id: 'analytics-dev-pro',
+          name: 'Developer Pro',
+          price: 12000,
+          description: 'Advanced project analytics',
+          features: [
+            'Unlimited property tracking',
+            'Lead source analysis',
+            'Conversion funnel insights',
+            'Daily reports',
+            'Custom dashboards',
+            'Priority support',
+            'Multi-project tracking'
+          ],
+          usageLimits: [
+            { label: 'Tracked properties', value: 'Unlimited' },
+            { label: 'Report frequency', value: 'Daily' }
+          ],
+          recommended: true
+        },
+        {
+          id: 'analytics-dev-enterprise',
+          name: 'Developer Enterprise',
+          price: 25000,
+          description: 'Enterprise analytics platform',
+          features: [
+            'Unlimited property tracking',
+            'AI-powered insights',
+            'Predictive analytics',
+            'Real-time dashboards',
+            'Custom reports',
+            'API access',
+            '24/7 dedicated support',
+            'Competitor analysis',
+            'Market trend analysis'
+          ],
+          usageLimits: [
+            { label: 'Tracked properties', value: 'Unlimited' },
+            { label: 'Report frequency', value: 'Real-time' }
+          ]
+        }
+      ]
+    }
+  }
+];
+
+interface EnhancedAddonMarketplaceProps {
+  userType?: 'agent' | 'developer';
+}
+
+export const EnhancedAddonMarketplace = ({ userType = 'agent' }: EnhancedAddonMarketplaceProps) => {
+  const { user } = useCustomAuth();
+  const [selectedAddon, setSelectedAddon] = useState<AddonDefinition | null>(null);
+  const [showDetailDialog, setShowDetailDialog] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+
+  // Mock subscription check - replace with actual subscription logic
+  const hasActiveSubscription = (planId: string) => {
+    // TODO: Implement actual subscription check
+    return false;
+  };
+
+  const handleSubscribe = async (planId: string) => {
+    setSubscribing(true);
+    try {
+      // TODO: Integrate with actual payment gateway and subscription system
+      toast.loading('Processing your subscription...', { id: 'addon-subscribe' });
+      
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      toast.dismiss('addon-subscribe');
+      toast.success('Successfully subscribed! Redirecting to payment...');
+      setShowDetailDialog(false);
+    } catch (error) {
+      toast.dismiss('addon-subscribe');
+      toast.error('Failed to process subscription. Please try again.');
+    } finally {
+      setSubscribing(false);
+    }
+  };
+
+  const handleLearnMore = (addon: AddonDefinition) => {
+    setSelectedAddon(addon);
+    setShowDetailDialog(true);
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="space-y-2">
+        <h1 className="text-4xl font-bold text-foreground">Addon Marketplace</h1>
+        <p className="text-muted-foreground text-lg">
+          Supercharge your {userType === 'agent' ? 'agency' : 'development business'} with AI-powered tools
+        </p>
+      </div>
+
+      {/* Addons Grid */}
+      <div className="grid gap-8">
+        {ADDON_DEFINITIONS.map((addon) => {
+          const Icon = addon.icon;
+          const plans = addon.plans[userType];
+
+          return (
+            <div key={addon.id} className="space-y-4">
+              {/* Addon Header */}
+              <Card className="bg-gradient-to-br from-primary/5 via-background to-primary/3">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-start gap-4">
+                      <div className="p-3 rounded-lg bg-primary/10">
+                        <Icon className="h-8 w-8 text-primary" />
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <CardTitle className="text-2xl">{addon.name}</CardTitle>
+                          <Badge variant="secondary">{addon.category}</Badge>
+                        </div>
+                        <CardDescription className="text-base">
+                          {addon.description}
+                        </CardDescription>
+                      </div>
+                    </div>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => handleLearnMore(addon)}
+                      className="gap-2"
+                    >
+                      <Info className="h-4 w-4" />
+                      Learn More
+                    </Button>
+                  </div>
+                </CardHeader>
+              </Card>
+
+              {/* Plans */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {plans.map((plan) => (
+                  <AddonPlanCard
+                    key={plan.id}
+                    plan={plan}
+                    isSubscribed={hasActiveSubscription(plan.id)}
+                    onSubscribe={handleSubscribe}
+                    loading={subscribing}
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Addon Detail Dialog */}
+      <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          {selectedAddon && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-3 mb-2">
+                  {(() => {
+                    const Icon = selectedAddon.icon;
+                    return (
+                      <div className="p-2 rounded-lg bg-primary/10">
+                        <Icon className="h-6 w-6 text-primary" />
+                      </div>
+                    );
+                  })()}
+                  <DialogTitle className="text-2xl">{selectedAddon.name}</DialogTitle>
+                </div>
+                <DialogDescription className="text-base">
+                  {selectedAddon.longDescription}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-6 mt-6">
+                <div>
+                  <h3 className="text-lg font-semibold mb-4">Available Plans</h3>
+                  <Tabs defaultValue="overview" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="overview">Overview</TabsTrigger>
+                      <TabsTrigger value="compare">Compare Plans</TabsTrigger>
+                    </TabsList>
+                    
+                    <TabsContent value="overview" className="space-y-4 mt-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {selectedAddon.plans[userType].map((plan) => (
+                          <AddonPlanCard
+                            key={plan.id}
+                            plan={plan}
+                            isSubscribed={hasActiveSubscription(plan.id)}
+                            onSubscribe={handleSubscribe}
+                            loading={subscribing}
+                          />
+                        ))}
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="compare" className="mt-4">
+                      <Card>
+                        <CardContent className="p-6">
+                          <div className="overflow-x-auto">
+                            <table className="w-full">
+                              <thead>
+                                <tr className="border-b">
+                                  <th className="text-left py-3 px-4 font-semibold">Feature</th>
+                                  {selectedAddon.plans[userType].map((plan) => (
+                                    <th key={plan.id} className="text-center py-3 px-4 font-semibold">
+                                      {plan.name}
+                                    </th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {/* Extract all unique features */}
+                                {Array.from(
+                                  new Set(
+                                    selectedAddon.plans[userType].flatMap((plan) => plan.features)
+                                  )
+                                ).map((feature, idx) => (
+                                  <tr key={idx} className="border-b">
+                                    <td className="py-3 px-4 text-sm">{feature}</td>
+                                    {selectedAddon.plans[userType].map((plan) => (
+                                      <td key={plan.id} className="text-center py-3 px-4">
+                                        {plan.features.includes(feature) ? (
+                                          <Check className="h-5 w-5 text-success mx-auto" />
+                                        ) : (
+                                          <span className="text-muted-foreground">—</span>
+                                        )}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </TabsContent>
+                  </Tabs>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
