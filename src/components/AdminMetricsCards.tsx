@@ -36,32 +36,48 @@ export function AdminMetricsCards() {
   useEffect(() => {
     const loadMetrics = async () => {
       try {
-        // Get real data from database
-        const [
-          { count: totalUsers },
-          { count: totalProperties },
-          { data: paymentsData },
-          { count: pendingDisputes }
-        ] = await Promise.all([
-          supabase.from('users').select('*', { count: 'exact', head: true }),
-          supabase.from('properties').select('*', { count: 'exact', head: true }),
-          supabase.from('contract_payments').select('amount').eq('payment_status', 'paid'),
-          supabase.from('inspection_disputes').select('*', { count: 'exact', head: true }).eq('status', 'open')
-        ]);
+        // Get profiles count (more accurate than auth.users)
+        const { count: totalUsers } = await supabase
+          .from('profiles')
+          .select('*', { count: 'exact', head: true });
 
-        const totalPayments = paymentsData?.reduce((sum, payment) => sum + (payment.amount || 0), 0) || 0;
+        // Get properties count
+        const { count: totalProperties } = await supabase
+          .from('properties')
+          .select('*', { count: 'exact', head: true });
+
+        // Get wallet transactions (completed payments)
+        const { data: transactionsData } = await supabase
+          .from('wallet_transactions')
+          .select('amount')
+          .eq('status', 'completed')
+          .eq('transaction_type', 'credit');
+
+        // Get subscription revenue
+        const { data: subscriptionsData } = await supabase
+          .from('agent_subscriptions')
+          .select('monthly_amount')
+          .eq('status', 'active');
+
+        // Get open disputes
+        const { count: pendingDisputes } = await supabase
+          .from('inspection_disputes')
+          .select('*', { count: 'exact', head: true })
+          .eq('status', 'open');
+
+        const totalPayments = transactionsData?.reduce((sum, txn) => sum + Math.abs(txn.amount || 0), 0) || 0;
+        const subscriptionRevenue = subscriptionsData?.reduce((sum, sub) => sum + (sub.monthly_amount || 0), 0) || 0;
         
         setMetrics({
           totalUsers: totalUsers || 0,
           totalProperties: totalProperties || 0,
           totalPayments: totalPayments,
-          subscriptionRevenue: 0, // No subscription table available yet
+          subscriptionRevenue: subscriptionRevenue,
           pendingDisputes: pendingDisputes || 0,
-          monthlyGrowth: 0 // Calculate based on historical data if available
+          monthlyGrowth: 0
         });
       } catch (error) {
         console.error('Error loading metrics:', error);
-        // Set empty metrics on error
         setMetrics({
           totalUsers: 0,
           totalProperties: 0,
@@ -99,7 +115,7 @@ export function AdminMetricsCards() {
     },
     {
       title: "Total Payments",
-      value: `₦${(metrics.totalPayments / 100).toLocaleString()}`,
+      value: `₦${metrics.totalPayments.toLocaleString('en-NG', { minimumFractionDigits: 2 })}`,
       description: metrics.totalPayments > 0 ? "All-time payment total" : "No payments recorded yet",
       icon: DollarSign,
       change: metrics.totalPayments > 0 ? "Live data" : "No data",
@@ -108,8 +124,8 @@ export function AdminMetricsCards() {
     },
     {
       title: "Subscription Revenue",
-      value: `₦${(metrics.subscriptionRevenue / 100).toLocaleString()}`,
-      description: metrics.subscriptionRevenue > 0 ? "Agent subscription revenue" : "No subscription revenue yet",
+      value: `₦${metrics.subscriptionRevenue.toLocaleString('en-NG', { minimumFractionDigits: 2 })}`,
+      description: metrics.subscriptionRevenue > 0 ? "Active agent subscriptions" : "No subscription revenue yet",
       icon: Calendar,
       change: metrics.subscriptionRevenue > 0 ? "Live data" : "No data",
       trend: "up" as const,
@@ -117,7 +133,7 @@ export function AdminMetricsCards() {
     },
     {
       title: "Platform Commission",
-      value: `₦${Math.round(metrics.totalPayments * 0.05 / 100).toLocaleString()}`,
+      value: `₦${(metrics.totalPayments * 0.05).toLocaleString('en-NG', { minimumFractionDigits: 2 })}`,
       description: metrics.totalPayments > 0 ? "Estimated 5% commission" : "No commission earned yet",
       icon: CreditCard,
       change: metrics.totalPayments > 0 ? "Live data" : "No data",
