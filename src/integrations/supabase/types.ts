@@ -14142,12 +14142,15 @@ export type Database = {
           description: string
           id: string
           invoice_number: string | null
+          metadata: Json | null
           payment_method: string | null
           reference: string | null
           service_category: string | null
+          source_type: string | null
           status: string
           tax_amount: number | null
           transaction_type: string
+          updated_at: string | null
           user_id: string
           wallet_id: string
         }
@@ -14158,12 +14161,15 @@ export type Database = {
           description: string
           id?: string
           invoice_number?: string | null
+          metadata?: Json | null
           payment_method?: string | null
           reference?: string | null
           service_category?: string | null
+          source_type?: string | null
           status?: string
           tax_amount?: number | null
           transaction_type: string
+          updated_at?: string | null
           user_id: string
           wallet_id: string
         }
@@ -14174,12 +14180,15 @@ export type Database = {
           description?: string
           id?: string
           invoice_number?: string | null
+          metadata?: Json | null
           payment_method?: string | null
           reference?: string | null
           service_category?: string | null
+          source_type?: string | null
           status?: string
           tax_amount?: number | null
           transaction_type?: string
+          updated_at?: string | null
           user_id?: string
           wallet_id?: string
         }
@@ -14195,6 +14204,7 @@ export type Database = {
       }
       wallets: {
         Row: {
+          available_balance: number | null
           balance: number | null
           created_at: string
           currency: string | null
@@ -14203,6 +14213,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          available_balance?: number | null
           balance?: number | null
           created_at?: string
           currency?: string | null
@@ -14211,6 +14222,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          available_balance?: number | null
           balance?: number | null
           created_at?: string
           currency?: string | null
