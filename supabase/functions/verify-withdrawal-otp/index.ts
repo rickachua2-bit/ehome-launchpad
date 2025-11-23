@@ -13,7 +13,29 @@ serve(async (req) => {
   }
 
   try {
-    const { otpId, otpCode } = await req.json();
+    // Parse request body with error handling
+    let requestBody;
+    try {
+      const rawBody = await req.text();
+      console.log('Raw request body:', rawBody);
+      
+      if (!rawBody || rawBody.trim() === '') {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Request body is empty' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      requestBody = JSON.parse(rawBody);
+    } catch (parseError) {
+      console.error('JSON parse error:', parseError);
+      return new Response(
+        JSON.stringify({ success: false, error: 'Invalid request format' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const { otpId, otpCode } = requestBody;
     console.log('Verifying withdrawal OTP:', { otpId });
 
     if (!otpId || !otpCode) {
