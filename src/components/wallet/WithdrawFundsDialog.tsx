@@ -67,7 +67,7 @@ export const WithdrawFundsDialog = ({
           ...prev,
           account_name: data.data.account_name
         }));
-        toast.success('Account verified successfully');
+        toast.success('✓ Account verified successfully');
       } else {
         toast.error(data?.error || 'Could not verify account. Please check details.');
         setBankDetails(prev => ({ ...prev, account_name: '' }));
@@ -233,6 +233,9 @@ export const WithdrawFundsDialog = ({
                     </div>
                   )}
                 </div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Account will be verified automatically when you enter 10 digits
+                </p>
               </div>
 
               <div>
@@ -240,19 +243,19 @@ export const WithdrawFundsDialog = ({
                 <Input
                   id="account-name"
                   type="text"
-                  placeholder={verifyingAccount ? "Verifying..." : "Account name will auto-populate"}
+                  placeholder={verifyingAccount ? "Verifying account..." : "Account name will auto-populate"}
                   value={bankDetails.account_name}
                   onChange={(e) => setBankDetails(prev => ({ 
                     ...prev, 
                     account_name: e.target.value.toUpperCase() 
                   }))}
                   disabled={processing || verifyingAccount}
-                  className={bankDetails.account_name ? "font-medium text-green-700" : ""}
+                  className={bankDetails.account_name ? "font-medium text-green-700 dark:text-green-400" : ""}
                 />
-                {bankDetails.account_name && (
-                  <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                {bankDetails.account_name && !verifyingAccount && (
+                  <p className="text-xs text-green-600 dark:text-green-400 mt-1 flex items-center gap-1">
                     <Shield className="w-3 h-3" />
-                    Account verified
+                    Account verified ✓
                   </p>
                 )}
               </div>
