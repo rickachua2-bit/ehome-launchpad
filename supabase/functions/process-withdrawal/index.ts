@@ -271,7 +271,7 @@ serve(async (req) => {
         paystack_transfer_code: transferCode,
         otp_verified: true
       })
-      .select()
+      .select('id, user_id, wallet_id, amount, status, created_at')
       .single();
 
     if (withdrawalError) {
