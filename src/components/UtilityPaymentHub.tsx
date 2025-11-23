@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useWallet } from '@/hooks/useWallet';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { ExamPinsService } from '@/components/ExamPinsService';
 import { Zap, Phone, Loader2, CheckCircle, TrendingUp, Tv, Wifi, GraduationCap } from 'lucide-react';
 
@@ -58,6 +59,7 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
   
   const { toast } = useToast();
   const { wallet } = useWallet();
+  const { user: customUser } = useCustomAuth();
 
   // If education category is selected, show dedicated exam pins service
   if (selectedCategory === 'education') {
@@ -265,6 +267,7 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
           account_id: accountId || undefined,
           phone: phone || undefined,
           amount: paymentAmount,
+          user_id: customUser?.id, // Pass custom user ID for wallet lookups
         }
       });
 
@@ -280,6 +283,7 @@ export const UtilityPaymentHub = ({ selectedCategory }: UtilityPaymentHubProps =
             account_id: accountId || undefined,
             phone: phone || undefined,
             amount: paymentAmount,
+            user_id: customUser?.id, // Pass custom user ID for wallet lookups
           }
         });
 

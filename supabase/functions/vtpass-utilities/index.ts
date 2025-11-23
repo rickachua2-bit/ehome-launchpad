@@ -13,6 +13,7 @@ interface VTPassPaymentRequest {
   phone?: string;
   variation_code?: string;
   request_id?: string;
+  user_id?: string; // Custom user ID from frontend
 }
 
 Deno.serve(async (req) => {
@@ -52,14 +53,17 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Generate unique request ID if not provided
-    const requestId = paymentRequest.request_id || `${user.id}-${Date.now()}`;
+    // Use custom user_id from request if provided, otherwise fall back to authenticated user
+    const walletUserId = paymentRequest.user_id || user.id;
 
-    // Get user's wallet balance
+    // Generate unique request ID if not provided
+    const requestId = paymentRequest.request_id || `${walletUserId}-${Date.now()}`;
+
+    // Get user's wallet balance using the correct user_id
     const { data: walletData, error: walletError } = await supabase
       .from('wallets')
       .select('balance')
-      .eq('user_id', user.id)
+      .eq('user_id', walletUserId)
       .single();
 
     if (walletError || !walletData) {
@@ -124,7 +128,7 @@ Deno.serve(async (req) => {
     const { error: transactionError } = await supabase
       .from('wallet_transactions')
       .insert({
-        user_id: user.id,
+        user_id: walletUserId,
         amount: -paymentAmount,
         transaction_type: 'debit',
         description: `${paymentRequest.service_type} payment via VTPass`,
@@ -149,7 +153,7 @@ Deno.serve(async (req) => {
       const { error: updateError } = await supabase
         .from('wallets')
         .update({ balance: walletBalance - paymentAmount })
-        .eq('user_id', user.id);
+        .eq('user_id', walletUserId);
 
       if (updateError) {
         console.error('Wallet update error:', updateError);
@@ -157,7 +161,7 @@ Deno.serve(async (req) => {
 
       // Create notification
       await supabase.from('contract_notifications').insert({
-        user_id: user.id,
+        user_id: walletUserId,
         contract_id: requestId,
         contract_type: 'utility_payment',
         notification_type: 'payment_success',
