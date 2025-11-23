@@ -146,10 +146,10 @@ serve(async (req) => {
         const transactionData = {
           wallet_id: walletId,
           user_id: userId,
-          type: 'credit' as const,
+          transaction_type: 'credit',
           amount: amount,
           description: `Wallet funding via Paystack (${txn.channel || 'card'})`,
-          status: 'completed' as const,
+          status: 'completed',
           reference: txn.reference,
           payment_method: txn.channel || 'paystack',
           source_type: 'paystack',
