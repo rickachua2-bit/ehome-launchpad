@@ -39,20 +39,23 @@ export const WithdrawalOTPDialog = ({
     try {
       setProcessing(true);
 
+      // Always use app session token for wallet operations
       const sessionToken = localStorage.getItem('app_session_token');
-      const headers: Record<string, string> = {};
-
-      if (sessionToken) {
-        headers['x-app-session-token'] = sessionToken;
+      
+      if (!sessionToken) {
+        toast.error('Session expired. Please refresh the page.');
+        return;
       }
 
-      // Pass OTP data via query parameters to avoid body parsing issues
+      // Pass OTP data via query parameters and session token in headers
       const functionName = `verify-withdrawal-otp?otpId=${encodeURIComponent(
         otpId
       )}&otpCode=${encodeURIComponent(otpCode.trim())}`;
 
       const { data, error } = await supabase.functions.invoke(functionName, {
-        headers,
+        headers: {
+          'x-app-session-token': sessionToken,
+        },
       });
 
       if (error) throw error;

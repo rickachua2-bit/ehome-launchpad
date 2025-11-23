@@ -48,6 +48,7 @@ serve(async (req) => {
     let walletSource: 'app' | 'supabase_auth' = 'supabase_auth';
 
     if (appSessionToken) {
+      console.log('Using app session token');
       const { data: sessionData } = await supabaseService
         .from('user_sessions')
         .select('user_id, users ( email )')
@@ -56,6 +57,7 @@ serve(async (req) => {
         .maybeSingle();
 
       if (!sessionData) {
+        console.error('App session not found or expired');
         return new Response(
           JSON.stringify({ success: false, error: 'Invalid or expired session' }),
           { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -66,9 +68,12 @@ serve(async (req) => {
       // @ts-ignore
       userEmail = sessionData.users?.email ?? null;
       walletSource = 'app';
+      console.log('App user authenticated:', userId);
     } else {
+      console.log('Using Authorization header');
       const authHeader = req.headers.get('Authorization');
       if (!authHeader) {
+        console.error('No Authorization header found');
         return new Response(
           JSON.stringify({ success: false, error: 'Authentication required' }),
           { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -83,6 +88,7 @@ serve(async (req) => {
 
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) {
+        console.error('Supabase auth failed:', authError);
         return new Response(
           JSON.stringify({ success: false, error: 'Invalid authentication' }),
           { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -92,9 +98,11 @@ serve(async (req) => {
       userId = user.id;
       userEmail = user.email ?? null;
       walletSource = 'supabase_auth';
+      console.log('Supabase auth user authenticated:', userId);
     }
 
     // Get OTP record
+    console.log('Looking for OTP record:', { otpId, userId });
     const { data: otpRecord, error: otpError } = await supabaseService
       .from('withdrawal_otp_codes')
       .select('*')
@@ -102,8 +110,10 @@ serve(async (req) => {
       .eq('user_id', userId)
       .single();
 
+    console.log('OTP record query result:', { otpRecord: !!otpRecord, error: otpError });
+
     if (otpError || !otpRecord) {
-      console.error('OTP record not found:', otpError);
+      console.error('OTP record not found. Error:', otpError, 'OtpId:', otpId, 'UserId:', userId);
       return new Response(
         JSON.stringify({ success: false, error: 'Invalid or expired verification code' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
