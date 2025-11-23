@@ -42,7 +42,7 @@ interface WithdrawalRequest {
 }
 
 export const useNigerianWallet = () => {
-  const { user } = useCustomAuth();
+  const { user, session } = useCustomAuth();
   const [wallet, setWallet] = useState<NigerianWallet | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [withdrawalRequests, setWithdrawalRequests] = useState<WithdrawalRequest[]>([]);
@@ -216,6 +216,7 @@ export const useNigerianWallet = () => {
     try {
       // Call the process-withdrawal edge function
       const { data, error } = await supabase.functions.invoke('process-withdrawal', {
+        headers: session ? { 'x-app-session-token': session } : undefined,
         body: {
           amount: amount,
           bankDetails: {
