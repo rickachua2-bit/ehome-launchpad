@@ -382,6 +382,7 @@ export function AdminAgentSubscriptionManagement() {
           <TabsTrigger value="subscriptions">Agent Subscriptions</TabsTrigger>
           <TabsTrigger value="plans">Subscription Plans</TabsTrigger>
           <TabsTrigger value="analytics">Performance Analytics</TabsTrigger>
+          <TabsTrigger value="addons">Addons</TabsTrigger>
         </TabsList>
 
         <TabsContent value="subscriptions" className="space-y-6">
@@ -667,6 +668,24 @@ export function AdminAgentSubscriptionManagement() {
                   </div>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="addons" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Agent Addons</CardTitle>
+              <CardDescription>View addon subscriptions for agents</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground text-center py-8">
+                View detailed addon analytics in the{" "}
+                <a href="/admin/addons" className="text-primary hover:underline">
+                  Addon Management
+                </a>{" "}
+                section
+              </p>
             </CardContent>
           </Card>
         </TabsContent>

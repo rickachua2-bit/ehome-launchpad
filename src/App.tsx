@@ -39,6 +39,9 @@ import AdminSubscriptionsAgents from "./pages/admin/AdminSubscriptionsAgents";
 import AdminSubscriptionsDevelopers from "./pages/admin/AdminSubscriptionsDevelopers";
 import AdminSubscriptionsActive from "./pages/admin/AdminSubscriptionsActive";
 import AdminPricing from "./pages/admin/AdminPricing";
+import { AddonMarketplace } from "./components/addons/AddonMarketplace";
+import Manage360Tours from "./pages/Manage360Tours";
+import AdminAddons from "./pages/admin/AdminAddons";
 import AdminSupportTickets from "./pages/admin/AdminSupportTickets";
 import AdminDisputesEscalated from "./pages/admin/AdminDisputesEscalated";
 import AdminSupportOversight from "./pages/admin/AdminSupportOversight";
@@ -472,6 +475,14 @@ const App = () => (
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
             <AdminLayout>
               <AdminSubscriptionsActive />
+            </AdminLayout>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/addons" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <AdminLayout>
+              <AdminAddons />
             </AdminLayout>
           </AdminProtectedRoute>
         } />

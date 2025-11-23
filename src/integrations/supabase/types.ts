@@ -14,6 +14,86 @@ export type Database = {
   }
   public: {
     Tables: {
+      addon_catalog: {
+        Row: {
+          addon_type: string
+          created_at: string | null
+          description: string | null
+          features: Json | null
+          id: string
+          is_active: boolean | null
+          monthly_price_agent: number
+          monthly_price_developer: number
+          name: string
+          updated_at: string | null
+          usage_limits: Json | null
+        }
+        Insert: {
+          addon_type: string
+          created_at?: string | null
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          monthly_price_agent: number
+          monthly_price_developer: number
+          name: string
+          updated_at?: string | null
+          usage_limits?: Json | null
+        }
+        Update: {
+          addon_type?: string
+          created_at?: string | null
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          monthly_price_agent?: number
+          monthly_price_developer?: number
+          name?: string
+          updated_at?: string | null
+          usage_limits?: Json | null
+        }
+        Relationships: []
+      }
+      addon_usage_tracking: {
+        Row: {
+          addon_type: string
+          created_at: string | null
+          id: string
+          subscription_id: string
+          usage_count: number | null
+          usage_date: string | null
+          usage_metadata: Json | null
+        }
+        Insert: {
+          addon_type: string
+          created_at?: string | null
+          id?: string
+          subscription_id: string
+          usage_count?: number | null
+          usage_date?: string | null
+          usage_metadata?: Json | null
+        }
+        Update: {
+          addon_type?: string
+          created_at?: string | null
+          id?: string
+          subscription_id?: string
+          usage_count?: number | null
+          usage_date?: string | null
+          usage_metadata?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "addon_usage_tracking_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "user_addon_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_alert_logs: {
         Row: {
           alert_type: string
@@ -778,6 +858,69 @@ export type Database = {
           website_url?: string | null
         }
         Relationships: []
+      }
+      ai_360_tours: {
+        Row: {
+          ai_model_used: string | null
+          created_at: string | null
+          error_message: string | null
+          generation_status: string
+          id: string
+          property_id: string
+          source_images: Json | null
+          tour_data: Json | null
+          tour_name: string | null
+          updated_at: string | null
+          user_id: string
+          user_type: string
+          views_count: number | null
+        }
+        Insert: {
+          ai_model_used?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          generation_status?: string
+          id?: string
+          property_id: string
+          source_images?: Json | null
+          tour_data?: Json | null
+          tour_name?: string | null
+          updated_at?: string | null
+          user_id: string
+          user_type: string
+          views_count?: number | null
+        }
+        Update: {
+          ai_model_used?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          generation_status?: string
+          id?: string
+          property_id?: string
+          source_images?: Json | null
+          tour_data?: Json | null
+          tour_name?: string | null
+          updated_at?: string | null
+          user_id?: string
+          user_type?: string
+          views_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_360_tours_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_360_tours_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       auto_debit_settings: {
         Row: {
@@ -11230,6 +11373,59 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_addon_subscriptions: {
+        Row: {
+          addon_id: string
+          auto_renewal: boolean | null
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          monthly_amount: number
+          payment_reference: string | null
+          started_at: string | null
+          status: string
+          updated_at: string | null
+          user_id: string
+          user_type: string
+        }
+        Insert: {
+          addon_id: string
+          auto_renewal?: boolean | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          monthly_amount: number
+          payment_reference?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string | null
+          user_id: string
+          user_type: string
+        }
+        Update: {
+          addon_id?: string
+          auto_renewal?: boolean | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          monthly_amount?: number
+          payment_reference?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string | null
+          user_id?: string
+          user_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_addon_subscriptions_addon_id_fkey"
+            columns: ["addon_id"]
+            isOneToOne: false
+            referencedRelation: "addon_catalog"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_documents: {
         Row: {
