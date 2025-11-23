@@ -43,18 +43,22 @@ serve(async (req) => {
 
     // Determine user identity
     const appSessionToken = req.headers.get('x-app-session-token');
+    console.log('Session token present:', !!appSessionToken);
+    
     let userId: string | null = null;
     let userEmail: string | null = null;
     let walletSource: 'app' | 'supabase_auth' = 'supabase_auth';
 
     if (appSessionToken) {
-      console.log('Using app session token');
-      const { data: sessionData } = await supabaseService
+      console.log('Using app session token for authentication');
+      const { data: sessionData, error: sessionError } = await supabaseService
         .from('user_sessions')
         .select('user_id, users ( email )')
         .eq('session_token', appSessionToken)
         .gt('expires_at', new Date().toISOString())
         .maybeSingle();
+
+      console.log('Session query result:', { hasData: !!sessionData, error: sessionError });
 
       if (!sessionData) {
         console.error('App session not found or expired');
@@ -70,7 +74,7 @@ serve(async (req) => {
       walletSource = 'app';
       console.log('App user authenticated:', userId);
     } else {
-      console.log('Using Authorization header');
+      console.log('No app session token, using Authorization header');
       const authHeader = req.headers.get('Authorization');
       if (!authHeader) {
         console.error('No Authorization header found');
