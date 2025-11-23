@@ -348,21 +348,108 @@ serve(async (req) => {
     try {
       const toEmail = walletOwnerEmail;
       if (toEmail) {
-        await supabaseService.functions.invoke('smtp-email-sender', {
+        const emailHtml = `
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <meta charset="UTF-8">
+              <style>
+                body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; }
+                .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
+                .content { background: #ffffff; padding: 30px; border: 1px solid #e1e8ed; border-top: none; }
+                .status-badge { display: inline-block; padding: 8px 16px; background: #fef3c7; color: #92400e; border-radius: 20px; font-weight: 600; margin: 20px 0; }
+                .details { background: #f7fafc; padding: 20px; border-radius: 8px; margin: 20px 0; }
+                .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+                .detail-label { color: #64748b; font-weight: 500; }
+                .detail-value { font-weight: 600; color: #1e293b; }
+                .highlight { font-size: 24px; color: #10b981; font-weight: bold; }
+                .footer { text-align: center; padding: 20px; color: #64748b; font-size: 14px; }
+                .warning { background: #fef2f2; border-left: 4px solid #ef4444; padding: 15px; margin: 20px 0; border-radius: 4px; }
+              </style>
+            </head>
+            <body>
+              <div class="container">
+                <div class="header">
+                  <h1 style="margin: 0;">eHomes Wallet</h1>
+                  <p style="margin: 10px 0 0 0; opacity: 0.9;">Withdrawal ${requiresOtp ? 'Initiated' : 'Processing'}</p>
+                </div>
+                
+                <div class="content">
+                  <div style="text-align: center;">
+                    <span class="status-badge">${requiresOtp ? '⏳ Pending OTP Verification' : '⏳ Processing'}</span>
+                  </div>
+                  
+                  ${requiresOtp ? `
+                    <div class="warning">
+                      <strong>⚠️ Action Required:</strong> Your withdrawal requires OTP verification. Please log in to your Paystack dashboard to complete the verification. Funds will be transferred once OTP is confirmed.
+                    </div>
+                  ` : `
+                    <p>Your withdrawal request has been submitted successfully. The funds will arrive in your bank account within 2-5 minutes.</p>
+                  `}
+                  
+                  <div class="details">
+                    <div class="detail-row">
+                      <span class="detail-label">Withdrawal Amount</span>
+                      <span class="detail-value">₦${amount.toLocaleString()}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Processing Fee</span>
+                      <span class="detail-value">₦${calculatedFee.toLocaleString()}</span>
+                    </div>
+                    <div class="detail-row" style="border-bottom: 2px solid #10b981;">
+                      <span class="detail-label">Net Amount</span>
+                      <span class="detail-value highlight">₦${netAmount.toLocaleString()}</span>
+                    </div>
+                  </div>
+                  
+                  <div style="margin: 30px 0;">
+                    <h3 style="color: #1e293b; margin-bottom: 15px;">Bank Details</h3>
+                    <div class="details">
+                      <div class="detail-row">
+                        <span class="detail-label">Bank Name</span>
+                        <span class="detail-value">${bankDetails.bank_name}</span>
+                      </div>
+                      <div class="detail-row">
+                        <span class="detail-label">Account Number</span>
+                        <span class="detail-value">${bankDetails.account_number}</span>
+                      </div>
+                      <div class="detail-row">
+                        <span class="detail-label">Account Name</span>
+                        <span class="detail-value">${bankDetails.account_name}</span>
+                      </div>
+                      <div class="detail-row" style="border: none;">
+                        <span class="detail-label">Reference</span>
+                        <span class="detail-value" style="font-family: monospace; font-size: 12px;">${transferReference}</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <p style="color: #64748b; font-size: 14px; margin-top: 30px;">
+                    If you did not initiate this withdrawal, please contact our support team immediately.
+                  </p>
+                </div>
+                
+                <div class="footer">
+                  <p><strong>eHomes</strong> - Your Trusted Property Platform</p>
+                  <p>This is an automated email. Please do not reply to this message.</p>
+                </div>
+              </div>
+            </body>
+          </html>
+        `;
+
+        const emailResult = await supabaseService.functions.invoke('smtp-email-sender', {
           body: {
             to: toEmail,
-            subject: 'Withdrawal Processing - eHomes',
-            template: 'withdrawal_processing',
-            data: {
-              amount: amount,
-              net_amount: netAmount,
-              processing_fee: calculatedFee,
-              bank_details: bankDetails,
-              reference: transferReference,
-              status: 'processing'
-            }
+            subject: `Withdrawal ${requiresOtp ? 'Initiated' : 'Processing'} - ₦${netAmount.toLocaleString()} - eHomes`,
+            html: emailHtml,
+            text: `Withdrawal ${requiresOtp ? 'Initiated' : 'Processing'}\n\nAmount: ₦${amount.toLocaleString()}\nProcessing Fee: ₦${calculatedFee.toLocaleString()}\nNet Amount: ₦${netAmount.toLocaleString()}\n\nBank: ${bankDetails.bank_name}\nAccount: ${bankDetails.account_number}\nReference: ${transferReference}\n\n${requiresOtp ? 'Action Required: Please verify OTP in your Paystack dashboard.' : 'Funds will arrive within 2-5 minutes.'}`,
+            template_type: 'withdrawal_processing'
           }
         });
+
+        console.log('Email notification sent:', emailResult);
       } else {
         console.warn('No email available for withdrawal notification');
       }
