@@ -23,7 +23,8 @@ import {
   Receipt,
   Flag,
   Scale,
-  Trophy
+  Trophy,
+  Puzzle
 } from "lucide-react";
 import { AdminMetricsCards } from "@/components/AdminMetricsCards";
 import { AdminAnalyticsCharts } from "@/components/AdminAnalyticsCharts";
@@ -44,6 +45,7 @@ import { AdminContractsManagement } from "@/components/AdminContractsManagement"
 import { AdminRevenueManagement } from "@/components/AdminRevenueManagement";
 import { AdminLegalServicesReports } from "@/components/AdminLegalServicesReports";
 import { AdminCrossProviderLeaderboard } from "@/components/AdminCrossProviderLeaderboard";
+import { AdminAddonManagement } from "@/components/admin/AdminAddonManagement";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -75,7 +77,7 @@ export default function AdminDashboard() {
       {/* Main Content */}
       <div className="p-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid grid-cols-6 lg:grid-cols-13 gap-1">
+          <TabsList className="grid grid-cols-6 lg:grid-cols-14 gap-1">
             <TabsTrigger value="overview" className="text-xs">
               <TrendingUp className="h-3 w-3" />
               <span className="hidden sm:inline ml-1">Overview</span>
@@ -111,6 +113,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="subscriptions" className="text-xs">
               <Calendar className="h-3 w-3" />
               <span className="hidden sm:inline ml-1">Subscriptions</span>
+            </TabsTrigger>
+            <TabsTrigger value="addons" className="text-xs">
+              <Puzzle className="h-3 w-3" />
+              <span className="hidden sm:inline ml-1">Addons</span>
             </TabsTrigger>
             <TabsTrigger value="vendors" className="text-xs">
               <Package className="h-3 w-3" />
@@ -181,6 +187,10 @@ export default function AdminDashboard() {
 
           <TabsContent value="subscriptions" className="space-y-6">
             <AdminSubscriptionManagement />
+          </TabsContent>
+
+          <TabsContent value="addons" className="space-y-6">
+            <AdminAddonManagement />
           </TabsContent>
 
           <TabsContent value="vendors" className="space-y-6">
