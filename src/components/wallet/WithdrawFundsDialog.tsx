@@ -40,8 +40,8 @@ export const WithdrawFundsDialog = ({
 
   const calculateFee = (withdrawalAmount: number) => {
     const feePercentage = 0.025; // 2.5%
-    const baseFee = 100;
-    const maxFee = 200; // Platform fee capped at ₦200
+    const baseFee = 0;
+    const maxFee = 50; // Platform fee capped at ₦50
     return Math.min((withdrawalAmount * feePercentage) + baseFee, maxFee);
   };
 
@@ -272,7 +272,7 @@ export const WithdrawFundsDialog = ({
                   <span className="font-medium">{formatCurrency(withdrawAmount)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-blue-700">Processing Fee (2.5% + ₦100, max ₦200):</span>
+                  <span className="text-blue-700">Processing Fee (2.5%, max ₦50):</span>
                   <span className="font-medium">-{formatCurrency(processingFee)}</span>
                 </div>
                 <div className="border-t border-blue-200 pt-2 flex justify-between font-semibold">
