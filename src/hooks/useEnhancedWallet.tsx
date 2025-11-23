@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useCustomAuth } from '@/hooks/useCustomAuth';
 
 export interface EnhancedWallet {
   id: string;
@@ -54,6 +55,7 @@ export const useEnhancedWallet = (walletType: 'consumer' | 'earnings' = 'consume
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+  const { user: customAuthUser } = useCustomAuth();
 
   useEffect(() => {
     fetchWallet();
@@ -63,38 +65,36 @@ export const useEnhancedWallet = (walletType: 'consumer' | 'earnings' = 'consume
 
   const fetchWallet = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('User not authenticated');
+      // Prefer custom auth user, fall back to Supabase auth
+      let userId = customAuthUser?.id as string | undefined;
 
-      // Check if wallet exists
-      let { data: existingWallet, error: fetchError } = await supabase
-        .from('user_wallets')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
-
-      if (fetchError && fetchError.code !== 'PGRST116') {
-        throw fetchError;
+      if (!userId) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error('User not authenticated');
+        userId = user.id;
       }
 
-      if (!existingWallet) {
-        // Create wallet if it doesn't exist
-        const { data: newWallet, error: createError } = await supabase
-          .from('user_wallets')
-          .insert({
-            user_id: user.id,
-            available_balance: 0,
-            escrow_balance: 0,
-            currency: 'NGN'
-          })
-          .select()
-          .single();
+      // Use secure RPC to get or create wallet for this user
+      const { data, error } = await supabase.rpc('get_user_wallet', { p_user_id: userId });
 
-        if (createError) throw createError;
-        setWallet({...newWallet, wallet_type: walletType, total_balance: newWallet.available_balance + newWallet.escrow_balance} as EnhancedWallet);
-      } else {
-        setWallet({...existingWallet, wallet_type: walletType, total_balance: existingWallet.available_balance + existingWallet.escrow_balance} as EnhancedWallet);
+      if (error) {
+        throw error;
       }
+
+      const walletRecord: any = Array.isArray(data) ? data[0] : data;
+
+      if (!walletRecord) {
+        setWallet(null);
+        return;
+      }
+
+      const total = (walletRecord.available_balance ?? 0) + (walletRecord.escrow_balance ?? 0);
+
+      setWallet({
+        ...(walletRecord as any),
+        wallet_type: walletType,
+        total_balance: total,
+      } as EnhancedWallet);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch wallet');
       toast({
@@ -109,13 +109,18 @@ export const useEnhancedWallet = (walletType: 'consumer' | 'earnings' = 'consume
 
   const fetchTransactions = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      let userId = customAuthUser?.id as string | undefined;
+
+      if (!userId) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        userId = user.id;
+      }
 
       const { data, error } = await supabase
         .from('wallet_transactions')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .limit(50);
 
@@ -132,13 +137,18 @@ export const useEnhancedWallet = (walletType: 'consumer' | 'earnings' = 'consume
 
   const fetchWithdrawalRequests = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      let userId = customAuthUser?.id as string | undefined;
+
+      if (!userId) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        userId = user.id;
+      }
 
       const { data, error } = await supabase
         .from('withdrawal_requests')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -150,40 +160,54 @@ export const useEnhancedWallet = (walletType: 'consumer' | 'earnings' = 'consume
 
   const fundWallet = async (amount: number, paymentMethod: 'paystack' | 'payscribe' = 'paystack') => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user || !wallet) throw new Error('User not authenticated or wallet not found');
+      // Prefer custom auth user, fall back to Supabase auth
+      let userId = customAuthUser?.id as string | undefined;
+      let email = (customAuthUser as any)?.email as string | undefined;
+      let role = (customAuthUser as any)?.role as string | undefined;
 
-      // Get user role to determine callback URL
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('primary_role')
-        .eq('user_id', user.id)
-        .single();
+      if (!userId) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error('User not authenticated');
+        userId = user.id;
+        email = user.email || undefined;
 
-      const role = profile?.primary_role || 'user';
-      
+        // Fallback role from profiles table
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('primary_role')
+          .eq('user_id', user.id)
+          .single();
+
+        role = profile?.primary_role || role;
+      }
+
+      if (!wallet) throw new Error('Wallet not found');
+      if (!email) throw new Error('User email not found');
+
+      const effectiveRole = role || 'user';
+
       // Determine callback URL based on role
       let callbackPath = '/wallet';
-      if (role === 'agent') {
+      if (effectiveRole === 'agent') {
         callbackPath = '/dashboard/agent/wallet';
-      } else if (role === 'developer') {
+      } else if (effectiveRole === 'developer') {
         callbackPath = '/dashboard/developer/wallet';
-      } else if (role === 'vendor') {
+      } else if (effectiveRole === 'vendor') {
         callbackPath = '/dashboard/vendor/wallet';
-      } else if (role === 'end_user' || role === 'user') {
+      } else if (effectiveRole === 'end_user' || effectiveRole === 'user') {
         callbackPath = '/dashboard/user/wallet';
       }
 
       // Initialize Paystack payment
       const { data, error } = await supabase.functions.invoke('paystack-payment', {
         body: {
-          email: user.email,
+          email,
           amount: amount * 100, // Convert to kobo
           metadata: {
-            user_id: user.id,
+            user_id: userId,
             wallet_id: wallet.id,
             purpose: 'wallet_funding',
-            user_role: role,
+            user_role: effectiveRole,
             wallet_type: walletType
           },
           callback_url: `${window.location.origin}${callbackPath}`
