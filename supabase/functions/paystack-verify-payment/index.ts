@@ -14,7 +14,7 @@ serve(async (req) => {
   }
 
   try {
-    const { reference } = await req.json();
+    const { reference, manual_user_id } = await req.json();
     
     if (!reference) {
       return new Response(
@@ -27,6 +27,9 @@ serve(async (req) => {
     }
 
     console.log('Verifying payment reference:', reference);
+    if (manual_user_id) {
+      console.log('Manual user ID provided:', manual_user_id);
+    }
 
     // Verify payment with Paystack
     const paystackSecret = Deno.env.get('PAYSTACK_SECRET_KEY');
@@ -68,8 +71,11 @@ serve(async (req) => {
       { auth: { persistSession: false } }
     );
 
-    // Find the pending transaction
-    const { data: transaction, error: findError } = await supabase
+    // Find the pending transaction or create one if manual_user_id is provided
+    let transaction = null;
+    let walletData = null;
+
+    const { data: existingTxn, error: findError } = await supabase
       .from('wallet_transactions')
       .select('*, wallets(*)')
       .eq('reference', reference)
@@ -86,10 +92,89 @@ serve(async (req) => {
       );
     }
 
+    if (existingTxn) {
+      transaction = existingTxn;
+      walletData = existingTxn.wallets;
+    } else if (manual_user_id) {
+      // Create transaction for manual sync
+      console.log('Creating new transaction for manual sync');
+      
+      // Get or create wallet for user
+      const { data: wallet } = await supabase
+        .from('wallets')
+        .select('*')
+        .eq('user_id', manual_user_id)
+        .maybeSingle();
+
+      if (!wallet) {
+        // Create wallet
+        const { data: newWallet, error: walletError } = await supabase
+          .from('wallets')
+          .insert({
+            user_id: manual_user_id,
+            available_balance: 0,
+            currency: verifyData.data.currency || 'NGN',
+          })
+          .select()
+          .single();
+
+        if (walletError) {
+          console.error('Error creating wallet:', walletError);
+          return new Response(
+            JSON.stringify({ error: 'Failed to create wallet' }),
+            { 
+              status: 500, 
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+            }
+          );
+        }
+        walletData = newWallet;
+      } else {
+        walletData = wallet;
+      }
+
+      // Create transaction record
+      const amount = verifyData.data.amount / 100;
+      const { data: newTxn, error: createError } = await supabase
+        .from('wallet_transactions')
+        .insert({
+          wallet_id: walletData.id,
+          user_id: manual_user_id,
+          transaction_type: 'credit',
+          amount: amount,
+          description: `Wallet funding via Paystack (${verifyData.data.channel || 'card'}) - Manual Sync`,
+          status: 'pending',
+          reference: reference,
+          payment_method: verifyData.data.channel || 'paystack',
+          source_type: 'paystack',
+          metadata: {
+            paystack_response: verifyData.data,
+            manual_sync: true,
+            synced_at: new Date().toISOString()
+          }
+        })
+        .select('*, wallets(*)')
+        .single();
+
+      if (createError) {
+        console.error('Error creating transaction:', createError);
+        return new Response(
+          JSON.stringify({ error: 'Failed to create transaction' }),
+          { 
+            status: 500, 
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+          }
+        );
+      }
+
+      transaction = newTxn;
+      walletData = newTxn.wallets;
+    }
+
     if (!transaction) {
       console.log('Transaction not found:', reference);
       return new Response(
-        JSON.stringify({ error: 'Transaction not found' }),
+        JSON.stringify({ error: 'Transaction not found. Provide manual_user_id to create it.' }),
         { 
           status: 404, 
           headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
@@ -142,7 +227,7 @@ serve(async (req) => {
 
     // Update wallet balance
     const amount = verifyData.data.amount / 100; // Convert from kobo to naira
-    const newBalance = (transaction.wallets?.available_balance || 0) + amount;
+    const newBalance = (walletData?.available_balance || 0) + amount;
     
     const { error: walletError } = await supabase
       .from('wallets')

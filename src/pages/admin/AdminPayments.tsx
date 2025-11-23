@@ -1,5 +1,6 @@
 import { AdminPaymentManagement } from "@/components/AdminPaymentManagement";
 import { AdminPaystackSync } from "@/components/AdminPaystackSync";
+import { AdminPaystackManualSync } from "@/components/AdminPaystackManualSync";
 
 export default function AdminPayments() {
   return (
@@ -8,7 +9,10 @@ export default function AdminPayments() {
         <h1 className="text-2xl font-bold text-foreground">Payments & Finance</h1>
         <p className="text-muted-foreground">Manage payments, escrow, and financial transactions</p>
       </div>
-      <AdminPaystackSync />
+      <div className="grid gap-6 md:grid-cols-2">
+        <AdminPaystackSync />
+        <AdminPaystackManualSync />
+      </div>
       <AdminPaymentManagement />
     </div>
   );
