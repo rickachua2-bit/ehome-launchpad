@@ -269,12 +269,7 @@ serve(async (req) => {
         status: 'processing',
         paystack_recipient_code: recipientCode,
         paystack_transfer_code: transferCode,
-        otp_verified: true,
-        metadata: {
-          auto_processed: true,
-          transfer_reference: transferReference,
-          paystack_response: transferData.data,
-        }
+        otp_verified: true
       })
       .select()
       .single();
