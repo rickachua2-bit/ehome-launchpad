@@ -214,8 +214,8 @@ export const useNigerianWallet = () => {
     }
 
     try {
-      // Call the process-withdrawal edge function
-      const { data, error } = await supabase.functions.invoke('process-withdrawal', {
+      // First, request OTP
+      const { data: otpData, error: otpError } = await supabase.functions.invoke('request-withdrawal-otp', {
         headers: session ? { 'x-app-session-token': session } : undefined,
         body: {
           amount: amount,
@@ -228,35 +228,23 @@ export const useNigerianWallet = () => {
         }
       });
 
-      if (error) {
-        console.error('Withdrawal error:', error);
-        throw new Error(error.message || 'Failed to process withdrawal');
+      if (otpError) {
+        console.error('OTP request error:', otpError);
+        throw new Error(otpError.message || 'Failed to request verification code');
       }
 
-      if (!data?.success) {
-        throw new Error(data?.error || 'Failed to process withdrawal');
+      if (!otpData?.success) {
+        throw new Error(otpData?.error || 'Failed to request verification code');
       }
 
-      // Get withdrawal ID from response
-      const withdrawalId = data?.data?.withdrawal_id || data?.withdrawal_id;
+      toast.success('Verification code sent to your email');
 
-      // Show success message only if OTP is not required
-      if (!data?.requires_otp) {
-        toast.success('Withdrawal request submitted successfully');
-      }
-
-      // Refresh data
-      await fetchWithdrawalRequests();
-      await fetchTransactions();
-      await fetchWallet();
-      
-      // Return full response data including requires_otp, transfer_code, withdrawal_id, etc.
+      // Return OTP data for frontend to show verification dialog
       return {
-        ...data,
-        data: {
-          ...data?.data,
-          withdrawalId: withdrawalId
-        }
+        requires_otp: true,
+        otp_id: otpData.data.otp_id,
+        amount: amount,
+        bank_details: bankDetails
       };
     } catch (err: any) {
       console.error('Withdrawal request error:', err);
