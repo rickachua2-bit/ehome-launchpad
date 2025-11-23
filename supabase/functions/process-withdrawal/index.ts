@@ -98,51 +98,35 @@ serve(async (req) => {
       walletSource = 'supabase_auth';
     }
 
-    // Fetch wallet for this user
+    // Fetch wallet for this user using unified RPC (ensures consistent balances)
     let wallet: any = null;
     let availableBalance = 0;
 
-    if (walletSource === 'app') {
-      console.log('Fetching app wallet for user:', walletOwnerId);
-      const { data, error } = await supabaseService
-        .from('wallets')
-        .select('id, balance, available_balance, user_id')
-        .eq('user_id', walletOwnerId)
-        .maybeSingle();
+    console.log('Fetching unified wallet for user via RPC:', { walletOwnerId, walletSource });
+    const { data: walletData, error: walletError } = await supabaseService
+      .rpc('get_user_wallet', { p_user_id: walletOwnerId });
 
-      console.log('App wallet query result:', { data, error });
+    console.log('get_user_wallet RPC result:', { hasData: !!walletData, walletError });
 
-      if (error || !data) {
-        console.error('App wallet fetch error:', error);
-        return new Response(
-          JSON.stringify({ success: false, error: 'Wallet not found' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      wallet = data;
-      availableBalance = (wallet.available_balance ?? wallet.balance) ?? 0;
-    } else {
-      console.log('Fetching Supabase-auth wallet for user:', walletOwnerId);
-      const { data, error } = await supabaseService
-        .from('user_wallets')
-        .select('id, available_balance, user_id')
-        .eq('user_id', walletOwnerId)
-        .maybeSingle();
-
-      console.log('Supabase-auth wallet query result:', { data, error });
-
-      if (error || !data) {
-        console.error('Supabase-auth wallet fetch error:', error);
-        return new Response(
-          JSON.stringify({ success: false, error: 'Wallet not found' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      wallet = data;
-      availableBalance = wallet.available_balance ?? 0;
+    if (walletError || !walletData) {
+      console.error('Wallet fetch error via RPC:', walletError);
+      return new Response(
+        JSON.stringify({ success: false, error: 'Wallet not found' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
+
+    const walletRecord = Array.isArray(walletData) ? walletData[0] : walletData;
+    if (!walletRecord) {
+      console.error('Wallet record missing in RPC result');
+      return new Response(
+        JSON.stringify({ success: false, error: 'Wallet not found' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    wallet = walletRecord;
+    availableBalance = wallet.available_balance ?? 0;
     console.log('Available balance:', availableBalance);
 
     // Calculate fees (2.5%, capped at ₦50)
