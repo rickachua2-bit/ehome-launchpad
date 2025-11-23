@@ -218,8 +218,8 @@ export const useNigerianWallet = () => {
       const { data, error } = await supabase.functions.invoke('process-withdrawal', {
         body: {
           amount: amount,
-          bank_details: {
-            account_bank: bankDetails.bank_code || '',
+          bankDetails: {
+            bank_code: bankDetails.bank_code || '',
             account_number: bankDetails.account_number,
             account_name: bankDetails.account_name,
             bank_name: bankDetails.bank_name
