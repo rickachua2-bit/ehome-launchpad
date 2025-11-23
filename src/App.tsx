@@ -141,7 +141,7 @@ const App = () => (
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verify-otp" element={
           <CustomProtectedRoute>
-            <OtpGuard />
+            <VerifyOtp />
           </CustomProtectedRoute>
         } />
         <Route path="/logout" element={<Logout />} />
