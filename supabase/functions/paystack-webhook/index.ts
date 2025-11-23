@@ -208,6 +208,40 @@ serve(async (req) => {
       console.log(`✅ Wallet ${transaction.wallet_id} balance updated to ₦${newBalance}`);
       console.log(`✅ Transaction ${transaction.id} completed successfully`);
 
+      // Send transaction email notification
+      try {
+        console.log('Sending transaction email notification...');
+        
+        // Get user details
+        const { data: userData } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('user_id', transaction.user_id)
+          .single();
+
+        await supabase.functions.invoke('send-transaction-email', {
+          body: {
+            transactionId: transaction.id,
+            userId: transaction.user_id,
+            userName: userData?.full_name || 'User',
+            userEmail: customer?.email || metadata?.email,
+            transactionType: 'credit',
+            amount: amountInNaira,
+            description: `Wallet funding via Paystack (${event.data.channel || 'card'})`,
+            reference: reference,
+            status: 'completed',
+            paymentMethod: event.data.channel || 'paystack',
+            balanceAfter: newBalance,
+            category: 'wallet_funding',
+          }
+        });
+        
+        console.log('✅ Email notification sent');
+      } catch (emailError) {
+        console.error('Email notification failed (non-critical):', emailError);
+        // Don't fail the webhook if email fails
+      }
+
       return new Response('OK', { status: 200 });
     }
 
