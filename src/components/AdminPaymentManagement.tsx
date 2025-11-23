@@ -3,6 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import { 
   Table, 
   TableBody, 
@@ -26,7 +28,8 @@ import {
   AlertCircle,
   CheckCircle,
   RefreshCw,
-  MoreHorizontal
+  MoreHorizontal,
+  Loader2
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -49,59 +52,72 @@ interface Payment {
   commission: number;
 }
 
-const mockPayments: Payment[] = [
-  {
-    id: "1",
-    type: "Rent Payment",
-    amount: 250000,
-    user: "John Doe",
-    status: "completed",
-    method: "Bank Transfer",
-    date: "2024-03-21",
-    reference: "REF001234",
-    commission: 2500
-  },
-  {
-    id: "2",
-    type: "Service Booking",
-    amount: 45000,
-    user: "Jane Smith",
-    status: "pending",
-    method: "Card",
-    date: "2024-03-21",
-    reference: "REF001235",
-    commission: 450
-  },
-  {
-    id: "3",
-    type: "Insurance Premium",
-    amount: 125000,
-    user: "Mike Johnson",
-    status: "completed",
-    method: "Wallet",
-    date: "2024-03-20",
-    reference: "REF001236",
-    commission: 1250
-  },
-  {
-    id: "4",
-    type: "Utility Bill",
-    amount: 18500,
-    user: "Sarah Wilson",
-    status: "failed",
-    method: "Mobile Money",
-    date: "2024-03-20",
-    reference: "REF001237",
-    commission: 0
-  }
-];
-
 export function AdminPaymentManagement() {
-  const [payments, setPayments] = useState<Payment[]>(mockPayments);
-  const [filteredPayments, setFilteredPayments] = useState<Payment[]>(mockPayments);
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [filteredPayments, setFilteredPayments] = useState<Payment[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  // Fetch payments from database
+  useEffect(() => {
+    fetchPayments();
+  }, []);
+
+  const fetchPayments = async () => {
+    try {
+      setLoading(true);
+      
+      // Fetch transactions
+      const { data: transactions, error: txnError } = await supabase
+        .from('wallet_transactions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      if (txnError) throw txnError;
+
+      // Get unique user IDs
+      const userIds = [...new Set(transactions?.map(t => t.user_id) || [])];
+      
+      // Fetch user profiles
+      const { data: profiles, error: profileError } = await supabase
+        .from('profiles')
+        .select('user_id, full_name')
+        .in('user_id', userIds);
+
+      if (profileError) throw profileError;
+
+      // Create a map of user_id to full_name
+      const userMap = new Map(profiles?.map(p => [p.user_id, p.full_name]) || []);
+
+      const formattedPayments: Payment[] = (transactions || []).map(txn => ({
+        id: txn.id,
+        type: txn.description || 'Wallet Transaction',
+        amount: Number(txn.amount),
+        user: userMap.get(txn.user_id) || 'Unknown User',
+        status: txn.status as any,
+        method: txn.payment_method || 'N/A',
+        date: txn.created_at,
+        reference: txn.reference,
+        commission: Number(txn.commission_amount || 0)
+      }));
+
+      setPayments(formattedPayments);
+      setFilteredPayments(formattedPayments);
+    } catch (error: any) {
+      console.error('Error fetching payments:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load payments",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     let filtered = payments;
@@ -125,24 +141,40 @@ export function AdminPaymentManagement() {
     setFilteredPayments(filtered);
   }, [searchTerm, statusFilter, typeFilter, payments]);
 
-  const handlePaymentAction = (paymentId: string, action: string) => {
-    setPayments(prevPayments => 
-      prevPayments.map(payment => {
-        if (payment.id === paymentId) {
-          switch (action) {
-            case "retry":
-              return { ...payment, status: "pending" as const };
-            case "refund":
-              return { ...payment, status: "refunded" as const, commission: 0 };
-            case "complete":
-              return { ...payment, status: "completed" as const };
-            default:
-              return payment;
-          }
-        }
-        return payment;
-      })
-    );
+  const handlePaymentAction = async (paymentId: string, action: string) => {
+    try {
+      if (action === "complete") {
+        const { error } = await supabase
+          .from('wallet_transactions')
+          .update({ status: 'completed', updated_at: new Date().toISOString() })
+          .eq('id', paymentId);
+        
+        if (error) throw error;
+        toast({ title: "Success", description: "Payment marked as completed" });
+      } else if (action === "refund") {
+        const { error } = await supabase
+          .from('wallet_transactions')
+          .update({ 
+            status: 'refunded', 
+            commission_amount: 0,
+            updated_at: new Date().toISOString() 
+          })
+          .eq('id', paymentId);
+        
+        if (error) throw error;
+        toast({ title: "Success", description: "Payment refunded" });
+      }
+      
+      // Refresh the list
+      await fetchPayments();
+    } catch (error: any) {
+      console.error('Error updating payment:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update payment",
+        variant: "destructive",
+      });
+    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -182,8 +214,14 @@ export function AdminPaymentManagement() {
 
   return (
     <div className="space-y-6">
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {loading ? (
+        <div className="flex items-center justify-center py-8">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : (
+        <>
+          {/* Stats Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -360,12 +398,14 @@ export function AdminPaymentManagement() {
                       </DropdownMenu>
                     </TableCell>
                   </TableRow>
-                ))}
+                 ))}
               </TableBody>
             </Table>
           </div>
         </CardContent>
       </Card>
+        </>
+      )}
     </div>
   );
 }
