@@ -205,12 +205,12 @@ export const useNigerianWallet = () => {
   ) => {
     if (!user || !wallet) {
       toast.error('Please login to request withdrawal');
-      return false;
+      return null;
     }
 
     if (amount > wallet.balance) {
       toast.error('Insufficient balance');
-      return false;
+      return null;
     }
 
     try {
@@ -237,19 +237,32 @@ export const useNigerianWallet = () => {
         throw new Error(data?.error || 'Failed to process withdrawal');
       }
 
-      toast.success('Withdrawal request submitted successfully');
+      // Get withdrawal ID from response
+      const withdrawalId = data?.data?.withdrawal_id || data?.withdrawal_id;
+
+      // Show success message only if OTP is not required
+      if (!data?.requires_otp) {
+        toast.success('Withdrawal request submitted successfully');
+      }
 
       // Refresh data
       await fetchWithdrawalRequests();
       await fetchTransactions();
       await fetchWallet();
       
-      return true;
+      // Return full response data including requires_otp, transfer_code, withdrawal_id, etc.
+      return {
+        ...data,
+        data: {
+          ...data?.data,
+          withdrawalId: withdrawalId
+        }
+      };
     } catch (err: any) {
       console.error('Withdrawal request error:', err);
       setError(err.message);
       toast.error(err.message || 'Failed to submit withdrawal request');
-      return false;
+      return null;
     }
   };
 
