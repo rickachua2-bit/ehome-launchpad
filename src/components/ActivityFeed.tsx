@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -28,50 +30,88 @@ interface ActivityItem {
 }
 
 interface ActivityFeedProps {
-  activities?: ActivityItem[];
   maxItems?: number;
 }
 
-// Mock data for demonstration
-const mockActivities: ActivityItem[] = [
-  {
-    id: "1",
-    type: "booking",
-    title: "New Inspection Booked",
-    description: "Duplex in Lekki - Inspection scheduled for tomorrow",
-    timestamp: new Date(Date.now() - 30 * 60 * 1000), // 30 mins ago
-    user: { name: "John Doe" },
-    status: "pending"
-  },
-  {
-    id: "2", 
-    type: "payment",
-    title: "Escrow Payment Released",
-    description: "Monthly payment received from tenant",
-    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
-    amount: 100000,
-    status: "completed"
-  },
-  {
-    id: "3",
-    type: "message",
-    title: "New Message",
-    description: "Customer inquiry about property availability",
-    timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000), // 4 hours ago
-    user: { name: "Sarah Johnson" }
-  },
-  {
-    id: "4",
-    type: "wallet",
-    title: "Wallet Credited",
-    description: "Commission payment processed",
-    timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000), // 1 day ago
-    amount: 25000,
-    status: "completed"
-  }
-];
+export const ActivityFeed = ({ maxItems = 5 }: ActivityFeedProps) => {
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
-export const ActivityFeed = ({ activities = mockActivities, maxItems = 5 }: ActivityFeedProps) => {
+  useEffect(() => {
+    fetchRecentActivities();
+  }, []);
+
+  const fetchRecentActivities = async () => {
+    try {
+      setLoading(true);
+      const recentActivities: ActivityItem[] = [];
+
+      // Fetch recent inspection bookings
+      const { data: bookings } = await supabase
+        .from('inspection_bookings')
+        .select('id, property_id, created_at')
+        .order('created_at', { ascending: false })
+        .limit(3);
+
+      if (bookings) {
+        recentActivities.push(...bookings.map(booking => ({
+          id: booking.id,
+          type: 'booking' as const,
+          title: 'New Inspection Booked',
+          description: `Property inspection booking created`,
+          timestamp: new Date(booking.created_at),
+          status: 'pending' as const
+        })));
+      }
+
+      // Fetch recent payments
+      const { data: payments } = await supabase
+        .from('contract_payments')
+        .select('id, amount, payment_status, payment_date, created_at')
+        .eq('payment_status', 'paid')
+        .order('created_at', { ascending: false })
+        .limit(3);
+
+      if (payments) {
+        recentActivities.push(...payments.map(payment => ({
+          id: payment.id,
+          type: 'payment' as const,
+          title: 'Payment Received',
+          description: 'Contract payment processed successfully',
+          timestamp: new Date(payment.created_at),
+          amount: payment.amount,
+          status: 'completed' as const
+        })));
+      }
+
+      // Fetch recent messages
+      const { data: messages } = await supabase
+        .from('messages')
+        .select('id, content, created_at')
+        .order('created_at', { ascending: false })
+        .limit(2);
+
+      if (messages) {
+        recentActivities.push(...messages.map(message => ({
+          id: message.id,
+          type: 'message' as const,
+          title: 'New Message',
+          description: message.content?.substring(0, 100) || 'New message received',
+          timestamp: new Date(message.created_at)
+        })));
+      }
+
+      // Sort all activities by timestamp
+      recentActivities.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+      setActivities(recentActivities.slice(0, maxItems));
+      
+    } catch (error) {
+      console.error('Error fetching activities:', error);
+      setActivities([]);
+    } finally {
+      setLoading(false);
+    }
+  };
   const getActivityIcon = (type: string) => {
     switch (type) {
       case "booking":
@@ -113,6 +153,26 @@ export const ActivityFeed = ({ activities = mockActivities, maxItems = 5 }: Acti
     }).format(amount);
   };
 
+  if (loading) {
+    return (
+      <Card className="shadow-soft border-0">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-lg font-semibold flex items-center gap-2">
+            <Bell className="h-5 w-5 text-primary" />
+            Recent Activity
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="animate-pulse h-20 bg-muted rounded"></div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className="shadow-soft border-0">
       <CardHeader className="pb-4">
@@ -123,12 +183,11 @@ export const ActivityFeed = ({ activities = mockActivities, maxItems = 5 }: Acti
               Recent Activity
             </CardTitle>
             <CardDescription className="mt-1">
-              Latest updates from your properties and clients
+              {activities.length > 0 
+                ? 'Latest updates from platform activities' 
+                : 'No recent activity'}
             </CardDescription>
           </div>
-          <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/5">
-            View All
-          </Button>
         </div>
       </CardHeader>
       <CardContent className="pt-0">

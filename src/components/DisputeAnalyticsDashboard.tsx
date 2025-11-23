@@ -112,24 +112,41 @@ export function DisputeAnalyticsDashboard() {
         color: `hsl(${index * 45}, 65%, 55%)`
       }));
 
-      // Monthly trends (mock data for demonstration)
-      const monthlyTrends = [
-        { month: 'Jan', disputes: 8, resolved: 6, refunds: 25000 },
-        { month: 'Feb', disputes: 12, resolved: 9, refunds: 38000 },
-        { month: 'Mar', disputes: 15, resolved: 12, refunds: 45000 },
-        { month: 'Apr', disputes: 10, resolved: 8, refunds: 30000 },
-        { month: 'May', disputes: 18, resolved: 14, refunds: 52000 },
-        { month: 'Jun', disputes: totalDisputes, resolved: resolvedDisputes, refunds: totalRefunds }
-      ];
+      // Group disputes by month for trends
+      const disputesByMonth = disputes?.reduce((acc: any, dispute: any) => {
+        const month = new Date(dispute.created_at).toLocaleString('default', { month: 'short' });
+        if (!acc[month]) {
+          acc[month] = { month, disputes: 0, resolved: 0, refunds: 0 };
+        }
+        acc[month].disputes += 1;
+        if (dispute.status.includes('resolved')) {
+          acc[month].resolved += 1;
+        }
+        acc[month].refunds += dispute.refund_amount || 0;
+        return acc;
+      }, {}) || {};
 
-      // Resolution time by category (mock data)
-      const resolutionTimeByCategory = Object.entries(categoryCounts).map(([category, count]) => ({
-        category: category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-        avgTime: Math.floor(Math.random() * 5) + 1, // 1-6 days
-        count
-      }));
+      const monthlyTrends = Object.values(disputesByMonth).slice(-6) as any[];
 
-      // Top vendor disputes (mock data) 
+      // Calculate actual resolution time by category
+      const resolutionTimeByCategory = Object.entries(categoryCounts).map(([category, count]) => {
+        const categoryDisputes = disputes?.filter(d => d.category === category && d.status.includes('resolved')) || [];
+        const avgTime = categoryDisputes.length > 0
+          ? categoryDisputes.reduce((sum, d) => {
+              const created = new Date(d.created_at).getTime();
+              const resolved = new Date(d.updated_at).getTime();
+              return sum + Math.round((resolved - created) / (1000 * 60 * 60 * 24));
+            }, 0) / categoryDisputes.length
+          : 0;
+
+        return {
+          category: category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+          avgTime: Math.round(avgTime * 10) / 10,
+          count
+        };
+      });
+
+      // Top vendor disputes from actual data
       const vendorDisputes = disputes?.reduce((acc, d) => {
         const vendorName = d.vendor?.business_name || 'Unknown Vendor';
         if (!acc[vendorName]) {

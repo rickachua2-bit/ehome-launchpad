@@ -95,17 +95,22 @@ export function VendorAnalyticsDashboard() {
         { name: 'Rejected', value: kycCounts.rejected, color: 'hsl(var(--destructive))' }
       ];
 
-      // Monthly growth (mock data for now - would need date-based queries)
-      const monthlyGrowth = [
-        { month: 'Jan', vendors: 12, active: 10 },
-        { month: 'Feb', vendors: 19, active: 16 },
-        { month: 'Mar', vendors: 27, active: 23 },
-        { month: 'Apr', vendors: 35, active: 31 },
-        { month: 'May', vendors: 42, active: 38 },
-        { month: 'Jun', vendors: totalVendors, active: activeVendors }
-      ];
+      // Group vendors by month for growth trends
+      const vendorsByMonth = vendors?.reduce((acc: any, vendor: any) => {
+        const month = new Date(vendor.created_at).toLocaleString('default', { month: 'short' });
+        if (!acc[month]) {
+          acc[month] = { month, vendors: 0, active: 0 };
+        }
+        acc[month].vendors += 1;
+        if (vendor.is_active) {
+          acc[month].active += 1;
+        }
+        return acc;
+      }, {}) || {};
 
-      // Top performers (based on rating and activity)
+      const monthlyGrowth = Object.values(vendorsByMonth).slice(-6) as any[];
+
+      // Top performers based on actual ratings
       const topPerformers = vendors
         ?.filter(v => v.rating && v.rating > 0)
         .sort((a, b) => (b.rating || 0) - (a.rating || 0))
@@ -113,15 +118,33 @@ export function VendorAnalyticsDashboard() {
         .map(v => ({
           name: v.business_name || 'Unknown',
           rating: v.rating || 0,
-          products: Math.floor(Math.random() * 50), // Mock products count
-          revenue: Math.floor(Math.random() * 100000) // Mock revenue
+          products: 0,
+          revenue: 0
         })) || [];
 
-      // Revenue by tier (mock data)
+      // Calculate revenue from actual subscription tiers
+      const tierRevenues = {
+        'tier_1_basic': 5000,
+        'tier_2_verified': 15000,
+        'tier_3_trusted': 35000
+      };
+
       const revenueByTier = [
-        { tier: 'Basic', revenue: tierCounts.tier_1_basic * 5000, vendors: tierCounts.tier_1_basic },
-        { tier: 'Verified', revenue: tierCounts.tier_2_verified * 15000, vendors: tierCounts.tier_2_verified },
-        { tier: 'Trusted', revenue: tierCounts.tier_3_trusted * 35000, vendors: tierCounts.tier_3_trusted }
+        { 
+          tier: 'Basic', 
+          revenue: tierCounts.tier_1_basic * tierRevenues.tier_1_basic, 
+          vendors: tierCounts.tier_1_basic 
+        },
+        { 
+          tier: 'Verified', 
+          revenue: tierCounts.tier_2_verified * tierRevenues.tier_2_verified, 
+          vendors: tierCounts.tier_2_verified 
+        },
+        { 
+          tier: 'Trusted', 
+          revenue: tierCounts.tier_3_trusted * tierRevenues.tier_3_trusted, 
+          vendors: tierCounts.tier_3_trusted 
+        }
       ];
 
       setAnalytics({
