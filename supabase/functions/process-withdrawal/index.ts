@@ -235,10 +235,20 @@ serve(async (req) => {
 
     if (!transferData.status) {
       console.error('Transfer initiation failed:', transferData);
+
+      // Handle Paystack insufficient balance error more gracefully
+      const rawMessage: string = transferData.message || '';
+      let safeMessage = rawMessage || 'Failed to initiate transfer';
+
+      if (rawMessage.toLowerCase().includes('balance is not enough')) {
+        safeMessage = 'Our payout provider temporarily has insufficient balance to complete this withdrawal. Please try again later or contact support.';
+      }
+
       return new Response(
         JSON.stringify({ 
           success: false, 
-          error: transferData.message || 'Failed to initiate transfer' 
+          error: safeMessage,
+          provider_error: rawMessage || null
         }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
