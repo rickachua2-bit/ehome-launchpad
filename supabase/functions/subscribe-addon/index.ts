@@ -23,9 +23,25 @@ Deno.serve(async (req) => {
     }
 
     const token = authHeader.replace('Bearer ', '');
+    
+    // Try to get user from Supabase auth first
+    let userId: string | null = null;
     const { data: { user }, error: userError } = await supabase.auth.getUser(token);
     
-    if (userError || !user) {
+    if (user) {
+      userId = user.id;
+    } else {
+      // If Supabase auth fails, try to decode as custom auth JWT
+      try {
+        const payload = token.split('.')[1];
+        const decoded = JSON.parse(atob(payload));
+        userId = decoded.userId || decoded.sub || decoded.id;
+      } catch (e) {
+        throw new Error('Invalid authentication token');
+      }
+    }
+    
+    if (!userId) {
       throw new Error('Unauthorized');
     }
 
@@ -51,7 +67,7 @@ Deno.serve(async (req) => {
     const { data: existing } = await supabase
       .from('user_addon_subscriptions')
       .select('*')
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .eq('addon_id', addonId)
       .eq('status', 'active')
       .maybeSingle();
@@ -63,11 +79,11 @@ Deno.serve(async (req) => {
     // Get user profile to determine type
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role')
-      .eq('user_id', user.id)
+      .select('primary_role')
+      .eq('user_id', userId)
       .single();
 
-    const userType = profile?.role === 'developer' ? 'developer' : 'agent';
+    const userType = profile?.primary_role === 'developer' ? 'developer' : 'agent';
     const monthlyAmount = userType === 'developer' 
       ? addon.monthly_price_developer 
       : addon.monthly_price_agent;
@@ -81,7 +97,7 @@ Deno.serve(async (req) => {
     const { data: subscription, error: subscriptionError } = await supabase
       .from('user_addon_subscriptions')
       .insert({
-        user_id: user.id,
+        user_id: userId,
         user_type: userType,
         addon_id: addonId,
         status: paymentReference ? 'active' : 'pending',
@@ -99,7 +115,7 @@ Deno.serve(async (req) => {
       throw subscriptionError;
     }
 
-    console.log(`Created addon subscription for user ${user.id}, addon ${addon.name}`);
+    console.log(`Created addon subscription for user ${userId}, addon ${addon.name}`);
 
     // TODO: Send confirmation email notification
 
