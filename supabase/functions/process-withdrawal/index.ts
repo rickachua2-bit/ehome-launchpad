@@ -266,7 +266,7 @@ serve(async (req) => {
         bank_details: bankDetails,
         processing_fee: calculatedFee,
         net_amount: netAmount,
-        status: 'processing',
+        status: 'pending',
         paystack_recipient_code: recipientCode,
         paystack_transfer_code: transferCode,
         otp_verified: true
@@ -370,13 +370,13 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         success: true, 
-        message: 'Withdrawal is being processed. Funds will arrive in 2-5 minutes.',
+        message: 'Withdrawal request submitted successfully. Funds will arrive in 2-5 minutes.',
         data: {
           reference: transferReference,
           amount: amount,
           net_amount: netAmount,
           processing_fee: calculatedFee,
-          status: 'processing'
+          status: 'pending'
         }
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
