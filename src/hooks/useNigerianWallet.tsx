@@ -158,13 +158,12 @@ export const useNigerianWallet = () => {
     }
 
     try {
-      // Call Paystack payment function
       const { data, error } = await supabase.functions.invoke('paystack-payment', {
         body: {
           amount: amount * 100, // Convert to kobo
           email: user.email,
           currency: 'NGN',
-          callback_url: `${window.location.origin}/wallet`,
+          callback_url: `${window.location.origin}${window.location.pathname}`,
           metadata: {
             purpose: 'wallet_funding',
             user_id: user.id,
