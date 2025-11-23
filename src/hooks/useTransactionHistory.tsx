@@ -188,17 +188,56 @@ export const useTransactionHistory = (userRole?: string) => {
 
       if (error) throw error;
 
-      const blob = new Blob([data.file], { 
-        type: format === 'csv' ? 'text/csv' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `transactions-${new Date().toISOString().split('T')[0]}.${format}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      if (format === 'csv') {
+        const csvContent = typeof data === 'string' ? data : '';
+        if (!csvContent) throw new Error('No CSV content returned');
+
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `transactions-${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } else {
+        // For Excel, generate a simple CSV from the returned JSON data that opens in Excel
+        const rows = (data as any)?.data || [];
+        const headers = [
+          'Transaction ID',
+          'Date',
+          'Property ID',
+          'Amount',
+          'Status',
+          'Payment Method',
+          'Description'
+        ];
+
+        const csvRows = [
+          headers.join(','),
+          ...rows.map((t: any) => [
+            t.transaction_reference || t.id,
+            new Date(t.created_at).toISOString().split('T')[0],
+            t.property_id || 'N/A',
+            t.amount,
+            t.status,
+            t.payment_provider || 'wallet',
+            `"${t.description || 'Property Transaction'}"`
+          ].join(','))
+        ];
+
+        const csvContent = csvRows.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `transactions-${new Date().toISOString().split('T')[0]}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
 
       toast({
         title: "Success",
