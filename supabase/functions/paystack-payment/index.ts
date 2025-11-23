@@ -65,7 +65,7 @@ serve(async (req) => {
       email: paymentData.email,
       amount: paymentData.amount,
       currency: paymentData.currency || 'NGN',
-      callback_url: paymentData.callback_url || `${req.headers.get('origin')}/dashboard/user/wallet`,
+      callback_url: paymentData.callback_url || `${req.headers.get('origin')}/wallet`,
       metadata: {
         ...paymentData.metadata,
         user_id: userId,
