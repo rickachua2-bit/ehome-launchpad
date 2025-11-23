@@ -150,6 +150,23 @@ export const useNigerianWallet = () => {
     }
   }, [user]);
 
+  // Keep wallet balance in sync with completed transactions
+  useEffect(() => {
+    const completedStatuses = ['completed', 'processed', 'approved'];
+
+    const netBalance = transactions
+      .filter((txn) => completedStatuses.includes(txn.status))
+      .reduce((sum, txn) => sum + txn.amount, 0);
+
+    setWallet((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        balance: netBalance,
+      };
+    });
+  }, [transactions]);
+
   // Fund wallet via Paystack
   const fundWallet = async (amount: number, paymentMethod: string = 'paystack') => {
     if (!user || !wallet) {
