@@ -90,7 +90,7 @@ export function PropertyRecommendationCarousel({
       if (!property) return null;
       
       const nigerianScore = calculateNigerianMarketScore(property);
-      const isAffordable = wallet?.balance ? property.price <= wallet.balance * 2.5 : false;
+      const isAffordable = wallet?.available_balance ? property.price <= wallet.available_balance * 2.5 : false;
       
       return {
         ...property,

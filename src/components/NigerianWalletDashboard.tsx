@@ -226,7 +226,7 @@ export const NigerianWalletDashboard = () => {
       return;
     }
 
-    if (!wallet || amount > wallet.balance) {
+    if (!wallet || amount > wallet.available_balance) {
       toast.error('Insufficient balance for this withdrawal');
       return;
     }
@@ -346,7 +346,7 @@ export const NigerianWalletDashboard = () => {
           <CardContent className="space-y-6">
             <div className="text-center">
               <div className="text-4xl font-bold text-foreground mb-2">
-                {wallet ? formatCurrency(wallet.balance) : '₦0.00'}
+                {wallet ? formatCurrency(wallet.available_balance) : '₦0.00'}
               </div>
               <p className="text-muted-foreground">Available Balance</p>
             </div>
@@ -363,11 +363,11 @@ export const NigerianWalletDashboard = () => {
                 variant="outline" 
                 className="flex-1 h-12 relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-background to-primary/5 hover:from-primary/5 hover:to-primary/10 hover:border-primary/40 disabled:opacity-50 disabled:cursor-not-allowed group shadow-sm hover:shadow-md transition-all duration-300 active:scale-[0.98]"
                 onClick={() => {
-                  if (wallet && wallet.balance >= 200) {
+                  if (wallet && wallet.available_balance >= 200) {
                     setShowWithdrawDialog(true);
                   }
                 }}
-                disabled={!wallet || wallet.balance < 200 || loading}
+                disabled={!wallet || wallet.available_balance < 200 || loading}
               >
                 <div className="flex items-center justify-center w-full relative z-10">
                   {loading ? (
@@ -378,12 +378,12 @@ export const NigerianWalletDashboard = () => {
                   <span className="font-semibold text-foreground group-hover:text-primary transition-colors duration-300 group-disabled:text-muted-foreground/70">
                     Withdraw
                   </span>
-                  {wallet && wallet.balance < 200 && (
+                  {wallet && wallet.available_balance < 200 && (
                     <span className="ml-2 text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full border border-amber-200 animate-pulse">
                       Min ₦200
                     </span>
                   )}
-                  {wallet && wallet.balance >= 200 && (
+                  {wallet && wallet.available_balance >= 200 && (
                     <span className="ml-2 text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full border border-green-200">
                       Available
                     </span>
@@ -578,11 +578,11 @@ export const NigerianWalletDashboard = () => {
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
                   min="200"
-                  max={wallet?.balance || 0}
+                  max={wallet?.available_balance || 0}
                   disabled={withdrawing}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Minimum: ₦200 • Available: {wallet ? formatCurrency(wallet.balance) : '₦0.00'}
+                  Minimum: ₦200 • Available: {wallet ? formatCurrency(wallet.available_balance) : '₦0.00'}
                 </p>
               </div>
 

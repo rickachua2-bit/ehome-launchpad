@@ -6,7 +6,8 @@ import { toast } from 'sonner';
 interface NigerianWallet {
   id: string;
   user_id: string;
-  balance: number;
+  available_balance: number;
+  escrow_balance: number;
   currency: string;
   created_at: string;
   updated_at: string;
@@ -208,7 +209,7 @@ export const useNigerianWallet = () => {
       return null;
     }
 
-    if (amount > wallet.balance) {
+    if (amount > wallet.available_balance) {
       toast.error('Insufficient balance');
       return null;
     }
