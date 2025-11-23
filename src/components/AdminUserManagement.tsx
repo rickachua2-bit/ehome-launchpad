@@ -71,7 +71,17 @@ interface UserStats {
   activeToday: number;
 }
 
-export function AdminUserManagement() {
+interface AdminUserManagementProps {
+  allowedRoles?: string[];
+  title?: string;
+  description?: string;
+}
+
+export function AdminUserManagement({ 
+  allowedRoles, 
+  title = "User Management",
+  description = "Manage all users, verify accounts, and handle suspensions"
+}: AdminUserManagementProps = {}) {
   const [users, setUsers] = useState<User[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [stats, setStats] = useState<UserStats>({
@@ -102,10 +112,16 @@ export function AdminUserManagement() {
     try {
       setLoading(true);
       // Query from 'users' table instead of 'profiles' since custom auth uses 'users'
-      const { data, error } = await supabase
+      let query = supabase
         .from('users')
-        .select('id, name, email, phone, role, is_verified, is_active, created_at, updated_at')
-        .order('created_at', { ascending: false });
+        .select('id, name, email, phone, role, is_verified, is_active, created_at, updated_at');
+      
+      // Apply role filter if provided
+      if (allowedRoles && allowedRoles.length > 0) {
+        query = query.in('role', allowedRoles);
+      }
+      
+      const { data, error } = await query.order('created_at', { ascending: false });
 
       if (error) throw error;
       
@@ -237,8 +253,10 @@ export function AdminUserManagement() {
   const getRoleBadge = (role: string) => {
     const colors = {
       "agent": "bg-primary/10 text-primary border-primary/20",
+      "developer": "bg-purple-100 text-purple-800 border-purple-200",
       "vendor": "bg-accent/10 text-accent border-accent/20",
       "end_user": "bg-muted text-muted-foreground border-muted-foreground/20",
+      "user": "bg-muted text-muted-foreground border-muted-foreground/20",
       "logistics_provider": "bg-success/10 text-success border-success/20",
       "super_admin": "bg-destructive/10 text-destructive border-destructive/20",
       "admin": "bg-destructive/10 text-destructive border-destructive/20"
@@ -246,8 +264,10 @@ export function AdminUserManagement() {
     
     const displayNames = {
       "agent": "Agent",
+      "developer": "Developer",
       "vendor": "Vendor", 
-      "end_user": "End User",
+      "end_user": "Renter/Buyer",
+      "user": "Renter/Buyer",
       "logistics_provider": "Logistics Provider",
       "super_admin": "Super Admin",
       "admin": "Admin"
@@ -315,10 +335,10 @@ export function AdminUserManagement() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="h-5 w-5" />
-            User Management
+            {title}
           </CardTitle>
           <CardDescription>
-            Manage all users, verify accounts, and handle suspensions
+            {description}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -340,8 +360,10 @@ export function AdminUserManagement() {
               <SelectContent>
                 <SelectItem value="all">All Roles</SelectItem>
                 <SelectItem value="agent">Agents</SelectItem>
+                <SelectItem value="developer">Developers</SelectItem>
                 <SelectItem value="vendor">Vendors</SelectItem>
-                <SelectItem value="end_user">End Users</SelectItem>
+                <SelectItem value="end_user">Renters/Buyers</SelectItem>
+                <SelectItem value="user">Renters/Buyers</SelectItem>
                 <SelectItem value="logistics_provider">Logistics</SelectItem>
                 <SelectItem value="admin">Admins</SelectItem>
                 <SelectItem value="super_admin">Super Admins</SelectItem>
