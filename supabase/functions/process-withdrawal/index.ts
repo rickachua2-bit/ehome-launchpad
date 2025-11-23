@@ -469,6 +469,7 @@ serve(async (req) => {
         message: responseMessage,
         requires_otp: requiresOtp,
         data: {
+          withdrawal_id: withdrawalRequest.id,
           reference: transferReference,
           amount: amount,
           net_amount: netAmount,

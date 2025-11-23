@@ -29,6 +29,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { Logo } from '@/components/Logo';
 import { BankSelector } from '@/components/wallet/BankSelector';
+import { WithdrawalOTPDialog } from '@/components/wallet/WithdrawalOTPDialog';
 
 export const NigerianWalletDashboard = () => {
   const { user } = useCustomAuth();
@@ -84,6 +85,12 @@ export const NigerianWalletDashboard = () => {
   const [showFundDialog, setShowFundDialog] = useState(false);
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [showTransactionDetail, setShowTransactionDetail] = useState(false);
+  const [showOTPDialog, setShowOTPDialog] = useState(false);
+  const [pendingWithdrawal, setPendingWithdrawal] = useState<{
+    id: string;
+    transferCode: string;
+    amount: number;
+  } | null>(null);
   const [selectedTransaction, setSelectedTransaction] = useState<any>(null);
   const [fundAmount, setFundAmount] = useState('');
   const [withdrawAmount, setWithdrawAmount] = useState('');
@@ -229,13 +236,28 @@ export const NigerianWalletDashboard = () => {
       setWithdrawing(true);
       toast.loading('Processing withdrawal request...', { id: 'withdrawal-loading' });
 
-      const success = await requestWithdrawal(amount, bankDetails);
+      const result = await requestWithdrawal(amount, bankDetails);
       
       toast.dismiss('withdrawal-loading');
       
-      if (success) {
-        toast.success('Withdrawal request submitted successfully!');
-        setShowWithdrawDialog(false);
+      if (result) {
+        // Check if OTP is required
+        if (result.requires_otp) {
+          // Show OTP dialog
+          setPendingWithdrawal({
+            id: result.data?.withdrawalId || '',
+            transferCode: result.data?.transfer_code || '',
+            amount: result.data?.net_amount || amount
+          });
+          toast.info('⏳ OTP verification required. Please check your email.');
+          setShowWithdrawDialog(false);
+          setShowOTPDialog(true);
+        } else {
+          toast.success('Withdrawal request submitted successfully!');
+          setShowWithdrawDialog(false);
+        }
+        
+        // Clear form
         setWithdrawAmount('');
         setBankDetails({
           bank_name: '',
@@ -837,6 +859,21 @@ export const NigerianWalletDashboard = () => {
             )}
           </DialogContent>
         </Dialog>
+
+        {/* Withdrawal OTP Dialog */}
+        {pendingWithdrawal && (
+          <WithdrawalOTPDialog
+            open={showOTPDialog}
+            onOpenChange={setShowOTPDialog}
+            withdrawalId={pendingWithdrawal.id}
+            transferCode={pendingWithdrawal.transferCode}
+            amount={pendingWithdrawal.amount}
+            onSuccess={() => {
+              setPendingWithdrawal(null);
+              refreshWallet();
+            }}
+          />
+        )}
       </div>
     </div>
   );
