@@ -63,7 +63,7 @@ serve(async (req) => {
     // Get user's wallet
     const { data: wallet, error: walletError } = await supabaseService
       .from('wallets')
-      .select('id, balance, available_balance, user_id')
+      .select('id, balance, user_id')
       .eq('user_id', user.id)
       .single();
 
@@ -75,7 +75,7 @@ serve(async (req) => {
       );
     }
 
-    const availableBalance = wallet.available_balance ?? wallet.balance ?? 0;
+    const availableBalance = wallet.balance ?? 0;
 
     // Calculate fees (2.5% + ₦100, capped at ₦200)
     const feePercentage = 0.025;
@@ -216,7 +216,6 @@ serve(async (req) => {
       .from('wallets')
       .update({
         balance: newBalance,
-        available_balance: newBalance,
         updated_at: new Date().toISOString()
       })
       .eq('id', wallet.id);
