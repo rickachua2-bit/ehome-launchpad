@@ -56,7 +56,7 @@ export const WithdrawFundsDialog = ({
   const calculateFee = (withdrawalAmount: number) => {
     const feePercentage = 0.025; // 2.5%
     const baseFee = 100;
-    const maxFee = 2000;
+    const maxFee = 200; // Platform fee capped at ₦200
     return Math.min((withdrawalAmount * feePercentage) + baseFee, maxFee);
   };
 
@@ -233,7 +233,7 @@ export const WithdrawFundsDialog = ({
                   <span className="font-medium">{formatCurrency(withdrawAmount)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-blue-700">Processing Fee (2.5% + ₦100):</span>
+                  <span className="text-blue-700">Processing Fee (2.5% + ₦100, max ₦200):</span>
                   <span className="font-medium">-{formatCurrency(processingFee)}</span>
                 </div>
                 <div className="border-t border-blue-200 pt-2 flex justify-between font-semibold">
@@ -245,12 +245,12 @@ export const WithdrawFundsDialog = ({
           )}
 
           {/* Security Notice */}
-          <div className="flex items-start gap-3 p-3 bg-amber-50 rounded-lg border border-amber-200">
-            <Shield className="w-5 h-5 text-amber-600 mt-0.5" />
+          <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg border border-green-200">
+            <Shield className="w-5 h-5 text-green-600 mt-0.5" />
             <div className="text-sm">
-              <p className="font-medium text-amber-800 mb-1">Security Verification Required</p>
-              <p className="text-amber-700">
-                An OTP will be sent to your email for verification before processing this withdrawal.
+              <p className="font-medium text-green-800 mb-1">Instant Automated Withdrawal</p>
+              <p className="text-green-700">
+                Your withdrawal will be processed automatically via Paystack Transfer API.
               </p>
             </div>
           </div>
@@ -259,9 +259,9 @@ export const WithdrawFundsDialog = ({
           <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
             <Info className="w-5 h-5 text-blue-600 mt-0.5" />
             <div className="text-sm">
-              <p className="font-medium text-blue-800 mb-1">Processing Time</p>
+              <p className="font-medium text-blue-800 mb-1">Fast Processing Time</p>
               <p className="text-blue-700">
-                Withdrawals are typically processed within 1-3 business days via Paystack.
+                Withdrawals are processed instantly and funds typically arrive in 2-5 minutes during banking hours.
               </p>
             </div>
           </div>
