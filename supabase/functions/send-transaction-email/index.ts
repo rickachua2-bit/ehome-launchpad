@@ -1,12 +1,23 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import React from 'npm:react@18.3.1';
-import { Resend } from 'npm:resend@4.0.0';
 import { renderAsync } from 'npm:@react-email/components@0.0.22';
+import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { TransactionReceipt } from './_templates/transaction-receipt.tsx';
 import { AdminNotification } from './_templates/admin-notification.tsx';
 
-const resend = new Resend(Deno.env.get('RESEND_API_KEY') as string);
+// Configure SMTP client with Hostinger credentials
+const smtpClient = new SMTPClient({
+  connection: {
+    hostname: Deno.env.get('SMTP_HOST') as string,
+    port: 465, // SSL port for Hostinger
+    tls: true,
+    auth: {
+      username: Deno.env.get('SMTP_USERNAME') as string,
+      password: Deno.env.get('SMTP_PASSWORD') as string,
+    },
+  },
+});
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -88,20 +99,20 @@ const handler = async (req: Request): Promise<Response> => {
       })
     );
 
-    // Send email to user
-    const { data: userData, error: userError } = await resend.emails.send({
-      from: 'eHomes Nigeria <transactions@ehomesng.com>',
-      to: [userEmail],
-      subject: `Transaction Receipt - ${description}`,
-      html: userEmailHtml,
-    });
-
-    if (userError) {
+    // Send email to user via SMTP
+    try {
+      await smtpClient.send({
+        from: Deno.env.get('SMTP_USERNAME') as string, // Your Hostinger email
+        to: userEmail,
+        subject: `Transaction Receipt - ${description}`,
+        html: userEmailHtml,
+      });
+      
+      console.log('✅ User email sent successfully via SMTP to:', userEmail);
+    } catch (userError) {
       console.error('Error sending user email:', userError);
       throw userError;
     }
-
-    console.log('✅ User email sent successfully:', userData?.id);
 
     // Get admin emails from environment
     const supabase = createClient(
@@ -132,26 +143,32 @@ const handler = async (req: Request): Promise<Response> => {
       })
     );
 
-    // Send email to admins
-    const { data: adminData, error: adminError } = await resend.emails.send({
-      from: 'eHomes Alerts <alerts@ehomesng.com>',
-      to: alertEmails,
-      subject: `[Admin Alert] New ${transactionType === 'credit' ? 'Credit' : 'Debit'} Transaction - ${formattedAmount}`,
-      html: adminEmailHtml,
-    });
-
-    if (adminError) {
+    // Send email to admins via SMTP
+    let adminEmailSuccess = false;
+    try {
+      for (const adminEmail of alertEmails) {
+        await smtpClient.send({
+          from: Deno.env.get('SMTP_USERNAME') as string, // Your Hostinger email
+          to: adminEmail,
+          subject: `[Admin Alert] New ${transactionType === 'credit' ? 'Credit' : 'Debit'} Transaction - ${formattedAmount}`,
+          html: adminEmailHtml,
+        });
+      }
+      console.log('✅ Admin emails sent successfully via SMTP to:', alertEmails);
+      adminEmailSuccess = true;
+    } catch (adminError) {
       console.error('Error sending admin email:', adminError);
       // Don't throw - user email was sent successfully
-    } else {
-      console.log('✅ Admin email sent successfully:', adminData?.id);
     }
+
+    // Close SMTP connection
+    await smtpClient.close();
 
     return new Response(
       JSON.stringify({ 
         success: true, 
-        userEmailId: userData?.id,
-        adminEmailId: adminData?.id,
+        userEmailSent: true,
+        adminEmailSent: adminEmailSuccess,
       }),
       {
         status: 200,
