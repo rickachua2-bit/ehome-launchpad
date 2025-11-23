@@ -2,9 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/AppSidebar";
-import { DashboardHeader } from "@/components/DashboardHeader";
+import { AdminLayout } from "@/components/AdminLayout";
 import CustomAuth from "./pages/CustomAuth";
 import ResetPassword from "./pages/ResetPassword";
 import CustomProtectedRoute from "./components/CustomProtectedRoute";
@@ -143,12 +141,11 @@ const App = () => (
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verify-otp" element={
           <CustomProtectedRoute>
-            <VerifyOtp />
+            <OtpGuard />
           </CustomProtectedRoute>
         } />
         <Route path="/logout" element={<Logout />} />
         <Route path="/super-admin-login" element={<SuperAdminLogin />} />
-        {/* Redirect old routes to dashboard routes */}
         <Route path="/property-form" element={<Navigate to="/dashboard/agent/add-property" replace />} />
         <Route path="/dashboard/properties/:id" element={<Navigate to="/dashboard/agent/properties/:id" replace />} />
         <Route path="/dashboard/properties/edit/:id" element={<Navigate to="/dashboard/agent/properties/edit/:id" replace />} />
@@ -158,10 +155,8 @@ const App = () => (
           </div>
         } />
         
-        {/* Logistics KYC Upgrade */}
         <Route path="/logistics/upgrade" element={<LogisticsKycUpgrade />} />
         
-        {/* Universal Service Routes - Accessible by ALL authenticated users */}
         <Route path="/services/legal" element={
           <CustomProtectedRoute>
             <OtpGuard>
@@ -208,39 +203,27 @@ const App = () => (
           </CustomProtectedRoute>
         } />
 
-        {/* Dashboard routes - Role-based routing */}
         <Route path="/dashboard" element={
           <CustomProtectedRoute>
-            <OtpGuard>
-              <SuperDashboard />
-            </OtpGuard>
+            <SuperDashboard />
           </CustomProtectedRoute>
         } />
 
-        {/* Agent Dashboard */}
         <Route path="/dashboard/agent/*" element={
           <CustomProtectedRoute allowedRoles={['agent']}>
-            <OtpGuard>
-              <AgentDashboardLayout />
-            </OtpGuard>
+            <AgentDashboardLayout />
           </CustomProtectedRoute>
         } />
 
-        {/* Developer Dashboard */}
         <Route path="/dashboard/developer/*" element={
           <CustomProtectedRoute allowedRoles={['developer']}>
-            <OtpGuard>
-              <DeveloperDashboardLayout />
-            </OtpGuard>
+            <DeveloperDashboardLayout />
           </CustomProtectedRoute>
         } />
 
-        {/* Vendor Dashboard */}
         <Route path="/dashboard/vendor/*" element={
           <CustomProtectedRoute allowedRoles={['vendor']}>
-            <OtpGuard>
-              <VendorDashboardLayout />
-            </OtpGuard>
+            <VendorDashboardLayout />
           </CustomProtectedRoute>
         }>
           <Route index element={<VendorDashboardHome />} />
@@ -259,801 +242,404 @@ const App = () => (
           <Route path="notifications" element={<VendorNotifications />} />
         </Route>
 
-        {/* Logistics Provider Dashboard */}
         <Route path="/dashboard/logistics/*" element={
           <CustomProtectedRoute allowedRoles={['logistics_provider']}>
-            <OtpGuard>
-              <LogisticsDashboardLayout />
-            </OtpGuard>
+            <LogisticsDashboardLayout />
           </CustomProtectedRoute>
         } />
         
-        {/* Redirect /dashboard/admin to /admin */}
         <Route path="/dashboard/admin" element={<Navigate to="/admin" replace />} />
         
-        {/* Super Admin & Admin routes - use Supabase auth + roles */}
+        {/* Super Admin & Admin routes - All use AdminLayout */}
         <Route path="/admin" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminDashboard />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminDashboard />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/settings/*" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminSettings />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminSettings />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/users" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminUsers />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminUsers />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/providers" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminProviders />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminProviders />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/vendors" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <SuperAdminVendors />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <SuperAdminVendors />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/disputes" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <DisputeManagementPanel />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <DisputeManagementPanel />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/logistics" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminLogistics />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminLogistics />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
-        {/* Admin Routes */}
         <Route path="/admin/logistics-kyc" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <LogisticsKycTierReview />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <LogisticsKycTierReview />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/agents" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminAgents />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminAgents />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/roles" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminRoles />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminRoles />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/properties" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminProperties />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminProperties />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/properties/rent" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminPropertiesRent />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminPropertiesRent />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/properties/sale" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminPropertiesSale />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminPropertiesSale />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/properties/rent-to-own" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminPropertiesRentToOwn />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminPropertiesRentToOwn />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/properties/pay-to-own" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminPropertiesPayToOwn />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminPropertiesPayToOwn />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/properties/service" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminPropertiesService />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminPropertiesService />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/properties/pending" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminPropertiesPending />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminPropertiesPending />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/properties/status" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminPropertiesStatus />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminPropertiesStatus />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/properties/flagged" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminPropertiesFlagged />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminPropertiesFlagged />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
-
+        
         <Route path="/admin/properties/duplicates" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminDuplicateProperties />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminDuplicateProperties />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/escrow" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminEscrow />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminEscrow />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/wallets" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminWallets />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
-          </AdminProtectedRoute>
-        } />
-        
-        <Route path="/admin/refunds" element={
-          <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminRefunds />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
-          </AdminProtectedRoute>
-        } />
-        
-        <Route path="/admin/reports/finance" element={
-          <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminReportsFinance />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminWallets />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/commissions" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminCommissionSettings />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminCommissionSettings />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
-        <Route path="/admin/email-settings" element={
+        <Route path="/admin/refunds" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminEmailSettings />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminRefunds />
+            </AdminLayout>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/reports/finance" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <AdminLayout>
+              <AdminReportsFinance />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/subscriptions/agents" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminSubscriptionsAgents />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminSubscriptionsAgents />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/subscriptions/developers" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminSubscriptionsDevelopers />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminSubscriptionsDevelopers />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/subscriptions/active" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminSubscriptionsActive />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminSubscriptionsActive />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/pricing" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminPricing />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminPricing />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/support/tickets" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminSupportTickets />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminSupportTickets />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/disputes/escalated" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminDisputesEscalated />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminDisputesEscalated />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/support/oversight" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminSupportOversight />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminSupportOversight />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/services/utilities" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminServicesUtilities />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminServicesUtilities />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/services/insurance" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminServicesInsurance />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
-          </AdminProtectedRoute>
-        } />
-        
-        <Route path="/admin/services/logistics" element={
-          <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminServicesLogistics />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminServicesInsurance />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/services/home" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminServicesHome />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminServicesHome />
+            </AdminLayout>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/services/logistics" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <AdminLayout>
+              <AdminServicesLogistics />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/loyalty/points" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminLoyaltyPoints />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminLoyaltyPoints />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/loyalty/cashback" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminLoyaltyCashback />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminLoyaltyCashback />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/referrals" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminReferrals />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminReferrals />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/affiliates" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminAffiliates />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminAffiliates />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/reports/revenue" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminReportsRevenue />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminReportsRevenue />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/analytics/users" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminAnalyticsUsers />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminAnalyticsUsers />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/audit/trail" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminAuditTrail />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminAuditTrail />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/audit/activity" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminAuditActivity />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminAuditActivity />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/audit/compliance" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminAuditCompliance />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminAuditCompliance />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/profile" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminProfile />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminProfile />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/notifications" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminNotifications />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminNotifications />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
         <Route path="/admin/messages" element={
           <AdminProtectedRoute allowedRoles={["super_admin"]}>
-            <SidebarProvider>
-              <div className="min-h-screen flex w-full bg-background">
-                <AppSidebar />
-                <div className="flex-1 flex flex-col">
-                  <DashboardHeader />
-                  <main className="flex-1 p-6 overflow-auto">
-                    <AdminMessages />
-                  </main>
-                </div>
-              </div>
-            </SidebarProvider>
+            <AdminLayout>
+              <AdminMessages />
+            </AdminLayout>
+          </AdminProtectedRoute>
+        } />
+        
+        <Route path="/admin/email-settings" element={
+          <AdminProtectedRoute allowedRoles={["super_admin"]}>
+            <AdminLayout>
+              <AdminEmailSettings />
+            </AdminLayout>
           </AdminProtectedRoute>
         } />
         
