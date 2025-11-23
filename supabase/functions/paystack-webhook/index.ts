@@ -71,7 +71,7 @@ serve(async (req) => {
       // Find the transaction (pending or completed)
       let { data: transaction, error: findError } = await supabase
         .from('wallet_transactions')
-        .select('*, wallets(*)')
+        .select('*, user_wallets(*)')
         .eq('reference', reference)
         .maybeSingle();
 
@@ -80,27 +80,33 @@ serve(async (req) => {
         return new Response('Transaction lookup failed', { status: 500 });
       }
 
-      let walletData = transaction?.wallets;
+      let walletData = transaction?.user_wallets;
 
       // If transaction doesn't exist, create it automatically
       if (!transaction && metadata?.user_id) {
         console.log('Transaction not found, creating automatically for user:', metadata.user_id);
 
-        // Get or create wallet
-        let { data: wallet } = await supabase
-          .from('wallets')
-          .select('*')
-          .eq('user_id', metadata.user_id)
-          .maybeSingle();
+        // Get or create wallet - prefer wallet_id from metadata if provided
+        let { data: wallet } = metadata?.wallet_id 
+          ? await supabase
+              .from('user_wallets')
+              .select('*')
+              .eq('id', metadata.wallet_id)
+              .maybeSingle()
+          : await supabase
+              .from('user_wallets')
+              .select('*')
+              .eq('user_id', metadata.user_id)
+              .maybeSingle();
 
         if (!wallet) {
           console.log('Creating new wallet for user:', metadata.user_id);
           const { data: newWallet, error: walletCreateError } = await supabase
-            .from('wallets')
+            .from('user_wallets')
             .insert({
               user_id: metadata.user_id,
-              balance: 0,
               available_balance: 0,
+              escrow_balance: 0,
               currency: 'NGN'
             })
             .select()
@@ -136,7 +142,7 @@ serve(async (req) => {
               captured_at: new Date().toISOString()
             }
           })
-          .select('*, wallets(*)')
+          .select('*, user_wallets(*)')
           .single();
 
         if (createError) {
@@ -145,7 +151,7 @@ serve(async (req) => {
         }
 
         transaction = newTxn;
-        walletData = newTxn.wallets;
+        walletData = newTxn.user_wallets;
         console.log('Transaction auto-created:', transaction.id);
       }
 
@@ -184,17 +190,16 @@ serve(async (req) => {
         }
       }
 
-      // Update wallet balance (both fields for compatibility)
-      const currentBalance = (walletData?.balance ?? walletData?.available_balance ?? 0) as number;
+      // Update wallet balance
+      const currentBalance = (walletData?.available_balance ?? 0) as number;
       const amountInNaira = amount / 100;
       const newBalance = currentBalance + amountInNaira;
       
       console.log('Current balance:', currentBalance, 'Adding:', amountInNaira, 'New balance:', newBalance);
 
       const { error: walletError } = await supabase
-        .from('wallets')
+        .from('user_wallets')
         .update({
-          balance: newBalance,
           available_balance: newBalance,
           updated_at: new Date().toISOString()
         })
@@ -353,19 +358,18 @@ serve(async (req) => {
 
       // Refund user's wallet
       const { data: wallet } = await supabase
-        .from('wallets')
-        .select('balance, available_balance')
+        .from('user_wallets')
+        .select('available_balance, escrow_balance')
         .eq('id', withdrawal.wallet_id)
         .single();
 
       if (wallet) {
         const refundAmount = withdrawal.amount;
-        const newBalance = (wallet.available_balance ?? wallet.balance ?? 0) + refundAmount;
+        const newBalance = (wallet.available_balance ?? 0) + refundAmount;
 
         const { error: refundError } = await supabase
-          .from('wallets')
+          .from('user_wallets')
           .update({
-            balance: newBalance,
             available_balance: newBalance,
             updated_at: new Date().toISOString()
           })
