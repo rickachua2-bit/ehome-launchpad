@@ -249,15 +249,20 @@ export const useEnhancedWallet = (walletType: 'consumer' | 'earnings' = 'consume
     bankDetails: WithdrawalRequest['bank_details']
   ) => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user || !wallet) throw new Error('User not authenticated or wallet not found');
+      if (!wallet) throw new Error('Wallet not found');
 
       if (amount > wallet.available_balance) {
         throw new Error('Insufficient balance');
       }
 
+      // Get session token for custom auth (when viewing agent wallet as admin)
+      const appSessionToken = localStorage.getItem('auth_session_token');
+      
       // Call automated withdrawal edge function
       const { data, error } = await supabase.functions.invoke('process-withdrawal', {
+        headers: appSessionToken ? {
+          'x-app-session-token': appSessionToken
+        } : undefined,
         body: {
           amount,
           bankDetails
