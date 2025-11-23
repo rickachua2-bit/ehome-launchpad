@@ -15266,9 +15266,10 @@ export type Database = {
       get_user_wallet: {
         Args: { p_user_id: string }
         Returns: {
-          balance: number
+          available_balance: number
           created_at: string
           currency: string
+          escrow_balance: number
           id: string
           updated_at: string
           user_id: string
