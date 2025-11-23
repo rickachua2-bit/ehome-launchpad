@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function AdminSettings() {
   const navigate = useNavigate();
@@ -58,7 +59,35 @@ export default function AdminSettings() {
     if (path && ["general", "security", "notifications", "branding", "finance", "api-keys"].includes(path)) {
       setActiveTab(path);
     }
+    loadSettings();
   }, [location.pathname]);
+
+  const loadSettings = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('admin_settings')
+        .select('setting_key, setting_value')
+        .in('setting_category', ['api_keys', 'general', 'finance']);
+      
+      if (error) throw error;
+      
+      if (data) {
+        data.forEach(setting => {
+          if (setting.setting_key === 'paystack_test_keys') {
+            const keys = setting.setting_value as { publicKey: string; secretKey: string };
+            setApiKeys(prev => ({ ...prev, test: keys }));
+          } else if (setting.setting_key === 'paystack_live_keys') {
+            const keys = setting.setting_value as { publicKey: string; secretKey: string };
+            setApiKeys(prev => ({ ...prev, live: keys }));
+          } else if (setting.setting_key === 'payment_mode') {
+            setIsTestMode(setting.setting_value === 'test');
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error loading settings:', error);
+    }
+  };
 
   const handleTabChange = (value: string) => {
     setActiveTab(value);
@@ -79,13 +108,38 @@ export default function AdminSettings() {
   const handleSaveApiKeys = async () => {
     setIsLoading(true);
     try {
-      // Here you would save to Supabase secrets
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const settingKey = isTestMode ? 'paystack_test_keys' : 'paystack_live_keys';
+      const keys = isTestMode ? apiKeys.test : apiKeys.live;
+      
+      const { error } = await supabase
+        .from('admin_settings')
+        .upsert({
+          setting_key: settingKey,
+          setting_value: keys,
+          setting_category: 'api_keys'
+        }, {
+          onConflict: 'setting_key'
+        });
+      
+      if (error) throw error;
+      
+      // Also save the current mode
+      await supabase
+        .from('admin_settings')
+        .upsert({
+          setting_key: 'payment_mode',
+          setting_value: isTestMode ? 'test' : 'live',
+          setting_category: 'api_keys'
+        }, {
+          onConflict: 'setting_key'
+        });
+      
       toast({
-        title: "API Keys Updated",
-        description: "Your Paystack API keys have been saved securely.",
+        title: "API Keys Saved",
+        description: `Your Paystack ${isTestMode ? 'test' : 'live'} API keys have been saved securely.`,
       });
     } catch (error) {
+      console.error('Error saving API keys:', error);
       toast({
         title: "Error",
         description: "Failed to save API keys. Please try again.",
