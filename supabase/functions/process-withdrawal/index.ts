@@ -61,11 +61,14 @@ serve(async (req) => {
     );
 
     // Get user's wallet
+    console.log('Fetching wallet for user:', user.id);
     const { data: wallet, error: walletError } = await supabaseService
       .from('wallets')
       .select('id, balance, user_id')
       .eq('user_id', user.id)
       .single();
+
+    console.log('Wallet query result:', { wallet, walletError });
 
     if (walletError || !wallet) {
       console.error('Wallet fetch error:', walletError);
@@ -76,6 +79,7 @@ serve(async (req) => {
     }
 
     const availableBalance = wallet.balance ?? 0;
+    console.log('Available balance:', availableBalance);
 
     // Calculate fees (2.5% + ₦100, capped at ₦200)
     const feePercentage = 0.025;
