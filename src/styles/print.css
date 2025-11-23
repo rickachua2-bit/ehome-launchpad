@@ -1,0 +1,75 @@
+@media print {
+  /* Hide everything by default */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Show only the dialog content */
+  [role="dialog"],
+  [role="dialog"] * {
+    visibility: visible;
+  }
+
+  /* Position dialog content for printing */
+  [role="dialog"] {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: white;
+    z-index: 9999;
+  }
+
+  /* Remove dialog overlay */
+  [data-radix-dialog-overlay] {
+    display: none;
+  }
+
+  /* Style the print content */
+  .print\:block {
+    display: block !important;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .print\:max-w-full {
+    max-width: 100% !important;
+  }
+
+  /* Remove shadows and borders for print */
+  * {
+    box-shadow: none !important;
+  }
+
+  /* Ensure proper page breaks */
+  .space-y-6 > * {
+    page-break-inside: avoid;
+  }
+
+  /* Format for A4 paper */
+  @page {
+    size: A4;
+    margin: 20mm;
+  }
+
+  /* Ensure text is black */
+  p, h1, h2, h3, h4, h5, h6, span, div {
+    color: #000 !important;
+  }
+
+  /* Show borders for structure */
+  .border {
+    border: 1px solid #e5e7eb !important;
+  }
+
+  .border-t {
+    border-top: 1px solid #e5e7eb !important;
+  }
+
+  .border-b-2 {
+    border-bottom: 2px solid #000 !important;
+  }
+}

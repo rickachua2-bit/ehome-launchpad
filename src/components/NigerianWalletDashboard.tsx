@@ -79,9 +79,12 @@ export const NigerianWalletDashboard = () => {
 
   const [showFundDialog, setShowFundDialog] = useState(false);
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
+  const [showTransactionDetail, setShowTransactionDetail] = useState(false);
+  const [selectedTransaction, setSelectedTransaction] = useState<any>(null);
   const [fundAmount, setFundAmount] = useState('');
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawing, setWithdrawing] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [bankDetails, setBankDetails] = useState({
     bank_name: '',
     account_number: '',
@@ -101,6 +104,50 @@ export const NigerianWalletDashboard = () => {
     { name: 'Ecobank Nigeria', code: '050' },
     { name: 'Keystone Bank', code: '082' }
   ];
+
+  const handleRefreshBalance = async () => {
+    setRefreshing(true);
+    await refreshWallet();
+    toast.success('Wallet balance refreshed successfully');
+    setRefreshing(false);
+  };
+
+  const handleExportTransactions = () => {
+    if (transactions.length === 0) {
+      toast.error('No transactions to export');
+      return;
+    }
+
+    const headers = ['Date', 'Reference', 'Description', 'Type', 'Amount', 'Status'];
+    const csvRows = [
+      headers.join(','),
+      ...transactions.map(txn => [
+        format(new Date(txn.created_at), 'yyyy-MM-dd HH:mm:ss'),
+        txn.reference,
+        `"${txn.description}"`,
+        txn.transaction_type,
+        Math.abs(txn.amount),
+        txn.status
+      ].join(','))
+    ];
+
+    const csvContent = csvRows.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `wallet-transactions-${format(new Date(), 'yyyy-MM-dd')}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    toast.success('Transaction history exported successfully');
+  };
+
+  const handlePrintTransaction = () => {
+    window.print();
+  };
 
   const handleFundWallet = async () => {
     const amount = parseFloat(fundAmount);
@@ -227,8 +274,8 @@ export const NigerianWalletDashboard = () => {
                 </div>
                 eHomes Wallet
               </div>
-              <Button variant="ghost" size="sm" onClick={refreshWallet}>
-                <RefreshCw className="w-4 h-4" />
+              <Button variant="ghost" size="sm" onClick={handleRefreshBalance} disabled={refreshing}>
+                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
               </Button>
             </CardTitle>
           </CardHeader>
@@ -321,7 +368,7 @@ export const NigerianWalletDashboard = () => {
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                   Transaction History
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" onClick={handleExportTransactions}>
                     <Download className="w-4 h-4 mr-2" />
                     Export
                   </Button>
@@ -331,7 +378,14 @@ export const NigerianWalletDashboard = () => {
                 {transactions.length > 0 ? (
                   <div className="space-y-4">
                     {transactions.map((transaction) => (
-                      <div key={transaction.id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div 
+                        key={transaction.id} 
+                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/5 cursor-pointer transition-colors"
+                        onClick={() => {
+                          setSelectedTransaction(transaction);
+                          setShowTransactionDetail(true);
+                        }}
+                      >
                         <div className="flex items-center gap-3">
                           {getTransactionIcon(transaction.transaction_type)}
                           <div>
@@ -541,6 +595,130 @@ export const NigerianWalletDashboard = () => {
                 </Button>
               </div>
             </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Transaction Detail Dialog */}
+        <Dialog open={showTransactionDetail} onOpenChange={setShowTransactionDetail}>
+          <DialogContent className="max-w-2xl print:max-w-full">
+            <DialogHeader className="print:hidden">
+              <DialogTitle>Transaction Details</DialogTitle>
+            </DialogHeader>
+            
+            {selectedTransaction && (
+              <div className="space-y-6">
+                {/* Print Header - Only visible when printing */}
+                <div className="hidden print:block text-center mb-8">
+                  <h1 className="text-2xl font-bold">eHomes Nigeria</h1>
+                  <p className="text-sm text-muted-foreground">Wallet Transaction Receipt</p>
+                  <div className="border-b-2 border-primary mt-4"></div>
+                </div>
+
+                {/* Transaction Summary */}
+                <div className="bg-accent/10 rounded-lg p-6 border">
+                  <div className="text-center mb-4">
+                    <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-3 ${
+                      selectedTransaction.transaction_type === 'credit' 
+                        ? 'bg-success/10 text-success' 
+                        : 'bg-destructive/10 text-destructive'
+                    }`}>
+                      {selectedTransaction.transaction_type === 'credit' ? (
+                        <ArrowDownLeft className="w-8 h-8" />
+                      ) : (
+                        <ArrowUpRight className="w-8 h-8" />
+                      )}
+                    </div>
+                    <h3 className="text-2xl font-bold">
+                      {selectedTransaction.transaction_type === 'credit' ? '+' : '-'}
+                      {formatCurrency(Math.abs(selectedTransaction.amount))}
+                    </h3>
+                    <div className="mt-2">
+                      {getStatusBadge(selectedTransaction.status)}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Transaction Details */}
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Transaction Type</p>
+                      <p className="font-medium capitalize">{selectedTransaction.transaction_type}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Status</p>
+                      <p className="font-medium capitalize">{selectedTransaction.status}</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-sm text-muted-foreground">Description</p>
+                    <p className="font-medium">{selectedTransaction.description}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Reference Number</p>
+                      <p className="font-mono text-sm">{selectedTransaction.reference}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Transaction ID</p>
+                      <p className="font-mono text-sm">{selectedTransaction.id.slice(0, 8)}...</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Date & Time</p>
+                      <p className="font-medium">
+                        {format(new Date(selectedTransaction.created_at), 'PPpp')}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Payment Method</p>
+                      <p className="font-medium capitalize">
+                        {selectedTransaction.payment_method || 'N/A'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {selectedTransaction.metadata && (
+                    <div>
+                      <p className="text-sm text-muted-foreground">Additional Information</p>
+                      <div className="bg-muted p-3 rounded text-xs font-mono">
+                        {selectedTransaction.metadata.auto_created && (
+                          <p>• Auto-captured via webhook</p>
+                        )}
+                        {selectedTransaction.metadata.manual_sync && (
+                          <p>• Manually synchronized by admin</p>
+                        )}
+                        {selectedTransaction.metadata.paystack_response?.channel && (
+                          <p>• Payment Channel: {selectedTransaction.metadata.paystack_response.channel}</p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer Info */}
+                <div className="border-t pt-4 text-xs text-muted-foreground">
+                  <p>This is an electronic receipt for your wallet transaction.</p>
+                  <p>For inquiries, contact support@ehomesng.com</p>
+                  <p className="mt-2">eHomes Nigeria • www.ehomesng.com</p>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex gap-2 print:hidden">
+                  <Button onClick={handlePrintTransaction} className="flex-1">
+                    <Download className="w-4 h-4 mr-2" />
+                    Print Receipt
+                  </Button>
+                  <Button variant="outline" onClick={() => setShowTransactionDetail(false)}>
+                    Close
+                  </Button>
+                </div>
+              </div>
+            )}
           </DialogContent>
         </Dialog>
       </div>
