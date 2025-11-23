@@ -169,70 +169,95 @@ export const ModernSidebar = () => {
 
   return (
     <Sidebar className="w-72 transition-all duration-300 ease-in-out border-r-0 shadow-lg" collapsible="icon">
-      <SidebarHeader className="border-b border-border/50 bg-gradient-to-r from-emerald-500/5 to-emerald-600/5">
-        <div className="flex items-center justify-between p-4">
+      <SidebarHeader className="border-b border-border/50 bg-gradient-to-r from-primary/5 to-primary/10 backdrop-blur-sm">
+        <div className="flex items-center justify-between p-6">
           {!collapsed && (
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">eH</span>
+            <div className="flex items-center space-x-3 min-w-0 flex-1">
+              <div className="w-12 h-12 bg-gradient-to-br from-primary via-primary/90 to-primary/70 rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20 transition-transform hover:scale-105">
+                <span className="text-primary-foreground font-bold text-base">eH</span>
               </div>
-              <div>
-                <h2 className="text-lg font-bold bg-gradient-to-r from-emerald-600 to-emerald-700 bg-clip-text text-transparent">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-xl font-bold text-foreground truncate">
                   eHomes
                 </h2>
-                <p className="text-xs text-muted-foreground">Super App</p>
+                <p className="text-sm text-muted-foreground truncate">Super App Dashboard</p>
               </div>
             </div>
           )}
-          <SidebarTrigger className="ml-auto" />
+          <SidebarTrigger className={`transition-transform hover:scale-110 ${!collapsed ? 'ml-2' : 'mx-auto'}`} />
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="p-2">
+      <SidebarContent className="p-4">
         {/* Main Menu */}
-        <div className="space-y-1">
-          <SidebarMenu>
+        <div className="space-y-2">
+          {!collapsed && (
+            <p className="text-xs font-semibold text-muted-foreground/80 px-4 mb-3 uppercase tracking-wider">
+              Main Menu
+            </p>
+          )}
+          <SidebarMenu className="space-y-1">
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.path}>
                 <SidebarMenuButton
                   onClick={() => handleNavigate(item.path)}
                   isActive={isActive(item.path)}
                   className={`
-                    group relative h-12 rounded-xl transition-all duration-200
+                    group relative h-14 rounded-xl transition-all duration-300 overflow-hidden
                     ${isActive(item.path) 
-                      ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/25' 
-                      : 'hover:bg-emerald-50 hover:scale-105'
+                      ? 'bg-gradient-to-r from-primary/20 via-primary/15 to-primary/10 text-primary font-semibold shadow-md border border-primary/30' 
+                      : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground hover:shadow-sm hover:scale-[1.02]'
                     }
                   `}
                   onMouseEnter={() => setHoveredItem(item.path)}
                   onMouseLeave={() => setHoveredItem(null)}
                 >
-                  <div className="flex items-center w-full">
-                    <item.icon className={`h-5 w-5 ${collapsed ? 'mx-auto' : 'mr-3'}`} />
+                  <div className="flex items-center w-full gap-3">
+                    {/* Icon Container */}
+                    <div className={`
+                      p-2.5 rounded-xl transition-all duration-300 shrink-0
+                      ${isActive(item.path) 
+                        ? 'bg-primary/15 shadow-sm' 
+                        : 'group-hover:bg-primary/10'
+                      }
+                      ${collapsed ? 'mx-auto' : ''}
+                    `}>
+                      <item.icon className={`h-5 w-5 ${isActive(item.path) ? 'text-primary' : ''}`} />
+                    </div>
                     
                     {!collapsed && (
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-medium truncate">{item.label}</p>
-                            <p className={`text-xs truncate ${
-                              isActive(item.path) ? 'text-emerald-100' : 'text-muted-foreground'
+                      <div className="flex-1 min-w-0 pr-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-sm truncate leading-tight mb-0.5">
+                              {item.label}
+                            </p>
+                            <p className={`text-xs truncate leading-tight ${
+                              isActive(item.path) ? 'text-primary/70' : 'text-muted-foreground'
                             }`}>
                               {item.description}
                             </p>
                           </div>
-                          <div className="flex items-center space-x-2">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             {item.badge && (
-                              <Badge variant={item.badge === 'New' ? 'default' : 'secondary'} className="text-xs">
+                              <Badge 
+                                variant={item.badge === 'New' ? 'default' : 'secondary'} 
+                                className="text-[10px] h-5 px-2 font-medium animate-scale-in"
+                              >
                                 {item.badge}
                               </Badge>
                             )}
-                            {hoveredItem === item.path && (
-                              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                            {hoveredItem === item.path && !isActive(item.path) && (
+                              <ChevronRight className="h-4 w-4 animate-slide-in-right transition-transform" />
                             )}
                           </div>
                         </div>
                       </div>
+                    )}
+                    
+                    {/* Active Indicator */}
+                    {isActive(item.path) && (
+                      <div className="absolute inset-y-0 left-0 w-1 bg-primary rounded-r-full animate-scale-in" />
                     )}
                   </div>
                 </SidebarMenuButton>
@@ -242,42 +267,74 @@ export const ModernSidebar = () => {
         </div>
 
         {/* Secondary Menu */}
-        <div className="mt-8 pt-4 border-t border-border/50">
+        <div className="mt-8 pt-6 border-t border-border/50">
           {!collapsed && (
-            <p className="text-xs font-medium text-muted-foreground mb-2 px-3">
-              COMMUNICATION
+            <p className="text-xs font-semibold text-muted-foreground/80 px-4 mb-3 uppercase tracking-wider">
+              Communication
             </p>
           )}
-          <SidebarMenu>
-            {secondaryItems.map((item) => (
-              <SidebarMenuItem key={item.path}>
-                <SidebarMenuButton
-                  onClick={() => handleNavigate(item.path, (item as any).isAction)}
-                  isActive={isActive(item.path)}
-                  className={`
-                    h-10 rounded-lg transition-all duration-200
-                    ${isActive(item.path) 
-                      ? 'bg-emerald-100 text-emerald-700' 
-                      : 'hover:bg-muted/50'
-                    }
-                  `}
-                >
-                  <div className="flex items-center w-full">
-                    <item.icon className={`h-4 w-4 ${collapsed ? 'mx-auto' : 'mr-3'}`} />
-                    {!collapsed && (
-                      <div className="flex items-center justify-between w-full">
-                        <span className="font-medium">{item.label}</span>
-                        {getBadgeCount(item.path) && (
-                          <Badge variant="destructive" className="text-xs ml-auto">
-                            {getBadgeCount(item.path)}
-                          </Badge>
-                        )}
+          <SidebarMenu className="space-y-1">
+            {secondaryItems.map((item) => {
+              const badgeCount = getBadgeCount(item.path);
+              const isLogout = (item as any).isAction && item.path === "/logout";
+              
+              return (
+                <SidebarMenuItem key={item.path}>
+                  <SidebarMenuButton
+                    onClick={() => handleNavigate(item.path, (item as any).isAction)}
+                    isActive={isActive(item.path)}
+                    className={`
+                      group relative h-12 rounded-xl transition-all duration-300 overflow-hidden
+                      ${isLogout
+                        ? 'text-destructive hover:bg-destructive/10 hover:text-destructive font-medium hover:scale-[1.02]'
+                        : isActive(item.path) 
+                          ? 'bg-gradient-to-r from-primary/20 via-primary/15 to-primary/10 text-primary font-semibold shadow-md border border-primary/30' 
+                          : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground hover:shadow-sm hover:scale-[1.02]'
+                      }
+                    `}
+                  >
+                    <div className="flex items-center w-full gap-3">
+                      {/* Icon Container */}
+                      <div className={`
+                        p-2.5 rounded-xl transition-all duration-300 shrink-0
+                        ${isLogout
+                          ? 'group-hover:bg-destructive/10'
+                          : isActive(item.path) 
+                            ? 'bg-primary/15 shadow-sm' 
+                            : 'group-hover:bg-primary/10'
+                        }
+                        ${collapsed ? 'mx-auto' : ''}
+                      `}>
+                        <item.icon className={`h-5 w-5 ${
+                          isActive(item.path) ? 'text-primary' : isLogout ? 'text-destructive' : ''
+                        }`} />
                       </div>
-                    )}
-                  </div>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
+                      
+                      {!collapsed && (
+                        <div className="flex items-center justify-between w-full gap-2 min-w-0 pr-2">
+                          <span className="font-semibold text-sm truncate flex-1">
+                            {item.label}
+                          </span>
+                          {badgeCount && (
+                            <Badge 
+                              variant="destructive" 
+                              className="text-xs h-6 min-w-[24px] px-2 font-semibold shadow-md animate-scale-in shrink-0"
+                            >
+                              {badgeCount}
+                            </Badge>
+                          )}
+                        </div>
+                      )}
+                      
+                      {/* Active Indicator */}
+                      {isActive(item.path) && !isLogout && (
+                        <div className="absolute inset-y-0 left-0 w-1 bg-primary rounded-r-full animate-scale-in" />
+                      )}
+                    </div>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              );
+            })}
           </SidebarMenu>
         </div>
       </SidebarContent>
