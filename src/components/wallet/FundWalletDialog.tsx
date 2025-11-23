@@ -18,7 +18,8 @@ import {
   Sparkles, 
   Shield,
   Clock,
-  Copy
+  Copy,
+  ExternalLink
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -61,28 +62,21 @@ export const FundWalletDialog = ({
     {
       id: 'card' as const,
       name: 'Debit/Credit Card',
-      description: 'Visa, Mastercard, Verve cards',
+      description: 'All Nigerian cards accepted (Visa, Mastercard, Verve)',
       icon: CreditCard,
       recommended: true
     },
     {
       id: 'bank_transfer' as const,
       name: 'Bank Transfer',
-      description: 'Direct bank transfer (USSD, Internet Banking)',
+      description: 'USSD, Internet Banking, or Direct Transfer',
       icon: Building2,
-      recommended: false
-    },
-    {
-      id: 'paystack_wallet' as const,
-      name: 'Paystack Wallet',
-      description: 'Pay from your Paystack wallet balance',
-      icon: Wallet,
       recommended: false
     },
     {
       id: 'mobile_money' as const,
       name: 'Mobile Money',
-      description: 'MTN MoMo, Airtel Money, etc.',
+      description: 'MTN MoMo, Airtel Money, and other mobile wallets',
       icon: Smartphone,
       recommended: false
     }
@@ -129,20 +123,20 @@ export const FundWalletDialog = ({
     setProcessing(true);
 
     try {
-      // Map our payment methods to the actual implementation
-      const paymentProvider: 'paystack' | 'payscribe' = selectedMethod === 'mobile_money' ? 'payscribe' : 'paystack';
-      
-      const success = await onFundWallet(parseFloat(amount), paymentProvider);
+      // All payment methods use Paystack
+      const success = await onFundWallet(parseFloat(amount), 'paystack');
       
       if (success) {
+        toast.success('Payment window opened. Complete payment in the new tab.');
         setPaymentSuccess(true);
         setCurrentStep(5);
       } else {
         // Reset to step 3 on failure
+        toast.error('Failed to open payment window. Please try again.');
         setCurrentStep(3);
       }
     } catch (error) {
-      toast.error('Payment failed. Please try again.');
+      toast.error('Payment initialization failed. Please try again.');
       setCurrentStep(3);
     } finally {
       setProcessing(false);
@@ -376,54 +370,26 @@ export const FundWalletDialog = ({
                 animate={{ opacity: 1, scale: 1 }}
                 className="space-y-6 text-center"
               >
-                <div className="space-y-4">
-                  <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                    >
-                      <Clock className="w-8 h-8 text-primary" />
-                    </motion.div>
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-foreground">Processing Payment</h3>
-                    <p className="text-sm text-muted-foreground mt-2">
-                      {selectedMethod === 'card' && "Opening secure payment window..."}
-                      {selectedMethod === 'bank_transfer' && "Preparing bank transfer details..."}
-                      {selectedMethod === 'paystack_wallet' && "Connecting to Paystack wallet..."}
-                      {selectedMethod === 'mobile_money' && "Initiating mobile money payment..."}
-                    </p>
-                  </div>
-                </div>
-
-                {selectedMethod === 'bank_transfer' && (
-                  <div className="bg-muted/30 rounded-lg p-4 text-left">
-                    <h4 className="font-semibold text-sm mb-3">Transfer Details:</h4>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Account Name:</span>
-                        <span className="font-medium">eHomes Virtual Account</span>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Account Number:</span>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono">9876543210</span>
-                          <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
-                            <Copy className="w-3 h-3" />
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Bank:</span>
-                        <span className="font-medium">Providus Bank</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Amount:</span>
-                        <span className="font-bold text-primary">₦{parseFloat(amount).toLocaleString()}</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                 <div className="space-y-4">
+                   <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
+                     <motion.div
+                       animate={{ rotate: 360 }}
+                       transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                     >
+                       <Clock className="w-8 h-8 text-primary" />
+                     </motion.div>
+                   </div>
+                   <div>
+                     <h3 className="text-lg font-semibold text-foreground">Opening Payment Window</h3>
+                     <p className="text-sm text-muted-foreground mt-2">
+                       Redirecting you to Paystack secure payment page...
+                     </p>
+                     <p className="text-xs text-muted-foreground mt-3 bg-muted/30 rounded-lg p-3">
+                       <Shield className="w-4 h-4 text-primary inline mr-2" />
+                       A new tab will open with the Paystack payment page. Complete your payment there, then return here to see your updated balance.
+                     </p>
+                   </div>
+                 </div>
               </motion.div>
             )}
 
@@ -440,9 +406,9 @@ export const FundWalletDialog = ({
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                    className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center"
+                    className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center"
                   >
-                    <Check className="w-8 h-8 text-green-600" />
+                    <ExternalLink className="w-8 h-8 text-primary" />
                   </motion.div>
                   <div>
                     <motion.h3
@@ -451,7 +417,7 @@ export const FundWalletDialog = ({
                       transition={{ delay: 0.4 }}
                       className="text-lg font-semibold text-foreground"
                     >
-                      Wallet Funded Successfully! 🎉
+                      Payment Window Opened! 🚀
                     </motion.h3>
                     <motion.p
                       initial={{ opacity: 0, y: 10 }}
@@ -459,7 +425,7 @@ export const FundWalletDialog = ({
                       transition={{ delay: 0.6 }}
                       className="text-sm text-muted-foreground mt-2"
                     >
-                      ₦{parseFloat(amount).toLocaleString()} has been added to your wallet
+                      Complete your ₦{parseFloat(amount).toLocaleString()} payment in the Paystack tab
                     </motion.p>
                   </div>
                 </div>
@@ -468,11 +434,28 @@ export const FundWalletDialog = ({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.8 }}
-                  className="bg-green-50 rounded-lg p-4 border border-green-200"
+                  className="bg-primary/5 rounded-lg p-4 border border-primary/20 text-left space-y-3"
                 >
-                  <p className="text-sm text-green-800">
-                    Your wallet balance has been updated and is ready to use for transactions.
-                  </p>
+                  <div className="flex items-start gap-3">
+                    <div className="bg-primary/10 rounded-full p-2 mt-0.5">
+                      <Check className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="flex-1 space-y-2">
+                      <p className="text-sm font-medium text-foreground">Next Steps:</p>
+                      <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside">
+                        <li>Complete payment in the Paystack window</li>
+                        <li>Wait for confirmation (usually instant)</li>
+                        <li>Return here - your wallet updates automatically</li>
+                      </ol>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 pt-2 border-t border-border/50">
+                    <Shield className="w-4 h-4 text-primary" />
+                    <p className="text-xs text-muted-foreground">
+                      Payment secured by Paystack - Nigeria's trusted payment gateway
+                    </p>
+                  </div>
                 </motion.div>
               </motion.div>
             )}

@@ -153,6 +153,27 @@ export const useEnhancedWallet = (walletType: 'consumer' | 'earnings' = 'consume
       const { data: { user } } = await supabase.auth.getUser();
       if (!user || !wallet) throw new Error('User not authenticated or wallet not found');
 
+      // Get user role to determine callback URL
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('primary_role')
+        .eq('user_id', user.id)
+        .single();
+
+      const role = profile?.primary_role || 'user';
+      
+      // Determine callback URL based on role
+      let callbackPath = '/wallet';
+      if (role === 'agent') {
+        callbackPath = '/dashboard/agent/wallet';
+      } else if (role === 'developer') {
+        callbackPath = '/dashboard/developer/wallet';
+      } else if (role === 'vendor') {
+        callbackPath = '/dashboard/vendor/wallet';
+      } else if (role === 'end_user' || role === 'user') {
+        callbackPath = '/dashboard/user/wallet';
+      }
+
       // Initialize Paystack payment
       const { data, error } = await supabase.functions.invoke('paystack-payment', {
         body: {
@@ -161,23 +182,37 @@ export const useEnhancedWallet = (walletType: 'consumer' | 'earnings' = 'consume
           metadata: {
             user_id: user.id,
             wallet_id: wallet.id,
-            purpose: 'wallet_funding'
+            purpose: 'wallet_funding',
+            user_role: role,
+            wallet_type: walletType
           },
-          callback_url: `${window.location.origin}/dashboard/vendor/wallet`
+          callback_url: `${window.location.origin}${callbackPath}`
         }
       });
 
       if (error) throw error;
 
-      // Open Paystack payment page in new tab
-      if (data?.authorization_url) {
-        window.open(data.authorization_url, '_blank');
+      if (!data?.authorization_url) {
+        throw new Error('Payment initialization failed - no authorization URL');
       }
+
+      toast({
+        title: "Opening Payment Page",
+        description: "You'll be redirected to Paystack to complete your payment",
+      });
+
+      // Open Paystack payment page in new tab
+      window.open(data.authorization_url, '_blank');
+
+      // Poll for payment status after a short delay
+      setTimeout(() => {
+        refreshWallet();
+      }, 5000);
 
       return true;
     } catch (err) {
       toast({
-        title: "Error",
+        title: "Payment Failed",
         description: err instanceof Error ? err.message : 'Failed to initiate payment',
         variant: "destructive",
       });
