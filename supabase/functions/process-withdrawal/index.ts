@@ -240,19 +240,56 @@ serve(async (req) => {
 
     const transferCode = transferData.data?.transfer_code;
 
-    // Create withdrawal request record (without wallet_id as it references old wallets table)
+    // Get or create wallet_id in old wallets table for compatibility
+    let oldWalletId = wallet.id;
+    
+    // Check if user has old wallet record, create if not
+    const { data: oldWallet, error: oldWalletCheckError } = await supabaseService
+      .from('wallets')
+      .select('id')
+      .eq('user_id', wallet.user_id)
+      .maybeSingle();
+    
+    if (!oldWallet) {
+      console.log('Creating compatibility wallet record for user:', wallet.user_id);
+      const { data: newOldWallet, error: createOldWalletError } = await supabaseService
+        .from('wallets')
+        .insert({
+          user_id: wallet.user_id,
+          balance: wallet.available_balance,
+          available_balance: wallet.available_balance,
+          currency: 'NGN'
+        })
+        .select('id')
+        .single();
+      
+      if (createOldWalletError) {
+        console.error('Failed to create compatibility wallet:', createOldWalletError);
+      } else {
+        oldWalletId = newOldWallet.id;
+      }
+    } else {
+      oldWalletId = oldWallet.id;
+    }
+
+    // Create withdrawal request record (store transfer reference in bank_account_details)
     const { data: withdrawalRequest, error: withdrawalError} = await supabaseService
       .from('withdrawal_requests')
       .insert({
         user_id: wallet.user_id,
+        wallet_id: oldWalletId,
         amount: amount,
         bank_details: bankDetails,
+        bank_account_details: {
+          transfer_reference: transferReference,
+          transfer_code: transferCode,
+          recipient_code: recipientCode
+        },
         processing_fee: calculatedFee,
         net_amount: netAmount,
         status: 'pending',
         paystack_recipient_code: recipientCode,
         paystack_transfer_code: transferCode,
-        paystack_transfer_reference: transferReference,
         otp_verified: true
       })
       .select('id, user_id, amount, status, created_at')

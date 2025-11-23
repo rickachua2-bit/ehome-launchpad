@@ -256,11 +256,11 @@ serve(async (req) => {
       
       console.log('Processing successful transfer:', reference);
 
-      // Find withdrawal request by transfer reference or transfer code
+      // Find withdrawal request by transfer code or check bank_account_details
       const { data: withdrawal, error: withdrawalError } = await supabase
         .from('withdrawal_requests')
         .select('*')
-        .or(`paystack_transfer_reference.eq.${reference},paystack_transfer_code.eq.${transfer_code}`)
+        .eq('paystack_transfer_code', transfer_code)
         .maybeSingle();
 
       if (withdrawalError) {
@@ -320,11 +320,11 @@ serve(async (req) => {
       
       console.log('Processing failed/reversed transfer:', reference);
 
-      // Find withdrawal request by reference
+      // Find withdrawal request by transfer code
       const { data: withdrawal, error: withdrawalError } = await supabase
         .from('withdrawal_requests')
         .select('*')
-        .eq('paystack_transfer_reference', reference)
+        .eq('paystack_transfer_code', transfer_code)
         .maybeSingle();
 
       if (withdrawalError || !withdrawal) {
