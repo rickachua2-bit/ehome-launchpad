@@ -246,7 +246,7 @@ export const useNigerianWallet = () => {
 
       // Create debit transaction
       const reference = `WW_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      await supabase
+      const { data: newTransaction } = await supabase
         .from('wallet_transactions')
         .insert({
           user_id: user.id,
@@ -257,7 +257,41 @@ export const useNigerianWallet = () => {
           reference: reference,
           status: 'pending',
           payment_method: 'bank_transfer'
-        });
+        })
+        .select()
+        .single();
+
+      // Send email notification for withdrawal request
+      if (newTransaction) {
+        try {
+          // Get user's full name from profile
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('full_name')
+            .eq('user_id', user.id)
+            .single();
+
+          await supabase.functions.invoke('send-transaction-email', {
+            body: {
+              transactionId: newTransaction.id,
+              userId: user.id,
+              userName: profile?.full_name || 'User',
+              userEmail: user.email,
+              transactionType: 'debit',
+              amount: amount,
+              description: `Withdrawal request to ${bankDetails.bank_name}`,
+              reference: reference,
+              status: 'pending',
+              paymentMethod: 'bank_transfer',
+              balanceAfter: wallet.balance - amount,
+              category: 'withdrawal',
+            }
+          });
+        } catch (emailError) {
+          console.error('Failed to send email notification:', emailError);
+          // Don't fail the withdrawal if email fails
+        }
+      }
 
       // Refresh data
       await fetchWithdrawalRequests();
