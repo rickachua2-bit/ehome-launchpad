@@ -21,10 +21,13 @@ import {
   CreditCard,
   Building2,
   Smartphone,
-  Banknote
+  Banknote,
+  CheckCircle2,
+  Printer
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { Logo } from '@/components/Logo';
 
 export const NigerianWalletDashboard = () => {
   const { user } = useCustomAuth();
@@ -600,120 +603,175 @@ export const NigerianWalletDashboard = () => {
 
         {/* Transaction Detail Dialog */}
         <Dialog open={showTransactionDetail} onOpenChange={setShowTransactionDetail}>
-          <DialogContent className="max-w-2xl print:max-w-full">
+          <DialogContent className="max-w-3xl print:max-w-full print:shadow-none">
             <DialogHeader className="print:hidden">
-              <DialogTitle>Transaction Details</DialogTitle>
+              <DialogTitle>Transaction Receipt</DialogTitle>
             </DialogHeader>
             
             {selectedTransaction && (
-              <div className="space-y-6">
-                {/* Print Header - Only visible when printing */}
-                <div className="hidden print:block text-center mb-8">
-                  <h1 className="text-2xl font-bold">eHomes Nigeria</h1>
-                  <p className="text-sm text-muted-foreground">Wallet Transaction Receipt</p>
-                  <div className="border-b-2 border-primary mt-4"></div>
-                </div>
-
-                {/* Transaction Summary */}
-                <div className="bg-accent/10 rounded-lg p-6 border">
-                  <div className="text-center mb-4">
-                    <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-3 ${
-                      selectedTransaction.transaction_type === 'credit' 
-                        ? 'bg-success/10 text-success' 
-                        : 'bg-destructive/10 text-destructive'
-                    }`}>
-                      {selectedTransaction.transaction_type === 'credit' ? (
-                        <ArrowDownLeft className="w-8 h-8" />
-                      ) : (
-                        <ArrowUpRight className="w-8 h-8" />
-                      )}
-                    </div>
-                    <h3 className="text-2xl font-bold">
-                      {selectedTransaction.transaction_type === 'credit' ? '+' : '-'}
-                      {formatCurrency(Math.abs(selectedTransaction.amount))}
-                    </h3>
-                    <div className="mt-2">
-                      {getStatusBadge(selectedTransaction.status)}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Transaction Details */}
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Transaction Type</p>
-                      <p className="font-medium capitalize">{selectedTransaction.transaction_type}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Status</p>
-                      <p className="font-medium capitalize">{selectedTransaction.status}</p>
-                    </div>
-                  </div>
-
+              <div className="space-y-6 print:space-y-4">
+                {/* Header - Logo & Company Info */}
+                <div className="flex items-start justify-between pb-6 border-b-2 border-primary/20 print:border-primary">
                   <div>
-                    <p className="text-sm text-muted-foreground">Description</p>
+                    <Logo size="lg" showText={true} className="mb-2" />
+                    <div className="text-sm text-muted-foreground space-y-0.5">
+                      <p className="font-medium">eHomes Nigeria Limited</p>
+                      <p>www.ehomesng.com</p>
+                      <p>support@ehomesng.com</p>
+                      <p>+234 (0) 800 000 0000</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <h2 className="text-2xl font-bold text-primary mb-2">TRANSACTION RECEIPT</h2>
+                    <div className="text-sm space-y-1">
+                      <p className="text-muted-foreground">Receipt Date</p>
+                      <p className="font-medium">{format(new Date(), 'MMMM dd, yyyy')}</p>
+                      <p className="font-medium">{format(new Date(), 'hh:mm a')}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Transaction Amount - Prominent Display */}
+                <div className="bg-gradient-to-br from-primary/5 via-primary/10 to-primary/5 rounded-lg p-8 border-2 border-primary/20 print:border-primary/40">
+                  <div className="text-center">
+                    <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-2">
+                      {selectedTransaction.transaction_type === 'credit' ? 'Amount Received' : 'Amount Paid'}
+                    </p>
+                    <div className="flex items-center justify-center gap-2 mb-3">
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                        selectedTransaction.transaction_type === 'credit' 
+                          ? 'bg-success/10 text-success' 
+                          : 'bg-destructive/10 text-destructive'
+                      }`}>
+                        {selectedTransaction.transaction_type === 'credit' ? (
+                          <ArrowDownLeft className="w-6 h-6" />
+                        ) : (
+                          <ArrowUpRight className="w-6 h-6" />
+                        )}
+                      </div>
+                      <h3 className="text-4xl font-bold text-foreground">
+                        {selectedTransaction.transaction_type === 'credit' ? '+' : '-'}
+                        {formatCurrency(Math.abs(selectedTransaction.amount))}
+                      </h3>
+                    </div>
+                    <div className="inline-flex items-center gap-2 bg-background px-4 py-2 rounded-full border">
+                      <CheckCircle2 className="w-4 h-4 text-success" />
+                      <span className="font-medium capitalize text-sm">{selectedTransaction.status}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Transaction Details Grid */}
+                <div className="space-y-4">
+                  <h4 className="font-semibold text-lg border-b pb-2">Transaction Details</h4>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-muted/30 p-6 rounded-lg">
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Transaction Reference</p>
+                        <p className="font-mono text-sm font-semibold">{selectedTransaction.reference}</p>
+                      </div>
+                      
+                      <div>
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Transaction ID</p>
+                        <p className="font-mono text-xs">{selectedTransaction.id}</p>
+                      </div>
+                      
+                      <div>
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Transaction Type</p>
+                        <p className="font-medium capitalize">{selectedTransaction.transaction_type}</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Transaction Date</p>
+                        <p className="font-medium">{format(new Date(selectedTransaction.created_at), 'MMMM dd, yyyy')}</p>
+                        <p className="text-sm text-muted-foreground">{format(new Date(selectedTransaction.created_at), 'hh:mm:ss a')}</p>
+                      </div>
+                      
+                      <div>
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Payment Method</p>
+                        <p className="font-medium capitalize">{selectedTransaction.payment_method || 'Wallet'}</p>
+                      </div>
+                      
+                      <div>
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Status</p>
+                        <span className="inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-success/10 text-success">
+                          {selectedTransaction.status.toUpperCase()}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Description */}
+                  <div className="bg-muted/30 p-4 rounded-lg">
+                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Description</p>
                     <p className="font-medium">{selectedTransaction.description}</p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Reference Number</p>
-                      <p className="font-mono text-sm">{selectedTransaction.reference}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Transaction ID</p>
-                      <p className="font-mono text-sm">{selectedTransaction.id.slice(0, 8)}...</p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Date & Time</p>
-                      <p className="font-medium">
-                        {format(new Date(selectedTransaction.created_at), 'PPpp')}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Payment Method</p>
-                      <p className="font-medium capitalize">
-                        {selectedTransaction.payment_method || 'N/A'}
-                      </p>
-                    </div>
-                  </div>
-
+                  {/* Additional Metadata */}
                   {selectedTransaction.metadata && (
-                    <div>
-                      <p className="text-sm text-muted-foreground">Additional Information</p>
-                      <div className="bg-muted p-3 rounded text-xs font-mono">
+                    <div className="bg-accent/5 p-4 rounded-lg border">
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Processing Information</p>
+                      <div className="space-y-1 text-sm">
                         {selectedTransaction.metadata.auto_created && (
-                          <p>• Auto-captured via webhook</p>
+                          <p className="flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                            Auto-captured via secure webhook
+                          </p>
                         )}
                         {selectedTransaction.metadata.manual_sync && (
-                          <p>• Manually synchronized by admin</p>
+                          <p className="flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                            Manually synchronized by administrator
+                          </p>
                         )}
                         {selectedTransaction.metadata.paystack_response?.channel && (
-                          <p>• Payment Channel: {selectedTransaction.metadata.paystack_response.channel}</p>
+                          <p className="flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                            Payment Channel: {selectedTransaction.metadata.paystack_response.channel}
+                          </p>
                         )}
                       </div>
                     </div>
                   )}
                 </div>
 
-                {/* Footer Info */}
-                <div className="border-t pt-4 text-xs text-muted-foreground">
-                  <p>This is an electronic receipt for your wallet transaction.</p>
-                  <p>For inquiries, contact support@ehomesng.com</p>
-                  <p className="mt-2">eHomes Nigeria • www.ehomesng.com</p>
+                {/* Footer - Legal & Support */}
+                <div className="border-t-2 border-primary/20 pt-6 print:border-primary">
+                  <div className="bg-muted/20 p-6 rounded-lg space-y-3 text-sm">
+                    <p className="font-semibold">Important Information:</p>
+                    <ul className="space-y-2 text-muted-foreground">
+                      <li className="flex items-start gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5"></span>
+                        This is an electronically generated receipt and does not require a signature.
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5"></span>
+                        Please keep this receipt for your records.
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5"></span>
+                        For inquiries or disputes, contact our support team within 30 days.
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 text-center text-xs text-muted-foreground space-y-1">
+                    <p className="font-semibold text-foreground">Thank you for trusting eHomes Nigeria</p>
+                    <p>© {new Date().getFullYear()} eHomes Nigeria Limited. All rights reserved.</p>
+                    <p className="font-medium">www.ehomesng.com | support@ehomesng.com | +234 (0) 800 000 0000</p>
+                  </div>
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex gap-2 print:hidden">
-                  <Button onClick={handlePrintTransaction} className="flex-1">
-                    <Download className="w-4 h-4 mr-2" />
+                <div className="flex gap-3 print:hidden pt-4">
+                  <Button onClick={handlePrintTransaction} className="flex-1" size="lg">
+                    <Printer className="w-4 h-4 mr-2" />
                     Print Receipt
                   </Button>
-                  <Button variant="outline" onClick={() => setShowTransactionDetail(false)}>
+                  <Button variant="outline" size="lg" onClick={() => setShowTransactionDetail(false)}>
                     Close
                   </Button>
                 </div>
