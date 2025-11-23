@@ -164,7 +164,7 @@ export const useNigerianWallet = () => {
           amount: amount * 100, // Convert to kobo
           email: user.email,
           currency: 'NGN',
-          callback_url: `${window.location.origin}/dashboard/user/wallet`,
+          callback_url: `${window.location.origin}/wallet`,
           metadata: {
             purpose: 'wallet_funding',
             user_id: user.id,

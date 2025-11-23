@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useNigerianWallet } from '@/hooks/useNigerianWallet';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
+import { supabase } from '@/integrations/supabase/client';
 import { 
   Wallet, 
   Plus, 
@@ -37,6 +38,44 @@ export const NigerianWalletDashboard = () => {
     formatCurrency,
     refreshWallet
   } = useNigerianWallet();
+
+  // Check for payment callback on mount
+  useEffect(() => {
+    const verifyPayment = async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const reference = urlParams.get('reference') || urlParams.get('trxref');
+      
+      if (reference) {
+        console.log('Payment reference detected:', reference);
+        toast.loading('Verifying payment...');
+        
+        try {
+          const { data, error } = await supabase.functions.invoke('paystack-verify-payment', {
+            body: { reference }
+          });
+
+          if (error) throw error;
+
+          if (data?.success) {
+            toast.success(`Payment successful! ₦${data.amount} added to your wallet`);
+            await refreshWallet();
+          } else {
+            toast.error(data?.error || 'Payment verification failed');
+          }
+        } catch (error: any) {
+          console.error('Payment verification error:', error);
+          toast.error('Failed to verify payment');
+        }
+
+        // Clean up URL
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    };
+
+    if (user) {
+      verifyPayment();
+    }
+  }, [user, refreshWallet]);
 
   const [showFundDialog, setShowFundDialog] = useState(false);
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
