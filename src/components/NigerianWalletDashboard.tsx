@@ -572,7 +572,7 @@ export const NigerianWalletDashboard = () => {
               <div className="bg-green-50 border border-green-200 rounded-lg p-3 flex items-start gap-2">
                 <Shield className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
                 <p className="text-sm text-green-800">
-                  <strong>Instant Automated Withdrawal:</strong> Your withdrawal will be processed automatically via Paystack Transfer API in 2-5 minutes during banking hours.
+                  <strong>Instant Automated Withdrawal:</strong> Your withdrawal will be processed automatically in 2-5 minutes during banking hours.
                 </p>
               </div>
 

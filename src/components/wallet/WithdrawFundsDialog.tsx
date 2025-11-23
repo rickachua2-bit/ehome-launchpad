@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Minus, AlertCircle, Shield, Info } from 'lucide-react';
+import { Minus, AlertCircle, Shield, Info, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { EnhancedWallet, WithdrawalRequest } from '@/hooks/useEnhancedWallet';
+import { supabase } from '@/integrations/supabase/client';
 
 interface WithdrawFundsDialogProps {
   open: boolean;
@@ -34,23 +35,38 @@ export const WithdrawFundsDialog = ({
     account_name: ''
   });
   const [processing, setProcessing] = useState(false);
+  const [verifyingAccount, setVerifyingAccount] = useState(false);
 
   const nigerianBanks = [
     { name: 'Access Bank', code: '044' },
-    { name: 'Guaranty Trust Bank', code: '058' },
-    { name: 'United Bank for Africa', code: '033' },
-    { name: 'Zenith Bank', code: '057' },
-    { name: 'First Bank of Nigeria', code: '011' },
-    { name: 'Fidelity Bank', code: '070' },
-    { name: 'Stanbic IBTC Bank', code: '221' },
-    { name: 'Union Bank of Nigeria', code: '032' },
+    { name: 'Access Bank (Diamond)', code: '063' },
+    { name: 'Citibank Nigeria', code: '023' },
     { name: 'Ecobank Nigeria', code: '050' },
-    { name: 'Keystone Bank', code: '082' },
-    { name: 'Polaris Bank', code: '076' },
-    { name: 'Wema Bank', code: '035' },
-    { name: 'Sterling Bank', code: '232' },
     { name: 'FCMB', code: '214' },
-    { name: 'Heritage Bank', code: '030' }
+    { name: 'Fidelity Bank', code: '070' },
+    { name: 'First Bank of Nigeria', code: '011' },
+    { name: 'Globus Bank', code: '00103' },
+    { name: 'Guaranty Trust Bank', code: '058' },
+    { name: 'Heritage Bank', code: '030' },
+    { name: 'Jaiz Bank', code: '301' },
+    { name: 'Keystone Bank', code: '082' },
+    { name: 'Kuda Bank', code: '50211' },
+    { name: 'Opay', code: '999992' },
+    { name: 'PalmPay', code: '999991' },
+    { name: 'Parallex Bank', code: '104' },
+    { name: 'Polaris Bank', code: '076' },
+    { name: 'Providus Bank', code: '101' },
+    { name: 'Stanbic IBTC Bank', code: '221' },
+    { name: 'Standard Chartered Bank', code: '068' },
+    { name: 'Sterling Bank', code: '232' },
+    { name: 'SunTrust Bank', code: '100' },
+    { name: 'Titan Trust Bank', code: '102' },
+    { name: 'Union Bank of Nigeria', code: '032' },
+    { name: 'United Bank for Africa', code: '033' },
+    { name: 'Unity Bank', code: '215' },
+    { name: 'VFD Microfinance Bank', code: '566' },
+    { name: 'Wema Bank', code: '035' },
+    { name: 'Zenith Bank', code: '057' }
   ];
 
   const calculateFee = (withdrawalAmount: number) => {
@@ -59,6 +75,49 @@ export const WithdrawFundsDialog = ({
     const maxFee = 200; // Platform fee capped at ₦200
     return Math.min((withdrawalAmount * feePercentage) + baseFee, maxFee);
   };
+
+  // Auto-verify account when bank and account number are entered
+  const verifyBankAccount = async (accountNumber: string, bankCode: string) => {
+    if (accountNumber.length !== 10 || !bankCode) {
+      return;
+    }
+
+    setVerifyingAccount(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('resolve-bank-account', {
+        body: {
+          account_number: accountNumber,
+          bank_code: bankCode
+        }
+      });
+
+      if (error) throw error;
+
+      if (data?.success && data?.data?.account_name) {
+        setBankDetails(prev => ({
+          ...prev,
+          account_name: data.data.account_name
+        }));
+        toast.success('Account verified successfully');
+      } else {
+        toast.error(data?.error || 'Could not verify account. Please check details.');
+        setBankDetails(prev => ({ ...prev, account_name: '' }));
+      }
+    } catch (error: any) {
+      console.error('Account verification error:', error);
+      toast.error('Failed to verify account. Please enter account name manually.');
+      setBankDetails(prev => ({ ...prev, account_name: '' }));
+    } finally {
+      setVerifyingAccount(false);
+    }
+  };
+
+  // Trigger verification when both bank and account number are ready
+  useEffect(() => {
+    if (bankDetails.bank_code && bankDetails.account_number.length === 10) {
+      verifyBankAccount(bankDetails.account_number, bankDetails.bank_code);
+    }
+  }, [bankDetails.bank_code, bankDetails.account_number]);
 
   const handleWithdraw = async () => {
     const withdrawAmount = parseFloat(amount);
@@ -83,8 +142,8 @@ export const WithdrawFundsDialog = ({
       return;
     }
 
-    if (bankDetails.account_number.length < 10) {
-      toast.error('Please enter a valid account number');
+    if (bankDetails.account_number.length !== 10) {
+      toast.error('Please enter a valid 10-digit account number');
       return;
     }
 
@@ -147,7 +206,7 @@ export const WithdrawFundsDialog = ({
               onChange={(e) => setAmount(e.target.value)}
               min="1000"
               max={wallet?.available_balance || 0}
-              disabled={processing}
+              disabled={processing || verifyingAccount}
               className="text-lg"
             />
             
@@ -173,14 +232,16 @@ export const WithdrawFundsDialog = ({
                     setBankDetails(prev => ({ 
                       ...prev, 
                       bank_name: value,
-                      bank_code: bank?.code || ''
+                      bank_code: bank?.code || '',
+                      account_name: '' // Reset account name when bank changes
                     }));
                   }}
+                  disabled={processing || verifyingAccount}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select your bank" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="max-h-[300px]">
                     {nigerianBanks.map((bank) => (
                       <SelectItem key={bank.code} value={bank.name}>
                         {bank.name}
@@ -192,18 +253,29 @@ export const WithdrawFundsDialog = ({
 
               <div>
                 <Label htmlFor="account-number">Account Number</Label>
-                <Input
-                  id="account-number"
-                  type="text"
-                  placeholder="Enter account number"
-                  value={bankDetails.account_number}
-                  onChange={(e) => setBankDetails(prev => ({ 
-                    ...prev, 
-                    account_number: e.target.value 
-                  }))}
-                  maxLength={10}
-                  disabled={processing}
-                />
+                <div className="relative">
+                  <Input
+                    id="account-number"
+                    type="text"
+                    placeholder="Enter 10-digit account number"
+                    value={bankDetails.account_number}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                      setBankDetails(prev => ({ 
+                        ...prev, 
+                        account_number: value,
+                        account_name: '' // Reset account name when number changes
+                      }));
+                    }}
+                    maxLength={10}
+                    disabled={processing || verifyingAccount}
+                  />
+                  {verifyingAccount && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div>
@@ -211,14 +283,21 @@ export const WithdrawFundsDialog = ({
                 <Input
                   id="account-name"
                   type="text"
-                  placeholder="Enter account name"
+                  placeholder={verifyingAccount ? "Verifying..." : "Account name will auto-populate"}
                   value={bankDetails.account_name}
                   onChange={(e) => setBankDetails(prev => ({ 
                     ...prev, 
                     account_name: e.target.value.toUpperCase() 
                   }))}
-                  disabled={processing}
+                  disabled={processing || verifyingAccount}
+                  className={bankDetails.account_name ? "font-medium text-green-700" : ""}
                 />
+                {bankDetails.account_name && (
+                  <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                    <Shield className="w-3 h-3" />
+                    Account verified
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -250,7 +329,7 @@ export const WithdrawFundsDialog = ({
             <div className="text-sm">
               <p className="font-medium text-green-800 mb-1">Instant Automated Withdrawal</p>
               <p className="text-green-700">
-                Your withdrawal will be processed automatically via Paystack Transfer API.
+                Your withdrawal will be processed automatically in 2-5 minutes during banking hours.
               </p>
             </div>
           </div>
@@ -270,7 +349,7 @@ export const WithdrawFundsDialog = ({
           <div className="flex gap-3">
             <Button
               onClick={handleWithdraw}
-              disabled={!amount || !bankDetails.bank_name || !bankDetails.account_number || !bankDetails.account_name || processing}
+              disabled={!amount || !bankDetails.bank_name || !bankDetails.account_number || !bankDetails.account_name || processing || verifyingAccount}
               className="flex-1"
             >
               {processing ? (
@@ -288,7 +367,7 @@ export const WithdrawFundsDialog = ({
             <Button
               variant="outline"
               onClick={() => onOpenChange(false)}
-              disabled={processing}
+              disabled={processing || verifyingAccount}
             >
               Cancel
             </Button>
