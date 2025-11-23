@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -42,7 +42,6 @@ export default function AdminSettings() {
   const [showLivePublicKey, setShowLivePublicKey] = useState(false);
   const [showLiveSecretKey, setShowLiveSecretKey] = useState(false);
   
-  // API Keys state
   const [apiKeys, setApiKeys] = useState({
     test: {
       publicKey: '',
@@ -53,6 +52,12 @@ export default function AdminSettings() {
       secretKey: ''
     }
   });
+  
+  // Logo upload state
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const path = location.pathname.split("/").pop();
@@ -67,7 +72,7 @@ export default function AdminSettings() {
       const { data, error } = await supabase
         .from('admin_settings')
         .select('setting_key, setting_value')
-        .in('setting_category', ['api_keys', 'general', 'finance']);
+        .in('setting_category', ['api_keys', 'general', 'finance', 'branding']);
       
       if (error) throw error;
       
@@ -81,11 +86,105 @@ export default function AdminSettings() {
             setApiKeys(prev => ({ ...prev, live: keys }));
           } else if (setting.setting_key === 'payment_mode') {
             setIsTestMode(setting.setting_value === 'test');
+          } else if (setting.setting_key === 'logo_url') {
+            setLogoPreview(setting.setting_value as string);
           }
         });
       }
     } catch (error) {
       console.error('Error loading settings:', error);
+    }
+  };
+
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      await uploadLogo(file);
+    }
+  };
+
+  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = async (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+    
+    const file = event.dataTransfer.files?.[0];
+    if (file && file.type.startsWith('image/')) {
+      await uploadLogo(file);
+    } else {
+      toast({
+        title: "Invalid file",
+        description: "Please upload an image file",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const uploadLogo = async (file: File) => {
+    try {
+      setUploadingLogo(true);
+
+      // Create preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogoPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+
+      // Upload to Supabase Storage
+      const fileExt = file.name.split('.').pop();
+      const fileName = `logo-${Date.now()}.${fileExt}`;
+      const filePath = `branding/${fileName}`;
+
+      const { error: uploadError, data } = await supabase.storage
+        .from('admin-assets')
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: true
+        });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('admin-assets')
+        .getPublicUrl(filePath);
+
+      // Save to database
+      await supabase
+        .from('admin_settings')
+        .upsert({
+          setting_category: 'branding',
+          setting_key: 'logo_url',
+          setting_value: publicUrl
+        });
+
+      toast({
+        title: "Success",
+        description: "Logo uploaded successfully",
+      });
+
+    } catch (error: any) {
+      console.error('Error uploading logo:', error);
+      toast({
+        title: "Upload failed",
+        description: error.message || "Failed to upload logo",
+        variant: "destructive",
+      });
+      setLogoPreview(null);
+    } finally {
+      setUploadingLogo(false);
     }
   };
 
@@ -356,11 +455,44 @@ export default function AdminSettings() {
                 
                 <div className="space-y-2">
                   <Label>Logo Upload</Label>
-                  <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
-                    <p className="text-sm text-muted-foreground">
-                      Click to upload logo or drag and drop
-                    </p>
+                  <div 
+                    className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                      isDragging 
+                        ? 'border-primary bg-primary/5' 
+                        : 'border-muted-foreground/25 hover:border-primary/50'
+                    }`}
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleFileSelect}
+                    />
+                    {logoPreview ? (
+                      <div className="space-y-2">
+                        <img 
+                          src={logoPreview} 
+                          alt="Logo preview" 
+                          className="max-h-32 mx-auto"
+                        />
+                        <p className="text-sm text-muted-foreground">
+                          Click to change logo
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        Click to upload logo or drag and drop
+                      </p>
+                    )}
                   </div>
+                  {uploadingLogo && (
+                    <p className="text-sm text-muted-foreground">Uploading...</p>
+                  )}
                 </div>
               </CardContent>
             </Card>
