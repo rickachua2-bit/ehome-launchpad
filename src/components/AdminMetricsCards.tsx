@@ -43,7 +43,7 @@ export function AdminMetricsCards() {
           { data: paymentsData },
           { count: pendingDisputes }
         ] = await Promise.all([
-          supabase.from('profiles').select('*', { count: 'exact', head: true }),
+          supabase.from('users').select('*', { count: 'exact', head: true }),
           supabase.from('properties').select('*', { count: 'exact', head: true }),
           supabase.from('contract_payments').select('amount').eq('payment_status', 'paid'),
           supabase.from('inspection_disputes').select('*', { count: 'exact', head: true }).eq('status', 'open')
