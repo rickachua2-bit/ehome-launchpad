@@ -60,17 +60,14 @@ serve(async (req) => {
       { auth: { persistSession: false } }
     );
 
-    // Get user's wallet
-    console.log('Fetching wallet for user:', user.id);
-    const { data: wallet, error: walletError } = await supabaseService
-      .from('wallets')
-      .select('id, balance, user_id')
-      .eq('user_id', user.id)
-      .single();
+    // Get user's wallet via RPC (same logic as frontend)
+    console.log('Fetching wallet for user via RPC:', user.id);
+    const { data: walletData, error: walletError } = await supabaseService
+      .rpc('get_user_wallet', { p_user_id: user.id });
 
-    console.log('Wallet query result:', { wallet, walletError });
+    console.log('Wallet RPC result:', { walletData, walletError });
 
-    if (walletError || !wallet) {
+    if (walletError || !walletData || walletData.length === 0) {
       console.error('Wallet fetch error:', walletError);
       return new Response(
         JSON.stringify({ success: false, error: 'Wallet not found' }),
@@ -78,6 +75,7 @@ serve(async (req) => {
       );
     }
 
+    const wallet = walletData[0];
     const availableBalance = wallet.balance ?? 0;
     console.log('Available balance:', availableBalance);
 
