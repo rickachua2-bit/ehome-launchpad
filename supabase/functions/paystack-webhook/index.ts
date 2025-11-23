@@ -71,7 +71,7 @@ serve(async (req) => {
       // Find the transaction (pending or completed)
       let { data: transaction, error: findError } = await supabase
         .from('wallet_transactions')
-        .select('*, user_wallets(*)')
+        .select('*, user_wallets!wallet_id(*)')
         .eq('reference', reference)
         .maybeSingle();
 
@@ -142,7 +142,7 @@ serve(async (req) => {
               captured_at: new Date().toISOString()
             }
           })
-          .select('*, user_wallets(*)')
+          .select('*, user_wallets!wallet_id(*)')
           .single();
 
         if (createError) {
