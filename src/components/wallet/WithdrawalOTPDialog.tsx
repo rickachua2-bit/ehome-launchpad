@@ -38,22 +38,21 @@ export const WithdrawalOTPDialog = ({
 
     try {
       setProcessing(true);
-      
+
       const sessionToken = localStorage.getItem('app_session_token');
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-      };
+      const headers: Record<string, string> = {};
 
       if (sessionToken) {
         headers['x-app-session-token'] = sessionToken;
       }
 
-      const { data, error } = await supabase.functions.invoke('verify-withdrawal-otp', {
-        body: {
-          otpId,
-          otpCode: otpCode.trim()
-        },
-        headers
+      // Pass OTP data via query parameters to avoid body parsing issues
+      const functionName = `verify-withdrawal-otp?otpId=${encodeURIComponent(
+        otpId
+      )}&otpCode=${encodeURIComponent(otpCode.trim())}`;
+
+      const { data, error } = await supabase.functions.invoke(functionName, {
+        headers,
       });
 
       if (error) throw error;
@@ -61,7 +60,7 @@ export const WithdrawalOTPDialog = ({
       if (data?.success) {
         toast.success('✓ Withdrawal completed! Funds will arrive in 2-5 minutes.', {
           duration: 5000,
-          icon: <CheckCircle className="w-5 h-5 text-green-600" />
+          icon: <CheckCircle className="w-5 h-5 text-green-600" />,
         });
         setOtpCode('');
         onOpenChange(false);

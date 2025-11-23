@@ -16,43 +16,16 @@ serve(async (req) => {
     // Log request details for debugging
     console.log('Request method:', req.method);
     console.log('Request headers:', Object.fromEntries(req.headers.entries()));
-    
-    // Parse request body
-    let otpId: string;
-    let otpCode: string;
-    
-    try {
-      // Clone the request to avoid consuming the body
-      const clonedReq = req.clone();
-      const contentType = req.headers.get('content-type') || '';
-      
-      console.log('Content-Type:', contentType);
-      
-      // Check if body exists
-      const bodyText = await clonedReq.text();
-      console.log('Raw body:', bodyText);
-      
-      if (!bodyText) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Request body is empty' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-      
-      const body = JSON.parse(bodyText);
-      otpId = body.otpId;
-      otpCode = body.otpCode;
-      console.log('Parsed body:', { otpId, otpCodeLength: otpCode?.length });
-    } catch (parseError: any) {
-      console.error('Failed to parse request body:', parseError.message);
-      return new Response(
-        JSON.stringify({ success: false, error: `Invalid request format: ${parseError.message}` }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+
+    // Read OTP data from query parameters to avoid body parsing issues
+    const url = new URL(req.url);
+    const otpId = url.searchParams.get('otpId') ?? '';
+    const otpCode = url.searchParams.get('otpCode') ?? '';
+
+    console.log('Parsed query params:', { otpId, otpCodeLength: otpCode?.length });
 
     if (!otpId || !otpCode) {
-      console.error('Missing required fields:', { otpId: !!otpId, otpCode: !!otpCode });
+      console.error('Missing required fields from query params:', { otpId: !!otpId, otpCode: !!otpCode });
       return new Response(
         JSON.stringify({ success: false, error: 'OTP ID and code are required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
