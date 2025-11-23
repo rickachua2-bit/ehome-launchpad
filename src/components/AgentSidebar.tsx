@@ -34,7 +34,8 @@ import {
   Package,
   Scale,
   Truck,
-  Zap
+  Zap,
+  Puzzle
 } from "lucide-react";
 
 const agentNavigationItems = [
@@ -91,6 +92,12 @@ const agentNavigationItems = [
     url: "/dashboard/agent/wallet",
     icon: Wallet,
     badge: null
+  },
+  {
+    title: "Addons",
+    url: "/dashboard/agent/addons",
+    icon: Puzzle,
+    badge: "New"
   }
 ];
 
