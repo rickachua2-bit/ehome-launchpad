@@ -197,56 +197,26 @@ export const useEnhancedWallet = (walletType: 'consumer' | 'earnings' = 'consume
         throw new Error('Insufficient balance');
       }
 
-      // Skip OTP verification for now - TODO: implement OTP system
-      // This would normally show an OTP dialog
-
-      // Calculate processing fee (2.5% + ₦100, max ₦2000)
-      const feePercentage = 0.025;
-      const baseFee = 100;
-      const maxFee = 2000;
-      const calculatedFee = Math.min((amount * feePercentage) + baseFee, maxFee);
-      const netAmount = amount - calculatedFee;
-
-      // Create withdrawal request
-      const { data, error } = await supabase
-        .from('withdrawal_requests')
-        .insert({
-          user_id: user.id,
-          wallet_id: wallet.id,
-          amount,
-          bank_details: bankDetails,
-          processing_fee: calculatedFee,
-          net_amount: netAmount,
-          otp_verified: true,
-          status: 'pending'
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      // Send notification email
-      await supabase.functions.invoke('smtp-email-sender', {
+      // Call automated withdrawal edge function
+      const { data, error } = await supabase.functions.invoke('process-withdrawal', {
         body: {
-          to: user.email,
-          subject: 'Withdrawal Request Submitted - eHomes',
-          template: 'withdrawal_request',
-          data: {
-            amount: amount,
-            net_amount: netAmount,
-            processing_fee: calculatedFee,
-            bank_details: bankDetails,
-            reference: data.id
-          }
+          amount,
+          bankDetails
         }
       });
 
+      if (error) throw error;
+
+      if (!data?.success) {
+        throw new Error(data?.error || 'Withdrawal processing failed');
+      }
+
       toast({
-        title: "Success",
-        description: "Withdrawal request submitted successfully",
+        title: "Withdrawal Processing",
+        description: "Your withdrawal is being processed. Funds will arrive in 2-5 minutes.",
       });
 
-      await fetchWithdrawalRequests();
+      await refreshWallet();
       return true;
     } catch (err) {
       toast({

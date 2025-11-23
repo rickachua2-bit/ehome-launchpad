@@ -245,6 +245,184 @@ serve(async (req) => {
       return new Response('OK', { status: 200 });
     }
 
+    // Handle transfer success event
+    if (event.event === 'transfer.success') {
+      const { reference, amount, recipient, transfer_code } = event.data;
+      
+      console.log('Processing successful transfer:', reference);
+
+      // Find withdrawal request by transfer reference
+      const { data: withdrawal, error: withdrawalError } = await supabase
+        .from('withdrawal_requests')
+        .select('*')
+        .eq('metadata->>transfer_reference', reference)
+        .maybeSingle();
+
+      if (withdrawalError) {
+        console.error('Error finding withdrawal:', withdrawalError);
+        return new Response('Withdrawal lookup failed', { status: 500 });
+      }
+
+      if (withdrawal && withdrawal.status !== 'completed') {
+        console.log('Updating withdrawal status to completed:', withdrawal.id);
+        
+        // Update withdrawal request status
+        const { error: updateError } = await supabase
+          .from('withdrawal_requests')
+          .update({
+            status: 'completed',
+            processed_date: new Date().toISOString(),
+            metadata: {
+              ...withdrawal.metadata,
+              paystack_transfer_success: event.data,
+              completed_at: new Date().toISOString()
+            }
+          })
+          .eq('id', withdrawal.id);
+
+        if (updateError) {
+          console.error('Error updating withdrawal:', updateError);
+        }
+
+        // Send success email
+        try {
+          const { data: userData } = await supabase.auth.admin.getUserById(withdrawal.user_id);
+          
+          await supabase.functions.invoke('smtp-email-sender', {
+            body: {
+              to: userData.user?.email,
+              subject: 'Withdrawal Completed - eHomes',
+              template: 'withdrawal_completed',
+              data: {
+                amount: withdrawal.amount,
+                net_amount: withdrawal.net_amount,
+                processing_fee: withdrawal.processing_fee,
+                bank_details: withdrawal.bank_details,
+                reference: reference,
+                status: 'completed'
+              }
+            }
+          });
+          console.log('✅ Completion email sent');
+        } catch (emailError) {
+          console.error('Email notification failed (non-critical):', emailError);
+        }
+
+        console.log('✅ Withdrawal completed successfully');
+      }
+
+      return new Response('OK', { status: 200 });
+    }
+
+    // Handle transfer failed event
+    if (event.event === 'transfer.failed' || event.event === 'transfer.reversed') {
+      const { reference, amount } = event.data;
+      
+      console.log('Processing failed/reversed transfer:', reference);
+
+      // Find withdrawal request
+      const { data: withdrawal, error: withdrawalError } = await supabase
+        .from('withdrawal_requests')
+        .select('*')
+        .eq('metadata->>transfer_reference', reference)
+        .maybeSingle();
+
+      if (withdrawalError || !withdrawal) {
+        console.error('Error finding withdrawal:', withdrawalError);
+        return new Response('Withdrawal lookup failed', { status: 500 });
+      }
+
+      console.log('Refunding withdrawal:', withdrawal.id);
+
+      // Update withdrawal status to failed
+      const { error: updateError } = await supabase
+        .from('withdrawal_requests')
+        .update({
+          status: 'failed',
+          metadata: {
+            ...withdrawal.metadata,
+            paystack_transfer_failure: event.data,
+            failed_at: new Date().toISOString()
+          }
+        })
+        .eq('id', withdrawal.id);
+
+      if (updateError) {
+        console.error('Error updating withdrawal:', updateError);
+      }
+
+      // Refund user's wallet
+      const { data: wallet } = await supabase
+        .from('wallets')
+        .select('balance, available_balance')
+        .eq('id', withdrawal.wallet_id)
+        .single();
+
+      if (wallet) {
+        const refundAmount = withdrawal.amount;
+        const newBalance = (wallet.available_balance ?? wallet.balance ?? 0) + refundAmount;
+
+        const { error: refundError } = await supabase
+          .from('wallets')
+          .update({
+            balance: newBalance,
+            available_balance: newBalance,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', withdrawal.wallet_id);
+
+        if (refundError) {
+          console.error('Error refunding wallet:', refundError);
+        } else {
+          // Create refund transaction
+          await supabase
+            .from('wallet_transactions')
+            .insert({
+              wallet_id: withdrawal.wallet_id,
+              user_id: withdrawal.user_id,
+              amount: refundAmount,
+              transaction_type: 'credit',
+              description: `Withdrawal refund - Transfer failed`,
+              reference: `REFUND-${reference}`,
+              status: 'completed',
+              payment_method: 'system_refund',
+              source_type: 'refund',
+              metadata: {
+                original_withdrawal_id: withdrawal.id,
+                reason: 'transfer_failed'
+              }
+            });
+
+          console.log('✅ Wallet refunded:', refundAmount);
+        }
+      }
+
+      // Send failure email
+      try {
+        const { data: userData } = await supabase.auth.admin.getUserById(withdrawal.user_id);
+        
+        await supabase.functions.invoke('smtp-email-sender', {
+          body: {
+            to: userData.user?.email,
+            subject: 'Withdrawal Failed - Refunded - eHomes',
+            template: 'withdrawal_failed',
+            data: {
+              amount: withdrawal.amount,
+              bank_details: withdrawal.bank_details,
+              reference: reference,
+              reason: event.data.reason || 'Transfer failed',
+              status: 'failed'
+            }
+          }
+        });
+        console.log('✅ Failure notification sent');
+      } catch (emailError) {
+        console.error('Email notification failed (non-critical):', emailError);
+      }
+
+      return new Response('OK', { status: 200 });
+    }
+
     // Handle other events as needed
     console.log('Unhandled event type:', event.event);
     return new Response('Event received', { status: 200 });
