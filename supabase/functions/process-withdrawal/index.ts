@@ -305,33 +305,52 @@ serve(async (req) => {
 
     console.log('Withdrawal request created:', withdrawalRequest.id);
 
-    // Deduct from wallet balance
+    // Deduct from wallet balance - update BOTH tables for consistency
     const newBalance = availableBalance - totalDeduction;
     let balanceError = null;
 
-    if (walletSource === 'app') {
-      const { error } = await supabaseService
+    // Always update user_wallets (the active table)
+    const { error: userWalletError } = await supabaseService
+      .from('user_wallets')
+      .update({
+        available_balance: newBalance,
+        updated_at: new Date().toISOString()
+      })
+      .eq('user_id', wallet.user_id);
+    
+    if (userWalletError) {
+      console.error('Failed to update user_wallets balance:', userWalletError);
+      balanceError = userWalletError;
+    }
+
+    // Also update old wallets table if it exists
+    if (oldWalletId) {
+      const { error: oldWalletError } = await supabaseService
         .from('wallets')
         .update({
           balance: newBalance,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', wallet.id);
-      balanceError = error;
-    } else {
-      const { error } = await supabaseService
-        .from('user_wallets')
-        .update({
           available_balance: newBalance,
           updated_at: new Date().toISOString()
         })
-        .eq('id', wallet.id);
-      balanceError = error;
+        .eq('id', oldWalletId);
+      
+      if (oldWalletError) {
+        console.error('Failed to update old wallet balance:', oldWalletError);
+      }
     }
 
     if (balanceError) {
-      console.error('Failed to update wallet balance:', balanceError);
-      // Continue anyway, webhook will handle final state
+      console.error('Failed to update wallet balance - reverting...');
+      // Revert the withdrawal request
+      await supabaseService
+        .from('withdrawal_requests')
+        .delete()
+        .eq('id', withdrawalRequest.id);
+      
+      return new Response(
+        JSON.stringify({ success: false, error: 'Failed to deduct from wallet balance' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     // Create wallet transaction record

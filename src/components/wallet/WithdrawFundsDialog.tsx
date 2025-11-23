@@ -36,7 +36,19 @@ export const WithdrawFundsDialog = ({
   });
   const [processing, setProcessing] = useState(false);
   const [verifyingAccount, setVerifyingAccount] = useState(false);
+  const [showOtpDialog, setShowOtpDialog] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [otpError, setOtpError] = useState('');
+  const [resendCountdown, setResendCountdown] = useState(0);
 
+  // Countdown timer for OTP resend
+  useEffect(() => {
+    if (resendCountdown > 0) {
+      const timer = setTimeout(() => setResendCountdown(resendCountdown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [resendCountdown]);
 
   const calculateFee = (withdrawalAmount: number) => {
     const feePercentage = 0.025; // 2.5%
@@ -116,22 +128,99 @@ export const WithdrawFundsDialog = ({
       return;
     }
 
+    // Request OTP first
     try {
       setProcessing(true);
-      const success = await onWithdraw(withdrawAmount, bankDetails);
-      
-      if (success) {
-        setAmount('');
-        setBankDetails({
-          bank_name: '',
-          bank_code: '',
-          account_number: '',
-          account_name: ''
-        });
-        onOpenChange(false);
+      const { data, error } = await supabase.functions.invoke('withdrawal-generate-otp', {
+        body: {
+          amount: withdrawAmount,
+          bankDetails: bankDetails
+        }
+      });
+
+      if (error) throw error;
+
+      if (data?.success) {
+        toast.success('OTP sent to your email');
+        setShowOtpDialog(true);
+        setResendCountdown(60);
+      } else {
+        toast.error(data?.error || 'Failed to generate OTP');
       }
-    } catch (error) {
-      toast.error('Failed to submit withdrawal request');
+    } catch (error: any) {
+      console.error('OTP generation error:', error);
+      toast.error('Failed to send OTP. Please try again.');
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (otpCode.length !== 6) {
+      setOtpError('Please enter a 6-digit code');
+      return;
+    }
+
+    try {
+      setVerifyingOtp(true);
+      setOtpError('');
+
+      const { data, error } = await supabase.functions.invoke('withdrawal-verify-otp', {
+        body: { otpCode }
+      });
+
+      if (error) throw error;
+
+      if (data?.success) {
+        toast.success('OTP verified! Processing withdrawal...');
+        setShowOtpDialog(false);
+        
+        // Now process the actual withdrawal
+        const withdrawAmount = parseFloat(amount);
+        const success = await onWithdraw(withdrawAmount, bankDetails);
+        
+        if (success) {
+          setAmount('');
+          setBankDetails({
+            bank_name: '',
+            bank_code: '',
+            account_number: '',
+            account_name: ''
+          });
+          setOtpCode('');
+          onOpenChange(false);
+        }
+      } else {
+        setOtpError(data?.error || 'Invalid OTP code');
+      }
+    } catch (error: any) {
+      console.error('OTP verification error:', error);
+      setOtpError('Failed to verify OTP. Please try again.');
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    const withdrawAmount = parseFloat(amount);
+    try {
+      setProcessing(true);
+      const { data, error } = await supabase.functions.invoke('withdrawal-generate-otp', {
+        body: {
+          amount: withdrawAmount,
+          bankDetails: bankDetails
+        }
+      });
+
+      if (error) throw error;
+
+      if (data?.success) {
+        toast.success('New OTP sent to your email');
+        setResendCountdown(60);
+        setOtpError('');
+      }
+    } catch (error: any) {
+      toast.error('Failed to resend OTP');
     } finally {
       setProcessing(false);
     }
@@ -305,12 +394,12 @@ export const WithdrawFundsDialog = ({
               {processing ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
-                  Processing...
+                  Sending OTP...
                 </>
               ) : (
                 <>
                   <Minus className="w-4 h-4 mr-2" />
-                  Request Withdrawal
+                  Continue to Verification
                 </>
               )}
             </Button>
@@ -323,6 +412,87 @@ export const WithdrawFundsDialog = ({
             </Button>
           </div>
         </div>
+
+        {/* OTP Verification Dialog */}
+        {showOtpDialog && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div className="bg-background p-6 rounded-lg max-w-md w-full mx-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Shield className="w-6 h-6 text-primary" />
+                <h3 className="text-lg font-semibold">Verify Withdrawal</h3>
+              </div>
+              
+              <p className="text-sm text-muted-foreground mb-4">
+                Enter the 6-digit code sent to your email to confirm this withdrawal.
+              </p>
+
+              {otpError && (
+                <div className="mb-4 p-3 bg-destructive/10 border border-destructive/20 rounded-lg flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-destructive mt-0.5" />
+                  <p className="text-sm text-destructive">{otpError}</p>
+                </div>
+              )}
+
+              <div className="mb-4">
+                <Label htmlFor="otp">Verification Code</Label>
+                <Input
+                  id="otp"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                  placeholder="000000"
+                  className="text-center text-2xl tracking-widest mt-2"
+                  disabled={verifyingOtp}
+                />
+              </div>
+
+              <div className="flex gap-2 mb-4">
+                <Button
+                  onClick={handleVerifyOtp}
+                  disabled={verifyingOtp || otpCode.length !== 6}
+                  className="flex-1"
+                >
+                  {verifyingOtp ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Verifying...
+                    </>
+                  ) : (
+                    'Verify & Withdraw'
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleResendOtp}
+                  disabled={processing || resendCountdown > 0}
+                >
+                  {processing ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : resendCountdown > 0 ? (
+                    `${resendCountdown}s`
+                  ) : (
+                    'Resend'
+                  )}
+                </Button>
+              </div>
+
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setShowOtpDialog(false);
+                  setOtpCode('');
+                  setOtpError('');
+                }}
+                disabled={verifyingOtp}
+                className="w-full"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );
