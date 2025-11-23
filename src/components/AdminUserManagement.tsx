@@ -101,14 +101,26 @@ export function AdminUserManagement() {
   const fetchUsers = async () => {
     try {
       setLoading(true);
+      // Query from 'users' table instead of 'profiles' since custom auth uses 'users'
       const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
+        .from('users')
+        .select('id, name, email, phone, role, is_verified, is_active, created_at, updated_at')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
       
-      const usersData = data || [];
+      // Map users data to match User interface
+      const usersData = (data || []).map(u => ({
+        id: u.id,
+        user_id: u.id,
+        full_name: u.name || u.email,
+        phone: u.phone,
+        primary_role: u.role,
+        is_active: u.is_active,
+        is_verified: u.is_verified,
+        created_at: u.created_at,
+        last_login_at: undefined
+      }));
       setUsers(usersData);
       
       // Calculate stats
