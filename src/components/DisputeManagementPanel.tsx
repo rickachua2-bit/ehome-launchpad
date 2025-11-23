@@ -92,13 +92,20 @@ export function DisputeManagementPanel() {
           .eq('user_id', dispute.buyer_id)
           .single();
 
+        // Get order details if available
+        const { data: order } = await supabase
+          .from('orders')
+          .select('total_amount')
+          .eq('id', dispute.order_id)
+          .single();
+
         return {
           ...dispute,
           buyer_name: buyerProfile?.full_name || 'Unknown Buyer',
-          buyer_email: `user-${dispute.buyer_id.slice(0, 8)}@example.com`, // Mock email since we can't access auth.users
+          buyer_email: 'User ID: ' + dispute.buyer_id.slice(0, 8),
           vendor_name: dispute.vendor?.business_name || 'Unknown Vendor',
           vendor_email: dispute.vendor?.email || '',
-          order_total: Math.floor(Math.random() * 50000) + 1000 // Mock data
+          order_total: order?.total_amount || 0
         };
       }));
 
@@ -226,7 +233,7 @@ export function DisputeManagementPanel() {
     resolved: disputes.filter(d => d.status.includes('resolved')).length,
     escalated: disputes.filter(d => d.status === 'escalated').length,
     urgent: disputes.filter(d => d.priority_level === 'urgent').length,
-    avgResolutionTime: '2.5 days', // Mock data
+    avgResolutionTime: 'N/A',
     totalRefunds: disputes.reduce((sum, d) => sum + (d.refund_amount || 0), 0)
   };
 
