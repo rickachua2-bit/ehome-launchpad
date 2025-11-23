@@ -7377,6 +7377,7 @@ export type Database = {
         Row: {
           attempts: number
           created_at: string
+          email: string | null
           expires_at: string
           id: string
           max_attempts: number
@@ -7390,6 +7391,7 @@ export type Database = {
         Insert: {
           attempts?: number
           created_at?: string
+          email?: string | null
           expires_at: string
           id?: string
           max_attempts?: number
@@ -7403,6 +7405,7 @@ export type Database = {
         Update: {
           attempts?: number
           created_at?: string
+          email?: string | null
           expires_at?: string
           id?: string
           max_attempts?: number
