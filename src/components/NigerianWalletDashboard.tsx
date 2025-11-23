@@ -6,7 +6,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useNigerianWallet } from '@/hooks/useNigerianWallet';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -29,7 +28,7 @@ import {
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { Logo } from '@/components/Logo';
-import { NIGERIAN_BANKS } from '@/constants/nigerianBanks';
+import { BankSelector } from '@/components/wallet/BankSelector';
 
 export const NigerianWalletDashboard = () => {
   const { user } = useCustomAuth();
@@ -96,8 +95,6 @@ export const NigerianWalletDashboard = () => {
     account_name: '',
     bank_code: ''
   });
-
-  const nigerianBanks = NIGERIAN_BANKS;
 
 
   const handleRefreshBalance = async () => {
@@ -519,25 +516,17 @@ export const NigerianWalletDashboard = () => {
 
               <div>
                 <Label htmlFor="bank">Bank</Label>
-                <Select value={bankDetails.bank_name} onValueChange={(value) => {
-                  const bank = nigerianBanks.find(b => b.name === value);
-                  setBankDetails(prev => ({ 
-                    ...prev, 
-                    bank_name: value,
-                    bank_code: bank?.code || ''
-                  }));
-                }}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select your bank" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {nigerianBanks.map((bank) => (
-                      <SelectItem key={bank.code} value={bank.name}>
-                        {bank.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <BankSelector
+                  value={bankDetails.bank_name}
+                  onValueChange={(name, code) => {
+                    setBankDetails(prev => ({
+                      ...prev,
+                      bank_name: name,
+                      bank_code: code
+                    }));
+                  }}
+                  disabled={withdrawing}
+                />
               </div>
 
               <div>
