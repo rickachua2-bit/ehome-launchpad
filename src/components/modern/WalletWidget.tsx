@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useNigerianWallet } from "@/hooks/useNigerianWallet";
 import { useNavigate } from "react-router-dom";
-import { Wallet, Plus, Eye, EyeOff, TrendingUp, ArrowUpRight } from "lucide-react";
+import { Wallet, Plus, Minus, Eye, EyeOff, TrendingUp, ArrowUpRight } from "lucide-react";
 import { AnimatedCountUp } from "./AnimatedProgress";
 import { AnimatedButton } from "./AnimatedButton";
 import { useRef } from "react";
@@ -111,12 +111,11 @@ export const WalletWidget = () => {
               </AnimatedButton>
               
               <AnimatedButton
-                variant="ghost"
-                size="icon"
-                className="text-white hover:bg-white/20 rounded-full"
+                className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0 backdrop-blur-sm"
                 onClick={() => navigate('/dashboard/user/wallet')}
               >
-                <ArrowUpRight className="h-4 w-4" />
+                <Minus className="h-4 w-4 mr-2" />
+                Withdraw
               </AnimatedButton>
             </div>
           </div>
