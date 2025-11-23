@@ -89,6 +89,7 @@ export const NigerianWalletDashboard = () => {
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawing, setWithdrawing] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [verifyingAccount, setVerifyingAccount] = useState(false);
   const [bankDetails, setBankDetails] = useState({
     bank_name: '',
     account_number: '',
@@ -103,6 +104,49 @@ export const NigerianWalletDashboard = () => {
     toast.success('Wallet balance refreshed successfully');
     setRefreshing(false);
   };
+
+  // Auto-verify bank account
+  const verifyBankAccount = async (accountNumber: string, bankCode: string) => {
+    if (accountNumber.length !== 10 || !bankCode) {
+      return;
+    }
+
+    setVerifyingAccount(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('resolve-bank-account', {
+        body: {
+          account_number: accountNumber,
+          bank_code: bankCode
+        }
+      });
+
+      if (error) throw error;
+
+      if (data?.success && data?.data?.account_name) {
+        setBankDetails(prev => ({
+          ...prev,
+          account_name: data.data.account_name
+        }));
+        toast.success('✓ Account verified successfully');
+      } else {
+        toast.error(data?.error || 'Could not verify account. Please check details.');
+        setBankDetails(prev => ({ ...prev, account_name: '' }));
+      }
+    } catch (error: any) {
+      console.error('Account verification error:', error);
+      toast.error('Failed to verify account. Please enter account name manually.');
+      setBankDetails(prev => ({ ...prev, account_name: '' }));
+    } finally {
+      setVerifyingAccount(false);
+    }
+  };
+
+  // Trigger verification when both bank and account number are ready
+  useEffect(() => {
+    if (bankDetails.bank_code && bankDetails.account_number.length === 10) {
+      verifyBankAccount(bankDetails.account_number, bankDetails.bank_code);
+    }
+  }, [bankDetails.bank_code, bankDetails.account_number]);
 
   const handleExportTransactions = () => {
     if (transactions.length === 0) {
@@ -531,22 +575,54 @@ export const NigerianWalletDashboard = () => {
 
               <div>
                 <Label htmlFor="account-number">Account Number</Label>
-                <Input
-                  id="account-number"
-                  placeholder="1234567890"
-                  value={bankDetails.account_number}
-                  onChange={(e) => setBankDetails(prev => ({ ...prev, account_number: e.target.value }))}
-                />
+                <div className="relative">
+                  <Input
+                    id="account-number"
+                    type="text"
+                    placeholder="Enter 10-digit account number"
+                    value={bankDetails.account_number}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                      setBankDetails(prev => ({ 
+                        ...prev, 
+                        account_number: value,
+                        account_name: '' // Reset account name when number changes
+                      }));
+                    }}
+                    maxLength={10}
+                    disabled={withdrawing || verifyingAccount}
+                  />
+                  {verifyingAccount && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <RefreshCw className="w-4 h-4 animate-spin text-primary" />
+                    </div>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Account name will be verified automatically
+                </p>
               </div>
 
               <div>
                 <Label htmlFor="account-name">Account Name</Label>
                 <Input
                   id="account-name"
-                  placeholder="John Doe"
+                  type="text"
+                  placeholder={verifyingAccount ? "Verifying account..." : "Account name will auto-populate"}
                   value={bankDetails.account_name}
-                  onChange={(e) => setBankDetails(prev => ({ ...prev, account_name: e.target.value }))}
+                  onChange={(e) => setBankDetails(prev => ({ 
+                    ...prev, 
+                    account_name: e.target.value.toUpperCase() 
+                  }))}
+                  disabled={withdrawing || verifyingAccount}
+                  className={bankDetails.account_name ? "font-medium text-green-700 dark:text-green-400" : ""}
                 />
+                {bankDetails.account_name && !verifyingAccount && (
+                  <p className="text-xs text-green-600 dark:text-green-400 mt-1 flex items-center gap-1">
+                    <Shield className="w-3 h-3" />
+                    Account verified successfully
+                  </p>
+                )}
               </div>
 
               <div className="bg-green-50 border border-green-200 rounded-lg p-3 flex items-start gap-2">
