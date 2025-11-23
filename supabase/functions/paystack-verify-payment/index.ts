@@ -133,7 +133,7 @@ serve(async (req) => {
         walletData = wallet;
       }
 
-      // Create transaction record
+      // Create transaction record with completed status since payment is verified
       const amount = verifyData.data.amount / 100;
       const { data: newTxn, error: createError } = await supabase
         .from('wallet_transactions')
@@ -143,7 +143,7 @@ serve(async (req) => {
           transaction_type: 'credit',
           amount: amount,
           description: `Wallet funding via Paystack (${verifyData.data.channel || 'card'}) - Manual Sync`,
-          status: 'pending',
+          status: 'completed',
           reference: reference,
           payment_method: verifyData.data.channel || 'paystack',
           source_type: 'paystack',
@@ -185,11 +185,15 @@ serve(async (req) => {
     // Check if already completed
     if (transaction.status === 'completed') {
       console.log('Transaction already completed:', reference);
+      
+      // Still return success so balance reflects correctly
       return new Response(
         JSON.stringify({ 
+          success: true,
           message: 'Payment already processed',
           transaction_id: transaction.id,
-          amount: transaction.amount
+          amount: transaction.amount,
+          new_balance: walletData?.available_balance || 0
         }),
         { 
           status: 200, 
@@ -198,9 +202,9 @@ serve(async (req) => {
       );
     }
 
-    console.log('Found pending transaction:', transaction.id);
+    console.log('Found pending transaction, updating to completed:', transaction.id);
 
-    // Update transaction status
+    // Update transaction status to completed
     const { error: updateError } = await supabase
       .from('wallet_transactions')
       .update({
