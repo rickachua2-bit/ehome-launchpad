@@ -12,7 +12,9 @@ import {
   Sparkles,
   Info,
   ArrowRight,
-  Check
+  Check,
+  Phone,
+  Users
 } from 'lucide-react';
 import { AddonPlanCard } from './AddonPlanCard';
 import { toast } from 'sonner';
@@ -425,6 +427,288 @@ const ADDON_DEFINITIONS: AddonDefinition[] = [
           usageLimits: [
             { label: 'Tracked properties', value: 'Unlimited' },
             { label: 'Report frequency', value: 'Real-time' }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'ai-calling-agent',
+    type: 'ai_calling_agent',
+    name: 'AI Calling Agent',
+    description: 'Automated AI-powered calling system to reach out to prospective leads',
+    longDescription: 'Transform your outreach with intelligent AI calling agents that can conduct natural conversations with your leads. Our AI agents can qualify leads, schedule viewings, answer property questions, and follow up automatically - all while maintaining a professional and personalized touch. Save hours of manual calling and never miss a lead opportunity.',
+    icon: Phone,
+    category: 'Lead Generation',
+    plans: {
+      agent: [
+        {
+          id: 'ai-calling-basic',
+          name: 'Basic',
+          price: 3500,
+          description: 'Essential AI calling features',
+          features: [
+            'Up to 50 AI calls per month',
+            'Basic call scripts',
+            'Lead qualification',
+            'Call recordings',
+            'Email notifications',
+            'Standard voice quality'
+          ],
+          usageLimits: [
+            { label: 'AI calls per month', value: '50' },
+            { label: 'Call duration', value: '5 min max' }
+          ]
+        },
+        {
+          id: 'ai-calling-standard',
+          name: 'Standard',
+          price: 7000,
+          description: 'Complete AI calling solution',
+          features: [
+            'Up to 150 AI calls per month',
+            'Custom call scripts',
+            'Advanced lead qualification',
+            'Automatic scheduling',
+            'Call recordings & transcripts',
+            'CRM integration',
+            'Premium voice quality',
+            'Multi-language support'
+          ],
+          usageLimits: [
+            { label: 'AI calls per month', value: '150' },
+            { label: 'Call duration', value: '10 min max' }
+          ],
+          recommended: true
+        },
+        {
+          id: 'ai-calling-premium',
+          name: 'Premium',
+          price: 15000,
+          description: 'Unlimited AI calling power',
+          features: [
+            'Unlimited AI calls',
+            'Custom call scripts & personalities',
+            'Advanced lead scoring',
+            'Automatic scheduling & follow-ups',
+            'Call recordings & transcripts',
+            'Full CRM integration',
+            'Premium voice quality',
+            'Multi-language support',
+            'Priority routing',
+            'Dedicated support'
+          ],
+          usageLimits: [
+            { label: 'AI calls per month', value: 'Unlimited' },
+            { label: 'Call duration', value: 'Unlimited' }
+          ]
+        }
+      ],
+      developer: [
+        {
+          id: 'ai-calling-dev-basic',
+          name: 'Developer Basic',
+          price: 10000,
+          description: 'AI calling for development projects',
+          features: [
+            'Up to 100 AI calls per month',
+            'Custom call scripts',
+            'Lead qualification',
+            'Call recordings & transcripts',
+            'CRM integration',
+            'Premium voice quality'
+          ],
+          usageLimits: [
+            { label: 'AI calls per month', value: '100' },
+            { label: 'Call duration', value: '10 min max' }
+          ]
+        },
+        {
+          id: 'ai-calling-dev-pro',
+          name: 'Developer Pro',
+          price: 20000,
+          description: 'Advanced AI calling for developers',
+          features: [
+            'Up to 300 AI calls per month',
+            'Custom call scripts & personalities',
+            'Advanced lead scoring',
+            'Automatic scheduling & follow-ups',
+            'Call recordings & transcripts',
+            'Full CRM integration',
+            'Premium voice quality',
+            'Multi-language support',
+            'Priority support'
+          ],
+          usageLimits: [
+            { label: 'AI calls per month', value: '300' },
+            { label: 'Call duration', value: 'Unlimited' }
+          ],
+          recommended: true
+        },
+        {
+          id: 'ai-calling-dev-enterprise',
+          name: 'Developer Enterprise',
+          price: 40000,
+          description: 'Enterprise AI calling platform',
+          features: [
+            'Unlimited AI calls',
+            'Custom call scripts & personalities',
+            'Advanced lead scoring & routing',
+            'Automatic scheduling & follow-ups',
+            'Call recordings & transcripts',
+            'Full CRM integration',
+            'Premium voice quality',
+            'Multi-language support',
+            'Priority routing',
+            'API access',
+            'Dedicated support',
+            'White-label options'
+          ],
+          usageLimits: [
+            { label: 'AI calls per month', value: 'Unlimited' },
+            { label: 'Call duration', value: 'Unlimited' }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'lead-generator',
+    type: 'lead_generator',
+    name: 'Smart Lead Generator',
+    description: 'API-powered lead generation system to fetch qualified property leads',
+    longDescription: 'Supercharge your sales pipeline with our intelligent lead generation system. Connected to premium data sources and APIs, our system continuously fetches high-quality, verified leads that match your target criteria. Get access to property seekers, investors, and qualified buyers actively looking for properties in your area. Filter by location, budget, property type, and more for highly targeted marketing campaigns.',
+    icon: Users,
+    category: 'Lead Generation',
+    plans: {
+      agent: [
+        {
+          id: 'lead-gen-basic',
+          name: 'Basic',
+          price: 4000,
+          description: 'Essential lead generation',
+          features: [
+            'Up to 100 leads per month',
+            'Basic lead filtering',
+            'Contact information included',
+            'Email support',
+            'Weekly lead updates',
+            'Single location targeting'
+          ],
+          usageLimits: [
+            { label: 'Leads per month', value: '100' },
+            { label: 'Locations', value: '1' }
+          ]
+        },
+        {
+          id: 'lead-gen-standard',
+          name: 'Standard',
+          price: 8000,
+          description: 'Advanced lead generation',
+          features: [
+            'Up to 300 leads per month',
+            'Advanced lead filtering',
+            'Contact & social media info',
+            'Lead verification',
+            'Daily lead updates',
+            'Multiple location targeting',
+            'Lead scoring',
+            'CRM integration'
+          ],
+          usageLimits: [
+            { label: 'Leads per month', value: '300' },
+            { label: 'Locations', value: '5' }
+          ],
+          recommended: true
+        },
+        {
+          id: 'lead-gen-premium',
+          name: 'Premium',
+          price: 16000,
+          description: 'Unlimited lead generation',
+          features: [
+            'Unlimited leads',
+            'Advanced AI-powered filtering',
+            'Complete contact profiles',
+            'Lead verification & enrichment',
+            'Real-time lead updates',
+            'Unlimited locations',
+            'Advanced lead scoring',
+            'Full CRM integration',
+            'Custom API access',
+            'Priority support'
+          ],
+          usageLimits: [
+            { label: 'Leads per month', value: 'Unlimited' },
+            { label: 'Locations', value: 'Unlimited' }
+          ]
+        }
+      ],
+      developer: [
+        {
+          id: 'lead-gen-dev-basic',
+          name: 'Developer Basic',
+          price: 12000,
+          description: 'Lead generation for developers',
+          features: [
+            'Up to 200 leads per month',
+            'Advanced lead filtering',
+            'Contact & social media info',
+            'Lead verification',
+            'Daily lead updates',
+            'Multiple location targeting',
+            'Lead scoring'
+          ],
+          usageLimits: [
+            { label: 'Leads per month', value: '200' },
+            { label: 'Locations', value: '10' }
+          ]
+        },
+        {
+          id: 'lead-gen-dev-pro',
+          name: 'Developer Pro',
+          price: 24000,
+          description: 'Advanced lead generation',
+          features: [
+            'Up to 600 leads per month',
+            'Advanced AI-powered filtering',
+            'Complete contact profiles',
+            'Lead verification & enrichment',
+            'Real-time lead updates',
+            'Unlimited locations',
+            'Advanced lead scoring',
+            'Full CRM integration',
+            'API access',
+            'Priority support'
+          ],
+          usageLimits: [
+            { label: 'Leads per month', value: '600' },
+            { label: 'Locations', value: 'Unlimited' }
+          ],
+          recommended: true
+        },
+        {
+          id: 'lead-gen-dev-enterprise',
+          name: 'Developer Enterprise',
+          price: 50000,
+          description: 'Enterprise lead generation platform',
+          features: [
+            'Unlimited leads',
+            'Advanced AI-powered filtering',
+            'Complete contact profiles',
+            'Lead verification & enrichment',
+            'Real-time lead updates',
+            'Unlimited locations',
+            'Advanced lead scoring & routing',
+            'Full CRM integration',
+            'Custom API access',
+            'Bulk export capabilities',
+            'Dedicated support',
+            'White-label options'
+          ],
+          usageLimits: [
+            { label: 'Leads per month', value: 'Unlimited' },
+            { label: 'Locations', value: 'Unlimited' }
           ]
         }
       ]
