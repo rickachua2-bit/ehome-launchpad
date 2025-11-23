@@ -23,7 +23,8 @@ import {
   Smartphone,
   Banknote,
   CheckCircle2,
-  Printer
+  Printer,
+  Shield
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
@@ -568,9 +569,10 @@ export const NigerianWalletDashboard = () => {
                 />
               </div>
 
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                <p className="text-sm text-yellow-800">
-                  <strong>Note:</strong> Withdrawal requests require admin approval and may take 1-3 business days to process.
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3 flex items-start gap-2">
+                <Shield className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                <p className="text-sm text-green-800">
+                  <strong>Instant Automated Withdrawal:</strong> Your withdrawal will be processed automatically via Paystack Transfer API in 2-5 minutes during banking hours.
                 </p>
               </div>
 
