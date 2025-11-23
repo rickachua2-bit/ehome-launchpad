@@ -14,6 +14,7 @@ interface PayscribePaymentRequest {
   phone?: string; // Phone number for airtime/data
   variation_code?: string; // For specific service variations
   request_id?: string;
+  user_id?: string; // Custom user ID from frontend
 }
 
 serve(async (req) => {
@@ -43,7 +44,7 @@ serve(async (req) => {
     }
 
     const requestData: PayscribePaymentRequest = await req.json();
-    const { service_type, provider_code, account_id, amount, phone, variation_code, request_id } = requestData;
+    const { service_type, provider_code, account_id, amount, phone, variation_code, request_id, user_id } = requestData;
 
     if (!service_type || !provider_code || !amount) {
       throw new Error('Service type, provider code, and amount are required');
@@ -58,6 +59,9 @@ serve(async (req) => {
       throw new Error('Phone number is required for airtime/data services');
     }
 
+    // Use custom user_id from request if provided, otherwise fall back to authenticated user
+    const walletUserId = user_id || user.id;
+
     // Generate request ID if not provided
     const payscribeRequestId = request_id || `eHomes_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
@@ -65,10 +69,10 @@ serve(async (req) => {
       service_type,
       provider_code, 
       amount, 
-      user_id: user.id 
+      user_id: walletUserId
     });
 
-    // Check wallet balance first
+    // Check wallet balance first using the correct user_id
     const supabaseService = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
@@ -78,7 +82,7 @@ serve(async (req) => {
     const { data: wallet, error: walletError } = await supabaseService
       .from('wallets')
       .select('balance')
-      .eq('user_id', user.id)
+      .eq('user_id', walletUserId)
       .single();
 
     if (walletError || !wallet || wallet.balance < amount) {
@@ -106,12 +110,12 @@ serve(async (req) => {
 
       const dailyLimit = parseFloat(dailyLimitSetting?.setting_value || '1000000');
 
-      // Get today's betting transactions
+      // Get today's betting transactions using the correct user_id
       const today = new Date().toISOString().split('T')[0];
       const { data: todayTransactions } = await supabaseService
         .from('wallet_transactions')
         .select('amount')
-        .eq('user_id', user.id)
+        .eq('user_id', walletUserId)
         .eq('service_category', 'betting')
         .gte('created_at', `${today}T00:00:00`)
         .lt('created_at', `${today}T23:59:59`);
@@ -168,7 +172,7 @@ serve(async (req) => {
 
     // Record transaction regardless of success/failure
     const transactionData = {
-      user_id: user.id,
+      user_id: walletUserId,
       transaction_type: 'debit',
       amount: amount,
       currency: 'NGN',
@@ -204,12 +208,12 @@ serve(async (req) => {
           balance: wallet.balance - amount,
           updated_at: new Date().toISOString()
         })
-        .eq('user_id', user.id);
+        .eq('user_id', walletUserId);
 
       if (updateError) {
         console.error('Error updating wallet balance:', updateError);
       } else {
-        console.log('Wallet balance updated successfully for user:', user.id);
+        console.log('Wallet balance updated successfully for user:', walletUserId);
       }
 
       // Send notification based on service type
@@ -225,7 +229,7 @@ serve(async (req) => {
         await supabaseService
           .from('contract_notifications')
           .insert({
-            user_id: user.id,
+            user_id: walletUserId,
             notification_type: 'payment_success',
             title: service_type === 'betting' ? 'Betting Account Funded' : 'Payment Successful',
             message: notificationMessage,
