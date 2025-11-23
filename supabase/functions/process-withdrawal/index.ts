@@ -240,12 +240,11 @@ serve(async (req) => {
 
     const transferCode = transferData.data?.transfer_code;
 
-    // Create withdrawal request record
+    // Create withdrawal request record (without wallet_id as it references old wallets table)
     const { data: withdrawalRequest, error: withdrawalError} = await supabaseService
       .from('withdrawal_requests')
       .insert({
         user_id: wallet.user_id,
-        wallet_id: wallet.id,
         amount: amount,
         bank_details: bankDetails,
         processing_fee: calculatedFee,
@@ -253,9 +252,10 @@ serve(async (req) => {
         status: 'pending',
         paystack_recipient_code: recipientCode,
         paystack_transfer_code: transferCode,
+        paystack_transfer_reference: transferReference,
         otp_verified: true
       })
-      .select('id, user_id, wallet_id, amount, status, created_at')
+      .select('id, user_id, amount, status, created_at')
       .single();
 
     if (withdrawalError) {
@@ -309,14 +309,7 @@ serve(async (req) => {
         reference: transferReference,
         status: 'completed',
         payment_method: 'paystack_transfer',
-        source_type: 'withdrawal',
-        metadata: {
-          withdrawal_request_id: withdrawalRequest.id,
-          bank_details: bankDetails,
-          processing_fee: calculatedFee,
-          net_amount: netAmount,
-          transfer_code: transferCode,
-        }
+        source_type: 'withdrawal'
       });
 
     if (transactionError) {

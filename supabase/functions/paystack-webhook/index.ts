@@ -256,11 +256,11 @@ serve(async (req) => {
       
       console.log('Processing successful transfer:', reference);
 
-      // Find withdrawal request by transfer reference
+      // Find withdrawal request by transfer reference or transfer code
       const { data: withdrawal, error: withdrawalError } = await supabase
         .from('withdrawal_requests')
         .select('*')
-        .eq('metadata->>transfer_reference', reference)
+        .or(`paystack_transfer_reference.eq.${reference},paystack_transfer_code.eq.${transfer_code}`)
         .maybeSingle();
 
       if (withdrawalError) {
@@ -276,12 +276,7 @@ serve(async (req) => {
           .from('withdrawal_requests')
           .update({
             status: 'completed',
-            processed_date: new Date().toISOString(),
-            metadata: {
-              ...withdrawal.metadata,
-              paystack_transfer_success: event.data,
-              completed_at: new Date().toISOString()
-            }
+            processed_date: new Date().toISOString()
           })
           .eq('id', withdrawal.id);
 
@@ -325,11 +320,11 @@ serve(async (req) => {
       
       console.log('Processing failed/reversed transfer:', reference);
 
-      // Find withdrawal request
+      // Find withdrawal request by reference
       const { data: withdrawal, error: withdrawalError } = await supabase
         .from('withdrawal_requests')
         .select('*')
-        .eq('metadata->>transfer_reference', reference)
+        .eq('paystack_transfer_reference', reference)
         .maybeSingle();
 
       if (withdrawalError || !withdrawal) {
@@ -343,12 +338,7 @@ serve(async (req) => {
       const { error: updateError } = await supabase
         .from('withdrawal_requests')
         .update({
-          status: 'failed',
-          metadata: {
-            ...withdrawal.metadata,
-            paystack_transfer_failure: event.data,
-            failed_at: new Date().toISOString()
-          }
+          status: 'failed'
         })
         .eq('id', withdrawal.id);
 
@@ -359,21 +349,21 @@ serve(async (req) => {
       // Refund user's wallet
       const { data: wallet } = await supabase
         .from('user_wallets')
-        .select('available_balance, escrow_balance')
-        .eq('id', withdrawal.wallet_id)
+        .select('id, available_balance, escrow_balance')
+        .eq('user_id', withdrawal.user_id)
         .single();
 
       if (wallet) {
         const refundAmount = withdrawal.amount;
         const newBalance = (wallet.available_balance ?? 0) + refundAmount;
 
-        const { error: refundError } = await supabase
-          .from('user_wallets')
-          .update({
-            available_balance: newBalance,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', withdrawal.wallet_id);
+          const { error: refundError } = await supabase
+            .from('user_wallets')
+            .update({
+              available_balance: newBalance,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', wallet.id);
 
         if (refundError) {
           console.error('Error refunding wallet:', refundError);
@@ -382,7 +372,7 @@ serve(async (req) => {
           await supabase
             .from('wallet_transactions')
             .insert({
-              wallet_id: withdrawal.wallet_id,
+              wallet_id: wallet.id,
               user_id: withdrawal.user_id,
               amount: refundAmount,
               transaction_type: 'credit',
@@ -390,11 +380,7 @@ serve(async (req) => {
               reference: `REFUND-${reference}`,
               status: 'completed',
               payment_method: 'system_refund',
-              source_type: 'refund',
-              metadata: {
-                original_withdrawal_id: withdrawal.id,
-                reason: 'transfer_failed'
-              }
+              source_type: 'refund'
             });
 
           console.log('✅ Wallet refunded:', refundAmount);
