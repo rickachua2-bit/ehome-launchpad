@@ -9,6 +9,7 @@ import { Minus, AlertCircle, Shield, Info, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { EnhancedWallet, WithdrawalRequest } from '@/hooks/useEnhancedWallet';
 import { supabase } from '@/integrations/supabase/client';
+import { NIGERIAN_BANKS } from '@/constants/nigerianBanks';
 
 interface WithdrawFundsDialogProps {
   open: boolean;
@@ -37,43 +38,8 @@ export const WithdrawFundsDialog = ({
   const [processing, setProcessing] = useState(false);
   const [verifyingAccount, setVerifyingAccount] = useState(false);
 
-  const nigerianBanks = [
-    { name: 'Access Bank', code: '044' },
-    { name: 'Access Bank (Diamond)', code: '063' },
-    { name: 'Carbon', code: '565' },
-    { name: 'Citibank Nigeria', code: '023' },
-    { name: 'Ecobank Nigeria', code: '050' },
-    { name: 'FCMB', code: '214' },
-    { name: 'Fidelity Bank', code: '070' },
-    { name: 'First Bank of Nigeria', code: '011' },
-    { name: 'Globus Bank', code: '00103' },
-    { name: 'GoMoney', code: '100022' },
-    { name: 'Guaranty Trust Bank', code: '058' },
-    { name: 'Heritage Bank', code: '030' },
-    { name: 'Jaiz Bank', code: '301' },
-    { name: 'Keystone Bank', code: '082' },
-    { name: 'Kuda Bank', code: '50211' },
-    { name: 'Mint MFB', code: '50304' },
-    { name: 'Moniepoint MFB', code: '50515' },
-    { name: 'Opay', code: '999992' },
-    { name: 'PalmPay', code: '999991' },
-    { name: 'Parallex Bank', code: '104' },
-    { name: 'Polaris Bank', code: '076' },
-    { name: 'Providus Bank', code: '101' },
-    { name: 'Rubies MFB', code: '125' },
-    { name: 'Sparkle Microfinance Bank', code: '51310' },
-    { name: 'Stanbic IBTC Bank', code: '221' },
-    { name: 'Standard Chartered Bank', code: '068' },
-    { name: 'Sterling Bank', code: '232' },
-    { name: 'SunTrust Bank', code: '100' },
-    { name: 'Titan Trust Bank', code: '102' },
-    { name: 'Union Bank of Nigeria', code: '032' },
-    { name: 'United Bank for Africa', code: '033' },
-    { name: 'Unity Bank', code: '215' },
-    { name: 'VFD Microfinance Bank', code: '566' },
-    { name: 'Wema Bank', code: '035' },
-    { name: 'Zenith Bank', code: '057' }
-  ];
+  const nigerianBanks = NIGERIAN_BANKS;
+
 
   const calculateFee = (withdrawalAmount: number) => {
     const feePercentage = 0.025; // 2.5%
