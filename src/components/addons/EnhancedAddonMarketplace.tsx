@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
+import { useEnhancedWallet } from '@/hooks/useEnhancedWallet';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { 
   Camera, 
   FileText, 
@@ -14,10 +17,13 @@ import {
   ArrowRight,
   Check,
   Phone,
-  Users
+  Users,
+  Wallet,
+  AlertTriangle
 } from 'lucide-react';
 import { AddonPlanCard } from './AddonPlanCard';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 interface AddonPlan {
   id: string;
@@ -722,31 +728,127 @@ interface EnhancedAddonMarketplaceProps {
 
 export const EnhancedAddonMarketplace = ({ userType = 'agent' }: EnhancedAddonMarketplaceProps) => {
   const { user } = useCustomAuth();
+  const navigate = useNavigate();
+  const { wallet, useWalletForPayment, formatCurrency, refreshWallet } = useEnhancedWallet('consumer');
   const [selectedAddon, setSelectedAddon] = useState<AddonDefinition | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<AddonPlan | null>(null);
   const [showDetailDialog, setShowDetailDialog] = useState(false);
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [subscribing, setSubscribing] = useState(false);
+  const [activeSubscriptions, setActiveSubscriptions] = useState<Record<string, boolean>>({});
 
-  // Mock subscription check - replace with actual subscription logic
-  const hasActiveSubscription = (planId: string) => {
-    // TODO: Implement actual subscription check
-    return false;
+  // Fetch active subscriptions
+  const fetchSubscriptions = async () => {
+    if (!user) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('user_addon_subscriptions')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('status', 'active');
+      
+      if (error) throw error;
+      
+      const subsMap: Record<string, boolean> = {};
+      data?.forEach(sub => {
+        subsMap[sub.addon_id] = true;
+      });
+      setActiveSubscriptions(subsMap);
+    } catch (error) {
+      console.error('Error fetching subscriptions:', error);
+    }
   };
 
-  const handleSubscribe = async (planId: string) => {
+  useEffect(() => {
+    fetchSubscriptions();
+  }, [user]);
+
+  const hasActiveSubscription = (planId: string) => {
+    return activeSubscriptions[planId] || false;
+  };
+
+  const handleSubscribeClick = (planId: string, plan: AddonPlan) => {
+    setSelectedPlan(plan);
+    setShowConfirmDialog(true);
+  };
+
+  const handleConfirmSubscription = async () => {
+    if (!selectedPlan || !wallet || !user) return;
+
     setSubscribing(true);
+    setShowConfirmDialog(false);
+
     try {
-      // TODO: Integrate with actual payment gateway and subscription system
+      const amount = selectedPlan.price;
+
+      // Check if wallet has sufficient balance
+      if (wallet.available_balance < amount) {
+        toast.error('Insufficient wallet balance', {
+          description: `You need ${formatCurrency(amount)} but only have ${formatCurrency(wallet.available_balance)}. Please top up your wallet.`,
+          action: {
+            label: 'Top Up Wallet',
+            onClick: () => {
+              const walletPath = userType === 'agent' 
+                ? '/dashboard/agent/wallet' 
+                : '/dashboard/developer/wallet';
+              navigate(walletPath);
+            }
+          }
+        });
+        setSubscribing(false);
+        return;
+      }
+
       toast.loading('Processing your subscription...', { id: 'addon-subscribe' });
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
+
+      // Deduct from wallet
+      const paymentResult = await useWalletForPayment(
+        amount,
+        `Addon Subscription: ${selectedPlan.name}`,
+        {
+          addon_plan_id: selectedPlan.id,
+          addon_type: selectedAddon?.type,
+          subscription_type: 'addon'
+        }
+      );
+
+      if (!paymentResult.success) {
+        throw new Error(paymentResult.error || 'Payment failed');
+      }
+
+      // Create subscription record
+      const { error: subError } = await supabase
+        .from('user_addon_subscriptions')
+        .insert({
+          user_id: user.id,
+          addon_id: selectedPlan.id,
+          user_type: userType,
+          status: 'active',
+          monthly_amount: amount,
+          payment_reference: paymentResult.reference,
+          started_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+          auto_renewal: true
+        });
+
+      if (subError) throw subError;
+
       toast.dismiss('addon-subscribe');
-      toast.success('Successfully subscribed! Redirecting to payment...');
+      toast.success('Successfully subscribed!', {
+        description: `You are now subscribed to ${selectedPlan.name}. ${formatCurrency(amount)} has been deducted from your wallet.`
+      });
+
+      // Refresh data
+      await refreshWallet();
+      await fetchSubscriptions();
       setShowDetailDialog(false);
+      setSelectedPlan(null);
     } catch (error) {
       toast.dismiss('addon-subscribe');
-      toast.error('Failed to process subscription. Please try again.');
+      toast.error('Subscription failed', {
+        description: error instanceof Error ? error.message : 'Please try again.'
+      });
     } finally {
       setSubscribing(false);
     }
@@ -760,11 +862,52 @@ export const EnhancedAddonMarketplace = ({ userType = 'agent' }: EnhancedAddonMa
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="space-y-2">
-        <h1 className="text-4xl font-bold text-foreground">Addon Marketplace</h1>
-        <p className="text-muted-foreground text-lg">
-          Supercharge your {userType === 'agent' ? 'agency' : 'development business'} with AI-powered tools
-        </p>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="space-y-2">
+            <h1 className="text-4xl font-bold text-foreground">Addon Marketplace</h1>
+            <p className="text-muted-foreground text-lg">
+              Supercharge your {userType === 'agent' ? 'agency' : 'development business'} with AI-powered tools
+            </p>
+          </div>
+          {wallet && (
+            <Card className="w-64">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Wallet className="h-4 w-4" />
+                  Wallet Balance
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold text-foreground">
+                  {formatCurrency(wallet.available_balance)}
+                </p>
+                <Button 
+                  variant="link" 
+                  size="sm" 
+                  className="p-0 h-auto"
+                  onClick={() => {
+                    const walletPath = userType === 'agent' 
+                      ? '/dashboard/agent/wallet' 
+                      : '/dashboard/developer/wallet';
+                    navigate(walletPath);
+                  }}
+                >
+                  Top up wallet →
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        {wallet && wallet.available_balance < 2000 && (
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertDescription>
+              Your wallet balance is low. Top up to subscribe to premium addons.
+            </AlertDescription>
+          </Alert>
+        )}
       </div>
 
       {/* Addons Grid */}
@@ -813,7 +956,7 @@ export const EnhancedAddonMarketplace = ({ userType = 'agent' }: EnhancedAddonMa
                     key={plan.id}
                     plan={plan}
                     isSubscribed={hasActiveSubscription(plan.id)}
-                    onSubscribe={handleSubscribe}
+                    onSubscribe={(planId) => handleSubscribeClick(planId, plan)}
                     loading={subscribing}
                   />
                 ))}
@@ -861,7 +1004,7 @@ export const EnhancedAddonMarketplace = ({ userType = 'agent' }: EnhancedAddonMa
                             key={plan.id}
                             plan={plan}
                             isSubscribed={hasActiveSubscription(plan.id)}
-                            onSubscribe={handleSubscribe}
+                            onSubscribe={(planId) => handleSubscribeClick(planId, plan)}
                             loading={subscribing}
                           />
                         ))}
@@ -913,6 +1056,87 @@ export const EnhancedAddonMarketplace = ({ userType = 'agent' }: EnhancedAddonMa
                 </div>
               </div>
             </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Confirmation Dialog */}
+      <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirm Subscription</DialogTitle>
+            <DialogDescription>
+              Review your subscription details before confirming
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedPlan && wallet && (
+            <div className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">{selectedPlan.name}</CardTitle>
+                  <CardDescription>{selectedPlan.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex justify-between items-center py-2 border-b">
+                    <span className="text-muted-foreground">Subscription Cost</span>
+                    <span className="font-bold text-lg">{formatCurrency(selectedPlan.price)}</span>
+                  </div>
+                  <div className="flex justify-between items-center py-2 border-b">
+                    <span className="text-muted-foreground">Current Balance</span>
+                    <span className="font-medium">{formatCurrency(wallet.available_balance)}</span>
+                  </div>
+                  <div className="flex justify-between items-center py-2">
+                    <span className="text-muted-foreground">Balance After</span>
+                    <span className={`font-bold ${wallet.available_balance - selectedPlan.price < 0 ? 'text-destructive' : 'text-success'}`}>
+                      {formatCurrency(wallet.available_balance - selectedPlan.price)}
+                    </span>
+                  </div>
+
+                  {wallet.available_balance < selectedPlan.price && (
+                    <Alert variant="destructive">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertDescription>
+                        Insufficient balance. You need {formatCurrency(selectedPlan.price - wallet.available_balance)} more to complete this subscription.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </CardContent>
+              </Card>
+
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setShowConfirmDialog(false)}
+                  disabled={subscribing}
+                >
+                  Cancel
+                </Button>
+                {wallet.available_balance >= selectedPlan.price ? (
+                  <Button
+                    className="flex-1"
+                    onClick={handleConfirmSubscription}
+                    disabled={subscribing}
+                  >
+                    {subscribing ? 'Processing...' : 'Confirm Subscription'}
+                  </Button>
+                ) : (
+                  <Button
+                    className="flex-1"
+                    onClick={() => {
+                      const walletPath = userType === 'agent' 
+                        ? '/dashboard/agent/wallet' 
+                        : '/dashboard/developer/wallet';
+                      navigate(walletPath);
+                    }}
+                  >
+                    <Wallet className="h-4 w-4 mr-2" />
+                    Top Up Wallet
+                  </Button>
+                )}
+              </div>
+            </div>
           )}
         </DialogContent>
       </Dialog>
