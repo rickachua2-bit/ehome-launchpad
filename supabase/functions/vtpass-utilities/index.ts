@@ -66,23 +66,23 @@ Deno.serve(async (req) => {
       { auth: { persistSession: false } }
     );
 
-    // Get user's wallet balance using service role client
-    const { data: walletData, error: walletError } = await supabaseService
-      .from('wallets')
-      .select('balance')
-      .eq('user_id', walletUserId)
-      .maybeSingle();
+    // Get user's wallet balance using the same RPC as the frontend (bypasses RLS and mirrors UI balance)
+    const { data: walletRows, error: walletError } = await supabaseService
+      .rpc('get_user_wallet', { p_user_id: walletUserId });
 
     if (walletError) {
-      console.error('Wallet fetch error:', walletError);
+      console.error('Wallet fetch error via get_user_wallet:', walletError);
       return new Response(
         JSON.stringify({ success: false, error: 'Unable to fetch wallet balance' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    const walletBalance = walletData?.balance ?? 0;
+    const walletRecord = Array.isArray(walletRows) && walletRows.length > 0 ? walletRows[0] as { balance: number } : null;
+    const walletBalance = walletRecord?.balance ?? 0;
     const paymentAmount = paymentRequest.amount || 0;
+
+    console.log('Computed wallet balance and payment amount:', { walletUserId, walletBalance, paymentAmount });
 
     if (walletBalance < paymentAmount) {
       return new Response(
