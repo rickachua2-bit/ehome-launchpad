@@ -113,6 +113,7 @@ serve(async (req) => {
           .insert({
             user_id: manual_user_id,
             available_balance: 0,
+            balance: 0,
             currency: verifyData.data.currency || 'NGN',
           })
           .select()
@@ -231,12 +232,14 @@ serve(async (req) => {
 
     // Update wallet balance
     const amount = verifyData.data.amount / 100; // Convert from kobo to naira
-    const newBalance = (walletData?.available_balance || 0) + amount;
+    const currentBalance = (walletData?.available_balance ?? walletData?.balance ?? 0) as number;
+    const newBalance = currentBalance + amount;
     
     const { error: walletError } = await supabase
       .from('wallets')
       .update({
         available_balance: newBalance,
+        balance: newBalance,
         updated_at: new Date().toISOString()
       })
       .eq('id', transaction.wallet_id);
