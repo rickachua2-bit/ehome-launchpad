@@ -599,15 +599,15 @@ const Insurance = () => {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">Total Claims</span>
-                      <span className="font-semibold">{claimStats.total}</span>
+                      <span className="font-semibold">{claimStats.totalClaims}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">Pending</span>
-                      <Badge variant="secondary">{claimStats.pending}</Badge>
+                      <Badge variant="secondary">{claimStats.pendingClaims}</Badge>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">Approved</span>
-                      <Badge variant="default" className="bg-success text-success-foreground">{claimStats.approved}</Badge>
+                      <Badge variant="default" className="bg-success text-success-foreground">{claimStats.approvedClaims}</Badge>
                     </div>
                   </div>
                   {activePolicies.length > 0 && (

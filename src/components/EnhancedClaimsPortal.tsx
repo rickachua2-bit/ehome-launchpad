@@ -71,7 +71,7 @@ const ClaimSubmissionForm = ({ onSubmit }: ClaimSubmissionFormProps) => {
       incidentType: incidentType,
       incidentDate: format(incidentDate, 'yyyy-MM-dd'),
       description: description,
-      claimAmount: claimAmount ? parseFloat(claimAmount) : undefined,
+      amount: claimAmount ? parseFloat(claimAmount) : 0,
       evidenceFiles: documents
     });
 
@@ -286,7 +286,7 @@ export const EnhancedClaimsPortal = () => {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Total Claims</p>
-                <p className="text-2xl font-bold">{stats.total}</p>
+                <p className="text-2xl font-bold">{stats.totalClaims}</p>
               </div>
             </div>
           </CardContent>
@@ -300,7 +300,7 @@ export const EnhancedClaimsPortal = () => {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Approved</p>
-                <p className="text-2xl font-bold">{stats.approved}</p>
+                <p className="text-2xl font-bold">{stats.approvedClaims}</p>
               </div>
             </div>
           </CardContent>
@@ -314,7 +314,7 @@ export const EnhancedClaimsPortal = () => {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Pending</p>
-                <p className="text-2xl font-bold">{stats.pending}</p>
+                <p className="text-2xl font-bold">{stats.pendingClaims}</p>
               </div>
             </div>
           </CardContent>
@@ -428,7 +428,7 @@ export const EnhancedClaimsPortal = () => {
                       <div>
                         <p className="text-muted-foreground">Submitted</p>
                         <p className="font-medium">
-                          {format(new Date(claim.submitted_at), 'PP')}
+                          {format(new Date(claim.created_at), 'PP')}
                         </p>
                       </div>
                       {claim.claim_amount && (
@@ -439,11 +439,11 @@ export const EnhancedClaimsPortal = () => {
                           </p>
                         </div>
                       )}
-                      {claim.settlement_amount && (
+                      {claim.approved_amount && (
                         <div>
                           <p className="text-muted-foreground">Settlement Amount</p>
                           <p className="font-medium text-green-600">
-                            {formatCurrency(claim.settlement_amount)}
+                            {formatCurrency(claim.approved_amount)}
                           </p>
                         </div>
                       )}
@@ -459,7 +459,7 @@ export const EnhancedClaimsPortal = () => {
                         <Eye className="w-4 h-4 mr-2" />
                         View Details
                       </Button>
-                      {claim.documents_urls && claim.documents_urls.length > 0 && (
+                      {claim.document_urls && claim.document_urls.length > 0 && (
                         <Button variant="outline" size="sm">
                           <Download className="w-4 h-4 mr-2" />
                           Download Documents

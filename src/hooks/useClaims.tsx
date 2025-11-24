@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { Json } from '@/integrations/supabase/types';
 
 export interface InsuranceClaim {
   id: string;
@@ -17,11 +18,7 @@ export interface InsuranceClaim {
   document_urls?: string[];
   fraud_score?: number;
   requires_manual_review?: boolean;
-  status_history?: Array<{
-    status: string;
-    timestamp: string;
-    notes?: string;
-  }>;
+  status_history?: Json;
   created_at: string;
   updated_at: string;
   policy?: {
@@ -54,7 +51,7 @@ export const useClaims = () => {
         .order('created_at', { ascending: false });
       
       if (error) throw error;
-      setClaims(data || []);
+      setClaims((data || []) as InsuranceClaim[]);
     } catch (err) {
       console.error('Error fetching claims:', err);
       setError('Failed to fetch claims');
