@@ -40,7 +40,6 @@ import AdminSubscriptionsDevelopers from "./pages/admin/AdminSubscriptionsDevelo
 import AdminSubscriptionsActive from "./pages/admin/AdminSubscriptionsActive";
 import AdminPricing from "./pages/admin/AdminPricing";
 import { AddonMarketplace } from "./components/addons/AddonMarketplace";
-import Manage360Tours from "./pages/Manage360Tours";
 import AdminAddons from "./pages/admin/AdminAddons";
 import AdminSupportTickets from "./pages/admin/AdminSupportTickets";
 import AdminDisputesEscalated from "./pages/admin/AdminDisputesEscalated";
@@ -115,6 +114,10 @@ import LogisticsKycUpgrade from "./pages/logistics/LogisticsKycUpgrade";
 import { LogisticsDashboardLayout } from "@/components/LogisticsDashboardLayout";
 import { FloatingSupportButton } from "@/components/FloatingSupportButton";
 import AICallingDemo from "./pages/AICallingDemo";
+import AddonsDemo from "./pages/AddonsDemo";
+import Create360Tour from "./pages/Create360Tour";
+import Manage360Tours from "./pages/Manage360Tours";
+import { RoleAccessGuard } from "@/components/RoleAccessGuard";
 
 const queryClient = new QueryClient();
 
@@ -215,6 +218,31 @@ const App = () => (
             </OtpGuard>
           </CustomProtectedRoute>
         } />
+
+        <Route path="/addons" element={
+          <CustomProtectedRoute allowedRoles={['agent', 'developer']}>
+            <OtpGuard>
+              <AddonsDemo />
+            </OtpGuard>
+          </CustomProtectedRoute>
+        } />
+
+        <Route path="/addons/360-tours" element={
+          <CustomProtectedRoute allowedRoles={['agent', 'developer']}>
+            <OtpGuard>
+              <Manage360Tours />
+            </OtpGuard>
+          </CustomProtectedRoute>
+        } />
+
+        <Route path="/addons/360-tours/create/:propertyId?" element={
+          <CustomProtectedRoute allowedRoles={['agent', 'developer']}>
+            <OtpGuard>
+              <Create360Tour />
+            </OtpGuard>
+          </CustomProtectedRoute>
+        } />
+
 
         <Route path="/dashboard" element={
           <CustomProtectedRoute>

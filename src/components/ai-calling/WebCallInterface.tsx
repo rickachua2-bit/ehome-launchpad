@@ -6,18 +6,30 @@ import { useAICallingAgent } from '@/hooks/useAICallingAgent';
 import { Badge } from '@/components/ui/badge';
 
 interface WebCallInterfaceProps {
-  agentId: string;
+  agentId?: string;
   agentName?: string;
   onCallComplete?: (conversationId: string, duration: number) => void;
 }
 
 export const WebCallInterface = ({ 
-  agentId, 
+  agentId = '', 
   agentName = "AI Agent",
   onCallComplete 
 }: WebCallInterfaceProps) => {
   const [callStartTime, setCallStartTime] = useState<number | null>(null);
   const [messages, setMessages] = useState<Array<{ type: string; content: string }>>([]);
+
+  if (!agentId) {
+    return (
+      <Card>
+        <CardContent className="py-8">
+          <p className="text-center text-muted-foreground">
+            Please configure an AI agent in the Configuration tab first
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   const { isConnected, isConnecting, conversationId, startCall, endCall } = useAICallingAgent({
     agentId,
