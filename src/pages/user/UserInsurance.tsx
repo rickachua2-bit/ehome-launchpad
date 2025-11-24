@@ -13,6 +13,8 @@ import { InsuranceAnalyticsDashboard } from "@/components/insurance/InsuranceAna
 import { PolicyDocumentsHub } from "@/components/insurance/PolicyDocumentsHub";
 import { AutomatedRenewalManager } from "@/components/insurance/AutomatedRenewalManager";
 import { SmartRecommendationsEngine } from "@/components/insurance/SmartRecommendationsEngine";
+import { NotificationCenter } from "@/components/insurance/NotificationCenter";
+import { InsuranceSupportChat } from "@/components/insurance/InsuranceSupportChat";
 import { ShoppingCart, Clock, Gift } from "lucide-react";
 import { useState } from "react";
 
@@ -27,7 +29,7 @@ const UserInsurance = () => {
       </div>
 
       <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-5 lg:grid-cols-11">
+        <TabsList className="grid w-full grid-cols-6 lg:grid-cols-13">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="marketplace">Plans</TabsTrigger>
           <TabsTrigger value="claims">Claims</TabsTrigger>
@@ -35,6 +37,8 @@ const UserInsurance = () => {
           <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="renewals">Renewals</TabsTrigger>
           <TabsTrigger value="recommendations">AI Tips</TabsTrigger>
+          <TabsTrigger value="notifications">Alerts</TabsTrigger>
+          <TabsTrigger value="support">Support</TabsTrigger>
           <TabsTrigger value="education">Learn</TabsTrigger>
           <TabsTrigger value="compare">Compare</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
@@ -104,6 +108,14 @@ const UserInsurance = () => {
 
         <TabsContent value="recommendations" className="space-y-4">
           <SmartRecommendationsEngine />
+        </TabsContent>
+
+        <TabsContent value="notifications" className="space-y-4">
+          <NotificationCenter />
+        </TabsContent>
+
+        <TabsContent value="support" className="space-y-4">
+          <InsuranceSupportChat />
         </TabsContent>
 
         <TabsContent value="education" className="space-y-4">
