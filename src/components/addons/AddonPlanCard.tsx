@@ -24,6 +24,8 @@ interface AddonPlanCardProps {
 }
 
 export const AddonPlanCard = ({ plan, isSubscribed, onSubscribe, loading }: AddonPlanCardProps) => {
+  const isFree = plan.price === 0;
+  
   return (
     <Card className={`relative overflow-hidden transition-all hover:shadow-lg ${plan.recommended ? 'ring-2 ring-primary' : ''}`}>
       {plan.recommended && (
@@ -32,8 +34,14 @@ export const AddonPlanCard = ({ plan, isSubscribed, onSubscribe, loading }: Addo
         </div>
       )}
       
+      {isFree && (
+        <div className="absolute top-0 left-0 bg-gradient-to-r from-green-500 to-green-600 text-white px-3 py-1 text-xs font-bold">
+          FREE FOREVER
+        </div>
+      )}
+      
       {isSubscribed && (
-        <div className="absolute top-4 left-4">
+        <div className={`absolute ${isFree ? 'top-10' : 'top-4'} left-4`}>
           <Badge variant="default" className="bg-success">
             <Check className="h-3 w-3 mr-1" />
             Active
@@ -51,10 +59,17 @@ export const AddonPlanCard = ({ plan, isSubscribed, onSubscribe, loading }: Addo
 
       <CardContent className="space-y-6">
         <div className="space-y-1">
-          <div className="text-3xl font-bold text-foreground">
-            ₦{plan.price.toLocaleString()}
-            <span className="text-sm font-normal text-muted-foreground">/month</span>
-          </div>
+          {isFree ? (
+            <div className="text-3xl font-bold text-green-600">
+              FREE
+              <span className="text-sm font-normal text-muted-foreground ml-2">No payment required</span>
+            </div>
+          ) : (
+            <div className="text-3xl font-bold text-foreground">
+              ₦{plan.price.toLocaleString()}
+              <span className="text-sm font-normal text-muted-foreground">/month</span>
+            </div>
+          )}
         </div>
 
         {plan.usageLimits && plan.usageLimits.length > 0 && (
@@ -88,6 +103,15 @@ export const AddonPlanCard = ({ plan, isSubscribed, onSubscribe, loading }: Addo
         {isSubscribed ? (
           <Button variant="outline" className="w-full" disabled>
             Current Plan
+          </Button>
+        ) : isFree ? (
+          <Button 
+            className="w-full bg-green-600 hover:bg-green-700" 
+            onClick={() => onSubscribe(plan.id)}
+            disabled={loading}
+          >
+            <Sparkles className="h-4 w-4 mr-2" />
+            {loading ? 'Activating...' : 'Activate Free Addon'}
           </Button>
         ) : (
           <Button 
