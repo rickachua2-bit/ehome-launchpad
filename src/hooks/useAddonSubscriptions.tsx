@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 
 export interface AddonCatalog {
   id: string;
-  addon_type: 'ai_360_tour' | 'ai_calling_agent' | 'verified_leads' | 'ai_listing_content_writer';
+  addon_type: 'ai_360_tour' | 'ai_calling_agent' | 'ai_listing_content_writer';
   name: string;
   description: string;
   monthly_price_agent: number;
