@@ -922,6 +922,371 @@ export type Database = {
           },
         ]
       }
+      ai_call_agent_configs: {
+        Row: {
+          available_properties: string[] | null
+          business_hours: Json | null
+          config_name: string
+          created_at: string
+          fallback_phone: string | null
+          forward_to_agent_after_hours: boolean | null
+          greeting_message: string
+          id: string
+          is_active: boolean | null
+          qualification_questions: Json | null
+          send_sms_followup: boolean | null
+          sms_template: string | null
+          system_prompt: string
+          updated_at: string
+          user_id: string
+          voice_id: string | null
+        }
+        Insert: {
+          available_properties?: string[] | null
+          business_hours?: Json | null
+          config_name: string
+          created_at?: string
+          fallback_phone?: string | null
+          forward_to_agent_after_hours?: boolean | null
+          greeting_message?: string
+          id?: string
+          is_active?: boolean | null
+          qualification_questions?: Json | null
+          send_sms_followup?: boolean | null
+          sms_template?: string | null
+          system_prompt?: string
+          updated_at?: string
+          user_id: string
+          voice_id?: string | null
+        }
+        Update: {
+          available_properties?: string[] | null
+          business_hours?: Json | null
+          config_name?: string
+          created_at?: string
+          fallback_phone?: string | null
+          forward_to_agent_after_hours?: boolean | null
+          greeting_message?: string
+          id?: string
+          is_active?: boolean | null
+          qualification_questions?: Json | null
+          send_sms_followup?: boolean | null
+          sms_template?: string | null
+          system_prompt?: string
+          updated_at?: string
+          user_id?: string
+          voice_id?: string | null
+        }
+        Relationships: []
+      }
+      ai_call_appointments: {
+        Row: {
+          appointment_type: string
+          call_session_id: string
+          caller_email: string | null
+          caller_name: string
+          caller_phone: string
+          confirmation_sent: boolean | null
+          created_at: string
+          duration_minutes: number | null
+          id: string
+          lead_id: string | null
+          notes: string | null
+          property_id: string
+          reminder_sent: boolean | null
+          scheduled_date: string
+          scheduled_time: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          appointment_type: string
+          call_session_id: string
+          caller_email?: string | null
+          caller_name: string
+          caller_phone: string
+          confirmation_sent?: boolean | null
+          created_at?: string
+          duration_minutes?: number | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          property_id: string
+          reminder_sent?: boolean | null
+          scheduled_date: string
+          scheduled_time: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          appointment_type?: string
+          call_session_id?: string
+          caller_email?: string | null
+          caller_name?: string
+          caller_phone?: string
+          confirmation_sent?: boolean | null
+          created_at?: string
+          duration_minutes?: number | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          property_id?: string
+          reminder_sent?: boolean | null
+          scheduled_date?: string
+          scheduled_time?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_call_appointments_call_session_id_fkey"
+            columns: ["call_session_id"]
+            isOneToOne: false
+            referencedRelation: "ai_call_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_call_appointments_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_call_appointments_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_call_appointments_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_call_lead_qualifications: {
+        Row: {
+          bathrooms_min: number | null
+          bedrooms_max: number | null
+          bedrooms_min: number | null
+          budget_max: number | null
+          budget_min: number | null
+          call_session_id: string
+          created_at: string
+          current_situation: string | null
+          deal_breakers: string[] | null
+          financing_status: string | null
+          id: string
+          lead_id: string | null
+          location_preferences: string[] | null
+          must_have_features: string[] | null
+          property_type_preferences: string[] | null
+          qualification_notes: Json | null
+          qualification_score: number | null
+          timeline: string | null
+          updated_at: string
+        }
+        Insert: {
+          bathrooms_min?: number | null
+          bedrooms_max?: number | null
+          bedrooms_min?: number | null
+          budget_max?: number | null
+          budget_min?: number | null
+          call_session_id: string
+          created_at?: string
+          current_situation?: string | null
+          deal_breakers?: string[] | null
+          financing_status?: string | null
+          id?: string
+          lead_id?: string | null
+          location_preferences?: string[] | null
+          must_have_features?: string[] | null
+          property_type_preferences?: string[] | null
+          qualification_notes?: Json | null
+          qualification_score?: number | null
+          timeline?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bathrooms_min?: number | null
+          bedrooms_max?: number | null
+          bedrooms_min?: number | null
+          budget_max?: number | null
+          budget_min?: number | null
+          call_session_id?: string
+          created_at?: string
+          current_situation?: string | null
+          deal_breakers?: string[] | null
+          financing_status?: string | null
+          id?: string
+          lead_id?: string | null
+          location_preferences?: string[] | null
+          must_have_features?: string[] | null
+          property_type_preferences?: string[] | null
+          qualification_notes?: Json | null
+          qualification_score?: number | null
+          timeline?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_call_lead_qualifications_call_session_id_fkey"
+            columns: ["call_session_id"]
+            isOneToOne: false
+            referencedRelation: "ai_call_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_call_lead_qualifications_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_call_sessions: {
+        Row: {
+          call_type: string
+          caller_email: string | null
+          caller_name: string | null
+          caller_phone: string | null
+          cost_amount: number | null
+          created_at: string
+          duration_seconds: number | null
+          elevenlabs_conversation_id: string | null
+          end_reason: string | null
+          ended_at: string | null
+          id: string
+          lead_id: string | null
+          metadata: Json | null
+          property_id: string | null
+          recording_url: string | null
+          session_status: string
+          started_at: string
+          transcript_url: string | null
+          twilio_call_sid: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          call_type: string
+          caller_email?: string | null
+          caller_name?: string | null
+          caller_phone?: string | null
+          cost_amount?: number | null
+          created_at?: string
+          duration_seconds?: number | null
+          elevenlabs_conversation_id?: string | null
+          end_reason?: string | null
+          ended_at?: string | null
+          id?: string
+          lead_id?: string | null
+          metadata?: Json | null
+          property_id?: string | null
+          recording_url?: string | null
+          session_status?: string
+          started_at?: string
+          transcript_url?: string | null
+          twilio_call_sid?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          call_type?: string
+          caller_email?: string | null
+          caller_name?: string | null
+          caller_phone?: string | null
+          cost_amount?: number | null
+          created_at?: string
+          duration_seconds?: number | null
+          elevenlabs_conversation_id?: string | null
+          end_reason?: string | null
+          ended_at?: string | null
+          id?: string
+          lead_id?: string | null
+          metadata?: Json | null
+          property_id?: string | null
+          recording_url?: string | null
+          session_status?: string
+          started_at?: string
+          transcript_url?: string | null
+          twilio_call_sid?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_call_sessions_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_call_sessions_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_call_sessions_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "property_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_call_transcripts: {
+        Row: {
+          call_session_id: string
+          confidence_score: number | null
+          created_at: string
+          id: string
+          message_text: string
+          metadata: Json | null
+          speaker_role: string
+          timestamp: string
+        }
+        Insert: {
+          call_session_id: string
+          confidence_score?: number | null
+          created_at?: string
+          id?: string
+          message_text: string
+          metadata?: Json | null
+          speaker_role: string
+          timestamp?: string
+        }
+        Update: {
+          call_session_id?: string
+          confidence_score?: number | null
+          created_at?: string
+          id?: string
+          message_text?: string
+          metadata?: Json | null
+          speaker_role?: string
+          timestamp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_call_transcripts_call_session_id_fkey"
+            columns: ["call_session_id"]
+            isOneToOne: false
+            referencedRelation: "ai_call_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       auto_debit_settings: {
         Row: {
           created_at: string
