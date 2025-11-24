@@ -187,126 +187,60 @@ const ADDON_DEFINITIONS: AddonDefinition[] = [
     id: 'ai-listing-writer',
     type: 'ai_listing_writer',
     name: 'AI Listing Content Writer',
-    description: 'Generate compelling property descriptions and marketing content with AI',
-    longDescription: 'Save hours of writing time with our AI-powered listing content generator. Create professional, engaging property descriptions, marketing emails, social media posts, and more in seconds. Our AI understands real estate terminology and creates content that converts.',
+    description: 'Generate compelling property descriptions and marketing content with AI - COMPLETELY FREE',
+    longDescription: 'Save hours of writing time with our AI-powered listing content generator. Create professional, engaging property descriptions, marketing emails, social media posts, and more in seconds. Our AI understands real estate terminology and creates content that converts. This addon is completely FREE for all users!',
     icon: FileText,
     category: 'Content Creation',
     plans: {
       agent: [
         {
-          id: 'ai-writer-basic',
-          name: 'Basic',
-          price: 1500,
-          description: 'Essential AI writing tools',
-          features: [
-            'Up to 20 property descriptions per month',
-            'Basic templates',
-            'Email support',
-            'Standard quality content'
-          ],
-          usageLimits: [
-            { label: 'Descriptions per month', value: '20' },
-            { label: 'Words per description', value: '300' }
-          ]
-        },
-        {
-          id: 'ai-writer-standard',
-          name: 'Standard',
-          price: 3000,
-          description: 'Complete content creation suite',
-          features: [
-            'Up to 50 property descriptions per month',
-            'All templates included',
-            'Social media content generation',
-            'Email marketing templates',
-            'Priority support',
-            'Multi-language support'
-          ],
-          usageLimits: [
-            { label: 'Descriptions per month', value: '50' },
-            { label: 'Words per description', value: '500' }
-          ],
-          recommended: true
-        },
-        {
-          id: 'ai-writer-premium',
-          name: 'Premium',
-          price: 6000,
-          description: 'Unlimited AI content creation',
+          id: 'ai-writer-free',
+          name: 'Free Forever',
+          price: 0,
+          description: 'Completely free AI content generation',
           features: [
             'Unlimited property descriptions',
             'All templates included',
             'Social media content generation',
             'Email marketing templates',
             'Blog post generation',
-            '24/7 priority support',
             'Multi-language support',
-            'Custom brand voice training'
+            'SEO-optimized content',
+            'Tone and style customization',
+            'Instant generation'
           ],
           usageLimits: [
             { label: 'Descriptions per month', value: 'Unlimited' },
-            { label: 'Words per description', value: 'Unlimited' }
-          ]
+            { label: 'Words per description', value: 'Unlimited' },
+            { label: 'Cost', value: 'FREE Forever' }
+          ],
+          recommended: true
         }
       ],
       developer: [
         {
-          id: 'ai-writer-dev-basic',
-          name: 'Developer Basic',
-          price: 5000,
-          description: 'AI content for development projects',
-          features: [
-            'Up to 30 property descriptions per month',
-            'All templates included',
-            'Marketing content generation',
-            'Email support',
-            'Multi-language support'
-          ],
-          usageLimits: [
-            { label: 'Descriptions per month', value: '30' },
-            { label: 'Words per description', value: '500' }
-          ]
-        },
-        {
-          id: 'ai-writer-dev-pro',
-          name: 'Developer Pro',
-          price: 10000,
-          description: 'Comprehensive content solution',
+          id: 'ai-writer-free',
+          name: 'Free Forever',
+          price: 0,
+          description: 'Completely free AI content generation',
           features: [
             'Unlimited property descriptions',
             'All templates included',
             'Marketing content generation',
             'Blog post generation',
-            'Priority support',
             'Multi-language support',
-            'Custom brand voice training'
+            'SEO-optimized content',
+            'Tone and style customization',
+            'Bulk content generation',
+            'API access',
+            'Instant generation'
           ],
           usageLimits: [
             { label: 'Descriptions per month', value: 'Unlimited' },
-            { label: 'Words per description', value: 'Unlimited' }
+            { label: 'Words per description', value: 'Unlimited' },
+            { label: 'Cost', value: 'FREE Forever' }
           ],
           recommended: true
-        },
-        {
-          id: 'ai-writer-dev-enterprise',
-          name: 'Developer Enterprise',
-          price: 20000,
-          description: 'Enterprise content management',
-          features: [
-            'Unlimited property descriptions',
-            'All templates included',
-            'Marketing content generation',
-            'Blog post generation',
-            '24/7 dedicated support',
-            'Multi-language support',
-            'Custom brand voice training',
-            'API access',
-            'Bulk content generation'
-          ],
-          usageLimits: [
-            { label: 'Descriptions per month', value: 'Unlimited' },
-            { label: 'Words per description', value: 'Unlimited' }
-          ]
         }
       ]
     }
@@ -774,13 +708,53 @@ export const EnhancedAddonMarketplace = ({ userType = 'agent' }: EnhancedAddonMa
   };
 
   const handleConfirmSubscription = async () => {
-    if (!selectedPlan || !wallet || !user) return;
+    if (!selectedPlan || !user) return;
 
     setSubscribing(true);
     setShowConfirmDialog(false);
 
     try {
       const amount = selectedPlan.price;
+
+      // For free addons, skip wallet payment
+      if (amount === 0) {
+        toast.loading('Activating your free addon...', { id: 'addon-subscribe' });
+
+        // Create subscription record for free addon
+        const { error: subError } = await supabase
+          .from('user_addon_subscriptions')
+          .insert({
+            user_id: user.id,
+            addon_id: selectedPlan.id,
+            user_type: userType,
+            status: 'active',
+            monthly_amount: 0,
+            payment_reference: 'FREE_ADDON',
+            started_at: new Date().toISOString(),
+            expires_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(), // 1 year for free addons
+            auto_renewal: false
+          });
+
+        if (subError) throw subError;
+
+        toast.dismiss('addon-subscribe');
+        toast.success('Addon activated!', {
+          description: `${selectedPlan.name} is now active and ready to use. Enjoy unlimited access!`
+        });
+
+        await fetchSubscriptions();
+        setShowDetailDialog(false);
+        setSelectedPlan(null);
+        setSubscribing(false);
+        return;
+      }
+
+      // For paid addons, continue with wallet payment
+      if (!wallet) {
+        toast.error('Wallet not available');
+        setSubscribing(false);
+        return;
+      }
 
       // Check if wallet has sufficient balance
       if (wallet.available_balance < amount) {
@@ -1064,13 +1038,18 @@ export const EnhancedAddonMarketplace = ({ userType = 'agent' }: EnhancedAddonMa
       <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Confirm Subscription</DialogTitle>
+            <DialogTitle>
+              {selectedPlan?.price === 0 ? 'Activate Free Addon' : 'Confirm Subscription'}
+            </DialogTitle>
             <DialogDescription>
-              Review your subscription details before confirming
+              {selectedPlan?.price === 0 
+                ? 'This addon is completely free - activate it now to start using it!'
+                : 'Review your subscription details before confirming'
+              }
             </DialogDescription>
           </DialogHeader>
 
-          {selectedPlan && wallet && (
+          {selectedPlan && (
             <div className="space-y-4">
               <Card>
                 <CardHeader>
@@ -1078,28 +1057,47 @@ export const EnhancedAddonMarketplace = ({ userType = 'agent' }: EnhancedAddonMa
                   <CardDescription>{selectedPlan.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="flex justify-between items-center py-2 border-b">
-                    <span className="text-muted-foreground">Subscription Cost</span>
-                    <span className="font-bold text-lg">{formatCurrency(selectedPlan.price)}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-2 border-b">
-                    <span className="text-muted-foreground">Current Balance</span>
-                    <span className="font-medium">{formatCurrency(wallet.available_balance)}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-2">
-                    <span className="text-muted-foreground">Balance After</span>
-                    <span className={`font-bold ${wallet.available_balance - selectedPlan.price < 0 ? 'text-destructive' : 'text-success'}`}>
-                      {formatCurrency(wallet.available_balance - selectedPlan.price)}
-                    </span>
-                  </div>
+                  {selectedPlan.price === 0 ? (
+                    <>
+                      <div className="flex justify-between items-center py-2">
+                        <span className="text-muted-foreground">Cost</span>
+                        <Badge variant="secondary" className="bg-green-500 text-white font-bold">
+                          FREE FOREVER
+                        </Badge>
+                      </div>
+                      <Alert className="bg-green-50 border-green-200">
+                        <Check className="h-4 w-4 text-green-600" />
+                        <AlertDescription className="text-green-900">
+                          This addon is completely free with unlimited usage. No payment required!
+                        </AlertDescription>
+                      </Alert>
+                    </>
+                  ) : wallet && (
+                    <>
+                      <div className="flex justify-between items-center py-2 border-b">
+                        <span className="text-muted-foreground">Subscription Cost</span>
+                        <span className="font-bold text-lg">{formatCurrency(selectedPlan.price)}</span>
+                      </div>
+                      <div className="flex justify-between items-center py-2 border-b">
+                        <span className="text-muted-foreground">Current Balance</span>
+                        <span className="font-medium">{formatCurrency(wallet.available_balance)}</span>
+                      </div>
+                      <div className="flex justify-between items-center py-2">
+                        <span className="text-muted-foreground">Balance After</span>
+                        <span className={`font-bold ${wallet.available_balance - selectedPlan.price < 0 ? 'text-destructive' : 'text-success'}`}>
+                          {formatCurrency(wallet.available_balance - selectedPlan.price)}
+                        </span>
+                      </div>
 
-                  {wallet.available_balance < selectedPlan.price && (
-                    <Alert variant="destructive">
-                      <AlertTriangle className="h-4 w-4" />
-                      <AlertDescription>
-                        Insufficient balance. You need {formatCurrency(selectedPlan.price - wallet.available_balance)} more to complete this subscription.
-                      </AlertDescription>
-                    </Alert>
+                      {wallet.available_balance < selectedPlan.price && (
+                        <Alert variant="destructive">
+                          <AlertTriangle className="h-4 w-4" />
+                          <AlertDescription>
+                            Insufficient balance. You need {formatCurrency(selectedPlan.price - wallet.available_balance)} more to complete this subscription.
+                          </AlertDescription>
+                        </Alert>
+                      )}
+                    </>
                   )}
                 </CardContent>
               </Card>
@@ -1113,7 +1111,15 @@ export const EnhancedAddonMarketplace = ({ userType = 'agent' }: EnhancedAddonMa
                 >
                   Cancel
                 </Button>
-                {wallet.available_balance >= selectedPlan.price ? (
+                {selectedPlan.price === 0 ? (
+                  <Button
+                    className="flex-1 bg-green-600 hover:bg-green-700"
+                    onClick={handleConfirmSubscription}
+                    disabled={subscribing}
+                  >
+                    {subscribing ? 'Activating...' : 'Activate Free Addon'}
+                  </Button>
+                ) : wallet && wallet.available_balance >= selectedPlan.price ? (
                   <Button
                     className="flex-1"
                     onClick={handleConfirmSubscription}
