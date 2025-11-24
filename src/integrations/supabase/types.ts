@@ -4498,73 +4498,61 @@ export type Database = {
         Row: {
           adjuster_id: string | null
           adjuster_notes: string | null
-          claim_amount: number | null
+          approved_amount: number | null
+          claim_amount: number
           claim_number: string
-          created_at: string
-          documents_urls: string[] | null
-          estimated_resolution_date: string | null
-          evidence_urls: string[] | null
+          created_at: string | null
+          description: string
+          document_urls: string[] | null
+          fraud_score: number | null
           id: string
           incident_date: string
-          incident_description: string
           incident_type: string
-          is_fast_track: boolean | null
           policy_id: string
-          reviewed_at: string | null
-          settled_at: string | null
-          settlement_amount: number | null
-          sla_due_date: string | null
+          requires_manual_review: boolean | null
           status: string
-          submitted_at: string
-          updated_at: string
+          status_history: Json | null
+          updated_at: string | null
           user_id: string
         }
         Insert: {
           adjuster_id?: string | null
           adjuster_notes?: string | null
-          claim_amount?: number | null
-          claim_number?: string
-          created_at?: string
-          documents_urls?: string[] | null
-          estimated_resolution_date?: string | null
-          evidence_urls?: string[] | null
+          approved_amount?: number | null
+          claim_amount: number
+          claim_number: string
+          created_at?: string | null
+          description: string
+          document_urls?: string[] | null
+          fraud_score?: number | null
           id?: string
           incident_date: string
-          incident_description: string
           incident_type: string
-          is_fast_track?: boolean | null
           policy_id: string
-          reviewed_at?: string | null
-          settled_at?: string | null
-          settlement_amount?: number | null
-          sla_due_date?: string | null
+          requires_manual_review?: boolean | null
           status?: string
-          submitted_at?: string
-          updated_at?: string
+          status_history?: Json | null
+          updated_at?: string | null
           user_id: string
         }
         Update: {
           adjuster_id?: string | null
           adjuster_notes?: string | null
-          claim_amount?: number | null
+          approved_amount?: number | null
+          claim_amount?: number
           claim_number?: string
-          created_at?: string
-          documents_urls?: string[] | null
-          estimated_resolution_date?: string | null
-          evidence_urls?: string[] | null
+          created_at?: string | null
+          description?: string
+          document_urls?: string[] | null
+          fraud_score?: number | null
           id?: string
           incident_date?: string
-          incident_description?: string
           incident_type?: string
-          is_fast_track?: boolean | null
           policy_id?: string
-          reviewed_at?: string | null
-          settled_at?: string | null
-          settlement_amount?: number | null
-          sla_due_date?: string | null
+          requires_manual_review?: boolean | null
           status?: string
-          submitted_at?: string
-          updated_at?: string
+          status_history?: Json | null
+          updated_at?: string | null
           user_id?: string
         }
         Relationships: [
