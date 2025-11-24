@@ -149,7 +149,7 @@ const bottomItems = [
 ];
 
 export function DeveloperSidebar() {
-  const { open } = useSidebar();
+  const { open, isMobile, setOpenMobile } = useSidebar();
   const location = useLocation();
   const currentPath = location.pathname;
   const { user, signOut } = useCustomAuth();
@@ -162,6 +162,12 @@ export function DeveloperSidebar() {
   const handleLogout = async () => {
     await signOut();
     window.location.href = "/";
+  };
+
+  const handleMobileClick = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
   };
 
   return (
@@ -201,7 +207,8 @@ export function DeveloperSidebar() {
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild className="p-0">
                     <NavLink 
-                      to={item.url} 
+                      to={item.url}
+                      onClick={handleMobileClick}
                       className={({ isActive }) => cn(
                         "flex items-center w-full h-12 px-4 rounded-xl transition-all duration-300 group relative overflow-hidden",
                         isActive 
@@ -240,7 +247,8 @@ export function DeveloperSidebar() {
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild className="p-0">
                     <NavLink 
-                      to={item.url} 
+                      to={item.url}
+                      onClick={handleMobileClick}
                       className={({ isActive }) => cn(
                         "flex items-center w-full h-12 px-4 rounded-xl transition-all duration-300 group relative overflow-hidden",
                         isActive 
@@ -287,7 +295,8 @@ export function DeveloperSidebar() {
                       </button>
                     ) : (
                       <NavLink 
-                        to={item.url} 
+                        to={item.url}
+                        onClick={handleMobileClick}
                         className={({ isActive }) => cn(
                           "flex items-center w-full h-12 px-4 rounded-xl transition-all duration-300 group relative overflow-hidden",
                           isActive 
