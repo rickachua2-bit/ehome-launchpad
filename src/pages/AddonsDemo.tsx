@@ -9,6 +9,8 @@ import { WebCallInterface } from '@/components/ai-calling/WebCallInterface';
 import { PhoneCallInterface } from '@/components/ai-calling/PhoneCallInterface';
 import { AIAgentConfig } from '@/components/ai-calling/AIAgentConfig';
 import { Tour360Generator } from '@/components/addons/Tour360Generator';
+import { LeadCaptureWidget } from '@/components/addons/LeadCaptureWidget';
+import { LeadsDashboard } from '@/components/addons/LeadsDashboard';
 import { useAddonSubscriptions } from '@/hooks/useAddonSubscriptions';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -31,7 +33,7 @@ export default function AddonsDemo() {
       </div>
 
       <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="marketplace">
             <Sparkles className="h-4 w-4 mr-2" />
             Marketplace
@@ -47,6 +49,10 @@ export default function AddonsDemo() {
           <TabsTrigger value="ai-calling" disabled={loading}>
             <Phone className="h-4 w-4 mr-2" />
             AI Calling
+          </TabsTrigger>
+          <TabsTrigger value="lead-gen" disabled={loading}>
+            <Sparkles className="h-4 w-4 mr-2" />
+            Lead Generator
           </TabsTrigger>
         </TabsList>
 
@@ -253,6 +259,83 @@ export default function AddonsDemo() {
                 <div className="bg-muted/30 border rounded-lg p-6 text-center space-y-4">
                   <p className="text-muted-foreground">
                     Subscribe to the AI Calling Agent addon to enable voice-powered property assistance
+                  </p>
+                  <Button onClick={() => setSelectedTab('marketplace')}>
+                    View in Marketplace
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="lead-gen" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <Sparkles className="h-6 w-6 text-primary" />
+                    AI Lead Generator
+                  </CardTitle>
+                  <CardDescription className="mt-2">
+                    Intelligent lead capture, qualification, and nurturing system
+                  </CardDescription>
+                </div>
+                {hasAddon('ai_lead_generator') && (
+                  <Badge variant="default" className="bg-green-500">
+                    <CheckCircle className="h-3 w-3 mr-1" />
+                    Active
+                  </Badge>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent>
+              {hasAddon('ai_lead_generator') ? (
+                <Tabs defaultValue="capture" className="space-y-6">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="capture">Capture Leads</TabsTrigger>
+                    <TabsTrigger value="dashboard">Leads Dashboard</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="capture" className="space-y-4">
+                    <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-4">
+                      <h4 className="font-semibold text-foreground mb-2">How it works:</h4>
+                      <ul className="space-y-2 text-sm text-muted-foreground">
+                        <li className="flex items-start gap-2">
+                          <span className="text-primary mt-0.5">•</span>
+                          <span>Capture lead information through the form below</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-primary mt-0.5">•</span>
+                          <span>AI automatically analyzes and scores each lead (0-100)</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-primary mt-0.5">•</span>
+                          <span>Leads are classified as Hot, Warm, or Cold based on AI insights</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-primary mt-0.5">•</span>
+                          <span>Get detailed qualification insights on affordability, urgency, and motivation</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-primary mt-0.5">•</span>
+                          <span>Receive AI-powered recommendations and next steps for each lead</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <LeadCaptureWidget />
+                  </TabsContent>
+
+                  <TabsContent value="dashboard">
+                    <LeadsDashboard />
+                  </TabsContent>
+                </Tabs>
+              ) : (
+                <div className="bg-muted/30 border rounded-lg p-6 text-center space-y-4">
+                  <p className="text-muted-foreground">
+                    Subscribe to the AI Lead Generator addon to start capturing and qualifying leads automatically
                   </p>
                   <Button onClick={() => setSelectedTab('marketplace')}>
                     View in Marketplace

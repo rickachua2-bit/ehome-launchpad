@@ -39,8 +39,8 @@ verify_jwt = false
 [functions.generate-listing-content]
 verify_jwt = true
 
-[functions.ai-call-elevenlabs]
-verify_jwt = false
+[functions.ai-qualify-lead]
+verify_jwt = true
 
 [functions.twilio-incoming-call]
 verify_jwt = false
