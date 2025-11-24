@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Sparkles, Check } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useNavigate } from 'react-router-dom';
+import { toast } from '@/hooks/use-toast';
 
 interface AddonMarketplaceProps {
   userType?: 'agent' | 'developer';
@@ -13,6 +15,7 @@ interface AddonMarketplaceProps {
 export const AddonMarketplace = ({ userType }: AddonMarketplaceProps) => {
   const { user } = useCustomAuth();
   const { availableAddons, subscriptions, loading, subscribeToAddon, hasAddon } = useAddonSubscriptions();
+  const navigate = useNavigate();
 
   if (loading) {
     return (
@@ -109,9 +112,24 @@ export const AddonMarketplace = ({ userType }: AddonMarketplaceProps) => {
                 </ul>
               </CardContent>
 
-              <CardFooter>
+              <CardFooter className="flex-col gap-2">
+                {isFree && (
+                  <Badge variant="outline" className="w-full justify-center text-xs">
+                    Available in Property Forms
+                  </Badge>
+                )}
                 {isFree ? (
-                  <Button className="w-full" variant="default">
+                  <Button 
+                    className="w-full" 
+                    variant="default"
+                    onClick={() => {
+                      toast({
+                        title: "AI Content Writer Ready!",
+                        description: "Navigate to Add/Edit Property to generate AI-powered descriptions",
+                      });
+                      navigate('/property/add');
+                    }}
+                  >
                     <Sparkles className="h-4 w-4 mr-2" />
                     Start Using Now
                   </Button>
