@@ -11,11 +11,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { 
   ArrowLeft, MapPin, Bed, Bath, Square, Calendar, Eye, MessageSquare, 
   Phone, Share2, Heart, Camera, Video, Play, Shield, Users, Calculator,
-  Star, Verified, DollarSign, Percent, Clock, Home, Banknote, CreditCard
+  Star, Verified, DollarSign, Percent, Clock, Home, Banknote, CreditCard, Sparkles
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
+import { useAddonSubscriptions } from '@/hooks/useAddonSubscriptions';
 
 interface Property {
   id: string;
@@ -63,6 +64,7 @@ const PropertyDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useCustomAuth();
+  const { hasAddon } = useAddonSubscriptions();
   const [property, setProperty] = useState<Property | null>(null);
   const [agent, setAgent] = useState<Agent | null>(null);
   const [loading, setLoading] = useState(true);
@@ -300,6 +302,16 @@ const PropertyDetails = () => {
             
             {/* Action Buttons */}
             <div className="flex items-center gap-2">
+              {hasAddon('ai_360_tour') && user && (
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => navigate(`/dashboard/agent/addons/360-tours/create/${id}`)}
+                >
+                  <Sparkles className="h-4 w-4 mr-1" />
+                  Create 360° Tour
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="sm"

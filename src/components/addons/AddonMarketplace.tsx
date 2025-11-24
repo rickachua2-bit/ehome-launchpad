@@ -118,7 +118,21 @@ export const AddonMarketplace = ({ userType }: AddonMarketplaceProps) => {
                     Available in Property Forms
                   </Badge>
                 )}
-                {isFree ? (
+                {addon.addon_type === 'ai_360_tour' && isSubscribed ? (
+                  <Button 
+                    className="w-full"
+                    onClick={() => {
+                      toast({
+                        title: "Select a Property",
+                        description: "Choose a property to create a 360° tour",
+                      });
+                      navigate('/dashboard/agent/listings');
+                    }}
+                  >
+                    <Sparkles className="h-4 w-4 mr-2" />
+                    Create Tour
+                  </Button>
+                ) : isFree ? (
                   <Button 
                     className="w-full" 
                     variant="default"
@@ -135,14 +149,15 @@ export const AddonMarketplace = ({ userType }: AddonMarketplaceProps) => {
                   </Button>
                 ) : isSubscribed ? (
                   <Button variant="outline" className="w-full" disabled>
-                    Already Subscribed
+                    <Check className="h-4 w-4 mr-2" />
+                    Subscribed
                   </Button>
                 ) : (
                   <Button 
                     className="w-full" 
                     onClick={() => handleSubscribe(addon.id)}
                   >
-                    Subscribe Now
+                    Subscribe Now - ₦{price.toLocaleString()}/month
                   </Button>
                 )}
               </CardFooter>

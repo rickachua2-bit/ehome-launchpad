@@ -12,6 +12,7 @@ import PropertyForm from '@/pages/PropertyForm';
 import { AddonMarketplace } from '@/components/addons/AddonMarketplace';
 import { EnhancedAddonMarketplace } from '@/components/addons/EnhancedAddonMarketplace';
 import Manage360Tours from '@/pages/Manage360Tours';
+import Create360Tour from '@/pages/Create360Tour';
 
 export const DeveloperDashboardLayout = () => {
   const { user } = useCustomAuth();
@@ -63,6 +64,7 @@ export const DeveloperDashboardLayout = () => {
                 <Route path="wallet" element={<div className="p-6"><h2 className="text-2xl font-bold">Developer Wallet</h2><p className="text-muted-foreground">Manage your funds and withdrawals.</p></div>} />
                 <Route path="addons" element={<EnhancedAddonMarketplace userType="developer" />} />
                 <Route path="addons/360-tours" element={<Manage360Tours />} />
+                <Route path="addons/360-tours/create/:propertyId?" element={<Create360Tour />} />
                 <Route path="profile" element={<div className="p-6"><h2 className="text-2xl font-bold">Developer Profile</h2><p className="text-muted-foreground">Update your profile and company verification.</p></div>} />
                 <Route path="notifications" element={<div className="p-6"><h2 className="text-2xl font-bold">Notifications</h2><p className="text-muted-foreground">View contract updates and payment alerts.</p></div>} />
                 <Route path="messages" element={<div className="p-6"><h2 className="text-2xl font-bold">Messages</h2><p className="text-muted-foreground">Communicate with buyers and tenants.</p></div>} />
