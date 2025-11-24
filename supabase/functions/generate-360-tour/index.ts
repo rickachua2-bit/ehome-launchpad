@@ -38,15 +38,24 @@ Deno.serve(async (req) => {
       throw new Error('Missing required fields');
     }
 
-    // Check if user has active addon subscription
+    // Check if user has active addon subscription OR if addon is free
+    const { data: addon } = await supabase
+      .from('addon_catalog')
+      .select('*')
+      .eq('addon_type', 'ai_360_tour')
+      .eq('is_active', true)
+      .single();
+
+    const isFreeAddon = addon && addon.monthly_price_agent === 0 && addon.monthly_price_developer === 0;
+
     const { data: subscription } = await supabase
       .from('user_addon_subscriptions')
       .select('*, addon:addon_catalog(*)')
       .eq('user_id', user.id)
       .eq('status', 'active')
-      .single();
+      .maybeSingle();
 
-    if (!subscription || subscription.addon.addon_type !== 'ai_360_tour') {
+    if (!isFreeAddon && (!subscription || subscription.addon?.addon_type !== 'ai_360_tour')) {
       throw new Error('No active AI 360 Tour subscription found');
     }
 
@@ -96,7 +105,7 @@ Deno.serve(async (req) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'google/gemini-2.5-flash-image-preview',
+            model: 'google/gemini-2.5-flash-image',
             messages: [
               {
                 role: 'user',
@@ -179,19 +188,21 @@ Deno.serve(async (req) => {
       throw updateError;
     }
 
-    // Track usage
-    await supabase
-      .from('addon_usage_tracking')
-      .insert({
-        subscription_id: subscription.id,
-        addon_type: 'ai_360_tour',
-        usage_metadata: {
-          tour_id: tour.id,
-          property_id: propertyId,
-          images_processed: tourData.length,
-          total_images: images.length,
-        }
-      });
+    // Track usage (only if there's a paid subscription)
+    if (subscription) {
+      await supabase
+        .from('addon_usage_tracking')
+        .insert({
+          subscription_id: subscription.id,
+          addon_type: 'ai_360_tour',
+          usage_metadata: {
+            tour_id: tour.id,
+            property_id: propertyId,
+            images_processed: tourData.length,
+            total_images: images.length,
+          }
+        });
+    }
 
     console.log(`Tour generation completed for ${tour.id}`);
 
