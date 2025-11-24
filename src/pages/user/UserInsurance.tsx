@@ -11,6 +11,8 @@ import { InsurancePlanComparison } from "@/components/insurance/InsurancePlanCom
 import { PremiumCalculator } from "@/components/insurance/PremiumCalculator";
 import { InsuranceAnalyticsDashboard } from "@/components/insurance/InsuranceAnalyticsDashboard";
 import { PolicyDocumentsHub } from "@/components/insurance/PolicyDocumentsHub";
+import { AutomatedRenewalManager } from "@/components/insurance/AutomatedRenewalManager";
+import { SmartRecommendationsEngine } from "@/components/insurance/SmartRecommendationsEngine";
 import { ShoppingCart, Clock, Gift } from "lucide-react";
 import { useState } from "react";
 
@@ -25,12 +27,14 @@ const UserInsurance = () => {
       </div>
 
       <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-9 lg:grid-cols-9">
+        <TabsList className="grid w-full grid-cols-5 lg:grid-cols-11">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="marketplace">Plans</TabsTrigger>
           <TabsTrigger value="claims">Claims</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
+          <TabsTrigger value="renewals">Renewals</TabsTrigger>
+          <TabsTrigger value="recommendations">AI Tips</TabsTrigger>
           <TabsTrigger value="education">Learn</TabsTrigger>
           <TabsTrigger value="compare">Compare</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
@@ -92,6 +96,14 @@ const UserInsurance = () => {
 
         <TabsContent value="documents" className="space-y-4">
           <PolicyDocumentsHub />
+        </TabsContent>
+
+        <TabsContent value="renewals" className="space-y-4">
+          <AutomatedRenewalManager />
+        </TabsContent>
+
+        <TabsContent value="recommendations" className="space-y-4">
+          <SmartRecommendationsEngine />
         </TabsContent>
 
         <TabsContent value="education" className="space-y-4">
