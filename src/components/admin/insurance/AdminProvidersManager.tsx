@@ -44,6 +44,8 @@ interface InsurancePlan {
   deductible_amount: number | null;
   is_active: boolean | null;
   is_popular: boolean | null;
+  is_micro_insurance?: boolean | null;
+  quick_purchase_enabled?: boolean | null;
   description: string | null;
 }
 
@@ -55,6 +57,17 @@ export function AdminProvidersManager() {
   const [editingPlan, setEditingPlan] = useState<InsurancePlan | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isPlanDialogOpen, setIsPlanDialogOpen] = useState(false);
+  const [isCreatePlanOpen, setIsCreatePlanOpen] = useState(false);
+  const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
+  const [newPlan, setNewPlan] = useState<Partial<InsurancePlan>>({
+    name: '',
+    category: '',
+    base_premium: 0,
+    description: '',
+    is_active: true,
+    is_popular: false,
+    premium_type: 'monthly'
+  });
 
   useEffect(() => {
     fetchProviders();
@@ -186,6 +199,67 @@ export function AdminProvidersManager() {
     } catch (error) {
       console.error('Error toggling provider status:', error);
       toast.error('Failed to update provider status');
+    }
+  };
+
+  const handleCreatePlan = (providerId: string) => {
+    setSelectedProviderId(providerId);
+    setNewPlan({
+      name: '',
+      category: '',
+      base_premium: 0,
+      description: '',
+      is_active: true,
+      is_popular: false,
+      premium_type: 'monthly',
+      provider_id: providerId
+    });
+    setIsCreatePlanOpen(true);
+  };
+
+  const handleSaveNewPlan = async () => {
+    if (!newPlan.provider_id || !newPlan.name || !newPlan.category) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from('insurance_plans')
+        .insert([{
+          provider_id: newPlan.provider_id,
+          name: newPlan.name,
+          category: newPlan.category,
+          base_premium: newPlan.base_premium || 0,
+          daily_premium: newPlan.daily_premium || null,
+          weekly_premium: newPlan.weekly_premium || null,
+          premium_type: newPlan.premium_type || 'monthly',
+          max_coverage_amount: newPlan.max_coverage_amount || null,
+          deductible_amount: newPlan.deductible_amount || null,
+          description: newPlan.description || null,
+          is_active: newPlan.is_active !== false,
+          is_popular: newPlan.is_popular || false,
+          is_micro_insurance: newPlan.is_micro_insurance || false,
+          quick_purchase_enabled: newPlan.quick_purchase_enabled || false,
+        }]);
+
+      if (error) throw error;
+
+      toast.success('Insurance plan created successfully');
+      setIsCreatePlanOpen(false);
+      fetchProviders();
+      setNewPlan({
+        name: '',
+        category: '',
+        base_premium: 0,
+        description: '',
+        is_active: true,
+        is_popular: false,
+        premium_type: 'monthly'
+      });
+    } catch (error) {
+      console.error('Error creating plan:', error);
+      toast.error('Failed to create insurance plan');
     }
   };
 
@@ -321,10 +395,19 @@ export function AdminProvidersManager() {
 
                   {/* Insurance Plans */}
                   <div>
-                    <h4 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                      <DollarSign className="w-4 h-4" />
-                      Insurance Plans & Pricing
-                    </h4>
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="text-sm font-semibold flex items-center gap-2">
+                        <DollarSign className="w-4 h-4" />
+                        Insurance Plans & Pricing
+                      </h4>
+                      <Button
+                        size="sm"
+                        onClick={() => handleCreatePlan(provider.id)}
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add New Plan
+                      </Button>
+                    </div>
                     {plans[provider.id]?.length > 0 ? (
                       <div className="border rounded-lg">
                         <Table>
@@ -658,6 +741,162 @@ export function AdminProvidersManager() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Plan Dialog */}
+      <Dialog open={isCreatePlanOpen} onOpenChange={setIsCreatePlanOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Create New Insurance Plan</DialogTitle>
+            <DialogDescription>
+              Add a new insurance plan for the selected provider
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Plan Name *</Label>
+                <Input
+                  placeholder="e.g., Premium Home Insurance"
+                  value={newPlan.name}
+                  onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Category *</Label>
+                <Input
+                  placeholder="e.g., homeowners, renters"
+                  value={newPlan.category}
+                  onChange={(e) => setNewPlan({ ...newPlan, category: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Textarea
+                placeholder="Describe what this plan covers..."
+                value={newPlan.description || ''}
+                onChange={(e) => setNewPlan({ ...newPlan, description: e.target.value })}
+                rows={3}
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label>Base Premium (₦) *</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="e.g., 5000"
+                  value={newPlan.base_premium ? newPlan.base_premium / 100 : ''}
+                  onChange={(e) => setNewPlan({ ...newPlan, base_premium: parseFloat(e.target.value) * 100 })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Daily Premium (₦)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="Optional"
+                  value={newPlan.daily_premium ? newPlan.daily_premium / 100 : ''}
+                  onChange={(e) => setNewPlan({ ...newPlan, daily_premium: e.target.value ? parseFloat(e.target.value) * 100 : null })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Weekly Premium (₦)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="Optional"
+                  value={newPlan.weekly_premium ? newPlan.weekly_premium / 100 : ''}
+                  onChange={(e) => setNewPlan({ ...newPlan, weekly_premium: e.target.value ? parseFloat(e.target.value) * 100 : null })}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Max Coverage Amount (₦)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="e.g., 1000000"
+                  value={newPlan.max_coverage_amount ? newPlan.max_coverage_amount / 100 : ''}
+                  onChange={(e) => setNewPlan({ ...newPlan, max_coverage_amount: e.target.value ? parseFloat(e.target.value) * 100 : null })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Deductible Amount (₦)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="e.g., 10000"
+                  value={newPlan.deductible_amount ? newPlan.deductible_amount / 100 : ''}
+                  onChange={(e) => setNewPlan({ ...newPlan, deductible_amount: e.target.value ? parseFloat(e.target.value) * 100 : null })}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex items-center justify-between p-4 border rounded-lg">
+                <div>
+                  <Label>Active</Label>
+                  <p className="text-sm text-muted-foreground">Available for purchase</p>
+                </div>
+                <Switch
+                  checked={newPlan.is_active !== false}
+                  onCheckedChange={(checked) => setNewPlan({ ...newPlan, is_active: checked })}
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-4 border rounded-lg">
+                <div>
+                  <Label>Popular</Label>
+                  <p className="text-sm text-muted-foreground">Featured plan</p>
+                </div>
+                <Switch
+                  checked={newPlan.is_popular || false}
+                  onCheckedChange={(checked) => setNewPlan({ ...newPlan, is_popular: checked })}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex items-center justify-between p-4 border rounded-lg">
+                <div>
+                  <Label>Micro Insurance</Label>
+                  <p className="text-sm text-muted-foreground">Low-cost coverage</p>
+                </div>
+                <Switch
+                  checked={newPlan.is_micro_insurance || false}
+                  onCheckedChange={(checked) => setNewPlan({ ...newPlan, is_micro_insurance: checked })}
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-4 border rounded-lg">
+                <div>
+                  <Label>Quick Purchase</Label>
+                  <p className="text-sm text-muted-foreground">One-click buy</p>
+                </div>
+                <Switch
+                  checked={newPlan.quick_purchase_enabled || false}
+                  onCheckedChange={(checked) => setNewPlan({ ...newPlan, quick_purchase_enabled: checked })}
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => setIsCreatePlanOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleSaveNewPlan}>
+                <Plus className="w-4 h-4 mr-2" />
+                Create Plan
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

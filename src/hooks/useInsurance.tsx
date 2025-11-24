@@ -27,6 +27,8 @@ export interface InsurancePlan {
   premium_type: 'monthly' | 'annual';
   max_coverage_amount?: number;
   deductible_amount?: number;
+  is_popular?: boolean;
+  is_micro_insurance?: boolean;
   provider: InsuranceProvider;
 }
 
