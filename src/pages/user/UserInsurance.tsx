@@ -6,7 +6,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { NigerianInsuranceMarketplace } from "@/components/NigerianInsuranceMarketplace";
 import { EnhancedClaimsPortal } from "@/components/EnhancedClaimsPortal";
 import { SecurityMarketplace } from "@/components/SecurityMarketplace";
-import { Shield, AlertTriangle, Clock, TrendingUp, ShoppingCart, CheckCircle, AlertCircle } from "lucide-react";
+import { InsuranceTransparencyDashboard } from "@/components/insurance/InsuranceTransparencyDashboard";
+import { InsuranceSocialProof } from "@/components/insurance/InsuranceSocialProof";
+import { InsuranceReferralProgram } from "@/components/insurance/InsuranceReferralProgram";
+import { Shield, AlertTriangle, Clock, TrendingUp, ShoppingCart, CheckCircle, AlertCircle, Gift } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,24 +50,56 @@ const UserInsurance = () => {
       </div>
 
       <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="marketplace">Insurance Plans</TabsTrigger>
           <TabsTrigger value="claims">Claims</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
+          <TabsTrigger value="referrals" className="gap-1">
+            <Gift className="h-4 w-4" />
+            Referrals
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-4">
-          <Card>
-            <CardContent className="text-center py-12">
-              <Shield className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Insurance & Security Dashboard</h3>
-              <p className="text-muted-foreground mb-4">
-                Protect your property and belongings with comprehensive insurance plans
-              </p>
-              <Button onClick={() => setSelectedTab("marketplace")}>Browse Insurance Plans</Button>
-            </CardContent>
-          </Card>
+        <TabsContent value="overview" className="space-y-6">
+          {/* Transparency Dashboard */}
+          <InsuranceTransparencyDashboard />
+
+          {/* Quick Actions */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setSelectedTab("marketplace")}>
+              <CardContent className="p-6 text-center">
+                <ShoppingCart className="h-12 w-12 text-primary mx-auto mb-4" />
+                <h3 className="text-lg font-semibold mb-2">Browse Plans</h3>
+                <p className="text-sm text-muted-foreground">
+                  Find the perfect insurance for your needs
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setSelectedTab("claims")}>
+              <CardContent className="p-6 text-center">
+                <Clock className="h-12 w-12 text-success mx-auto mb-4" />
+                <h3 className="text-lg font-semibold mb-2">File a Claim</h3>
+                <p className="text-sm text-muted-foreground">
+                  Fast-track claims under ₦100K in 48 hours
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setSelectedTab("referrals")}>
+              <CardContent className="p-6 text-center">
+                <Gift className="h-12 w-12 text-warning mx-auto mb-4" />
+                <h3 className="text-lg font-semibold mb-2">Refer & Earn</h3>
+                <p className="text-sm text-muted-foreground">
+                  Get ₦500 for each friend you refer
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Social Proof */}
+          <InsuranceSocialProof />
         </TabsContent>
 
         <TabsContent value="marketplace" className="space-y-4">
@@ -77,6 +112,10 @@ const UserInsurance = () => {
 
         <TabsContent value="security" className="space-y-4">
           <SecurityMarketplace />
+        </TabsContent>
+
+        <TabsContent value="referrals" className="space-y-4">
+          <InsuranceReferralProgram />
         </TabsContent>
       </Tabs>
     </div>

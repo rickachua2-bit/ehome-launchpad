@@ -4422,62 +4422,146 @@ export type Database = {
         }
         Relationships: []
       }
+      insurance_agent_commissions: {
+        Row: {
+          agent_id: string
+          commission_amount: number
+          commission_rate: number | null
+          created_at: string | null
+          id: string
+          paid_at: string | null
+          policy_id: string
+          status: string | null
+        }
+        Insert: {
+          agent_id: string
+          commission_amount: number
+          commission_rate?: number | null
+          created_at?: string | null
+          id?: string
+          paid_at?: string | null
+          policy_id: string
+          status?: string | null
+        }
+        Update: {
+          agent_id?: string
+          commission_amount?: number
+          commission_rate?: number | null
+          created_at?: string | null
+          id?: string
+          paid_at?: string | null
+          policy_id?: string
+          status?: string | null
+        }
+        Relationships: []
+      }
+      insurance_bundles: {
+        Row: {
+          bundle_name: string
+          bundle_price: number | null
+          created_at: string | null
+          description: string | null
+          discount_percentage: number | null
+          id: string
+          included_plan_ids: string[]
+          is_active: boolean | null
+          is_popular: boolean | null
+          updated_at: string | null
+        }
+        Insert: {
+          bundle_name: string
+          bundle_price?: number | null
+          created_at?: string | null
+          description?: string | null
+          discount_percentage?: number | null
+          id?: string
+          included_plan_ids: string[]
+          is_active?: boolean | null
+          is_popular?: boolean | null
+          updated_at?: string | null
+        }
+        Update: {
+          bundle_name?: string
+          bundle_price?: number | null
+          created_at?: string | null
+          description?: string | null
+          discount_percentage?: number | null
+          id?: string
+          included_plan_ids?: string[]
+          is_active?: boolean | null
+          is_popular?: boolean | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       insurance_claims: {
         Row: {
+          adjuster_id: string | null
           adjuster_notes: string | null
           claim_amount: number | null
           claim_number: string
           created_at: string
           documents_urls: string[] | null
+          estimated_resolution_date: string | null
           evidence_urls: string[] | null
           id: string
           incident_date: string
           incident_description: string
           incident_type: string
+          is_fast_track: boolean | null
           policy_id: string
           reviewed_at: string | null
           settled_at: string | null
           settlement_amount: number | null
+          sla_due_date: string | null
           status: string
           submitted_at: string
           updated_at: string
           user_id: string
         }
         Insert: {
+          adjuster_id?: string | null
           adjuster_notes?: string | null
           claim_amount?: number | null
           claim_number?: string
           created_at?: string
           documents_urls?: string[] | null
+          estimated_resolution_date?: string | null
           evidence_urls?: string[] | null
           id?: string
           incident_date: string
           incident_description: string
           incident_type: string
+          is_fast_track?: boolean | null
           policy_id: string
           reviewed_at?: string | null
           settled_at?: string | null
           settlement_amount?: number | null
+          sla_due_date?: string | null
           status?: string
           submitted_at?: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          adjuster_id?: string | null
           adjuster_notes?: string | null
           claim_amount?: number | null
           claim_number?: string
           created_at?: string
           documents_urls?: string[] | null
+          estimated_resolution_date?: string | null
           evidence_urls?: string[] | null
           id?: string
           incident_date?: string
           incident_description?: string
           incident_type?: string
+          is_fast_track?: boolean | null
           policy_id?: string
           reviewed_at?: string | null
           settled_at?: string | null
           settlement_amount?: number | null
+          sla_due_date?: string | null
           status?: string
           submitted_at?: string
           updated_at?: string
@@ -4552,48 +4636,63 @@ export type Database = {
           category: string
           coverage_details: Json | null
           created_at: string
+          daily_premium: number | null
           deductible_amount: number | null
           description: string | null
           exclusions: string[] | null
           id: string
           is_active: boolean | null
+          is_micro_insurance: boolean | null
+          is_popular: boolean | null
           max_coverage_amount: number | null
           name: string
           premium_type: string | null
           provider_id: string
+          quick_purchase_enabled: boolean | null
           updated_at: string
+          weekly_premium: number | null
         }
         Insert: {
           base_premium: number
           category: string
           coverage_details?: Json | null
           created_at?: string
+          daily_premium?: number | null
           deductible_amount?: number | null
           description?: string | null
           exclusions?: string[] | null
           id?: string
           is_active?: boolean | null
+          is_micro_insurance?: boolean | null
+          is_popular?: boolean | null
           max_coverage_amount?: number | null
           name: string
           premium_type?: string | null
           provider_id: string
+          quick_purchase_enabled?: boolean | null
           updated_at?: string
+          weekly_premium?: number | null
         }
         Update: {
           base_premium?: number
           category?: string
           coverage_details?: Json | null
           created_at?: string
+          daily_premium?: number | null
           deductible_amount?: number | null
           description?: string | null
           exclusions?: string[] | null
           id?: string
           is_active?: boolean | null
+          is_micro_insurance?: boolean | null
+          is_popular?: boolean | null
           max_coverage_amount?: number | null
           name?: string
           premium_type?: string | null
           provider_id?: string
+          quick_purchase_enabled?: boolean | null
           updated_at?: string
+          weekly_premium?: number | null
         }
         Relationships: [
           {
@@ -4607,6 +4706,8 @@ export type Database = {
       }
       insurance_providers: {
         Row: {
+          claims_approval_rate: number | null
+          claims_speed_days: number | null
           contact_email: string | null
           contact_phone: string | null
           created_at: string
@@ -4616,13 +4717,18 @@ export type Database = {
           is_active: boolean | null
           is_verified: boolean | null
           license_number: string | null
+          license_verified_at: string | null
           logo_url: string | null
+          naicom_license_number: string | null
+          naicom_license_url: string | null
           name: string
           rating: number | null
           total_policies: number | null
           updated_at: string
         }
         Insert: {
+          claims_approval_rate?: number | null
+          claims_speed_days?: number | null
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string
@@ -4632,13 +4738,18 @@ export type Database = {
           is_active?: boolean | null
           is_verified?: boolean | null
           license_number?: string | null
+          license_verified_at?: string | null
           logo_url?: string | null
+          naicom_license_number?: string | null
+          naicom_license_url?: string | null
           name: string
           rating?: number | null
           total_policies?: number | null
           updated_at?: string
         }
         Update: {
+          claims_approval_rate?: number | null
+          claims_speed_days?: number | null
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string
@@ -4648,11 +4759,134 @@ export type Database = {
           is_active?: boolean | null
           is_verified?: boolean | null
           license_number?: string | null
+          license_verified_at?: string | null
           logo_url?: string | null
+          naicom_license_number?: string | null
+          naicom_license_url?: string | null
           name?: string
           rating?: number | null
           total_policies?: number | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      insurance_referrals: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          id: string
+          policy_id: string | null
+          referral_code: string
+          referred_user_id: string | null
+          referrer_user_id: string
+          reward_amount: number | null
+          status: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          policy_id?: string | null
+          referral_code: string
+          referred_user_id?: string | null
+          referrer_user_id: string
+          reward_amount?: number | null
+          status?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          policy_id?: string | null
+          referral_code?: string
+          referred_user_id?: string | null
+          referrer_user_id?: string
+          reward_amount?: number | null
+          status?: string | null
+        }
+        Relationships: []
+      }
+      insurance_statistics: {
+        Row: {
+          active_users_count: number | null
+          claims_approved_count: number | null
+          claims_pending_count: number | null
+          created_at: string | null
+          id: string
+          stat_date: string
+          total_claims_paid: number | null
+          total_policies_sold: number | null
+          total_premium_collected: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          active_users_count?: number | null
+          claims_approved_count?: number | null
+          claims_pending_count?: number | null
+          created_at?: string | null
+          id?: string
+          stat_date: string
+          total_claims_paid?: number | null
+          total_policies_sold?: number | null
+          total_premium_collected?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          active_users_count?: number | null
+          claims_approved_count?: number | null
+          claims_pending_count?: number | null
+          created_at?: string | null
+          id?: string
+          stat_date?: string
+          total_claims_paid?: number | null
+          total_policies_sold?: number | null
+          total_premium_collected?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      insurance_testimonials: {
+        Row: {
+          claim_id: string | null
+          created_at: string | null
+          id: string
+          is_approved: boolean | null
+          is_verified: boolean | null
+          location: string | null
+          policy_id: string | null
+          rating: number | null
+          testimonial_text: string
+          user_id: string
+          user_name: string | null
+          user_photo_url: string | null
+        }
+        Insert: {
+          claim_id?: string | null
+          created_at?: string | null
+          id?: string
+          is_approved?: boolean | null
+          is_verified?: boolean | null
+          location?: string | null
+          policy_id?: string | null
+          rating?: number | null
+          testimonial_text: string
+          user_id: string
+          user_name?: string | null
+          user_photo_url?: string | null
+        }
+        Update: {
+          claim_id?: string | null
+          created_at?: string | null
+          id?: string
+          is_approved?: boolean | null
+          is_verified?: boolean | null
+          location?: string | null
+          policy_id?: string | null
+          rating?: number | null
+          testimonial_text?: string
+          user_id?: string
+          user_name?: string | null
+          user_photo_url?: string | null
         }
         Relationships: []
       }
@@ -11532,10 +11766,14 @@ export type Database = {
       user_insurance_policies: {
         Row: {
           auto_renewal: boolean | null
+          bundle_id: string | null
           coverage_amount: number
           created_at: string
+          daily_premium: number | null
           deductible_amount: number
+          grace_period_days: number | null
           id: string
+          next_payment_date: string | null
           payment_frequency: string | null
           plan_id: string
           policy_document_url: string | null
@@ -11548,16 +11786,22 @@ export type Database = {
           property_type: string
           property_value: number | null
           provider_id: string
+          referral_code: string | null
           status: string
           updated_at: string
           user_id: string
+          weekly_premium: number | null
         }
         Insert: {
           auto_renewal?: boolean | null
+          bundle_id?: string | null
           coverage_amount: number
           created_at?: string
+          daily_premium?: number | null
           deductible_amount: number
+          grace_period_days?: number | null
           id?: string
+          next_payment_date?: string | null
           payment_frequency?: string | null
           plan_id: string
           policy_document_url?: string | null
@@ -11570,16 +11814,22 @@ export type Database = {
           property_type: string
           property_value?: number | null
           provider_id: string
+          referral_code?: string | null
           status?: string
           updated_at?: string
           user_id: string
+          weekly_premium?: number | null
         }
         Update: {
           auto_renewal?: boolean | null
+          bundle_id?: string | null
           coverage_amount?: number
           created_at?: string
+          daily_premium?: number | null
           deductible_amount?: number
+          grace_period_days?: number | null
           id?: string
+          next_payment_date?: string | null
           payment_frequency?: string | null
           plan_id?: string
           policy_document_url?: string | null
@@ -11592,11 +11842,20 @@ export type Database = {
           property_type?: string
           property_value?: number | null
           provider_id?: string
+          referral_code?: string | null
           status?: string
           updated_at?: string
           user_id?: string
+          weekly_premium?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "user_insurance_policies_bundle_id_fkey"
+            columns: ["bundle_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_bundles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "user_insurance_policies_plan_id_fkey"
             columns: ["plan_id"]
@@ -11610,6 +11869,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "insurance_providers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_insurance_policies_referral_code_fkey"
+            columns: ["referral_code"]
+            isOneToOne: false
+            referencedRelation: "insurance_referrals"
+            referencedColumns: ["referral_code"]
           },
         ]
       }
@@ -16083,6 +16349,7 @@ export type Database = {
         Returns: undefined
       }
       update_expired_featured_listings: { Args: never; Returns: undefined }
+      update_insurance_statistics: { Args: never; Returns: undefined }
       update_legal_request_status: {
         Args: { admin_notes?: string; new_status: string; request_id: string }
         Returns: boolean
