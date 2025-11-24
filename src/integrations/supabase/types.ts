@@ -4577,6 +4577,41 @@ export type Database = {
           },
         ]
       }
+      insurance_payment_reminders: {
+        Row: {
+          channel: string | null
+          created_at: string | null
+          id: string
+          policy_id: string
+          reminder_type: string
+          sent_at: string | null
+        }
+        Insert: {
+          channel?: string | null
+          created_at?: string | null
+          id?: string
+          policy_id: string
+          reminder_type: string
+          sent_at?: string | null
+        }
+        Update: {
+          channel?: string | null
+          created_at?: string | null
+          id?: string
+          policy_id?: string
+          reminder_type?: string
+          sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "insurance_payment_reminders_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "user_insurance_policies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       insurance_payments: {
         Row: {
           amount: number
