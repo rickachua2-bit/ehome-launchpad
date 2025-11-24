@@ -15,7 +15,8 @@ import { AutomatedRenewalManager } from "@/components/insurance/AutomatedRenewal
 import { SmartRecommendationsEngine } from "@/components/insurance/SmartRecommendationsEngine";
 import { NotificationCenter } from "@/components/insurance/NotificationCenter";
 import { InsuranceSupportChat } from "@/components/insurance/InsuranceSupportChat";
-import { ShoppingCart, Clock, Gift } from "lucide-react";
+import { AIInsuranceAdvisor } from "@/components/insurance/AIInsuranceAdvisor";
+import { ShoppingCart, Clock, Gift, Sparkles } from "lucide-react";
 import { useState } from "react";
 
 const UserInsurance = () => {
@@ -29,7 +30,7 @@ const UserInsurance = () => {
       </div>
 
       <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-6 lg:grid-cols-13">
+        <TabsList className="grid w-full grid-cols-7 lg:grid-cols-14">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="marketplace">Plans</TabsTrigger>
           <TabsTrigger value="claims">Claims</TabsTrigger>
@@ -37,6 +38,10 @@ const UserInsurance = () => {
           <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="renewals">Renewals</TabsTrigger>
           <TabsTrigger value="recommendations">AI Tips</TabsTrigger>
+          <TabsTrigger value="advisor" className="gap-1">
+            <Sparkles className="h-4 w-4" />
+            AI Advisor
+          </TabsTrigger>
           <TabsTrigger value="notifications">Alerts</TabsTrigger>
           <TabsTrigger value="support">Support</TabsTrigger>
           <TabsTrigger value="education">Learn</TabsTrigger>
@@ -108,6 +113,10 @@ const UserInsurance = () => {
 
         <TabsContent value="recommendations" className="space-y-4">
           <SmartRecommendationsEngine />
+        </TabsContent>
+
+        <TabsContent value="advisor" className="space-y-4">
+          <AIInsuranceAdvisor />
         </TabsContent>
 
         <TabsContent value="notifications" className="space-y-4">
