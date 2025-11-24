@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, Save, Upload, X, Plus, Calculator, MapPin, Camera, Video, Home, DollarSign, Calendar, Percent } from 'lucide-react';
+import { ArrowLeft, Save, Upload, X, Plus, Calculator, MapPin, Camera, Video, Home, DollarSign, Calendar, Percent, Sparkles } from 'lucide-react';
 import { useCustomAuth } from '@/hooks/useCustomAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -25,6 +25,7 @@ const PropertyForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(!!id);
   const [bypassDuplicateCheck, setBypassDuplicateCheck] = useState(false);
+  const [generatingAI, setGeneratingAI] = useState(false);
   
   // Duplicate detection hook
   const { 
@@ -234,6 +235,80 @@ const PropertyForm: React.FC = () => {
       currency: 'NGN',
       minimumFractionDigits: 0
     }).format(amount);
+  };
+
+  const handleGenerateAIContent = async () => {
+    if (!user?.id) {
+      toast.error('Please log in to use AI features');
+      return;
+    }
+
+    // Basic validation
+    if (!formData.property_category || !formData.listing_type || !formData.location) {
+      toast.error('Please fill in property type, listing type, and location first');
+      return;
+    }
+
+    setGeneratingAI(true);
+    const toastId = toast.loading('AI is generating your property description...');
+
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-listing-content', {
+        body: {
+          propertyData: {
+            title: formData.title,
+            type: formData.property_category,
+            listingType: formData.listing_type,
+            location: formData.location,
+            price: formData.listing_type === 'rent' ? parseFloat(formData.annual_rent) || 0 :
+                   formData.listing_type === 'sale' ? parseFloat(formData.base_sale_price) || 0 :
+                   formData.listing_type === 'service-apartment' ? parseFloat(formData.daily_rate) || 0 : 0,
+            bedrooms: parseInt(formData.bedrooms) || 0,
+            bathrooms: parseInt(formData.bathrooms) || 0,
+            amenities: formData.amenities,
+            size: parseFloat(formData.size_sqft) || null,
+          }
+        }
+      });
+
+      toast.dismiss(toastId);
+
+      if (error) {
+        if (error.message.includes('activate the AI Listing Content Writer addon')) {
+          toast.error('Please activate the AI Listing Content Writer addon first', {
+            description: 'Visit the Add-ons marketplace to activate this feature'
+          });
+        } else if (error.message.includes('Rate limit')) {
+          toast.error('Rate limit exceeded', {
+            description: 'Please try again in a moment'
+          });
+        } else if (error.message.includes('credits exhausted')) {
+          toast.error('AI credits exhausted', {
+            description: 'Please add credits to your workspace'
+          });
+        } else {
+          toast.error('Failed to generate content', {
+            description: error.message
+          });
+        }
+        return;
+      }
+
+      if (data?.generatedContent) {
+        handleInputChange('description', data.generatedContent);
+        toast.success('AI content generated successfully!', {
+          description: 'You can now edit the generated description'
+        });
+      }
+    } catch (error: any) {
+      console.error('Error generating AI content:', error);
+      toast.dismiss(toastId);
+      toast.error('Failed to generate content', {
+        description: error.message || 'An unexpected error occurred'
+      });
+    } finally {
+      setGeneratingAI(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -536,15 +611,33 @@ const PropertyForm: React.FC = () => {
 
               {/* Description */}
               <div className="space-y-2">
-                <Label htmlFor="description" className="text-sm font-medium">Description</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="description" className="text-sm font-medium">Description</Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleGenerateAIContent}
+                    disabled={generatingAI || !formData.property_category || !formData.listing_type || !formData.location}
+                    className="h-8"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+                    {generatingAI ? 'Generating...' : 'Generate with AI'}
+                  </Button>
+                </div>
                 <Textarea
                   id="description"
                   value={formData.description}
                   onChange={(e) => handleInputChange('description', e.target.value)}
-                  placeholder="Describe your property, its features, and what makes it special..."
+                  placeholder="Describe your property, its features, and what makes it special... Or use AI to generate it!"
                   rows={4}
                   className="resize-none"
                 />
+                {!formData.property_category || !formData.listing_type || !formData.location ? (
+                  <p className="text-xs text-muted-foreground">
+                    Fill in property type, listing type, and location to use AI generation
+                  </p>
+                ) : null}
               </div>
 
               {/* Amenities */}
