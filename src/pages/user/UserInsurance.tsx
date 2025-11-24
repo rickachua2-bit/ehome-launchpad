@@ -9,6 +9,8 @@ import { InsuranceReferralProgram } from "@/components/insurance/InsuranceReferr
 import { InsuranceEducationHub } from "@/components/insurance/InsuranceEducationHub";
 import { InsurancePlanComparison } from "@/components/insurance/InsurancePlanComparison";
 import { PremiumCalculator } from "@/components/insurance/PremiumCalculator";
+import { InsuranceAnalyticsDashboard } from "@/components/insurance/InsuranceAnalyticsDashboard";
+import { PolicyDocumentsHub } from "@/components/insurance/PolicyDocumentsHub";
 import { ShoppingCart, Clock, Gift } from "lucide-react";
 import { useState } from "react";
 
@@ -23,10 +25,12 @@ const UserInsurance = () => {
       </div>
 
       <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-7">
+        <TabsList className="grid w-full grid-cols-9 lg:grid-cols-9">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="marketplace">Plans</TabsTrigger>
           <TabsTrigger value="claims">Claims</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="education">Learn</TabsTrigger>
           <TabsTrigger value="compare">Compare</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
@@ -80,6 +84,14 @@ const UserInsurance = () => {
 
         <TabsContent value="claims" className="space-y-4">
           <EnhancedClaimsPortal />
+        </TabsContent>
+
+        <TabsContent value="analytics" className="space-y-4">
+          <InsuranceAnalyticsDashboard />
+        </TabsContent>
+
+        <TabsContent value="documents" className="space-y-4">
+          <PolicyDocumentsHub />
         </TabsContent>
 
         <TabsContent value="education" className="space-y-4">
