@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 
 export interface AddonCatalog {
   id: string;
-  addon_type: 'ai_360_tour' | 'ai_calling_agent' | 'verified_leads';
+  addon_type: 'ai_360_tour' | 'ai_calling_agent' | 'verified_leads' | 'ai_listing_content_writer';
   name: string;
   description: string;
   monthly_price_agent: number;
@@ -15,6 +15,7 @@ export interface AddonCatalog {
     tours_per_month?: number;
     images_per_tour?: number;
     max_file_size_mb?: number;
+    unlimited?: boolean;
   };
   is_active: boolean;
 }
@@ -72,6 +73,12 @@ export const useAddonSubscriptions = () => {
   };
 
   const hasAddon = (addonType: string): boolean => {
+    // Check if addon is free (price is 0) - free addons are always available
+    const addon = availableAddons.find(a => a.addon_type === addonType);
+    if (addon && addon.monthly_price_agent === 0 && addon.monthly_price_developer === 0) {
+      return true;
+    }
+    
     return subscriptions.some(
       sub => sub.addon.addon_type === addonType && 
       sub.status === 'active' &&

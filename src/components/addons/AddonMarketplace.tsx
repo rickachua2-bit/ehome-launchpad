@@ -59,10 +59,17 @@ export const AddonMarketplace = ({ userType }: AddonMarketplaceProps) => {
           const price = userType === 'developer' 
             ? addon.monthly_price_developer 
             : addon.monthly_price_agent;
+          const isFree = addon.monthly_price_agent === 0 && addon.monthly_price_developer === 0;
 
           return (
             <Card key={addon.id} className="relative overflow-hidden">
-              {isSubscribed && (
+              {isFree ? (
+                <div className="absolute top-4 right-4">
+                  <Badge variant="secondary" className="bg-green-500 text-white">
+                    FREE
+                  </Badge>
+                </div>
+              ) : isSubscribed && (
                 <div className="absolute top-4 right-4">
                   <Badge variant="default" className="bg-primary">
                     <Check className="h-3 w-3 mr-1" />
@@ -80,10 +87,17 @@ export const AddonMarketplace = ({ userType }: AddonMarketplaceProps) => {
               </CardHeader>
 
               <CardContent className="space-y-4">
-                <div className="text-3xl font-bold text-foreground">
-                  ₦{price.toLocaleString()}
-                  <span className="text-sm font-normal text-muted-foreground">/month</span>
-                </div>
+                {isFree ? (
+                  <div className="text-3xl font-bold text-green-600">
+                    Free
+                    <span className="text-sm font-normal text-muted-foreground ml-2">Always Available</span>
+                  </div>
+                ) : (
+                  <div className="text-3xl font-bold text-foreground">
+                    ₦{price.toLocaleString()}
+                    <span className="text-sm font-normal text-muted-foreground">/month</span>
+                  </div>
+                )}
 
                 <ul className="space-y-2">
                   {addon.features.map((feature, index) => (
@@ -96,7 +110,12 @@ export const AddonMarketplace = ({ userType }: AddonMarketplaceProps) => {
               </CardContent>
 
               <CardFooter>
-                {isSubscribed ? (
+                {isFree ? (
+                  <Button className="w-full" variant="default">
+                    <Sparkles className="h-4 w-4 mr-2" />
+                    Start Using Now
+                  </Button>
+                ) : isSubscribed ? (
                   <Button variant="outline" className="w-full" disabled>
                     Already Subscribed
                   </Button>
