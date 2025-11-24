@@ -9,21 +9,25 @@ export interface InsuranceClaim {
   claim_number: string;
   incident_type: string;
   incident_date: string;
-  incident_description: string;
-  claim_amount?: number;
-  status: 'pending' | 'under_review' | 'approved' | 'rejected' | 'settled';
+  description: string;
+  claim_amount: number;
+  approved_amount?: number;
+  status: 'pending' | 'under_review' | 'approved' | 'rejected' | 'paid';
   adjuster_notes?: string;
-  settlement_amount?: number;
-  evidence_urls: string[];
-  documents_urls: string[];
-  submitted_at: string;
-  reviewed_at?: string;
-  settled_at?: string;
-  policy: {
+  document_urls?: string[];
+  fraud_score?: number;
+  requires_manual_review?: boolean;
+  status_history?: Array<{
+    status: string;
+    timestamp: string;
+    notes?: string;
+  }>;
+  created_at: string;
+  updated_at: string;
+  policy?: {
     policy_number: string;
-    provider: {
+    insurance_plans?: {
       name: string;
-      logo_url?: string;
     };
   };
 }
@@ -44,16 +48,13 @@ export const useClaims = () => {
         .from('insurance_claims')
         .select(`
           *,
-          policy:user_insurance_policies(
-            policy_number,
-            provider:insurance_providers(name, logo_url)
-          )
+          policy:user_insurance_policies(policy_number, insurance_plans(name))
         `)
         .eq('user_id', user.user.id)
-        .order('submitted_at', { ascending: false });
+        .order('created_at', { ascending: false });
       
       if (error) throw error;
-      setClaims((data || []) as InsuranceClaim[]);
+      setClaims(data || []);
     } catch (err) {
       console.error('Error fetching claims:', err);
       setError('Failed to fetch claims');
@@ -69,9 +70,8 @@ export const useClaims = () => {
       incidentType: string;
       incidentDate: string;
       description: string;
-      claimAmount?: number;
+      amount: number;
       evidenceFiles?: File[];
-      documentFiles?: File[];
     }
   ) => {
     try {
@@ -79,56 +79,59 @@ export const useClaims = () => {
       const { data: user } = await supabase.auth.getUser();
       if (!user.user?.id) throw new Error('User not authenticated');
 
-      // In a real implementation, you would upload files to storage first
-      // For now, we'll simulate with placeholder URLs
-      const evidenceUrls: string[] = [];
-      const documentUrls: string[] = [];
+      // Generate claim number
+      const claimNumber = `CLM-${Date.now()}`;
 
+      // Upload evidence files
+      const uploadedUrls: string[] = [];
       if (claimData.evidenceFiles) {
-        // Simulate file upload
-        for (let i = 0; i < claimData.evidenceFiles.length; i++) {
-          evidenceUrls.push(`/uploads/evidence/${Date.now()}-${i}.jpg`);
+        for (const file of claimData.evidenceFiles) {
+          const fileName = `${user.user.id}/${Date.now()}_${file.name}`;
+          const { data: uploadData, error: uploadError } = await supabase.storage
+            .from('insurance-documents')
+            .upload(fileName, file);
+
+          if (uploadError) throw uploadError;
+          
+          const { data: { publicUrl } } = supabase.storage
+            .from('insurance-documents')
+            .getPublicUrl(fileName);
+          
+          uploadedUrls.push(publicUrl);
         }
       }
 
-      if (claimData.documentFiles) {
-        // Simulate file upload
-        for (let i = 0; i < claimData.documentFiles.length; i++) {
-          documentUrls.push(`/uploads/documents/${Date.now()}-${i}.pdf`);
-        }
-      }
-
-      const { data, error } = await supabase
+      const { data: claim, error: claimError } = await supabase
         .from('insurance_claims')
-        .insert([{
+        .insert({
           user_id: user.user.id,
           policy_id: policyId,
-          incident_type: claimData.incidentType,
+          claim_number: claimNumber,
           incident_date: claimData.incidentDate,
-          incident_description: claimData.description,
-          claim_amount: claimData.claimAmount,
-          evidence_urls: evidenceUrls,
-          documents_urls: documentUrls
-        }])
+          incident_type: claimData.incidentType,
+          description: claimData.description,
+          claim_amount: claimData.amount,
+          document_urls: uploadedUrls,
+          status: 'pending',
+        })
         .select()
         .single();
 
-      if (error) throw error;
+      if (claimError) throw claimError;
 
       toast({
-        title: "Claim Submitted Successfully",
-        description: `Your claim ${data.claim_number} has been submitted and is under review`,
+        title: 'Claim Submitted',
+        description: `Your claim #${claimNumber} has been submitted successfully.`,
       });
 
       await fetchClaims();
-      return data;
+      return claim;
     } catch (err) {
       console.error('Error submitting claim:', err);
-      setError('Failed to submit claim');
       toast({
-        title: "Claim Submission Failed",
-        description: err instanceof Error ? err.message : 'Failed to submit claim',
-        variant: "destructive",
+        title: 'Error',
+        description: 'Failed to submit claim. Please try again.',
+        variant: 'destructive',
       });
       throw err;
     } finally {
@@ -136,44 +139,62 @@ export const useClaims = () => {
     }
   };
 
-  // Upload additional documents for existing claim
+  // Upload additional documents to existing claim
   const uploadClaimDocuments = async (claimId: string, files: File[]) => {
     try {
       setLoading(true);
-      
-      // In a real implementation, upload files to Supabase storage
-      const newDocumentUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        newDocumentUrls.push(`/uploads/claim-docs/${Date.now()}-${i}.pdf`);
-      }
+      const { data: user } = await supabase.auth.getUser();
+      if (!user.user?.id) throw new Error('User not authenticated');
 
-      // Get existing documents
-      const { data: claim } = await supabase
+      // Get existing claim
+      const { data: claim, error: fetchError } = await supabase
         .from('insurance_claims')
-        .select('documents_urls')
+        .select('document_urls')
         .eq('id', claimId)
         .single();
 
-      if (!claim) throw new Error('Claim not found');
+      if (fetchError) throw fetchError;
 
-      const updatedDocuments = [...(claim.documents_urls || []), ...newDocumentUrls];
+      // Upload new files
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const fileName = `${user.user.id}/${Date.now()}_${file.name}`;
+        const { error: uploadError } = await supabase.storage
+          .from('insurance-documents')
+          .upload(fileName, file);
 
-      const { error } = await supabase
+        if (uploadError) throw uploadError;
+        
+        const { data: { publicUrl } } = supabase.storage
+          .from('insurance-documents')
+          .getPublicUrl(fileName);
+        
+        uploadedUrls.push(publicUrl);
+      }
+
+      const existingUrls = claim.document_urls || [];
+      const { error: updateError } = await supabase
         .from('insurance_claims')
-        .update({ documents_urls: updatedDocuments })
+        .update({
+          document_urls: [...existingUrls, ...uploadedUrls],
+        })
         .eq('id', claimId);
 
-      if (error) throw error;
+      if (updateError) throw updateError;
 
       toast({
-        title: "Documents Uploaded",
-        description: "Additional documents have been added to your claim",
+        title: 'Documents Uploaded',
+        description: 'Additional documents have been added to your claim.',
       });
 
       await fetchClaims();
     } catch (err) {
       console.error('Error uploading documents:', err);
-      setError('Failed to upload documents');
+      toast({
+        title: 'Error',
+        description: 'Failed to upload documents. Please try again.',
+        variant: 'destructive',
+      });
       throw err;
     } finally {
       setLoading(false);
@@ -182,36 +203,40 @@ export const useClaims = () => {
 
   // Get claim statistics
   const getClaimStats = () => {
-    const stats = {
-      total: claims.length,
-      pending: claims.filter(c => c.status === 'pending').length,
-      underReview: claims.filter(c => c.status === 'under_review').length,
-      approved: claims.filter(c => c.status === 'approved').length,
-      rejected: claims.filter(c => c.status === 'rejected').length,
-      settled: claims.filter(c => c.status === 'settled').length,
-      totalClaimAmount: claims.reduce((sum, claim) => sum + (claim.claim_amount || 0), 0),
-      totalSettlementAmount: claims.reduce((sum, claim) => sum + (claim.settlement_amount || 0), 0)
-    };
+    const totalClaims = claims.length;
+    const pendingClaims = claims.filter(c => c.status === 'pending').length;
+    const underReviewClaims = claims.filter(c => c.status === 'under_review').length;
+    const approvedClaims = claims.filter(c => c.status === 'approved').length;
+    const paidClaims = claims.filter(c => c.status === 'paid').length;
+    const rejectedClaims = claims.filter(c => c.status === 'rejected').length;
 
-    return stats;
+    const totalClaimAmount = claims.reduce((sum, c) => sum + (c.claim_amount || 0), 0);
+    const totalApprovedAmount = claims
+      .filter(c => c.status === 'approved' || c.status === 'paid')
+      .reduce((sum, c) => sum + (c.approved_amount || c.claim_amount || 0), 0);
+
+    return {
+      totalClaims,
+      pendingClaims,
+      underReviewClaims,
+      approvedClaims,
+      paidClaims,
+      rejectedClaims,
+      totalClaimAmount,
+      totalApprovedAmount,
+    };
   };
 
-  // Get status badge color
+  // Get status badge styling
   const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'under_review':
-        return 'bg-blue-100 text-blue-800';
-      case 'approved':
-        return 'bg-green-100 text-green-800';
-      case 'rejected':
-        return 'bg-red-100 text-red-800';
-      case 'settled':
-        return 'bg-purple-100 text-purple-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
+    const colors: Record<string, { bg: string; text: string }> = {
+      pending: { bg: 'bg-yellow-100', text: 'text-yellow-800' },
+      under_review: { bg: 'bg-blue-100', text: 'text-blue-800' },
+      approved: { bg: 'bg-green-100', text: 'text-green-800' },
+      paid: { bg: 'bg-emerald-100', text: 'text-emerald-800' },
+      rejected: { bg: 'bg-red-100', text: 'text-red-800' },
+    };
+    return colors[status] || { bg: 'bg-gray-100', text: 'text-gray-800' };
   };
 
   useEffect(() => {
@@ -226,6 +251,6 @@ export const useClaims = () => {
     uploadClaimDocuments,
     getClaimStats,
     getStatusColor,
-    refreshClaims: fetchClaims
+    refreshClaims: fetchClaims,
   };
 };
