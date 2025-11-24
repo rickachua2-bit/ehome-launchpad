@@ -1,6 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AdminInsuranceManagement } from "@/components/AdminInsuranceManagement";
+import { AdminProvidersManager } from "@/components/admin/insurance/AdminProvidersManager";
 import { 
   Shield, 
   FileText, 
@@ -125,7 +125,7 @@ export default function AdminServicesInsurance() {
         </TabsList>
 
         <TabsContent value="providers">
-          <AdminInsuranceManagement />
+          <AdminProvidersManager />
         </TabsContent>
 
         <TabsContent value="claims">
