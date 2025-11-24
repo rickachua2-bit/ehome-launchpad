@@ -114,6 +114,7 @@ import { LogisticsKycTierReview } from "@/components/admin/LogisticsKycTierRevie
 import LogisticsKycUpgrade from "./pages/logistics/LogisticsKycUpgrade";
 import { LogisticsDashboardLayout } from "@/components/LogisticsDashboardLayout";
 import { FloatingSupportButton } from "@/components/FloatingSupportButton";
+import AICallingDemo from "./pages/AICallingDemo";
 
 const queryClient = new QueryClient();
 
@@ -203,6 +204,14 @@ const App = () => (
               <UniversalServiceLayout>
                 <UserInsurance />
               </UniversalServiceLayout>
+            </OtpGuard>
+          </CustomProtectedRoute>
+        } />
+
+        <Route path="/ai-calling" element={
+          <CustomProtectedRoute allowedRoles={['agent', 'developer']}>
+            <OtpGuard>
+              <AICallingDemo />
             </OtpGuard>
           </CustomProtectedRoute>
         } />
