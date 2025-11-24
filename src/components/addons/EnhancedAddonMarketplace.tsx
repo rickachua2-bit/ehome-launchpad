@@ -716,33 +716,21 @@ export const EnhancedAddonMarketplace = ({ userType = 'agent' }: EnhancedAddonMa
     try {
       const amount = selectedPlan.price;
 
-      // For free addons, skip wallet payment
+      // For free addons, skip wallet payment and database writes
       if (amount === 0) {
         toast.loading('Activating your free addon...', { id: 'addon-subscribe' });
 
-        // Create subscription record for free addon
-        const { error: subError } = await supabase
-          .from('user_addon_subscriptions')
-          .insert({
-            user_id: user.id,
-            addon_id: selectedPlan.id,
-            user_type: userType,
-            status: 'active',
-            monthly_amount: 0,
-            payment_reference: 'FREE_ADDON',
-            started_at: new Date().toISOString(),
-            expires_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(), // 1 year for free addons
-            auto_renewal: false
-          });
-
-        if (subError) throw subError;
+        // Mark the free addon as active locally – no payment or subscription record needed
+        setActiveSubscriptions((prev) => ({
+          ...prev,
+          [selectedPlan.id]: true,
+        }));
 
         toast.dismiss('addon-subscribe');
         toast.success('Addon activated!', {
-          description: `${selectedPlan.name} is now active and ready to use. Enjoy unlimited access!`
+          description: `${selectedPlan.name} is now active and ready to use. Enjoy unlimited access!`,
         });
 
-        await fetchSubscriptions();
         setShowDetailDialog(false);
         setSelectedPlan(null);
         setSubscribing(false);
