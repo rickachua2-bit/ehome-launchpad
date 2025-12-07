@@ -68,3 +68,12 @@ verify_jwt = false
 
 [functions.api-agents]
 verify_jwt = false
+
+[functions.api-favorite]
+verify_jwt = false
+
+[functions.api-user-profile]
+verify_jwt = false
+
+[functions.api-user-favorites]
+verify_jwt = false

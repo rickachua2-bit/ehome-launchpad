@@ -7,28 +7,15 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-interface AuthRequest {
-  email: string;
-  password: string;
-}
-
 serve(async (req) => {
-  // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
-  // Only allow POST requests
   if (req.method !== 'POST') {
     return new Response(
-      JSON.stringify({
-        success: false,
-        error: 'Method not allowed. Use POST.',
-      }),
-      { 
-        status: 405,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
+      JSON.stringify({ error: 'Method not allowed. Use POST.' }),
+      { status: 405, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 
@@ -38,41 +25,29 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const { email, password }: AuthRequest = await req.json();
+    const { email, password } = await req.json();
 
     if (!email || !password) {
       return new Response(
-        JSON.stringify({
-          success: false,
-          error: 'Email and password are required',
-        }),
-        { 
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        }
+        JSON.stringify({ error: 'Email and password are required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log('API Auth request for email:', email);
+    console.log('API Auth login request for:', email);
 
     // Fetch user by email
     const { data: user, error: userError } = await supabase
       .from('users')
-      .select('id, email, name, role, password_hash, is_active, is_verified, profile_image')
+      .select('id, email, name, phone, role, password_hash, is_active, is_verified, profile_image')
       .eq('email', email.toLowerCase().trim())
       .single();
 
     if (userError || !user) {
       console.log('User not found:', email);
       return new Response(
-        JSON.stringify({
-          success: false,
-          error: 'Invalid email or password',
-        }),
-        { 
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        }
+        JSON.stringify({ error: 'Invalid email or password' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -81,78 +56,54 @@ serve(async (req) => {
     if (!isValidPassword) {
       console.log('Invalid password for user:', email);
       return new Response(
-        JSON.stringify({
-          success: false,
-          error: 'Invalid email or password',
-        }),
-        { 
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        }
+        JSON.stringify({ error: 'Invalid email or password' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Check if account is active
     if (!user.is_active) {
       return new Response(
-        JSON.stringify({
-          success: false,
-          error: 'Account is inactive. Please contact support.',
-        }),
-        { 
-          status: 403,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        }
+        JSON.stringify({ error: 'Account is inactive' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Generate a simple session token
-    const sessionToken = crypto.randomUUID();
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    // Generate session token
+    const token = crypto.randomUUID();
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
     // Store session
     await supabase
       .from('user_sessions')
       .insert({
         user_id: user.id,
-        session_token: sessionToken,
+        session_token: token,
         expires_at: expiresAt.toISOString(),
       });
 
-    console.log('Auth successful for user:', email);
+    console.log('Auth successful for:', email);
 
     return new Response(
       JSON.stringify({
-        success: true,
-        data: {
-          user: {
-            id: user.id,
-            email: user.email,
-            name: user.name,
-            role: user.role,
-            is_verified: user.is_verified,
-            profile_image: user.profile_image,
-          },
-          token: sessionToken,
-          expires_at: expiresAt.toISOString(),
+        token,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          phone: user.phone,
+          role: user.role,
+          is_verified: user.is_verified,
+          profile_image: user.profile_image,
         }
       }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
   } catch (error) {
     console.error('Server error:', error);
     return new Response(
-      JSON.stringify({
-        success: false,
-        error: 'Internal server error',
-      }),
-      { 
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
+      JSON.stringify({ error: 'Internal server error' }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });
