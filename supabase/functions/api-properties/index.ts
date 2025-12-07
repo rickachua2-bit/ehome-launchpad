@@ -7,7 +7,6 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
-  // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -22,17 +21,13 @@ serve(async (req) => {
     const params = url.searchParams;
 
     // Parse query parameters
-    const location = params.get('location');
-    const propertyType = params.get('type');
-    const listingType = params.get('listing_type');
-    const minPrice = params.get('minPrice');
-    const maxPrice = params.get('maxPrice');
-    const bedrooms = params.get('bedrooms');
-    const bathrooms = params.get('bathrooms');
-    const limit = parseInt(params.get('limit') || '20');
-    const offset = parseInt(params.get('offset') || '0');
+    const type = params.get('type') || 'all'; // sale | rent | all
+    const search = params.get('search');
+    const limit = parseInt(params.get('limit') || '10');
+    const page = parseInt(params.get('page') || '1');
+    const offset = (page - 1) * limit;
 
-    console.log('API Properties request:', { location, propertyType, listingType, minPrice, maxPrice, bedrooms, limit, offset });
+    console.log('API Properties request:', { type, search, limit, page });
 
     // Build query
     let query = supabase
@@ -57,27 +52,16 @@ serve(async (req) => {
         agent_id
       `, { count: 'exact' });
 
-    // Apply filters
-    if (location) {
-      query = query.ilike('location', `%${location}%`);
+    // Filter by type (sale/rent)
+    if (type === 'sale') {
+      query = query.eq('listing_type', 'sale');
+    } else if (type === 'rent') {
+      query = query.eq('listing_type', 'rent');
     }
-    if (propertyType) {
-      query = query.eq('property_type', propertyType);
-    }
-    if (listingType) {
-      query = query.eq('listing_type', listingType);
-    }
-    if (minPrice) {
-      query = query.gte('price', parseFloat(minPrice));
-    }
-    if (maxPrice) {
-      query = query.lte('price', parseFloat(maxPrice));
-    }
-    if (bedrooms) {
-      query = query.gte('bedrooms', parseInt(bedrooms));
-    }
-    if (bathrooms) {
-      query = query.gte('bathrooms', parseInt(bathrooms));
+
+    // Search filter
+    if (search) {
+      query = query.or(`title.ilike.%${search}%,location.ilike.%${search}%,description.ilike.%${search}%`);
     }
 
     // Apply pagination and ordering
@@ -90,14 +74,8 @@ serve(async (req) => {
     if (error) {
       console.error('Database error:', error);
       return new Response(
-        JSON.stringify({
-          success: false,
-          error: error.message,
-        }),
-        { 
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        }
+        JSON.stringify({ error: error.message }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -105,30 +83,20 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({
-        success: true,
-        data: data || [],
-        meta: {
-          total: count || 0,
-          limit,
-          offset,
-        }
+        properties: data || [],
+        total: count || 0,
+        page,
+        limit,
+        totalPages: Math.ceil((count || 0) / limit)
       }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
   } catch (error) {
     console.error('Server error:', error);
     return new Response(
-      JSON.stringify({
-        success: false,
-        error: 'Internal server error',
-      }),
-      { 
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
+      JSON.stringify({ error: 'Internal server error' }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });

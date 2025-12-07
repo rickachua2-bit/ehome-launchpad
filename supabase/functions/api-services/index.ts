@@ -7,7 +7,6 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
-  // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -20,29 +19,13 @@ serve(async (req) => {
 
     const url = new URL(req.url);
     const params = url.searchParams;
-
-    // Parse query parameters
     const category = params.get('category');
-    const location = params.get('location');
-    const featured = params.get('featured') === 'true';
-    const limit = parseInt(params.get('limit') || '20');
-    const offset = parseInt(params.get('offset') || '0');
+    const limit = parseInt(params.get('limit') || '50');
 
-    console.log('API Services request:', { category, location, featured, limit, offset });
-
-    // Fetch service categories
-    const { data: categories, error: categoriesError } = await supabase
-      .from('service_categories')
-      .select('id, name, description, icon, is_active')
-      .eq('is_active', true)
-      .order('name');
-
-    if (categoriesError) {
-      console.error('Categories fetch error:', categoriesError);
-    }
+    console.log('API Services request:', { category, limit });
 
     // Build services query
-    let servicesQuery = supabase
+    let query = supabase
       .from('services')
       .select(`
         id,
@@ -64,72 +47,37 @@ serve(async (req) => {
         response_time,
         completed_jobs,
         created_at
-      `, { count: 'exact' })
+      `)
       .eq('is_active', true);
 
-    // Apply filters
     if (category) {
-      servicesQuery = servicesQuery.eq('category', category);
-    }
-    if (location) {
-      servicesQuery = servicesQuery.ilike('service_area', `%${location}%`);
-    }
-    if (featured) {
-      servicesQuery = servicesQuery.eq('is_featured', true);
+      query = query.eq('category', category);
     }
 
-    // Apply pagination and ordering
-    servicesQuery = servicesQuery
-      .order('rating', { ascending: false })
-      .range(offset, offset + limit - 1);
+    query = query.order('rating', { ascending: false }).limit(limit);
 
-    const { data: services, error: servicesError, count } = await servicesQuery;
+    const { data: services, error } = await query;
 
-    if (servicesError) {
-      console.error('Services fetch error:', servicesError);
+    if (error) {
+      console.error('Services fetch error:', error);
       return new Response(
-        JSON.stringify({
-          success: false,
-          error: servicesError.message,
-        }),
-        { 
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        }
+        JSON.stringify({ error: error.message }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log(`Returning ${services?.length || 0} services out of ${count} total`);
+    console.log(`Returning ${services?.length || 0} services`);
 
     return new Response(
-      JSON.stringify({
-        success: true,
-        data: {
-          categories: categories || [],
-          services: services || [],
-        },
-        meta: {
-          total: count || 0,
-          limit,
-          offset,
-        }
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
+      JSON.stringify({ services: services || [] }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
   } catch (error) {
     console.error('Server error:', error);
     return new Response(
-      JSON.stringify({
-        success: false,
-        error: 'Internal server error',
-      }),
-      { 
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
+      JSON.stringify({ error: 'Internal server error' }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });

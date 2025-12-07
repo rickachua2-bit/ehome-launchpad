@@ -7,7 +7,6 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
-  // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -23,14 +22,8 @@ serve(async (req) => {
 
     if (!propertyId) {
       return new Response(
-        JSON.stringify({
-          success: false,
-          error: 'Property ID is required. Use ?id=<property-uuid>',
-        }),
-        { 
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        }
+        JSON.stringify({ error: 'Property ID is required. Use ?id=<property-uuid>' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -74,14 +67,8 @@ serve(async (req) => {
     if (propertyError) {
       console.error('Property fetch error:', propertyError);
       return new Response(
-        JSON.stringify({
-          success: false,
-          error: propertyError.code === 'PGRST116' ? 'Property not found' : propertyError.message,
-        }),
-        { 
-          status: propertyError.code === 'PGRST116' ? 404 : 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        }
+        JSON.stringify({ error: propertyError.code === 'PGRST116' ? 'Property not found' : propertyError.message }),
+        { status: propertyError.code === 'PGRST116' ? 404 : 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -91,21 +78,11 @@ serve(async (req) => {
       const { data: agentData } = await supabase
         .from('agents')
         .select(`
-          id,
-          name,
-          email,
-          phone,
-          profile_image,
-          company_name,
-          is_verified,
-          rating,
-          total_reviews,
-          trust_score,
-          subscription_tier
+          id, name, email, phone, profile_image, company_name,
+          is_verified, rating, total_reviews, trust_score
         `)
         .eq('id', property.agent_id)
         .single();
-      
       agent = agentData;
     }
 
@@ -113,28 +90,16 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({
-        success: true,
-        data: {
-          ...property,
-          agent,
-        }
+        property: { ...property, agent }
       }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
   } catch (error) {
     console.error('Server error:', error);
     return new Response(
-      JSON.stringify({
-        success: false,
-        error: 'Internal server error',
-      }),
-      { 
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
+      JSON.stringify({ error: 'Internal server error' }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });
