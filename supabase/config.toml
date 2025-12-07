@@ -53,3 +53,18 @@ verify_jwt = true
 
 [functions.twilio-webhook]
 verify_jwt = false
+
+[functions.api-properties]
+verify_jwt = false
+
+[functions.api-property]
+verify_jwt = false
+
+[functions.api-auth]
+verify_jwt = false
+
+[functions.api-services]
+verify_jwt = false
+
+[functions.api-agents]
+verify_jwt = false
