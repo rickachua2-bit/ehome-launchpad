@@ -77,3 +77,39 @@ verify_jwt = false
 
 [functions.api-user-favorites]
 verify_jwt = false
+
+[functions.api-user-register]
+verify_jwt = false
+
+[functions.api-user-update]
+verify_jwt = false
+
+[functions.api-user-wallet]
+verify_jwt = false
+
+[functions.api-user-saved-searches]
+verify_jwt = false
+
+[functions.api-user-notifications]
+verify_jwt = false
+
+[functions.api-user-documents]
+verify_jwt = false
+
+[functions.api-user-sessions]
+verify_jwt = false
+
+[functions.api-user-password]
+verify_jwt = false
+
+[functions.api-user-preferences]
+verify_jwt = false
+
+[functions.api-user-property-views]
+verify_jwt = false
+
+[functions.api-user-kyc]
+verify_jwt = false
+
+[functions.api-user-otp]
+verify_jwt = false
