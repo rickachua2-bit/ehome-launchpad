@@ -113,3 +113,39 @@ verify_jwt = false
 
 [functions.api-user-otp]
 verify_jwt = false
+
+[functions.api-user-transactions]
+verify_jwt = false
+
+[functions.api-user-bookings]
+verify_jwt = false
+
+[functions.api-user-inquiries]
+verify_jwt = false
+
+[functions.api-user-reviews]
+verify_jwt = false
+
+[functions.api-user-referrals]
+verify_jwt = false
+
+[functions.api-user-messages]
+verify_jwt = false
+
+[functions.api-user-service-orders]
+verify_jwt = false
+
+[functions.api-user-wallet-fund]
+verify_jwt = false
+
+[functions.api-user-wallet-transfer]
+verify_jwt = false
+
+[functions.api-user-activity]
+verify_jwt = false
+
+[functions.api-user-settings]
+verify_jwt = false
+
+[functions.api-user-delete-account]
+verify_jwt = false
