@@ -44,8 +44,8 @@ const Footer = () => {
     { label: 'Help Center', href: '#' },
     { label: 'Safety Center', href: '#' },
     { label: 'Community Guidelines', href: '#' },
-    { label: 'Terms of Service', href: '#' },
-    { label: 'Privacy Policy', href: '#' }
+    { label: 'Terms of Service', href: '/terms' },
+    { label: 'Privacy Policy', href: '/privacy' }
   ];
 
   const socialLinks = [
