@@ -109,6 +109,8 @@ import { HomeServices } from "./pages/HomeServices";
 import LegalServices from "./pages/LegalServices";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
 import { LogisticsKycTierReview } from "@/components/admin/LogisticsKycTierReview";
 import LogisticsKycUpgrade from "./pages/logistics/LogisticsKycUpgrade";
 import { LogisticsDashboardLayout } from "@/components/LogisticsDashboardLayout";
@@ -131,6 +133,8 @@ const App = () => (
         <Route path="/" element={<Homepage />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/services" element={<HomeServices />} />
         <Route path="/legal-services" element={<LegalServices />} />
         <Route path="/properties" element={<Properties />} />
