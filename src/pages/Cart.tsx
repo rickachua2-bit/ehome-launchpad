@@ -44,9 +44,8 @@ export default function CartPage() {
                 <div className="flex justify-between text-muted-foreground text-sm mt-1"><span>VAT (7.5%)</span><span>{formatCurrency(getCartTotal() * 0.075)}</span></div>
                 <div className="flex justify-between text-muted-foreground text-sm"><span>Delivery (est.)</span><span>{formatCurrency(2000)}</span></div>
                 <div className="flex justify-between font-semibold mt-2"><span>Total</span><span>{formatCurrency(getCartTotal() * 1.075 + 2000)}</span></div>
-                <p className="text-xs text-muted-foreground mt-2">Checkout requires login and a funded wallet. You can fund your wallet via Paystack/Flutterwave in Wallet.</p>
+                <p className="text-xs text-muted-foreground mt-2">Sign in to review payment options before completing your purchase.</p>
                 <div className="mt-3 flex gap-2">
-                  <Button className="bg-primary hover:bg-primary/90" onClick={() => navigate('/dashboard/user/wallet')}>Fund Wallet</Button>
                   <Button variant="outline" onClick={() => navigate('/dashboard/user/wallet')}>Proceed to Checkout</Button>
                 </div>
               </div>

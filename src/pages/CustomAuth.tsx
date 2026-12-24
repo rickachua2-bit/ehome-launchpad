@@ -381,8 +381,8 @@ export default function CustomAuth() {
             <div className="auth-service-item">
               <div className="text-2xl">💳</div>
               <div>
-                <p className="font-medium">Wallet</p>
-                <p className="text-sm opacity-75">Secure Payments</p>
+                <p className="font-medium">Utilities</p>
+                <p className="text-sm opacity-75">Household Bills</p>
               </div>
             </div>
           </div>

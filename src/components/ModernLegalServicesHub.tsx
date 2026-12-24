@@ -537,7 +537,7 @@ export const ModernLegalServicesHub = () => {
                   <AlertDescription>
                     Service: {selectedService?.title} - {selectedServiceOption?.title}<br/>
                     Amount: ₦{selectedServiceOption?.price?.toLocaleString()}<br/>
-                    Payment will be processed via your eHomes wallet.
+                    Review the service details before proceeding.
                   </AlertDescription>
                 </Alert>
 

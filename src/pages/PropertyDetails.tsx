@@ -385,7 +385,7 @@ const PropertyDetails = () => {
                   </CardTitle>
                   <Badge variant="secondary" className="flex items-center gap-1">
                     <Shield className="h-3 w-3" />
-                    Escrow Protected
+                    Property Details
                   </Badge>
                 </div>
               </CardHeader>
@@ -488,9 +488,9 @@ const PropertyDetails = () => {
                         <div className="flex items-start gap-3">
                           <Shield className="h-5 w-5 text-blue-600 mt-0.5 shrink-0" />
                           <div>
-                            <p className="font-medium text-blue-900 dark:text-blue-100">Escrow Protection</p>
+                            <p className="font-medium text-blue-900 dark:text-blue-100">Before You Pay</p>
                             <p className="text-sm text-blue-700 dark:text-blue-300">
-                              Your payment is secured in escrow until all rental terms are confirmed
+                              Review all rental terms and confirm the payment arrangements with the listing agent
                             </p>
                           </div>
                         </div>

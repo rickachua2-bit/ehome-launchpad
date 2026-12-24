@@ -94,8 +94,8 @@ const Homepage = () => {
     },
     {
       icon: Lock,
-      title: 'Secure Escrow',
-      description: 'Transactions protected until handover',
+      title: 'Property Support',
+      description: 'Help throughout your property journey',
       color: 'text-accent'
     }
   ];
@@ -199,9 +199,9 @@ const Homepage = () => {
       description: 'Find your perfect home from verified listings'
     },
     {
-      icon: Wallet,
-      title: 'Pay with Wallet in ₦',
-      description: 'Secure payments through eHomes Wallet'
+      icon: CreditCard,
+      title: 'Choose Your Property',
+      description: 'Review the details and contact the listing agent'
     },
     {
       icon: Truck,
@@ -210,8 +210,8 @@ const Homepage = () => {
     },
     {
       icon: Lock,
-      title: 'Secure Escrow & Insurance',
-      description: 'Complete protection for your transaction'
+      title: 'Explore Insurance Options',
+      description: 'Compare coverage for your property and belongings'
     }
   ];
 
@@ -222,12 +222,6 @@ const Homepage = () => {
       role: 'Property Buyer',
       content: 'I found my Lekki apartment and paid rent seamlessly on eHomes. The verification process gave me complete confidence.',
       avatar: '👨🏿‍💼'
-    },
-    {
-      name: 'Sarah Okechukwu',
-      role: 'Real Estate Agent',
-      content: 'eHomes helped me close deals faster with verified escrow. My clients trust the platform completely.',
-      avatar: '👩🏿‍💼'
     },
     {
       name: 'Michael Adeyemi',
@@ -332,8 +326,8 @@ const Homepage = () => {
               </div>
               <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
                 <Shield className="w-12 h-12 text-accent mx-auto mb-4" />
-                <h3 className="text-lg font-bold text-white mb-2">Secure Escrow</h3>
-                <p className="text-white/80 text-sm">Your money protected until service completion</p>
+                <h3 className="text-lg font-bold text-white mb-2">Property Support</h3>
+                <p className="text-white/80 text-sm">Help with property enquiries and service bookings</p>
               </div>
               <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
                 <Clock className="w-12 h-12 text-accent mx-auto mb-4" />
@@ -640,8 +634,8 @@ const Homepage = () => {
                 </div>
                 <div className="flex items-center text-white/80">
                   <Shield className="w-5 h-5 text-accent mr-2" />
-                  <span className="font-semibold">₦2B+</span>
-                  <span className="ml-1">Protected</span>
+                  <span className="font-semibold">Property</span>
+                  <span className="ml-1">Support</span>
                 </div>
               </div>
             </div>

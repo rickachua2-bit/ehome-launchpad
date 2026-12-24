@@ -35,7 +35,7 @@ const Privacy = () => {
     {
       icon: Mail,
       title: 'Contact Us',
-      content: `If you have questions about this Privacy Policy or how we handle your data, please contact us at support@ehomesng.com or by mail at No. 4, Goshen Close, Zartech Area, Oluyole, Ibadan, Nigeria.`
+      content: `If you have questions about this Privacy Policy or how we handle your data, please contact us at support@ehomesng.com or by mail at EHOMES GLOBAL INCLUSIVE LIMITED, LANE 14, OLORUNTEDO STREET OPPOSITE CAC APATA AYERAYE CHURCH ELEBU OYO.`
     }
   ];
 

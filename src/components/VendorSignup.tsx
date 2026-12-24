@@ -237,7 +237,6 @@ export const VendorSignup: React.FC<VendorSignupProps> = ({ onSuccess, onCancel 
               <h4 className="font-semibold text-primary mb-1">Tier 1 Benefits (Free)</h4>
               <ul className="text-sm text-muted-foreground space-y-1">
                 <li>• List up to 20 products</li>
-                <li>• Secure escrow payments</li>
                 <li>• Basic marketplace exposure</li>
                 <li>• Start selling immediately</li>
               </ul>

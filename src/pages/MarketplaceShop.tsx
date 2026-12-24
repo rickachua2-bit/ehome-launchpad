@@ -119,7 +119,7 @@ export default function MarketplaceShop() {
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <header className="mb-8">
           <h1 className="text-3xl font-bold text-foreground">Home & Living Marketplace</h1>
-          <p className="text-muted-foreground mt-1">Shop furniture, appliances, décor, security and more. Browse publicly, checkout requires signup and wallet funding.</p>
+          <p className="text-muted-foreground mt-1">Shop furniture, appliances, décor, security and more. Browse publicly; sign up to continue with your purchase.</p>
           <link rel="canonical" href={`${window.location.origin}/marketplace`} />
         </header>
 

@@ -91,6 +91,9 @@ const Footer = () => {
                 className="h-16 w-auto sm:h-20 md:h-24 lg:h-28 object-contain"
               />
             </Link>
+            <p className="font-semibold text-foreground mb-3 max-w-md">
+              EHOMES GLOBAL INCLUSIVE LIMITED
+            </p>
             <p className="text-muted-foreground mb-6 max-w-md">
               The most comprehensive real estate super app in Nigeria. Find your perfect home, 
               manage payments, get insurance, and access all property-related services in one place.
@@ -100,7 +103,7 @@ const Footer = () => {
             <div className="space-y-3">
               <div className="flex items-center space-x-3 text-sm">
                 <MapPin className="h-4 w-4 text-primary flex-shrink-0" />
-                <span className="text-muted-foreground">No. 4, Goshen Close, Zartech Area, Oluyole, Ibadan.</span>
+                <span className="text-muted-foreground">LANE 14, OLORUNTEDO STREET OPPOSITE CAC APATA AYERAYE CHURCH ELEBU OYO</span>
               </div>
               <div className="flex items-center space-x-3 text-sm">
                 <Phone className="h-4 w-4 text-primary flex-shrink-0" />
@@ -177,7 +180,7 @@ const Footer = () => {
             {/* Copyright */}
             <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-6">
               <p className="text-sm text-muted-foreground">
-                © {currentYear} eHomes. All rights reserved.
+                © {currentYear} EHOMES GLOBAL INCLUSIVE LIMITED. All rights reserved.
               </p>
               <div className="flex items-center space-x-4 text-xs text-muted-foreground">
                 <span>Made in Nigeria 🇳🇬</span>

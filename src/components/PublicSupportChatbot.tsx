@@ -20,7 +20,7 @@ const quickQuestions = [
   "How do I find a property?",
   "What are your legal service fees?",
   "Tell me about insurance options",
-  "How does the escrow system work?",
+  "How can I contact your team?",
   "How can I become an agent?",
   "What's rent-to-own?",
 ];

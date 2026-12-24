@@ -88,8 +88,8 @@ const Contact = () => {
       title: 'Office Visit',
       description: 'Meet us in person',
       icon: Building,
-      primary: 'Ibadan Office',
-      secondary: 'No. 4, Goshen Close, Zartech Area',
+      primary: 'EHOMES GLOBAL INCLUSIVE LIMITED',
+      secondary: 'LANE 14, OLORUNTEDO STREET OPPOSITE CAC APATA AYERAYE CHURCH ELEBU OYO',
       responseTime: 'By appointment',
       available: 'Mon-Fri 9AM-6PM'
     }
@@ -98,7 +98,7 @@ const Contact = () => {
   const offices = [
     {
       city: 'Ibadan',
-      address: 'No. 4, Goshen Close, Zartech Area, Oluyole, Ibadan.',
+      address: 'LANE 14, OLORUNTEDO STREET OPPOSITE CAC APATA AYERAYE CHURCH ELEBU OYO',
       phone: '+234-802-699-0956',
       email: 'support@ehomesng.com',
       isHeadquarters: true
@@ -224,6 +224,7 @@ const Contact = () => {
             <h1 className="text-4xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
               Get in Touch
             </h1>
+            <p className="text-lg font-semibold mb-4">EHOMES GLOBAL INCLUSIVE LIMITED</p>
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
               Have questions about properties, services, or need support? 
               Our team is here to help you every step of the way.

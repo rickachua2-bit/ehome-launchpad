@@ -36,7 +36,7 @@ const Properties = () => {
       icon: Building,
       title: 'For Sale',
       description: 'Buy your dream property',
-      features: ['Property verification', 'Legal documentation', 'Escrow protection'],
+      features: ['Property verification', 'Legal documentation', 'Agent enquiries'],
       href: '/dashboard/user/properties/buy',
       color: 'accent'
     },
@@ -74,8 +74,8 @@ const Properties = () => {
     },
     {
       icon: Wallet,
-      title: 'Escrow Protection',
-      description: 'Inspection fees held in escrow until completion'
+      title: 'Inspection Support',
+      description: 'Contact our team about your inspection booking'
     },
     {
       icon: CheckCircle,
@@ -87,7 +87,7 @@ const Properties = () => {
   return (
     <div className="min-h-screen">
       <title>Properties - Rent, Buy, Rent-to-Own | eHomes Nigeria</title>
-      <meta name="description" content="Find verified properties for rent, sale, rent-to-own, and pay-to-own in Nigeria. Professional inspection services with escrow protection." />
+      <meta name="description" content="Find verified properties for rent, sale, rent-to-own, and pay-to-own in Nigeria. Professional inspection services and detailed verification reports." />
       
       <Header />
       
@@ -110,7 +110,7 @@ const Properties = () => {
               Find Your Perfect Property in Nigeria
             </h1>
             <p className="text-xl lg:text-2xl mb-8 max-w-3xl mx-auto opacity-95">
-              From rental homes to ownership plans, discover verified properties with professional inspection services and escrow protection
+              From rental homes to ownership plans, discover verified properties with professional inspection services and detailed verification reports
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
@@ -184,7 +184,7 @@ const Properties = () => {
               Professional Inspection Services
             </h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Book certified property inspections with escrow-protected fees and detailed verification reports
+              Book certified property inspections with detailed verification reports
             </p>
           </div>
           

@@ -70,7 +70,7 @@ export const PropertyListingTypeDetails = ({ property, onAction }: PropertyListi
         <Alert>
           <Info className="h-4 w-4" />
           <AlertDescription>
-            Rent payments can be automated via wallet or card payments. Set up auto-debit for convenience.
+            Review the rental payment schedule and terms with the listing agent.
           </AlertDescription>
         </Alert>
 
@@ -114,7 +114,7 @@ export const PropertyListingTypeDetails = ({ property, onAction }: PropertyListi
         <Alert>
           <Info className="h-4 w-4" />
           <AlertDescription>
-            Secure your purchase through escrow. Funds are protected until property transfer is complete.
+            Confirm the purchase terms and complete your due diligence before paying.
           </AlertDescription>
         </Alert>
 
@@ -186,7 +186,7 @@ export const PropertyListingTypeDetails = ({ property, onAction }: PropertyListi
             {formatPrice(property.service_apartment_details?.caution_fee || 0)}
           </div>
           <div className="text-sm text-yellow-600 mt-1">
-            Held in escrow and refunded after checkout (if no damages)
+            Ask the provider about refund terms before booking.
           </div>
         </div>
 
@@ -205,7 +205,7 @@ export const PropertyListingTypeDetails = ({ property, onAction }: PropertyListi
         <Alert>
           <Info className="h-4 w-4" />
           <AlertDescription>
-            Book your stay with flexible daily, weekly, or monthly rates. All payments are secured through escrow protection.
+            Book your stay with flexible daily, weekly, or monthly rates. Review the booking terms before paying.
           </AlertDescription>
         </Alert>
 

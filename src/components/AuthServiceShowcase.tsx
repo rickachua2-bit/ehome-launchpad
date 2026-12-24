@@ -18,7 +18,7 @@ export const AuthServiceShowcase = ({ type }: ServiceShowcaseProps) => {
             { icon: Scale, title: "Legal Services", desc: "Document Verification" },
             { icon: Shield, title: "Insurance", desc: "Protect Your Assets" },
             { icon: Truck, title: "Logistics", desc: "Moving & Delivery" },
-            { icon: Wallet, title: "Wallet", desc: "Secure Payments" }
+            { icon: FileText, title: "Utilities", desc: "Household Bills" }
           ]
         };
       

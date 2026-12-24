@@ -244,7 +244,7 @@ export const VendorSignupFlow: React.FC<VendorSignupFlowProps> = ({ onSuccess, o
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle className="w-3 h-3 text-success" />
-              <span>Escrow protection</span>
+              <span>Product management tools</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle className="w-3 h-3 text-success" />
