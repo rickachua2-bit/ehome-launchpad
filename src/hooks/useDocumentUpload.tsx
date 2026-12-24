@@ -149,7 +149,6 @@ export const useDocumentUpload = (): UseDocumentUploadReturn => {
           .insert({
             user_id: userId,
             document_type: doc.type,
-            document_purpose: 'kyc_verification', // Add purpose for better tracking
             file_name: doc.file.name,
             file_path: filePath,
             file_size: doc.file.size,

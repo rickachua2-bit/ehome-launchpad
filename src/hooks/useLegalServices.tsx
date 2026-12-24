@@ -179,7 +179,7 @@ export const useLegalServices = () => {
           service_type: requestData.service_type,
           document_type: requestData.document_type,
           documents_uploaded: requestData.documents_uploaded,
-          special_instructions: requestData.special_instructions,
+          custom_quote_reason: requestData.special_instructions,
           total_amount: requestData.total_amount,
           pricing_amount: requestData.pricing_amount,
           pricing_tier: requestData.pricing_tier

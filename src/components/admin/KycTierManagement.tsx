@@ -195,8 +195,7 @@ export const KycTierManagement: React.FC = () => {
           current_tier: users.find(u => u.id === userId)?.kyc_tier || 'tier_1_basic',
           requested_tier: newTier,
           request_status: 'approved_by_admin',
-          admin_notes: reason || 'Manually updated by admin',
-          processed_at: new Date().toISOString()
+          reviewed_at: new Date().toISOString()
         });
 
       toast({

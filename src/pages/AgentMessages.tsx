@@ -386,7 +386,7 @@ export const AgentMessages = () => {
 
     await supabase
       .from('conversations')
-      .update({ [updateField]: 0 })
+      .update(activeConversation.participant_1_id === user.id ? { participant_1_unread_count: 0 } : { participant_2_unread_count: 0 })
       .eq('id', conversationId);
   };
 

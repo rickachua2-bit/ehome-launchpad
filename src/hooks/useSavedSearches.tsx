@@ -79,11 +79,12 @@ export const useSavedSearches = () => {
     try {
       setLoading(true);
 
+      const { filters, ...searchFields } = searchData;
       const { data, error: createError } = await supabase
         .from('saved_searches')
         .insert({
-          ...searchData,
-          search_filters: searchData.filters, // Map filters to search_filters for database
+          ...searchFields,
+          search_filters: filters, // Map filters to search_filters for database
           user_id: user.id
         })
         .select()
@@ -127,9 +128,11 @@ export const useSavedSearches = () => {
     try {
       setLoading(true);
 
+      const { filters, ...searchFields } = updates;
+      const databaseUpdates = { ...searchFields, ...(filters !== undefined ? { search_filters: filters } : {}) };
       const { error: updateError } = await supabase
         .from('saved_searches')
-        .update(updates)
+        .update(databaseUpdates)
         .eq('id', searchId)
         .eq('user_id', user.id);
 

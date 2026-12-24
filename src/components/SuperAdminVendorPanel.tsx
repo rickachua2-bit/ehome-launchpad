@@ -213,7 +213,6 @@ export function SuperAdminVendorPanel() {
       const { error } = await supabase
         .from('vendors')
         .update({ 
-          kyc_status: newKycStatus,
           is_verified: newKycStatus === 'verified',
           updated_at: new Date().toISOString() 
         })

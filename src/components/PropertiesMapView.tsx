@@ -50,7 +50,7 @@ export const PropertiesMapView = ({
     const initializeMap = async () => {
       try {
         const loader = new Loader({
-          apiKey: process.env.VITE_GOOGLE_MAPS_API_KEY || 'AIzaSyBr_placeholder', // Replace with actual API key
+          apiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '', // Replace with actual API key
           version: 'weekly',
           libraries: ['marker', 'geometry']
         });

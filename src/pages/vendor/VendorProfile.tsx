@@ -294,7 +294,7 @@ export default function VendorProfile() {
       
       const { error: updateError } = await supabase
         .from('vendors')
-        .update({ [updateField]: publicUrl })
+        .update(type === 'logo' ? { logo_url: publicUrl } : { storefront_banner: publicUrl })
         .eq('id', profile.id);
 
       if (updateError) throw updateError;

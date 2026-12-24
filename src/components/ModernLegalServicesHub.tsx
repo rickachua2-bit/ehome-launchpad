@@ -318,7 +318,8 @@ export const ModernLegalServicesHub = () => {
           document_type: 'Custom Request',
           documents_uploaded: documentUrls,
           status: 'pending_custom_quote',
-          request_details: customQuoteDetails
+          custom_quote_reason: customQuoteDetails,
+          is_custom_quote: true
         });
 
       if (error) throw error;

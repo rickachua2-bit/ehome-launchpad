@@ -329,7 +329,7 @@ export function useChat() {
         
         await supabase
           .from('conversations')
-          .update({ [updateField]: 0 })
+          .update(isParticipant1 ? { participant_1_unread_count: 0 } : { participant_2_unread_count: 0 })
           .eq('id', conversationId);
       }
 
