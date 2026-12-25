@@ -142,7 +142,8 @@ serve(async (req) => {
 ## CONTACT INFORMATION:
 - **Phone:** +234-802-699-0956
 - **Email:** support@ehomesng.com
-- **Address:** No. 4, Goshen Close, Zartech Area, Oluyole, Ibadan, Nigeria
+- **Company:** EHOMES GLOBAL INCLUSIVE LIMITED
+- **Address:** LANE 14, OLORUNTEDO STREET OPPOSITE CAC APATA AYERAYE CHURCH ELEBU OYO
 - **Website:** Visit eHomes platform for instant access
 
 ## HOW TO USE EHOMES:

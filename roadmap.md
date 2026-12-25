@@ -6,3 +6,4 @@
 - Done: Cleared pre-existing preview validation errors; latest build reports build OK.
 - Signed-in payment operations and their wording are unchanged.
 - Done: Independent review completed with no critical or high-severity findings.
+- Done: Removed the final former address from the live public support assistant; verified the exact new address in the footer, contact page, privacy page, and support response on desktop and mobile.
